@@ -42,8 +42,7 @@ jobs:
 
       # The portable build has no package manager behind it, so it ships its own
       # extractor — without one, .rar and .7z mods (most of GameBanana) cannot
-      # be installed at all. The AUR package deliberately bundles nothing and
-      # declares `7zip` instead, so pacman keeps it current.
+      # be installed at all.
       #
       # `7zzs` is the statically linked build: the target distro's libstdc++ is
       # unknown, and a dynamic binary is exactly what breaks on the older ones a

@@ -6,7 +6,7 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 |---|---|
 | The id that has to be the same everywhere | [§1](#1-one-id-in-several-places) |
 | Where the icon comes from on X11 and Wayland | [§2](#2-where-the-icon-comes-from) |
-| Installed, portable and development builds | [§3](#3-the-three-ways-to-run-it) |
+| Portable and development builds | [§3](#3-the-two-ways-to-run-it) |
 | The title bar, resizing, and what never to change | [§4](#4-the-app-draws-its-own-title-bar) |
 
 ---
@@ -21,7 +21,7 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 | `mod_manager_flutter/linux/packaging/<id>.desktop` | The file's name, and `Icon=` and `StartupWMClass=` in it |
 | The installed icon, `icons/hicolor/256x256/apps/<id>.png` | The file's name |
 
-`linux/packaging/install-desktop-entry.sh`, `PKGBUILD` and the Linux build workflow name it too. `test/desktop_entry_test.dart` checks them all.
+`linux/packaging/install-desktop-entry.sh` and the Linux build workflow name it too. `test/desktop_entry_test.dart` checks them all.
 
 **The runner puts the id on the window** (`g_set_prgname` in `linux/runner/my_application.cc`), on Wayland as well as on X11.
 
@@ -31,16 +31,15 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 
 `set_window_icon()` tries two things:
 
-1. **The icon theme, by the id.** That is for an installed build, and gives the right size.
+1. **The icon theme, by the id.** That works once the desktop entry is installed, and gives the right size.
 2. **The file next to the program**, for a portable build. That helps only on X11. It is found through `/proc/self/exe`, since a relative path would work only when the app is started from its own folder, as `flutter run` does.
 
-## 3. The three ways to run it
+## 3. The two ways to run it
 
 | | Desktop entry and icon | Icon on Wayland |
 |---|---|---|
-| The AUR package | Installed by the package | Yes |
 | The portable archive | Installed by `packaging/install-desktop-entry.sh`, which the user runs once | After that |
-| `flutter run` | None | No, unless one of the above is installed |
+| `flutter run` | None | No, unless the entry above is installed |
 
 **The archive needs a script because the entry has to name the folder it was unpacked to.** The script fills in `Exec=`, writes in the user's own folders, and `--uninstall` undoes it.
 

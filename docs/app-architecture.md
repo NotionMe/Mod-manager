@@ -120,7 +120,7 @@ Nothing here tells the running game to reload its mods, and [`mod-reload.md`](mo
 
 ### The bundled 7-Zip
 
-**The portable builds bring their own 7-Zip.** Most mods on GameBanana are `.rar` or `.7z`, and a portable build can't count on one being installed. The AUR package names `7zip` as a dependency instead, so that pacman keeps it up to date.
+**The portable builds bring their own 7-Zip.** Most mods on GameBanana are `.rar` or `.7z`, and a portable build can't count on one being installed.
 
 **The bundled one is used first** (`ArchiveService._locateBundled7Zip`), from the app's folder or a `tools/` in it. After that comes one on the system: `7z`, `7za`, `7zr` on Linux, and `7z` or `7-Zip\7z.exe` in Program Files on Windows.
 

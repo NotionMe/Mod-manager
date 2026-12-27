@@ -79,9 +79,3 @@ How to write is in [`writing-conventions.md`](writing-conventions.md). On top of
 - **A doc stands on its own.** Never point at a planning or scratch file for the reason of something, since those get deleted. Write the reason here. Links to code, `CLAUDE.md` and other docs are fine.
 - **The `CLAUDE.md` files have context, rules and links only, in under 200 lines each**, since every session loads them. A rule there takes a line or two. Its explanation, measurement or rejected alternative goes in a doc here.
 - **English only**, as `CLAUDE.md` says.
-
-## Old files in the root
-
-**These aren't kept up to date, and may be wrong about the app.** Don't use them as a reference:
-
-`CHANGES_SUMMARY.md`, `IMPLEMENTATION_SUMMARY_UK.md`, `MARKETPLACE_IMPROVEMENTS.md`, `LINUX_MARKETPLACE_SETUP.md`, `WINDOWS_COMPATIBILITY_ANALYSIS_UK.md`, `WINDOWS_IMPLEMENTATION_GUIDE.md`, `QUICK_START_WINDOWS_UK.md`, `GAMEBANANA_BODY.md`, and `mod_manager_flutter/KEYBINDS_*.md`.

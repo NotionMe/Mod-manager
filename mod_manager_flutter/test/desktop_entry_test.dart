@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The application id, spelled in five files that must agree.
+/// The application id, spelled in several files that must agree.
 ///
 /// A Wayland compositor reads no icon from the window: it matches the surface's
 /// app id to `<app id>.desktop` and takes `Icon=` from there. So the id, the
@@ -16,7 +16,6 @@ void main() {
   // Tests run from `mod_manager_flutter/`.
   final cmakeLists = File('linux/CMakeLists.txt');
   final packaging = Directory('linux/packaging');
-  final pkgbuild = File('../PKGBUILD');
   final workflow = File('../.github/workflows/build-linux.yml');
 
   /// The one value everything else is checked against.
@@ -79,11 +78,6 @@ void main() {
 
   test('the packaging installs it under the app id', () {
     final id = readAppId();
-
-    // The AUR package.
-    final pkg = pkgbuild.readAsStringSync();
-    expect(pkg, contains("_appid='$id'"),
-        reason: 'PKGBUILD installs the entry and the icon as "\$_appid"');
 
     // The portable tarball, whose installer writes the entry at run time
     // because `Exec=` has to name wherever the user extracted it.

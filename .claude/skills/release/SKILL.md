@@ -45,8 +45,7 @@ Updating only `pubspec.yaml` is a recurring mistake. On every bump, update
   (`…-Portable-x.y.z.zip`, `…-Setup-x.y.z.exe`), and `git tag vx.y.z`
 - `CHANGELOG.md` — per the release steps above
 
-**Leave alone** (auto-generated or historical): `PKGBUILD` / `.SRCINFO` (git
-`pkgver` like `r6.967f969`), `pubspec.lock`, `linux/flutter/ephemeral/…`, and
+**Leave alone** (auto-generated or historical): `pubspec.lock`, `linux/flutter/ephemeral/…`, and
 any older `## [x.y.z]` changelog entries.
 
 ## Verify

@@ -339,9 +339,7 @@ abstract class PlatformService {
   /// own executable, most preferred first.
   ///
   /// A bundled copy is how the portable builds — the Linux tarball and the
-  /// Windows installer — guarantee an extractor without a package manager. The
-  /// AUR package does not need one: it declares `7zip` and lets pacman keep it
-  /// current, which vendoring would undo.
+  /// Windows installer — guarantee an extractor without a package manager.
   List<String> get bundledSevenZipNames;
 
   /// The account name this app is running as, or null when the environment

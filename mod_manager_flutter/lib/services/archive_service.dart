@@ -712,8 +712,7 @@ class ArchiveService {
   /// A 7-Zip shipped alongside the app, or null.
   ///
   /// Checked **before** the system one so a portable build is self-contained
-  /// rather than depending on what happens to be installed. The AUR package
-  /// bundles nothing and falls straight through to the `7zip` it declares.
+  /// rather than depending on what happens to be installed.
   ///
   /// `Platform.resolvedExecutable` rather than `Directory.current`: the working
   /// directory is wherever the user launched from, which is how the F10 Python

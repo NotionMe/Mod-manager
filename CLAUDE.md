@@ -21,7 +21,7 @@ Raise an unlikely one only when the damage is extreme, such as losing every mod.
 
 ## Packaging
 
-`PKGBUILD` / `.SRCINFO` build the AUR `zzz-mod-manager-git` package. The Windows installer lives in `windows_installer/`.
+The Windows installer and the portable zip are built in `windows_installer/`, the Linux archive in `.github/workflows/build-linux.yml`. No package manager carries the app.
 
 ## Changelog
 

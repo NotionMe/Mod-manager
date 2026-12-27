@@ -5,8 +5,8 @@
 # icon from the window itself — it takes the surface's app id, looks for
 # `<app id>.desktop`, and reads `Icon=` from that. So an unregistered portable
 # build gets a placeholder icon and an anonymous taskbar entry no matter what the
-# app does at runtime. A package install (the AUR one) does this for you; a
-# tarball you extracted anywhere cannot know its own path until it is run.
+# app does at runtime. This is a script because a tarball you extracted anywhere
+# cannot know its own path until it is run.
 #
 # **This does not put the app in your application launcher.** The entry is
 # written with `NoDisplay=true`, which menus and launchers skip — it exists only
