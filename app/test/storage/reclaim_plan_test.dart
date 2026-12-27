@@ -302,6 +302,11 @@ void main() {
       expect(plan(logs(2)).forTarget(ReclaimTarget.oldLogs).length, 2);
     });
 
+    test('the launch log goes with them', () {
+      final result = plan([candidate(ReclaimTarget.oldLogs, launchLogName)]);
+      expect(result.forTarget(ReclaimTarget.oldLogs).single.name, launchLogName);
+    });
+
     test('the running session\'s own log is never deleted', () {
       // On Linux this delete succeeds, the sink writes on to an unlinked inode,
       // no space comes back, and the user loses the log of the run they are

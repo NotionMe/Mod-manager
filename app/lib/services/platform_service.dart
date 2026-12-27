@@ -46,7 +46,7 @@ enum LaunchOutcome {
 
 /// The [outcome] of a launch, and for [LaunchOutcome.runnerMissing] the [program] that couldn't be run.
 class LaunchResult {
-  const LaunchResult(this.outcome, {this.program, this.containerDns});
+  const LaunchResult(this.outcome, {this.program, this.containerDns, this.ended});
 
   final LaunchOutcome outcome;
   final String? program;
@@ -54,6 +54,10 @@ class LaunchResult {
   /// For a game started through umu-run, whether a name can be looked up inside its container, known a moment after
   /// the start. False means the game's anti-cheat will close the game; null, or no future, means no verdict.
   final Future<bool?>? containerDns;
+
+  /// Asks whether everything the launch started has stopped, so no game will come of it any more. Null where that
+  /// can't be told: on Windows, and for a script.
+  final Future<bool> Function()? ended;
 }
 
 /// What the Launch game button starts and how. See `docs/launch-game.md`.
@@ -64,6 +68,7 @@ class LaunchRequest {
     this.runner = '',
     this.prefix = '',
     this.useUmu = false,
+    this.logFile,
   });
 
   /// The XXMI Launcher, or the file chosen instead, exactly as stored.
@@ -80,6 +85,9 @@ class LaunchRequest {
 
   /// Linux only: whether a Proton runner starts through umu-launcher rather than directly.
   final bool useUmu;
+
+  /// Linux only: the file that takes what the launcher and the game print, or null to drop it.
+  final String? logFile;
 }
 
 /// What [PlatformService.moveToTrash] did. Whatever the result but [trashed], the folder is where it was.
@@ -272,8 +280,8 @@ abstract class PlatformService {
   /// Whether the game is running: a process of `ZenlessZoneZero.exe` ([commandRunsGame], [tasklistShowsGame]).
   ///
   /// Under Wine and Proton the game is still a `ZenlessZoneZero.exe` process. Matching on the executable's name rather
-  /// than on "zzz" keeps other programs and folders with that in their name out of the answer. A failed look reads as not running, since
-  /// the answer only gates a reminder. Never throws.
+  /// than on "zzz" keeps other programs and folders with that in their name out of the answer. A failed look reads as
+  /// not running, so Launch game can be pressed and no F10 reminder shows. Never throws.
   Future<bool> isGameRunning();
 
   /// The path of `umu-run`, or null when it isn't installed or the platform has none. Never throws.

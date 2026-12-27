@@ -1,15 +1,21 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-import '../../core/button_working.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
+import '../../services/log/logger.dart';
 import '../../services/platform_service.dart';
 import '../../services/platform_service_factory.dart';
+import '../../utils/command_arguments.dart';
+import '../../utils/game_watch.dart';
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
+import '../../utils/path_helper.dart';
 import '../../utils/pick_folder.dart';
 import '../../utils/state_providers.dart';
 
@@ -52,19 +58,17 @@ Future<void> writeLaunchSetting(LaunchSetting setting, String? value) => switch 
 /// A launch that works is its own feedback, the game opening, so only a failure is reported, including one the
 /// game's anti-cheat will cause when names can't be looked up inside umu-run's container.
 ///
-/// [work] marks the wait for the launcher to start, which the button shows as working; the question for a launcher
-/// and the container's name check after the start stay outside it. One start at a time, from either door: a call
-/// while that wait runs ([launchStartingProvider]) does nothing.
+/// Only while the game is closed ([gameStateProvider]), from either door: a call while it starts or runs does nothing.
+/// From the start on, [GameWatch] follows the game.
 Future<void> launchGame(
   BuildContext context,
   WidgetRef ref, {
   PlatformService? platform,
   LaunchPathPicker? picker,
   LaunchSettingWriter? writer,
-  WorkSpan? work,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  if (container.read(launchStartingProvider)) return;
+  if (container.read(gameStateProvider) != GameState.closed) return;
   var target = ref.read(launchTargetProvider);
   // Looked for again on every press, so a launcher installed since the last look is found.
   if (target.isEmpty) target = await ref.refresh(xxmiLauncherProvider.future) ?? '';
@@ -82,15 +86,18 @@ Future<void> launchGame(
     runner: ref.read(wineRunnerProvider),
     prefix: ref.read(winePrefixProvider),
     useUmu: ref.read(wineUseUmuProvider),
+    // The switch for the app's own log file covers this one too.
+    logFile: Log.writesToFile ? PathHelper.getLaunchLogPath() : null,
   );
   final service = platform ?? PlatformServiceFactory.getInstance();
-  // Asked again, since another start may have begun while the question for a launcher was open.
-  if (container.read(launchStartingProvider)) return;
+  // Asked again, since the game may have started while the question for a launcher was open.
+  if (container.read(gameStateProvider) != GameState.closed) return;
   final starting = container.read(launchStartingProvider.notifier);
   starting.state = true;
   final LaunchResult result;
   try {
-    result = work == null ? await service.launchGame(request) : await work(() => service.launchGame(request));
+    result = await service.launchGame(request);
+    if (result.outcome == LaunchOutcome.started) container.read(gameWatchProvider.notifier).launched(request, result);
   } finally {
     starting.state = false;
   }
@@ -102,17 +109,8 @@ Future<void> launchGame(
   final settings = [openSettingsAction(loc, container, section: SettingsSection.launching)];
   switch (result.outcome) {
     case LaunchOutcome.started:
-      // Captured before the wait, so the warning still shows if the button has gone by then. It stays until closed,
-      // since the user is looking at the game when it arrives.
-      final notify = context.notify;
-      if (await result.containerDns == false) {
-        notify.warning(
-          loc.t('shell.launch.container_dns_title'),
-          body: loc.t('shell.launch.container_dns_body'),
-          stays: true,
-          actions: settings,
-        );
-      }
+      // Not waited for: the check can take 20 seconds, and the button ignores a press until this returns.
+      unawaited(_warnWithoutDns(result, context.notify, loc, settings));
     case LaunchOutcome.notFound:
       context.notify.error(loc.t('shell.launch.not_found_title'), body: target, actions: settings);
     case LaunchOutcome.unsupported:
@@ -136,4 +134,45 @@ Future<void> launchGame(
     case LaunchOutcome.failed:
       context.notify.error(loc.t('shell.launch.failed_title'), body: file);
   }
+}
+
+/// Warns when names can't be looked up inside umu-run's container. The warning stays until closed, since the user is
+/// looking at the game when it arrives.
+Future<void> _warnWithoutDns(
+  LaunchResult result,
+  NotificationCenter notify,
+  AppLocalizations loc,
+  List<NotificationAction> actions,
+) async {
+  if (await result.containerDns != false) return;
+  notify.warning(
+    loc.t('shell.launch.container_dns_title'),
+    body: loc.t('shell.launch.container_dns_body'),
+    stays: true,
+    actions: actions,
+  );
+}
+
+/// Says that the game of a launch closed at once or never came, with the launch log when there is one.
+///
+/// Says nothing when the user is told or knows why: names that can't be looked up in umu-run's container have their
+/// own warning, and without `--nogui` it is the user who closes the launcher's window.
+Future<void> reportEndedLaunch(BuildContext context, EndedLaunch ended) async {
+  final loc = context.loc;
+  final notify = context.notify;
+  if (ended.end == LaunchEnd.neverOpened && !splitCommandArguments(ended.request.arguments).contains('--nogui')) return;
+  if (await ended.result.containerDns == false) return;
+  final log = ended.request.logFile;
+  final hasLog = log != null && File(log).existsSync();
+  notify.error(
+    loc.t(switch (ended.end) {
+      LaunchEnd.closedEarly => 'shell.launch.closed_early_title',
+      LaunchEnd.neverOpened => 'shell.launch.never_opened_title',
+    }),
+    body: loc.t(hasLog ? 'shell.launch.see_log' : 'shell.launch.game'),
+    actions: [
+      if (hasLog)
+        NotificationAction(loc.t('shell.launch.open_log'), () => openFolderOrReport(loc, notify, log)),
+    ],
+  );
 }

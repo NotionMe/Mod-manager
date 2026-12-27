@@ -326,7 +326,7 @@ void main() {
     testWidgets('Logs says how many runs are kept, and opens the folder rather than a file', (tester) async {
       await pumpAbout(tester);
 
-      expect(find.text('The last 7 runs are kept. Attach the newest file to a bug report.'), findsOneWidget);
+      expect(find.text('The last 7 runs are kept. Attach the newest zenith_… file to a bug report.'), findsOneWidget);
 
       await tester.tap(find.text('Open log folder'));
       await tester.pump();

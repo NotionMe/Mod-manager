@@ -110,7 +110,7 @@ Open the mod, go to **History** and press **Restore**.
 Mods aren't something HoYoverse supports, so use them at your own risk. Zenith only manages the files, and can't make that risk smaller.
 
 **Something else is broken.**
-[Tell me about it](https://github.com/RalkeyOfficial/zenith/issues/new), and attach the newest log from **Settings › About › Open log folder**. Your username is already taken out of it.
+[Tell me about it](https://github.com/RalkeyOfficial/zenith/issues/new), and attach the newest `zenith_…` log from **Settings › About › Open log folder**. Your username is already taken out of it. On Linux, `game_launch.log` in the same folder still has it.
 
 ## Build it, change it
 

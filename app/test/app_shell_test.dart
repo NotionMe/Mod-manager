@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/loadout.dart';
 import 'package:zenith/services/loadout_store.dart';
+import 'package:zenith/services/log/log_sinks.dart';
+import 'package:zenith/services/log/logger.dart';
 import 'package:zenith/services/platform_service.dart';
 import 'package:zenith/services/update_check.dart';
 import 'package:zenith/screens/components/settings/launch_section.dart';
@@ -22,6 +24,8 @@ import 'package:zenith/utils/notifications.dart';
 import 'package:zenith/utils/process_probe.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:zenith/utils/zzz_characters.dart';
+import 'package:zenith/utils/game_watch.dart';
+import 'package:zenith/screens/shell/game_watch_host.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/library_override.dart';
@@ -323,6 +327,8 @@ void main() {
         },
         writer: (setting, value) async => writes.add((setting, value)),
       );
+      // The warning about names in umu-run's container comes after the launch.
+      await tester.pump();
       return [for (final n in container.read(notificationsProvider)) n.title];
     }
 
@@ -441,9 +447,9 @@ void main() {
         container: container,
       );
       expectBuilt(AppSidebar);
-      FilledButton launchButton() =>
-          tester.widget<FilledButton>(find.ancestor(of: find.text('Launch game'), matching: find.byType(FilledButton)));
-      expect(launchButton().onPressed, isNotNull);
+      FilledButton button(String label) =>
+          tester.widget<FilledButton>(find.ancestor(of: find.text(label), matching: find.byType(FilledButton)));
+      expect(button('Launch game').onPressed, isNotNull);
 
       // The palette's door: held at the launcher's start.
       final first = launchGame(context, ref, platform: held);
@@ -451,7 +457,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(container.read(launchStartingProvider), isTrue);
-      expect(launchButton().onPressed, isNull, reason: "the sidebar's button is off while the other start runs");
+      expect(button('Starting…').onPressed, isNull, reason: "the sidebar's button is off while the other start runs");
 
       await launchGame(context, ref, platform: held);
       expect(held.requests, hasLength(1), reason: 'the second call starts nothing');
@@ -460,8 +466,162 @@ void main() {
       await first;
       await tester.pump();
       expect(container.read(launchStartingProvider), isFalse);
-      expect(launchButton().onPressed, isNotNull);
+      expect(button('Starting…').onPressed, isNull, reason: 'the launcher runs, the game is still to come');
+      await launchGame(context, ref, platform: held);
       expect(held.requests, hasLength(1));
+    });
+
+    testWidgets('the sidebar follows the game from the press until it closes, and reports one that closed at once', (
+      tester,
+    ) async {
+      var running = false;
+      container = testContainer(
+        overrides: [
+          libraryOf(mods),
+          xxmiLauncherProvider.overrideWith((ref) async => beside),
+          isGameRunningProvider.overrideWithValue(() async => running),
+        ],
+      );
+      addTearDown(container.dispose);
+      await pumpLocalized(
+        tester,
+        const Stack(
+          children: [
+            Align(alignment: Alignment.topLeft, child: SizedBox(height: 760, child: AppSidebar())),
+            GameWatchHost(),
+          ],
+        ),
+        container: container,
+      );
+      expectBuilt(AppSidebar);
+      bool pressable(String label) =>
+          tester
+              .widget<FilledButton>(find.ancestor(of: find.text(label), matching: find.byType(FilledButton)))
+              .onPressed !=
+          null;
+      expect(pressable('Launch game'), isTrue);
+
+      // Started outside the app: found at the next look.
+      running = true;
+      await tester.pump(GameWatchHost.interval);
+      await tester.pump();
+      expect(pressable('Game running'), isFalse);
+      running = false;
+      await tester.pump(GameWatchHost.interval);
+      await tester.pump();
+      expect(pressable('Launch game'), isTrue);
+      expect(container.read(notificationsProvider), isEmpty);
+
+      const request = LaunchRequest(executable: beside, arguments: '--nogui --xxmi ZZMI');
+      container.read(gameWatchProvider.notifier).launched(request, const LaunchResult(LaunchOutcome.started));
+      await tester.pump();
+      expect(pressable('Starting…'), isFalse);
+      running = true;
+      await tester.pump(GameWatchHost.urgentInterval);
+      await tester.pump();
+      expect(pressable('Game running'), isFalse);
+      running = false;
+      await tester.pump(GameWatchHost.urgentInterval);
+      await tester.pump();
+      expect(pressable('Launch game'), isTrue);
+      expect(container.read(notificationsProvider).single.title, 'The game closed right after it started');
+    });
+
+    testWidgets('the button can be pressed again while the name check of the last launch still runs', (tester) async {
+      container = launchContainer();
+      final dns = Completer<bool?>();
+      final result = LaunchResult(LaunchOutcome.started, containerDns: dns.future);
+      final platform = _FakePlatform(result);
+      late WidgetRef ref;
+      late BuildContext context;
+      await pumpLocalized(
+        tester,
+        Consumer(
+          builder: (c, r, _) {
+            ref = r;
+            context = c;
+            return const SizedBox();
+          },
+        ),
+        container: container,
+      );
+      var done = false;
+      unawaited(launchGame(context, ref, platform: platform).then((_) => done = true));
+      await tester.pump();
+      expect(platform.requests, hasLength(1));
+      expect(done, isTrue, reason: 'the button ignores presses until this ends');
+
+      dns.complete(false);
+      await tester.pump();
+      expect(container.read(notificationsProvider).single.title, "DNS doesn't work inside umu-launcher");
+    });
+
+    testWidgets('a launch asks for a log while the app writes one of its own', (tester) async {
+      await launch(tester);
+      expect(platform.requests.single.logFile, isNull);
+
+      final dir = Directory.systemTemp.createTempSync('launch_log_');
+      final router = Log.router;
+      Log.install(LogRouter(sinks: [FileLogSink(directory: dir, now: DateTime.now)]));
+      addTearDown(() {
+        Log.install(router);
+        dir.deleteSync(recursive: true);
+      });
+      await launch(tester);
+      expect(platform.requests.single.logFile, endsWith('game_launch.log'));
+    });
+
+    group('a launch that went wrong', () {
+      Future<AppNotification?> report(
+        WidgetTester tester,
+        LaunchEnd end, {
+        String arguments = '--nogui --xxmi ZZMI',
+        bool? dns,
+        String? logFile,
+      }) async {
+        container = launchContainer();
+        late BuildContext context;
+        await pumpLocalized(
+          tester,
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+          container: container,
+        );
+        await reportEndedLaunch(context, (
+          end: end,
+          request: LaunchRequest(executable: beside, arguments: arguments, logFile: logFile),
+          result: LaunchResult(LaunchOutcome.started, containerDns: Future.value(dns)),
+        ));
+        return container.read(notificationsProvider).firstOrNull;
+      }
+
+      testWidgets('offers its log when there is one', (tester) async {
+        final dir = Directory.systemTemp.createTempSync('launch_log_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final log = File('${dir.path}/game_launch.log')..writeAsStringSync('wine: not found');
+        final card = await report(tester, LaunchEnd.neverOpened, logFile: log.path);
+        expect(card?.title, "The game didn't open");
+        expect(card?.body, 'The launch log may say why.');
+        expect(card?.actions.single.label, 'Open log');
+      });
+
+      testWidgets('without a log, as on Windows, it names the game and offers nothing', (tester) async {
+        final card = await report(tester, LaunchEnd.closedEarly);
+        expect(card?.body, 'Zenless Zone Zero');
+        expect(card?.actions, isEmpty);
+      });
+
+      testWidgets('stays quiet when the DNS warning says why', (tester) async {
+        expect(await report(tester, LaunchEnd.closedEarly, dns: false), isNull);
+      });
+
+      testWidgets("stays quiet when the user closed the launcher's own window", (tester) async {
+        expect(await report(tester, LaunchEnd.neverOpened, arguments: ''), isNull);
+      });
     });
   });
 

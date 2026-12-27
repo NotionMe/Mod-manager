@@ -7,7 +7,6 @@ import '../../core/constants.dart';
 import '../../utils/directory_size.dart';
 import '../backup/snapshot_service.dart';
 import '../download/download_paths.dart';
-import '../log/log_rotation.dart';
 import '../log/logger.dart';
 import '../platform_service.dart';
 import 'storage_roots.dart';
@@ -490,9 +489,3 @@ List<ModFolderSize> measureLibrarySync(
 }
 
 int _atLeastZero(int value) => value < 0 ? 0 : value;
-
-/// Whether [name] is a log file this app wrote.
-///
-/// Re-exported from the rotation rules so the storage layer has one answer to
-/// "ours or the user's" rather than a second copy of the pattern.
-bool isOurLogFile(String name) => isLogFileName(name);

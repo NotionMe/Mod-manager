@@ -23,6 +23,7 @@ import 'package:zenith/screens/dialogs/member_clash_modal.dart';
 import 'package:zenith/screens/dialogs/update_modal.dart';
 import 'package:zenith/screens/shell/keycap.dart';
 import 'package:zenith/services/palette_search.dart';
+import 'package:zenith/services/platform_service.dart';
 import 'package:zenith/services/update_check.dart';
 import 'package:zenith/utils/marketplace_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
@@ -763,6 +764,20 @@ void main() {
       await typeInPalette(tester, '>zzqx');
       expect(find.text('No action matches “zzqx”'), findsOneWidget);
       expect(find.byType(PaletteRow), findsNothing, reason: 'no Search GameBanana row in ">" mode');
+    });
+
+    testWidgets('Launch game is listed only while the game is closed', (tester) async {
+      final container = await pumpBoard(tester);
+      container
+          .read(gameWatchProvider.notifier)
+          .launched(
+            const LaunchRequest(executable: '/games/XXMI Launcher.exe', arguments: ''),
+            const LaunchResult(LaunchOutcome.started),
+          );
+      await openPalette(tester);
+      await typeInPalette(tester, '>');
+      expect(rowTitles(tester), isNotEmpty);
+      expect(rowTitles(tester), isNot(contains('Launch game')));
     });
 
     testWidgets('in Ukrainian it matches a page by its own label and counts 21 mods as "21 мод"', (tester) async {

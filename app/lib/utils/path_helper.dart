@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as path;
 
 import '../core/constants.dart';
+import '../services/log/log_rotation.dart' show launchLogName;
 import 'dev_sandbox.dart';
 
 /// Helper class to get correct paths for assets depending on the environment
@@ -173,6 +174,9 @@ class PathHelper {
   /// broke" has to be one file they can pick out and attach, and the folder is
   /// what the Settings button opens.
   static String getLogsPath() => path.join(getAppDataPath(), 'logs');
+
+  /// What the last Launch game printed. See `docs/launch-game.md`.
+  static String getLaunchLogPath() => path.join(getLogsPath(), launchLogName);
 
   /// Ensure the downloads directory exists.
   static Future<void> ensureDownloadsDirectoryExists() async {

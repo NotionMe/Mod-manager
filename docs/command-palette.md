@@ -142,7 +142,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 |---|---|---|
 | Check all for updates | No check runs, and some mod can be checked | The header's check (`LibraryActionsHost.checkForUpdates`) |
 | Update N mods | Some mod has a newer file to install, and isn't in an update run. A mod can have the Update badge without a file to install | The Update N button's list, where Update starts the run (`openUpdateList`, [`update-runs.md`](update-runs.md) §3) |
-| Launch game | No launch is starting | `launchGame` |
+| Launch game | The game is closed and not starting | `launchGame` |
 | Show favorite mods | Some mod is a favourite | All mods on Favorites |
 | Show mods that can't be checked | Some mod needs attention | All mods on Can't be checked |
 
@@ -161,7 +161,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 | **A bulk action or a loadout's Apply** | Space on a mod's row reached with an arrow key does nothing, and types nothing. Neither "Turn on" nor "Turn off every mod" is listed |
 | **A switch press that hasn't landed** | "Turn off every mod" isn't listed, and is refused if the press came after the list. Another Space waits its turn |
 | **A check for updates** | Check all isn't listed. Update badges appear as results come in |
-| **A launch** | Launch game isn't listed, and the sidebar's button is off |
+| **A launch, or the game** | Launch game isn't listed, and the sidebar's button is off |
 
 - **A press that waited and then needs the member clash popup is dropped when the palette has closed**, as the Library drops it when its page is gone.
 - **When something fails, the notification is drawn above the palette.**

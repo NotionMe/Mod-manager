@@ -10,7 +10,7 @@ How the sidebar's **Launch game** button starts the game with mods, on Windows a
 | The game's window opens and closes at once | [When the game closes itself under umu](#when-the-game-closes-itself-under-umu) |
 | Why the screen stays on during the game | [Keeping the screen awake](#keeping-the-screen-awake) |
 | What the user is told | [What the button reports](#what-the-button-reports) |
-| Knowing that the game runs | [Whether the game is running](#whether-the-game-is-running) |
+| Knowing that the game runs, a launch that goes wrong, and the log | [Whether the game is running](#whether-the-game-is-running) |
 | What isn't built or tried | [Not done](#not-done) |
 
 Not here: F10, which the user presses in the game ([`mod-reload.md`](mod-reload.md)), and how the first run finds these settings ([`first-run.md`](first-run.md) §4).
@@ -65,10 +65,10 @@ Three settings say how. They show where `PlatformService.launchesThroughWine` is
 
 | The build | Program | Before the exe | Environment |
 |---|---|---|---|
-| Not chosen | `wine`, from PATH | | `WINEPREFIX`, when there is a prefix |
+| Not chosen | `wine`, from PATH | | `WINEPREFIX`, when there is a prefix, and [`WINEDEBUG`](#the-launch-log) |
 | A Proton, umu on | `umu-run` | | `PROTONPATH` (the folder with `proton`), `GAMEID=umu-zenlesszonezero`, and `WINEPREFIX` when there is a prefix |
 | A Proton, umu off | its `proton` script | `waitforexitandrun` | `STEAM_COMPAT_DATA_PATH` (the prefix), `STEAM_COMPAT_CLIENT_INSTALL_PATH=~/.steam/steam`, `STEAM_COMPAT_INSTALL_PATH` (the exe's folder), `SteamAppId=0`, `SteamGameId=0` |
-| Any other file | that file, as a Wine | | `WINEPREFIX`, when there is a prefix |
+| Any other file | that file, as a Wine | | `WINEPREFIX`, when there is a prefix, and `WINEDEBUG` |
 
 A file is a Proton when it is named `proton`. After the exe come the launch arguments. It runs in the exe's own folder, as XXMI's own shortcut does, with the app's environment.
 
@@ -218,7 +218,7 @@ The runner's process id and the `wineserver` are given to the script as argument
 
 ## What the button reports
 
-**Only a failure is reported.** A game that starts speaks for itself.
+**Only a failure is reported.** A game that starts speaks for itself. These are the failures of the start; what goes wrong later is in [When a launch goes wrong](#when-a-launch-goes-wrong).
 
 | `LaunchOutcome` | The user is told |
 |---|---|
@@ -229,22 +229,59 @@ The runner's process id and the `wineserver` are given to the script as argument
 | `prefixRequired` | Proton without umu needs a prefix |
 | `failed` | The game couldn't be started |
 
-- **One start at a time** (`launchStartingProvider`), from the button or from the command palette ([`command-palette.md`](command-palette.md) §6). A slow Proton so can't be started twice.
-- **The button shows that it is working** while the launcher starts, and not while it asks for a file or checks DNS.
+- **One start at a time**, from the button or from the command palette ([`command-palette.md`](command-palette.md) §6), and none while the game runs.
 - **The app never waits for the game**, and closing the app doesn't close it.
 
 ## Whether the game is running
 
-**`PlatformService.isGameRunning` looks for a process of `ZenlessZoneZero.exe`**, which it is under Wine too. The F10 reminder asks it when a mod is switched ([`notifications.md`](notifications.md) §1), and nothing asks it over and over.
+**The button shows it, and can only be pressed while the game is closed** (`gameStateProvider`). The command palette lists Launch game only then.
+
+| Button | When |
+|---|---|
+| Launch game | The game is closed |
+| Starting… | From the press until the game is there, for a minute at most |
+| Game running | The game is there |
+
+**The app looks for the game itself, and doesn't follow what it started** (`GameWatch`). So a game started from Heroic counts too, and so does one that was open before the app.
+
+- **It looks every 5 seconds, and every second while a game is awaited or has just opened** (`GameWatchHost`). One look takes about 15 ms with 540 processes on Linux.
+- **After a minute without a game the button can be pressed again.** The launcher may be asking about an update, or the user may have closed it, and the app can't see which. A game that comes later is still found.
+
+### How it looks
+
+**`PlatformService.isGameRunning` looks for a process of `ZenlessZoneZero.exe`**, which it is under Wine too. The F10 reminder asks it as well, when a mod is switched ([`notifications.md`](notifications.md) §1).
 
 - **Never look for `zzz`**, which is also in the app's own name.
-- **Linux** reads `/proc/<pid>/cmdline` and wants a path that ends in that name as the first or second argument. `less ZenlessZoneZero.exe.log` doesn't count. Not yet compared with a running game.
+- **Linux** reads `/proc/<pid>/cmdline` and wants a path that ends in that name as the first or second argument. `less ZenlessZoneZero.exe.log` doesn't count. Tried with the real game through umu-run, and not yet under Wine or a direct Proton.
 - **Windows** asks `tasklist`.
-- **When it can't look, the answer is no.** It only decides about a reminder.
+- **When it can't look, the answer is no.** The button can then be pressed, and no reminder comes.
+
+### When a launch goes wrong
+
+**The app reports two endings, only for a game that it started itself:**
+
+| The user is told | When |
+|---|---|
+| The game closed right after it started | The game was there for less than 10 seconds |
+| The game didn't open | Everything the launch started has stopped, and there was no game. Also after the minute that the button waits, since umu's first run may download for longer |
+
+**The second one is for Linux.** It waits for the runner and for the [screen locks](#when-the-lock-ends), which wait for the prefix. Without them, a Wine that has exited would look like a failure while XXMI is still updating itself. A script gives no answer, since it may end before the game comes.
+
+**Neither is reported when the [DNS warning](#the-apps-own-check) has said why.** The second one isn't either when `--nogui` isn't among the arguments, since the user then closed XXMI's window.
+
+### The launch log
+
+**On Linux, what the launcher, Wine and Proton print goes to `<appData>/logs/game_launch.log`.** The report above opens it with Open log.
+
+- **It is about the last launch only.** Each one empties the file first.
+- **It has no size limit**, so a Wine gets `WINEDEBUG=fixme-all`, unless the user has set that variable: Wine prints its `fixme` lines all through the game. Proton prints none of its own accord: ten minutes of play through umu-run gave 3 KB. Wine isn't measured.
+- **The programs write to the file themselves**, through a small shell line that then becomes the program (`DetachedStarter`). Through a pipe held by the app, closing the app could end the game.
+- **It is not censored**, unlike the app's own log: it has the user's folders in it, and so the account name. Settings says so at the switch.
+- **Turning off the log file in Settings turns this one off too**, and Clear old logs in Storage deletes it.
+- **There is none on Windows**, where XXMI starts with rights that the app doesn't have.
 
 ## Not done
 
-- **Following the game until it closes.** Launch game could then be off while it runs, and a game that quits within seconds could be reported. The runner's output would go to a file and not to a pipe that the app holds, since closing the app must not end the game.
 - **Not yet run on Windows.** When the user says no to the question for rights, it most likely reports `failed`.
 - **No lock on Windows.** Whether the game has one of its own isn't checked.
 - **No lock on a desktop that only knows Wayland's idle-inhibit**, such as sway with swayidle: that needs a window of the app. XFCE, Cinnamon, MATE and others have one only when they look at one of the three.

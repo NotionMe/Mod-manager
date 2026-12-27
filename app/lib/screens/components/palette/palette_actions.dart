@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/origin_status.dart' show modInfoNeedsAttention;
 import '../../../services/palette_search.dart';
+import '../../../utils/game_watch.dart';
 import '../../../utils/marketplace_providers.dart' show showBrowseFor;
 import '../../../utils/member_names.dart';
 import '../../../utils/notifications.dart';
@@ -44,7 +45,7 @@ bool _globalApplies(ProviderContainer container, PaletteActionKind kind) {
     PaletteActionKind.checkAll =>
       !container.read(libraryCheckRunningProvider) && container.read(bulkUpdateCheckPlanProvider).hasWork,
     PaletteActionKind.updateMods => container.read(modsToUpdateCountProvider) > 0,
-    PaletteActionKind.launchGame => !container.read(launchStartingProvider),
+    PaletteActionKind.launchGame => container.read(gameStateProvider) == GameState.closed,
     PaletteActionKind.showFavorites => mods.any((m) => m.isFavorite),
     PaletteActionKind.showAttention => mods.any(modInfoNeedsAttention),
     _ => false,

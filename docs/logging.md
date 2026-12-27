@@ -86,6 +86,7 @@ _log.error('extraction failed', error: e, stack: s, fields: {'archive': name});
 | `fileops` | **Changes to the user's folders, whoever makes them**: links, renames, deletes, mods brought in, shader files, keys written, patch files |
 | `ui.notify`, `ui.confirm` | Every notification, and the answers to questions (§6) |
 | `flutter`, `isolate`, `zone` | Errors that nobody caught, by where they came out |
+| `launch` | The game seen running and closed, and a launch whose game closed at once or never came |
 | `log` | The log itself |
 
 **`fileops` cuts across the others on purpose**, to answer "what did it do to my folders". It isn't complete: the clearing of a folder for an update is under `update.apply`, saved versions are under `snapshot`, and what Settings' Storage deletes is under `storage`.
@@ -131,6 +132,7 @@ A path stays useful that way: `~/.local/share/…/downloads/x.rar`.
 - **The name decides which is oldest**, not the file's date, which a sync program may change.
 - **Old files go when a new one is opened**, not at the end. An app that crashes never gets there.
 - **A file with another name is never deleted or counted.** Users are sent to this folder, and may keep something of their own in it.
+- **`game_launch.log` beside them is what the last Launch game printed** on Linux, written by those programs and so not censored ([`launch-game.md`](launch-game.md#the-launch-log)).
 - **One run writes at most 16 MB**, and then stops, which it says in the terminal and in the lines that Copy takes. A second file would push out the older runs, and those tell when a problem started.
 - **When writing fails, the file is given up, with one warning in the terminal.** The log must never take the app down. A disk that fills up later is noticed too: that error comes through `IOSink.done`, not from the write.
 

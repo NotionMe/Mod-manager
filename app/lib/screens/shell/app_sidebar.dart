@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/button_working.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/game_watch.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart';
 import '../components/downloads_button.dart';
@@ -152,6 +153,7 @@ class _ZzmiCard extends ConsumerWidget {
     final loc = context.loc;
     final found = ref.watch(zzmiFoundProvider).value ?? false;
     final active = ref.watch(modsProvider).where((m) => m.isActive).length;
+    final game = ref.watch(gameStateProvider);
     final dot = found ? palette.accent : palette.red;
     final secondary = text.bodySmall?.copyWith(color: palette.text2);
 
@@ -201,12 +203,27 @@ class _ZzmiCard extends ConsumerWidget {
           SizedBox(
             height: 40,
             child: WorkingAction(
-              // Off while a start from the command palette runs; its own start keeps drawing its wait.
-              onPressed: ref.watch(launchStartingProvider) ? null : (work) => launchGame(context, ref, work: work),
+              // Its wait outlasts the action, so the button draws it from the game's state and not as working.
+              onPressed: game == GameState.closed ? (_) => launchGame(context, ref) : null,
               builder: (context, onPressed) => FilledButton.icon(
                 onPressed: onPressed,
-                icon: const WorkingIcon(Icon(Icons.play_arrow_rounded, size: 18)),
-                label: Text(loc.t('shell.launch.button')),
+                // Off, it says how the game is, so it is a quiet surface to read rather than a faded action.
+                style: FilledButton.styleFrom(
+                  disabledBackgroundColor: palette.chip,
+                  disabledForegroundColor: palette.text2,
+                ),
+                icon: switch (game) {
+                  GameState.closed => const Icon(Icons.play_arrow_rounded, size: 18),
+                  GameState.starting => const ZenithSpinner(size: 18),
+                  GameState.running => const Icon(Icons.sports_esports_rounded, size: 18),
+                },
+                label: Text(
+                  loc.t(switch (game) {
+                    GameState.closed => 'shell.launch.button',
+                    GameState.starting => 'shell.launch.starting',
+                    GameState.running => 'shell.launch.running',
+                  }),
+                ),
               ),
             ),
           ),

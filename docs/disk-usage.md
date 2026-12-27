@@ -120,7 +120,7 @@ Such a link changes only when the user turns on a mod of that name, gives that n
 - **Old images and saved versions go only when the library could be read.** A mod without a sidecar still has its cover in `mod_images`, and saved versions belong to a mod by its `uid`. If the list were empty by mistake, all of them would look like nobody's.
   - **An unreadable library gives an empty list and no error.** So the app checks that a ZZMI folder is set, and that the library folder is set, exists and can be listed. It then reads the library anew. A folder that passes and is empty is believed, and then everything counts as nobody's.
   - **A link in the library to a missing folder refuses both.** That mod isn't in the list, and may come back with its drive. Names that start with `.` or `__` don't count.
-- **Of the logs, only files with a log's name go** (`isLogFileName`). Users are sent to that folder, and may have put something of their own in it.
+- **Of the logs, only files with a log's name go**, and the [launch log](launch-game.md#the-launch-log) (`isClearableLog`). Users are sent to that folder, and may have put something of their own in it.
 - **The running log never goes.** On Windows it can't be deleted. On Linux it can, and the app would go on writing into a file that nobody can find.
 - **An unpacked folder goes only when nothing in it was written for an hour.** The folder's own date doesn't tell: it stands still while files are written deeper down. An hour, since a large archive can take that long, and a second copy of the app may be doing it. For a dropped archive this is also the only protection after the unpack, while the user answers its questions and it is copied.
 

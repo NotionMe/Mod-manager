@@ -122,6 +122,13 @@ void main() {
       expect(deleted, hasLength(9));
     });
 
+    test('takes the launch log, which rotation leaves', () {
+      final names = [for (var h = 1; h <= 10; h++) at(h), launchLogName];
+
+      expect(planLogReclaim(names), contains(launchLogName));
+      expect(planLogRotation(names), isNot(contains(launchLogName)));
+    });
+
     test('leaves a file we did not write where it is', () {
       final names = [for (var h = 1; h <= 10; h++) at(h), 'notes.txt'];
 

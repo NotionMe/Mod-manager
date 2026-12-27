@@ -79,6 +79,7 @@ Three kinds of button differ:
 - **Only the button that was pressed shows it.** While a check runs, the other check buttons are off.
 - **When the wait is over and the action still has work to do, the button is off.** One that looks ready and ignores a press would seem broken.
 - **A button that hands its work to the download queue doesn't need it**, since it is done at once.
+- **Launch game draws its own wait**, from the state of the game, which goes on after the press is done ([`launch-game.md`](launch-game.md#whether-the-game-is-running)).
 
 #### The keyboard's focus ring
 

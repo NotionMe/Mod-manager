@@ -425,7 +425,13 @@ class LinuxPlatformService implements PlatformService {
             command.executable,
             command.arguments,
             workingDirectory: workingDirectory,
-            environment: command.environment,
+            environment: {
+              ...command.environment,
+              // Wine prints its fixme lines all through a game, which would fill the log. Proton turns them off itself.
+              if (!WineRunner.isProton(request.runner) && !_environment.containsKey('WINEDEBUG'))
+                'WINEDEBUG': 'fixme-all',
+            },
+            logFile: request.logFile,
           );
         } on ProcessException catch (error, stack) {
           _log.warning('wine runner missing', error: error, stack: stack, fields: fields);
@@ -436,18 +442,30 @@ class LinuxPlatformService implements PlatformService {
           containerDns = containerDnsWorks(request.runner, probe: probe, environment: _environment);
         }
         prefix = prefixServer(request);
-      } else if (_unstartableTypes.contains(ext) || !await _isExecutable(file)) {
+      } else if (_unstartableTypes.contains(ext) || !await isExecutableFile(target)) {
         // Windows files are refused by name, since NTFS and exFAT mounts mark every file executable.
         _log.warning('game target not startable', fields: fields);
         return const LaunchResult(LaunchOutcome.unsupported);
       } else {
         // A script the user chose for a setup the runner settings can't express: it gets the arguments as they are.
-        pid = await starter.start(target, splitCommandArguments(request.arguments), workingDirectory: workingDirectory);
+        pid = await starter.start(
+          target,
+          splitCommandArguments(request.arguments),
+          workingDirectory: workingDirectory,
+          logFile: request.logFile,
+        );
         prefix = (server: '', environment: const {});
       }
-      fields['awake'] = await _keepAwake(starter, pid, prefix, workingDirectory: workingDirectory);
+      final locks = await _keepAwake(starter, pid, prefix, workingDirectory: workingDirectory);
+      fields['awake'] = locks.keys.toList();
       _log.info('game launched', fields: fields);
-      return LaunchResult(LaunchOutcome.started, containerDns: containerDns);
+      return LaunchResult(
+        LaunchOutcome.started,
+        containerDns: containerDns,
+        // The locks wait for the prefix as well, which goes on after a Wine or a direct Proton has exited. A script
+        // may exit with the game still to come.
+        ended: ext == '.exe' ? () => _allExited([pid, ...locks.values]) : null,
+      );
     } catch (error, stack) {
       _log.warning('could not launch game', error: error, stack: stack, fields: fields);
       return const LaunchResult(LaunchOutcome.failed);
@@ -529,24 +547,30 @@ class LinuxPlatformService implements PlatformService {
     return (server: path.posix.join(path.posix.dirname(runner), 'wineserver'), environment: environment);
   }
 
-  /// Starts each of [awakeLocks] beside the game and returns the ones that started. The game is already running, so
-  /// nothing here changes the launch's outcome.
-  static Future<List<String>> _keepAwake(
+  static Future<bool> _allExited(List<int> pids) async {
+    for (final pid in pids) {
+      if (await Directory('/proc/$pid').exists()) return false;
+    }
+    return true;
+  }
+
+  /// Starts each of [awakeLocks] beside the game and returns the process ids of the ones that started. The game is
+  /// already running, so nothing here changes the launch's outcome.
+  static Future<Map<String, int>> _keepAwake(
     DetachedStarter starter,
     int pid,
     PrefixServer prefix, {
     required String workingDirectory,
   }) async {
-    final started = <String>[];
+    final started = <String, int>{};
     for (final lock in awakeLocks) {
       try {
-        await starter.start(
+        started[lock.first] = await starter.start(
           lock.first,
           [...lock.skip(1), 'sh', '-c', awakeScript, 'sh', '$pid', prefix.server],
           workingDirectory: workingDirectory,
           environment: prefix.environment,
         );
-        started.add(lock.first);
       } on ProcessException {
         // Not installed.
       } catch (error, stack) {
@@ -659,12 +683,6 @@ class LinuxPlatformService implements PlatformService {
 
   /// Files Linux can't start: Windows types, and a `.desktop` shortcut, which can't take arguments.
   static const Set<String> _unstartableTypes = {'.bat', '.cmd', '.lnk', '.msi', '.desktop'};
-
-  static Future<bool> _isExecutable(File file) async {
-    final mode = (await file.stat()).mode;
-    // Any of the owner, group or other execute bits.
-    return mode & 0x49 != 0;
-  }
 
   /// Channel backed by the GTK clipboard reader in the Linux runner
   /// (`linux/runner/my_application.cc`).

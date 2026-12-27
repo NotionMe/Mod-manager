@@ -140,6 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A mod dropped or pasted onto a character you picked by clicking it in the list is filed under that character; on All mods, or pasted on the Updates page, its character is worked out from its name.
 - Settings › Appearance has an **Accent** choice: violet, paper, lime or teal. Paper colours the main button and selected chips and keeps violet for links and switches.
 - **Launch game** in the sidebar starts the XXMI Launcher beside your ZZMI folder with `--nogui --xxmi ZZMI`.
+- **Launch game** shows when the game is starting or running, also when it was started outside Zenith, and can't be pressed until it has closed.
+- A game that closes right after **Launch game** started it is reported. On Linux so is one that never opens, and **Open log** shows what Wine or Proton printed.
 - Settings › Launching › **XXMI Launcher** picks another file, and **Launch arguments** changes what it passes.
 - On Linux, Settings › Launching › **Proton** lists the builds installed by Steam, Heroic, Lutris and Bottles by name, marking Proton-GE, Proton-Cachy and DWProton builds as Recommended, and **Wine prefix** picks the prefix. Proton runs through umu-launcher, or directly when that is switched off.
 - On Plasma, GNOME and Hyprland with hypridle, while a game started with **Launch game** runs, the screen stays on and the computer doesn't go to sleep on its own, even after the app is closed.

@@ -17,6 +17,7 @@ import 'screens/components/rescan_on_focus.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shell/app_frame.dart';
 import 'screens/shell/app_sidebar.dart';
+import 'screens/shell/game_watch_host.dart';
 import 'screens/shell/status_bar.dart';
 import 'screens/first_run/first_run_flow.dart' show FirstRunSeams;
 import 'screens/first_run/first_run_screen.dart';
@@ -339,6 +340,8 @@ class MainScreen extends ConsumerWidget {
                     const AppStatusBar(),
                     // Draws nothing: reads the library again on return to the window.
                     const RescanOnWindowFocus(),
+                    // Draws nothing: looks for the game, for Launch game.
+                    const GameWatchHost(),
                   ],
                 ),
               ),

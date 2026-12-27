@@ -44,8 +44,14 @@ final RegExp _logFileName = RegExp(
   '${RegExp.escape(logFileSuffix)}\$',
 );
 
+/// What the last Launch game printed, beside the app's own logs. Each launch starts it again, so rotation leaves it out.
+const String launchLogName = 'game_launch.log';
+
 /// Whether [name] is a log this app wrote, and therefore one it may delete.
 bool isLogFileName(String name) => _logFileName.hasMatch(name);
+
+/// Whether clearing the logs may take [name]: one of the app's own, or the launch log.
+bool isClearableLog(String name) => isLogFileName(name) || name == launchLogName;
 
 /// What to delete so that opening one more file leaves [keep] in the directory.
 ///
@@ -77,6 +83,6 @@ List<String> planLogRotation(Iterable<String> names, {int keep = keptLogFiles}) 
 List<String> planLogReclaim(Iterable<String> names, {String? current}) {
   return [
     for (final name in names)
-      if (isLogFileName(name) && name != current) name,
+      if (isClearableLog(name) && name != current) name,
   ]..sort();
 }

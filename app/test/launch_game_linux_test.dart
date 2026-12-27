@@ -35,8 +35,16 @@ void main() {
     String runner = '',
     String prefix = '',
     bool useUmu = false,
+    String? logFile,
   }) => LinuxPlatformService(environment: {'HOME': dir.path}).launchGame(
-    LaunchRequest(executable: path, arguments: arguments, runner: runner, prefix: prefix, useUmu: useUmu),
+    LaunchRequest(
+      executable: path,
+      arguments: arguments,
+      runner: runner,
+      prefix: prefix,
+      useUmu: useUmu,
+      logFile: logFile,
+    ),
     starter: starter,
     probe: probe,
   );
@@ -131,6 +139,102 @@ void main() {
     final pid = await const DetachedStarter().start('sleep', const ['5'], workingDirectory: dir.path);
     addTearDown(() => Process.killPid(pid));
     expect(File('/proc/$pid/comm').readAsStringSync().trim(), 'sleep');
+  });
+
+  group('the launch log', () {
+    const real = DetachedStarter();
+    late String log;
+    setUp(() => log = p.join(dir.path, 'game_launch.log'));
+
+    Future<void> gone(int pid) async {
+      while (Directory('/proc/$pid').existsSync()) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    test('goes to the launcher and not to the screen locks', () async {
+      await launch(write('XXMI Launcher.exe').path, logFile: log);
+      expect(starter.logFiles, [log, null, null, null]);
+    });
+
+    test('takes what the program prints, both ways, in place of the last launch', () async {
+      File(log).writeAsStringSync('from the last launch, which was longer than this one');
+      final script = write('start.sh', executable: true, contents: '#!/bin/sh\necho "out \$1"\necho err >&2\n');
+      await gone(await real.start(script.path, const [r'a "b" $c'], workingDirectory: dir.path, logFile: log));
+      expect(File(log).readAsStringSync(), 'out a "b" \$c\nerr\n');
+    });
+
+    test('an earlier launch that still prints adds to it', () async {
+      final script = write('start.sh', executable: true, contents: '#!/bin/sh\necho a longer first line\nsleep 0.4\necho three\n');
+      final first = await real.start(script.path, const [], workingDirectory: dir.path, logFile: log);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await gone(await real.start('echo', const ['two'], workingDirectory: dir.path, logFile: log));
+      await gone(first);
+      expect(File(log).readAsStringSync(), 'two\nthree\n');
+    });
+
+    test("Wine leaves out its fixme lines, unless the user has set what it prints; Proton is left alone", () async {
+      final exe = write('XXMI Launcher.exe');
+      await launch(exe.path);
+      expect(starter.calls.first.environment['WINEDEBUG'], 'fixme-all');
+
+      starter.calls.clear();
+      final set = LinuxPlatformService(environment: {'HOME': dir.path, 'WINEDEBUG': '+all'});
+      await set.launchGame(LaunchRequest(executable: exe.path, arguments: ''), starter: starter, probe: probe);
+      expect(starter.calls.first.environment, isNot(contains('WINEDEBUG')));
+
+      starter.calls.clear();
+      await launch(exe.path, runner: write('proton', executable: true).path, prefix: '/prefixes/HoyoPlay');
+      expect(starter.calls.first.environment, isNot(contains('WINEDEBUG')));
+    });
+
+    test("the process id is the program's own", () async {
+      final pid = await real.start('sleep', const ['5'], workingDirectory: dir.path, logFile: log);
+      addTearDown(() => Process.killPid(pid));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(File('/proc/$pid/comm').readAsStringSync().trim(), 'sleep');
+    });
+
+    test('a log that cannot be written does not stop the program', () async {
+      final script = write('start.sh', executable: true, contents: '#!/bin/sh\ntouch started\n');
+      final nowhere = p.join(dir.path, 'missing', 'game_launch.log');
+      await gone(await real.start(script.path, const [], workingDirectory: dir.path, logFile: nowhere));
+      expect(File(p.join(dir.path, 'started')).existsSync(), isTrue);
+    });
+
+    test('a program that is not there still throws', () async {
+      for (final missing in ['zenith-no-such-program', p.join(dir.path, 'missing')]) {
+        await expectLater(
+          real.start(missing, const [], workingDirectory: dir.path, logFile: log),
+          throwsA(isA<ProcessException>()),
+        );
+      }
+    });
+  });
+
+  group('whether a launch is over', () {
+    // Wine exits while XXMI updates itself, and the locks go on waiting for the prefix.
+    test('it is once the runner and every screen lock have exited, not before', () async {
+      final programs = ['wine', 'systemd-inhibit', 'gnome-session-inhibit', 'kde-inhibit'];
+      final processes = {for (final name in programs) name: await Process.start('sleep', const ['30'])};
+      addTearDown(() {
+        for (final process in processes.values) {
+          process.kill();
+        }
+      });
+      starter.pids = processes.map((name, process) => MapEntry(name, process.pid));
+      final result = await launch(write('XXMI Launcher.exe').path);
+      for (final name in programs) {
+        expect(await result.ended!(), isFalse, reason: 'before $name exits');
+        processes[name]!.kill();
+        await processes[name]!.exitCode;
+      }
+      expect(await result.ended!(), isTrue);
+    });
+
+    test('a script gives no answer, since it may exit before the game comes', () async {
+      expect((await launch(write('start.sh', executable: true).path)).ended, isNull);
+    });
   });
 
   group('keeping the screen awake', () {
@@ -395,6 +499,10 @@ typedef _Call = ({String executable, List<String> arguments, String workingDirec
 
 class _RecordingStarter implements DetachedStarter {
   final calls = <_Call>[];
+  final logFiles = <String?>[];
+
+  /// The process id of each program, in place of a made-up one.
+  Map<String, int> pids = {};
 
   /// Programs that throw as if not installed.
   Set<String> missing = {};
@@ -405,9 +513,11 @@ class _RecordingStarter implements DetachedStarter {
     List<String> arguments, {
     required String workingDirectory,
     Map<String, String> environment = const {},
+    String? logFile,
   }) async {
+    logFiles.add(logFile);
     if (missing.contains(executable)) throw ProcessException(executable, arguments, 'No such file or directory', 2);
-    final pid = 1000 + calls.length;
+    final pid = pids[executable] ?? 1000 + calls.length;
     calls.add((executable: executable, arguments: arguments, workingDirectory: workingDirectory, environment: environment));
     return pid;
   }

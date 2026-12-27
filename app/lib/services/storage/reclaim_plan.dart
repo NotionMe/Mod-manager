@@ -266,7 +266,7 @@ ReclaimPlan planReclaim(
       case ReclaimTarget.oldLogs:
         if (candidate.name == currentLogFile) {
           refuse(candidate, ReclaimSkipReason.currentSession);
-        } else if (!isLogFileName(candidate.name)) {
+        } else if (!isClearableLog(candidate.name)) {
           refuse(candidate, ReclaimSkipReason.notOurs);
         } else if (!logsToDrop.contains(candidate.name)) {
           refuse(candidate, ReclaimSkipReason.tooRecent);

@@ -46,6 +46,7 @@ import '../services/wine_prefixes.dart';
 import '../services/writes_in_flight.dart';
 import 'categories.dart';
 import 'directory_size.dart';
+import 'game_watch.dart';
 import 'loadout_plan.dart' show AddToLoadoutPlan, entriesByGroup, entryOf;
 import 'member_clash.dart';
 import 'member_tabs.dart';
@@ -925,6 +926,14 @@ final launchTargetProvider = StateProvider<String>((ref) => '');
 /// Whether a Launch game is waiting for the launcher to start, so a second one, from the sidebar or the command
 /// palette, does nothing until it has.
 final launchStartingProvider = StateProvider<bool>((ref) => false);
+
+/// Whether the game is running, whoever started it, kept up to date by `GameWatchHost`.
+final gameWatchProvider = NotifierProvider<GameWatch, GameState>(GameWatch.new);
+
+/// What Launch game shows, and whether it can be pressed: only when [GameState.closed].
+final gameStateProvider = Provider<GameState>(
+  (ref) => ref.watch(launchStartingProvider) ? GameState.starting : ref.watch(gameWatchProvider),
+);
 
 /// The XXMI Launcher beside the configured ZZMI folder, or null when there is none there.
 final xxmiLauncherProvider = FutureProvider<String?>((ref) async {
