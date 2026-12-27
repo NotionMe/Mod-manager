@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- The README's banner, in the style of the v3 welcome screen. How to render it is in design/README.md. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>README banner</title>
+<style>
+@font-face{font-family:Unbounded;font-weight:700;src:url(../../app/assets/fonts/unbounded/Unbounded-Bold.ttf)}
+@font-face{font-family:Unbounded;font-weight:800;src:url(../../app/assets/fonts/unbounded/Unbounded-ExtraBold.ttf)}
+@font-face{font-family:Geist;font-weight:400;src:url(../../app/assets/fonts/geist/Geist-Regular.ttf)}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:460px;background:transparent}
+.banner{--ac:#A98BFF;position:relative;width:1280px;height:460px;overflow:hidden;border-radius:24px;background:#0D0E10 radial-gradient(#1C1F23 1.2px,transparent 1.4px) 0 0/12px 12px;font-family:Geist,sans-serif;color:#ECEDEE}
+.glow{position:absolute;left:900px;top:240px;width:1100px;height:760px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(169,139,255,.3),transparent)}
+.text{position:absolute;left:64px;top:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.text img{width:92px;height:92px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}
+h1{font:800 70px/1 Unbounded;letter-spacing:.05em}
+h2{font:700 21px/1.2 Unbounded;letter-spacing:.04em;text-transform:uppercase;color:var(--ac)}
+p{font-size:17px;line-height:1.5;color:#A9ADB5;white-space:nowrap}
+.fan{position:absolute;left:560px;right:24px;bottom:-34px;height:400px;display:flex;justify-content:center;align-items:flex-end}
+.card{flex:none;width:164px;height:330px;margin-left:-32px;border-radius:20px;border:4px solid #0D0E10;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.55);transform:rotate(var(--r)) translateY(var(--y))}
+.card:first-child{margin-left:0}
+.card img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.ice{background:#12303D}.fire{background:#3D1A10}.elec{background:#14244A}.ether{background:#331741}.phys{background:#382F10}
+.fade{position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,#0D0E10)}
+</style>
+<div class="banner">
+  <div class="glow"></div>
+  <div class="fan">
+    <div class="card ether" style="--r:-8deg;--y:22px"><img src="../../app/assets/characters/nicole.png"></div>
+    <div class="card fire" style="--r:-4deg;--y:2px"><img src="../../app/assets/characters/burnice.png"></div>
+    <div class="card ice" style="--r:0deg;--y:-6px"><img src="../../app/assets/characters/ellen.png"></div>
+    <div class="card phys" style="--r:4deg;--y:2px"><img src="../../app/assets/characters/jane.png"></div>
+    <div class="card ice" style="--r:8deg;--y:22px"><img src="../../app/assets/characters/miyabi.png"></div>
+  </div>
+  <div class="fade"></div>
+  <div class="text">
+    <img src="../../app/assets/brand/logo-detailed.png">
+    <h1>ZENITH</h1>
+    <h2>Dress up New Eridu.</h2>
+    <p>Every outfit you’ve ever downloaded, one switch away.</p>
+  </div>
+</div>
+</html>

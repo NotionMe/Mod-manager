@@ -57,3 +57,11 @@ Make a folder next to `v3/`, named so it sorts after the others (`v4`), with a `
 `node design/tools/render.mjs` renders every design; `node design/tools/render.mjs v3` renders one, and names after it (`v3 Updates Browse`) limit it to those boards. A run over a whole design also deletes renders whose board or state is gone. Every run brings `designs.json` up to date.
 
 It needs Node 22 or newer and Chrome or Chromium. It looks for `chromium`, `google-chrome` or `chrome` on the path and for a Playwright download in `~/.cache/ms-playwright`; `--chrome <path>` or `CHROME=<path>` picks one. It waits for the web fonts before each screenshot and says so when a font fails to load or an image looks blank. `--no-states` renders only the default states.
+
+## The README's banner and badges
+
+The badges are the three `readme/badge-*.svg` files, edited by hand. `readme/banner.html` is the banner at the top of the root `README.md`, and `readme/banner.png` its render. After a change, open the HTML in Chrome at 1280×460 and save a screenshot at 1.5× over the PNG:
+
+```sh
+chromium --headless --allow-file-access-from-files --default-background-color=00000000 --hide-scrollbars --force-device-scale-factor=1.5 --window-size=1280,460 --screenshot="$PWD/design/readme/banner.png" "file://$PWD/design/readme/banner.html"
+```
