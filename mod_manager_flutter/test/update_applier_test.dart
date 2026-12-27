@@ -115,6 +115,29 @@ void main() {
     expect(Directory(p.join(mods.path, 'Ellen v2 FINAL')).existsSync(), isFalse);
   });
 
+  test("a mod and an archive that both have the old data folder: the user's data stays, the archive's is left out", () async {
+    final mod = modFolder('Ellen');
+    write(mod, 'ellen.ini', 'filename = Body.dds');
+    write(mod, 'Body.dds', 'v1');
+    write(mod, '${AppConstants.oldModMetadataDirName}/metadata.json', '{"description":"mine"}');
+    write(mod, '${AppConstants.oldModMetadataDirName}/images/cover.png', 'my cover');
+
+    final source = incoming('Ellen');
+    write(source, 'ellen.ini', 'filename = Body.dds');
+    write(source, 'Body.dds', 'v2');
+    write(source, '${AppConstants.oldModMetadataDirName}/metadata.json', '{"description":"a stranger"}');
+    write(source, '${AppConstants.oldModMetadataDirName}/images/theirs.png', 'their cover');
+
+    expect((await run('Ellen', mod, [source])).success, isTrue);
+
+    final kept = Directory(p.join(mod.path, AppConstants.modMetadataDirName));
+    expect(File(p.join(mod.path, 'Body.dds')).readAsStringSync(), 'v2');
+    expect(File(p.join(kept.path, 'metadata.json')).readAsStringSync(), contains('mine'));
+    expect(File(p.join(kept.path, 'images', 'cover.png')).readAsStringSync(), 'my cover');
+    expect(File(p.join(kept.path, 'images', 'theirs.png')).existsSync(), isFalse);
+    expect(Directory(p.join(mod.path, AppConstants.oldModMetadataDirName)).existsSync(), isFalse);
+  });
+
   test("the archive's own sidecar never overwrites the user's", () async {
     final mod = modFolder('Ellen');
     write(mod, 'ellen.ini', 'filename = Body.dds');

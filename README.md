@@ -17,7 +17,7 @@ Your mods live in one library, sorted by character, and the game only sees the o
 
 ## What it does
 
-- **Turns mods on and off with a switch.** Nothing is copied, so even a 2 GB mod is on instantly.
+- **Turns mods on and off with a switch.** The mod isn't copied, so even a 2 GB one is on instantly.
 - **Finds and installs mods for you.** Browse GameBanana inside the app, or drop a `.zip`, `.7z` or `.rar` on the window.
 - **Tells you when a mod has a newer file**, and keeps the old version so you can go back.
 - **Keeps patches on top of a mod.** Updating the mod later doesn't lose them.
@@ -54,7 +54,9 @@ Your library                      What the game loads (ZZMI/Mods)
 └── Winter Kimono     on    ───►  Winter Kimono (a link to your library)
 ```
 
-Turning a mod on adds a link, and turning it off removes that link. The mod itself never moves. Your library is plain folders, so if you remove Zenith, every mod is still there.
+Turning a mod on adds a link, and turning it off removes that link. The mod itself never moves. Some mods also replace the game's shaders: Zenith copies those few files into ZZMI while the mod is on, and takes them out again when it goes off.
+
+Your library is plain folders, so if you remove Zenith, every mod is still there.
 
 ## Something wrong?
 

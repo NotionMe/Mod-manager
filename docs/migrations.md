@@ -58,7 +58,7 @@ Most of them are in `ModMetadataRepository.loadOrMigrate()`, which runs for each
 
 - **A folder that can't be written keeps the old name, and is read from there.** So a read-only library still shows its descriptions and pictures.
 - **A picture's path is read as being in the folder the sidecar is in**, whichever name the sidecar has written. The rename is then the only step, and stopping halfway breaks nothing.
-- **Both names are left out wherever the app looks at a mod's own files** (`AppConstants.isModMetadataDir`): in updates, patch detection, keys and sizes.
+- **Both names are left out wherever the app looks at a mod's own files** (`AppConstants.isModMetadataDir`): in updates, patch detection and keys. Only the sizes count a leftover old folder as mod files.
 - **When a mod has both, `.zenith/` counts** and the other stays as it is. That happens after going back to 2.2.2 for a while.
 
 ## Tolerances, which are not migrations

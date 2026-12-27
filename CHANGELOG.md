@@ -192,7 +192,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The same kind of text is the same size on every screen.
 - A button reached with Tab shows an accent ring around it.
 - Zenith is licensed under the GPL-3.0.
-- The app is called Zenith. Your settings, loadouts and saved versions move to the new `zenith` app data folder the first time it starts.
+- The app is called Zenith. Your settings move to the new `zenith` app data folder the first time it starts.
 - A mod's description, pictures and tracking are kept in a `.zenith` folder inside the mod, instead of `.zzz-mod-manager`. Existing folders are renamed when the library is read.
 - A mod with no character saved for it is listed under Unassigned, instead of being sorted to a character guessed from its folder name every time the library is read.
 - The Default sort is **Recently added**: a character's mods are listed newest first, with mods that have no install date last.
@@ -236,6 +236,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- `Run_As_Admin.bat` in the Windows download. Zenith doesn't need administrator rights.
 - The list of auto-detected characters after an import, since the review shows each one first.
 - Details, Rename, Edit keybinds and Open source page from the right-click menu; Edit info is where a mod is renamed and its keys are changed.
 - The embedded webview (Windows) and the Downloads-folder watcher (Linux), replaced by the built-in browser.
