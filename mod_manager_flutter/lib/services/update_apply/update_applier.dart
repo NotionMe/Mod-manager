@@ -1050,10 +1050,8 @@ class UpdateApplier {
       }
     }
 
-    final restoring = await readFolderContents(
-      Directory(path.join(snapshot.directory.path, 'files')),
-    );
-    final current = await readFolderContents(modFolder);
+    final saved = Directory(path.join(snapshot.directory.path, 'files'));
+    final restoring = await readFolderContents(saved);
 
     if (await snapshots.restoreInto(snapshot, modFolder) case final error?) {
       // Broken from here on, and left off. The next try saves no copy of the half-restored folder, which could push out
@@ -1068,15 +1066,8 @@ class UpdateApplier {
     }
 
     // The record came back with the copy, so the stores are made to name exactly what it names.
-    await store.matchTo(modFolder, Directory(path.join(snapshot.directory.path, 'files')));
-    final droppedFiles = await _removeDropped(
-      modFolder: modFolder,
-      remove: [
-        for (final file in current.files)
-          if (!restoring.files.contains(file)) current.onDisk(file),
-      ],
-      spelling: current,
-    );
+    await store.matchTo(modFolder, saved);
+    final droppedFiles = await _removeDropped(modFolder: modFolder, saved: saved, restored: restoring);
 
     if (broken != null) await snapshots.clearBroken(broken.snapshot);
     final reactivated = turnOn && await activation.activate(modName);
@@ -1116,33 +1107,42 @@ class UpdateApplier {
     );
   }
 
-  /// Deletes the files a restore's snapshot does not have, and the directories
-  /// that held nothing else.
+  /// Deletes the files of [modFolder] that [saved], the snapshot just copied over it, does not have, and the
+  /// directories that held nothing else. [restored] is the walk of [saved].
+  ///
+  /// Files are told apart by their names on disk: one that differs from a saved file only in letter case is a leftover
+  /// too, and the game would load both. On a disk that ignores case the two names are one file, the restored one, which
+  /// stays.
   ///
   /// A path that cannot be deleted is logged and skipped: failing the restore over a leftover would be worse.
   Future<List<String>> _removeDropped({
     required Directory modFolder,
-    required List<String> remove,
-    required FolderContents spelling,
+    required Directory saved,
+    required FolderContents restored,
   }) async {
-    if (remove.isEmpty) return const <String>[];
     final removed = <String>[];
-    for (final relative in remove) {
-      // The walk's spelling when it has one, and **the record's own otherwise**
-      // — never `onDisk`'s fallback, which hands back the lower-cased
-      // comparison key and would delete nothing on Linux while reporting a
-      // file the user does not have.
-      final onDisk =
-          spelling.actualPaths[normalizeIniPath(relative)] ?? relative;
-      try {
-        final file = File(path.joinAll([modFolder.path, ...onDisk.split('/')]));
-        if (!await file.exists()) continue;
-        await file.delete();
-        removed.add(onDisk);
-      } catch (e) {
-        _log.warning('could not remove a file the new version dropped',
-            error: e, fields: {'file': onDisk, 'phase': 'remove'});
+    try {
+      for (final entity in await modFolder.list(recursive: true, followLinks: false).toList()) {
+        if (entity is! File) continue;
+        final onDisk = path.relative(entity.path, from: modFolder.path);
+        final relative = onDisk.replaceAll(r'\', '/');
+        if (_isSidecar(relative)) continue;
+        try {
+          if (await File(path.join(saved.path, onDisk)).exists()) continue;
+          final sameName = restored.actualPaths[normalizeIniPath(relative)];
+          if (sameName != null && await FileSystemEntity.identical(entity.path, path.join(modFolder.path, sameName))) {
+            continue;
+          }
+          await entity.delete();
+          removed.add(relative);
+        } catch (e) {
+          _log.warning('could not remove a file the restored version does not have',
+              error: e, fields: {'file': relative, 'phase': 'remove'});
+        }
       }
+    } catch (e) {
+      _log.warning('could not look for files the restored version does not have',
+          error: e, fields: {'dir': modFolder.path, 'phase': 'remove'});
     }
     await _pruneEmptyParents(modFolder, _parentsOf(removed));
     return removed;

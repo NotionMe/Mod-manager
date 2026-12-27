@@ -48,6 +48,14 @@ void main() {
     return file.existsSync() ? file.readAsStringSync() : null;
   }
 
+  /// The mod's own files in [root] by the name each has on disk, with their text.
+  Map<String, String> filesOf(Directory root) => {
+        for (final file in root.listSync(recursive: true).whereType<File>())
+          if (p.relative(file.path, from: root.path).replaceAll(r'\', '/') case final name
+              when !name.startsWith('${AppConstants.modMetadataDirName}/'))
+            name: file.readAsStringSync(),
+      };
+
   Directory modFolder(String name) =>
       Directory(p.join(mods.path, name))..createSync(recursive: true);
 
@@ -788,6 +796,56 @@ void main() {
           reason: 'a folder only the newer version used goes with its file');
       expect(restored.droppedFiles, unorderedEquals(['ellen_v2.ini', 'Textures/Glow.dds']));
     });
+
+    test('removes a file the newer version renamed only in letter case', () async {
+      final mod = modFolder('Ellen');
+      write(mod, 'Ellen.ini', 'v1');
+      write(mod, 'Textures/Body.dds', 'v1');
+
+      final source = incoming('Ellen');
+      write(source, 'ellen.ini', 'v2');
+      write(source, 'textures/Body.dds', 'v2');
+      final applied = await run('Ellen', mod, [source]);
+
+      final restored = await applier.restore(modName: 'Ellen', modFolder: mod, snapshot: applied.snapshot!);
+
+      expect(filesOf(mod), {'Ellen.ini': 'v1', 'Textures/Body.dds': 'v1'}, reason: 'the game loads both spellings');
+      expect(Directory(p.join(mod.path, 'textures')).existsSync(), isFalse);
+      expect(restored.droppedFiles, unorderedEquals(['ellen.ini', 'textures/Body.dds']));
+    }, skip: Platform.isWindows ? 'needs a disk that tells letter case apart' : null);
+
+    test('removes every spelling the saved version does not have, and keeps each one it does', () async {
+      final mod = modFolder('Ellen');
+      write(mod, 'Ellen.ini', 'v1');
+      write(mod, 'ELLEN.ini', 'v1 too');
+      final uid = (await ModUid().ensure(mod))!;
+      final saved = (await snapshots.take(
+              modName: 'Ellen', modUid: uid, modFolder: mod, reason: SnapshotReason.beforeUpdate))
+          .snapshot!;
+      write(mod, 'ellen.ini', 'v2');
+      write(mod, 'eLLen.ini', 'v2 too');
+
+      await applier.restore(modName: 'Ellen', modFolder: mod, snapshot: saved);
+
+      expect(filesOf(mod), {'Ellen.ini': 'v1', 'ELLEN.ini': 'v1 too'});
+    }, skip: Platform.isWindows ? 'needs a disk that tells letter case apart' : null);
+
+    test('keeps the restored file where both spellings are one file', () async {
+      final mod = modFolder('Ellen');
+      write(mod, 'Ellen.ini', 'v1');
+      final uid = (await ModUid().ensure(mod))!;
+      final saved = (await snapshots.take(
+              modName: 'Ellen', modUid: uid, modFolder: mod, reason: SnapshotReason.beforeUpdate))
+          .snapshot!;
+      // A hard link stands in for a disk that ignores letter case: two names, one file.
+      expect((await Process.run('ln', ['Ellen.ini', 'ellen.ini'], workingDirectory: mod.path)).exitCode, 0);
+
+      final restored = await applier.restore(modName: 'Ellen', modFolder: mod, snapshot: saved);
+
+      expect(restored.droppedFiles, isEmpty);
+      expect(read(mod, 'Ellen.ini'), 'v1');
+      expect(read(mod, 'ellen.ini'), 'v1');
+    }, skip: Platform.isWindows ? 'needs a disk that tells letter case apart' : null);
   });
 
   group('retention', () {

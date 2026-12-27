@@ -431,6 +431,7 @@ The folder names mean nothing to a person, so each manifest has the mod's name f
 
 **A restore saves a snapshot first**, so it can be undone too. Then it copies the old files back and removes everything added since, files the user put there included, and its question says so.
 
+- **A file whose name differs only in letter case counts as added since.** On Linux `Ellen.ini` and `ellen.ini` are two files, and the game loads both. On a disk that ignores case they are one file, the restored one, and it stays.
 - **The sidecar comes back too**, so the record matches the files.
 - **The stores become the ones in the snapshot.** Anything else under `layers/` is deleted, a leftover journal included.
 - **A snapshot without its manifest is refused**, before the safety copy. A half-deleted snapshot would otherwise delete stores the folder needs.

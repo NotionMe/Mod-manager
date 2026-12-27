@@ -118,8 +118,6 @@ Each is reviewable on its own and ends with tests green, docs and changelog upda
 The numbers name the phases; they are not the order of work. A session told to continue with the plan picks what should be worked on now, weighing what the release needs, what a phase depends on, the risk, and the review follow-ups in the area it is about to change, and says in a line which it picked and why before it starts.
 
 - **Review follow-ups**, by area: what the reviews of phase 8, phase 8b, the Patch order slice, phase 9, phase 12 and the dev sandbox found and left, each checked against the code (the dev sandbox's on 2026-12-20, the rest on 2026-12-19). They have no phase number: they are taken up beside a phase that changes the same area, or on their own when asked for. A possible bug is listed only when it is likely to happen or does heavy damage.
-   - **Bugs:**
-     - On Linux, Restore can leave two spellings of one `.ini` (`update_applier.dart`): the snapshot is copied over the folder and leftovers are matched ignoring case, so a file a later version renamed only in letter case survives and the game loads both. Low.
    - **Agents with members (phase 12):**
      - Small windows, for one later pass over the minimum size: at 800×500 Sunbringer's pinned member tile row takes about 350 of the page's 428px, and below a page about 200px wide (a window under about 700px) the hero's portrait row, the member tiles and the hero button overflow. The window's minimum size is part of that pass.
 11. **Rename to Zenith:** the application id in its three places, the window title, and the app-data folder moved with a migration. This goes with the v3 release.
