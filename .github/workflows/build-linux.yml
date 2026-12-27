@@ -64,7 +64,7 @@ jobs:
       - name: Create Portable Tarball
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="dev"; fi
-          NAME="zzz-mod-manager-${VERSION}-linux-x86_64"
+          NAME="zenith-${VERSION}-linux-x86_64"
           mkdir -p "output/$NAME/tools"
           cp -r mod_manager_flutter/build/linux/x64/release/bundle/* "output/$NAME/"
           install -m755 /tmp/7z/7zzs "output/$NAME/tools/7zzs"
@@ -80,6 +80,8 @@ jobs:
           install -Dm755 \
             mod_manager_flutter/linux/packaging/install-desktop-entry.sh \
             "output/$NAME/packaging/install-desktop-entry.sh"
+          install -m644 LICENSE "output/$NAME/LICENSE.txt"
+          install -m644 THIRD_PARTY_NOTICES.md "output/$NAME/"
           # LGPL, so the licence travels with the binary.
           install -m644 /tmp/7z/License.txt "output/$NAME/tools/7-Zip-License.txt"
           tar -C output -czf "output/${NAME}.tar.gz" "$NAME"
@@ -88,7 +90,7 @@ jobs:
       - name: Upload Portable Build
         uses: actions/upload-artifact@v7
         with:
-          name: ZZZ-Mod-Manager-Linux-Portable
+          name: zenith-linux-portable
           path: output/*.tar.gz
 
       # Optional: attach to the GitHub Release (same release the Windows job targets)

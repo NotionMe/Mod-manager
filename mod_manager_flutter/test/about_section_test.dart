@@ -255,7 +255,7 @@ void main() {
   });
 
   group('the links', () {
-    testWidgets('Source code opens the repository, Report a problem a new issue, License the repository', (tester) async {
+    testWidgets('Source code opens the repository, Report a problem a new issue, License the licence text', (tester) async {
       await pumpAbout(tester);
 
       for (final title in ['Source code', 'Report a problem', 'License']) {
@@ -266,9 +266,9 @@ void main() {
       expect(platform.urls, [
         AppConstants.repositoryUrl,
         '${AppConstants.repositoryUrl}/issues/new',
-        AppConstants.repositoryUrl,
+        AppConstants.licenseUrl,
       ]);
-      expect(find.text('MIT'), findsOneWidget);
+      expect(find.text('GPL-3.0'), findsOneWidget);
     });
 
     testWidgets('a link that does not open says so, with the address', (tester) async {

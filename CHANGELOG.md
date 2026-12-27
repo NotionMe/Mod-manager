@@ -165,7 +165,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings' Mods section has **Snapshots to keep**, from 1 to 10 saved versions per mod and three until changed.
 - Settings' Mods section has **One active mod per character**, which sets the default for every character you haven't switched yourself.
 - **Remind me to press F10** says "Ellen Swimsuit is on, press F10 in game to apply the change" after you turn a mod on or off while the game is running, with an Undo.
-- Settings › About shows the version and links to the source code, the issue tracker and the repository's page for the license, and **Check for updates** asks GitHub for a newer release when pressed. Nothing is downloaded or installed.
+- Settings › About shows the version and links to the source code, the issue tracker and the license, and **Check for updates** asks GitHub for a newer release when pressed. Nothing is downloaded or installed.
 - A command palette on Ctrl K, also opened from the search field in the title bar, finds characters, mods, tags, pages and actions, opens what it finds, and turns a mod on or off from the keyboard.
 - Edit info edits a mod's name, cover, author, tags, description and in-game keys in one window.
   - Name renames the folder; the mod keeps its on or off state, favourite, note and place in the list.
@@ -191,6 +191,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The app has a new look: a dark ink background with a violet accent, or a light paper theme, set in the Geist and Unbounded typefaces, with a new app and window icon.
 - The same kind of text is the same size on every screen.
 - A button reached with Tab shows an accent ring around it.
+- Zenith is licensed under the GPL-3.0.
 - The app is called Zenith. Your settings, loadouts and saved versions move to the new `zenith` app data folder the first time it starts.
 - A mod's description, pictures and tracking are kept in a `.zenith` folder inside the mod, instead of `.zzz-mod-manager`. Existing folders are renamed when the library is read.
 - A mod with no character saved for it is listed under Unassigned, instead of being sorted to a character guessed from its folder name every time the library is read.

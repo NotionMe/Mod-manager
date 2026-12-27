@@ -76,16 +76,16 @@ jobs:
       - name: Upload Portable Build
         uses: actions/upload-artifact@v7
         with:
-          name: ZZZ-Mod-Manager-Windows-Portable
+          name: zenith-windows-portable
           path: windows_installer/output/*.zip
       
       - name: Upload Raw Build
         uses: actions/upload-artifact@v7
         with:
-          name: ZZZ-Mod-Manager-Windows-Raw
+          name: zenith-windows-raw
           path: mod_manager_flutter/build/windows/x64/runner/Release/
       
-      # Опціонально: створити GitHub Release
+      # Attach to the GitHub Release (same release the Linux job targets)
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3

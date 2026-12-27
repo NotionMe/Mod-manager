@@ -2072,7 +2072,7 @@
       "report": "Повідомити про проблему",
       "report_hint": "Відкриває issue на GitHub",
       "license": "Ліцензія",
-      "license_name": "MIT",
+      "license_name": "GPL-3.0",
       "open_failed": "Не вдалося відкрити посилання"
     },
     "bug_reports": {

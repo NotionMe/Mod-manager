@@ -353,7 +353,7 @@ class _LinkCards extends StatelessWidget {
         icon: Icons.description_outlined,
         title: loc.t('about.links.license'),
         hint: loc.t('about.links.license_name'),
-        onTap: () => _openUrl(context, platform, AppConstants.repositoryUrl),
+        onTap: () => _openUrl(context, platform, AppConstants.licenseUrl),
       ),
     ];
     return LayoutBuilder(

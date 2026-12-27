@@ -21,6 +21,9 @@ class AppConstants {
   /// app's update check asks GitHub about (`docs/app-updates.md`).
   static const String repositoryUrl = 'https://github.com/RalkeyOfficial/zenith';
 
+  /// What About's License opens.
+  static const String licenseUrl = '$repositoryUrl/blob/main/LICENSE';
+
   /// The page for a user whose mod can't be saved: a full drive, or a file another program holds open.
   /// It opens as it was at this version's release tag, so it describes the app the user has. A development build is ahead
   /// of the tag its version names, so it opens the one on `main`.

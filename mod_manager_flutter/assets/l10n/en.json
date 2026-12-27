@@ -1923,7 +1923,7 @@
       "report": "Report a problem",
       "report_hint": "Opens a GitHub issue",
       "license": "License",
-      "license_name": "MIT",
+      "license_name": "GPL-3.0",
       "open_failed": "Couldn't open the link"
     },
     "bug_reports": {
