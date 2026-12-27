@@ -15,7 +15,7 @@ if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
 }
 
 Write-Host "[1/3] Building the app..." -ForegroundColor Green
-Set-Location -Path "mod_manager_flutter"
+Set-Location -Path "app"
 flutter build windows --release
 
 if ($LASTEXITCODE -ne 0) {
@@ -29,7 +29,7 @@ Set-Location -Path ".."
 Write-Host ""
 Write-Host "[2/3] Collecting the files..." -ForegroundColor Green
 
-$buildPath = "mod_manager_flutter\build\windows\x64\runner\Release"
+$buildPath = "app\build\windows\x64\runner\Release"
 $outputDir = "windows_installer\output"
 $portableName = "zenith-$Version-windows-x64"
 $portablePath = "$outputDir\$portableName"
@@ -55,7 +55,7 @@ Zenith is a mod manager for Zenless Zone Zero. It needs Windows 10 or later (x64
 To start it:
 
 1. Extract this archive to any folder.
-2. Run mod_manager_flutter.exe.
+2. Run zenith.exe.
 
 It does not need administrator rights. Only a mod library on a network folder
 needs Windows' Developer Mode.

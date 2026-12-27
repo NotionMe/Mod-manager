@@ -66,7 +66,7 @@ For people working *on* Zenith. How to use the app is in the root [`README.md`](
 | File | About |
 |---|---|
 | [`../CLAUDE.md`](../CLAUDE.md) | Rules for the whole repo: language, packaging, the changelog |
-| [`../mod_manager_flutter/CLAUDE.md`](../mod_manager_flutter/CLAUDE.md) | The app's rules, how to work on it, and an index of these docs |
+| [`../app/CLAUDE.md`](../app/CLAUDE.md) | The app's rules, how to work on it, and an index of these docs |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | What changed in each release |
 
 ## Rules for these docs

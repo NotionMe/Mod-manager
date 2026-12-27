@@ -15,15 +15,15 @@ How to build the app from source and how its downloads are made. Setting up a de
 Run this from the root of the repository:
 
 ```bash
-cd mod_manager_flutter
+cd app
 flutter pub get
 flutter build linux --release      # on Windows: flutter build windows --release
 ```
 
 | System | The finished app |
 |---|---|
-| Linux | `mod_manager_flutter/build/linux/x64/release/bundle/` |
-| Windows | `mod_manager_flutter\build\windows\x64\runner\Release\` |
+| Linux | `app/build/linux/x64/release/bundle/` |
+| Windows | `app\build\windows\x64\runner\Release\` |
 
 The program needs everything in that folder, so move or share the whole folder.
 

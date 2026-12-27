@@ -91,4 +91,4 @@ if [[ ! -f "$xxmi/XXMI Launcher Config.json" ]]; then
     echo "Wine isn't installed, so XXMI Launcher wasn't started. Install Wine, start \"$launcher\" with it and set the game folder, so it fetches its own libraries into ZZMI."
   fi
 fi
-echo "From mod_manager_flutter/, run: flutter run -d linux"
+echo "From app/, run: flutter run -d linux"

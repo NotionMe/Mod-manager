@@ -17,8 +17,8 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 
 | Where | As |
 |---|---|
-| `mod_manager_flutter/linux/CMakeLists.txt` | `APPLICATION_ID` |
-| `mod_manager_flutter/linux/packaging/<id>.desktop` | The file's name, and `Icon=` and `StartupWMClass=` in it |
+| `app/linux/CMakeLists.txt` | `APPLICATION_ID` |
+| `app/linux/packaging/<id>.desktop` | The file's name, and `Icon=` and `StartupWMClass=` in it |
 | The installed icon, `icons/hicolor/256x256/apps/<id>.png` | The file's name |
 
 `linux/packaging/install-desktop-entry.sh` and the Linux build workflow name it too. `test/desktop_entry_test.dart` checks them all.

@@ -113,7 +113,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 <div class="app" style="--ac: {{accent}}; position: relative; width: 100%; height: 900px; background: #0B0C0E; display: flex; flex-direction: column; overflow: hidden">
 
 <header style="display: flex; align-items: center; gap: 16px; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
-  <div style="display: flex; align-items: center; gap: 10px; width: 200px"><img class="logo" src="../../../mod_manager_flutter/assets/brand/logo-mark-on-dark.png" alt="Zenith"><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
+  <div style="display: flex; align-items: center; gap: 10px; width: 200px"><img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith"><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
 </header>
 <div class="demo">
   <span>Plays the whole run from the start</span>
@@ -376,9 +376,9 @@ class Component extends DCLogic {
   componentWillUnmount() { clearInterval(this.timer); }
   mods() {
     const all = [
-      { name: 'Shark Hoodie Recolor', char: 'Ellen Joe', on: false, pic: '../../../mod_manager_flutter/assets/characters/ellen.png', file: 'SharkHoodie_v2.1.7z', variant: 'Hood up', mb: 142, had: '2026-08-12', ask: null },
-      { name: 'Crimson Kimono', char: 'Hoshimi Miyabi', on: true, pic: '../../../mod_manager_flutter/assets/characters/miyabi.png', file: 'CrimsonKimono_fixed.zip', variant: 'fixed hair clipping!!', mb: 233, had: '2026-08-21', ask: 'patch' },
-      { name: 'Pastel Burnice', char: 'Burnice White', on: true, pic: '../../../mod_manager_flutter/assets/characters/burnice.png', file: 'PastelBurnice_NoJacket.zip', variant: 'No jacket version, for people who asked in the comments', mb: 118, had: '2026-07-15', ask: 'folders' }
+      { name: 'Shark Hoodie Recolor', char: 'Ellen Joe', on: false, pic: '../../../app/assets/characters/ellen.png', file: 'SharkHoodie_v2.1.7z', variant: 'Hood up', mb: 142, had: '2026-08-12', ask: null },
+      { name: 'Crimson Kimono', char: 'Hoshimi Miyabi', on: true, pic: '../../../app/assets/characters/miyabi.png', file: 'CrimsonKimono_fixed.zip', variant: 'fixed hair clipping!!', mb: 233, had: '2026-08-21', ask: 'patch' },
+      { name: 'Pastel Burnice', char: 'Burnice White', on: true, pic: '../../../app/assets/characters/burnice.png', file: 'PastelBurnice_NoJacket.zip', variant: 'No jacket version, for people who asked in the comments', mb: 118, had: '2026-07-15', ask: 'folders' }
     ];
     return (this.props.mods ?? '3 mods') === '1 mod' ? all.slice(0, 1) : all;
   }

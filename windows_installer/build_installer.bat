@@ -6,7 +6,7 @@ echo  Zenith - Windows installer
 echo ========================================
 echo.
 
-cd mod_manager_flutter
+cd app
 
 echo [1/3] Building the app...
 call flutter build windows --release

@@ -35,8 +35,8 @@ Patch = fixes, minor = features, major = breaking.
 Updating only `pubspec.yaml` is a recurring mistake. On every bump, update
 **all** of these:
 
-- `mod_manager_flutter/pubspec.yaml` — `version: x.y.z+N`
-- `mod_manager_flutter/lib/core/constants.dart` — `AppConstants.appVersion`.
+- `app/pubspec.yaml` — `version: x.y.z+N`
+- `app/lib/core/constants.dart` — `AppConstants.appVersion`.
   Single source for everything that *says* the version: the UI badge in
   `main.dart` and the `User-Agent` sent to GameBanana both read it, so this is
   the only Dart file to touch.

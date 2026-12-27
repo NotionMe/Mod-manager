@@ -69,7 +69,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 <div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column">
   <header style="display: flex; align-items: center; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
     <div style="display: flex; align-items: center; gap: 10px; margin-right: auto">
-      <img class="logo" src="../../../mod_manager_flutter/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+      <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
       <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
     </div>
     <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
@@ -80,7 +80,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
   <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
     <section style="flex: 1 1 420px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 72px 56px 56px; background-color: #0D0E10; background-image: radial-gradient(#1C1F23 1.2px, transparent 1.4px); background-size: 12px 12px; border-right: 1px solid #1E2024">
       <div style="position: relative; display: flex; flex-direction: column; gap: 18px; max-width: 420px">
-        <img src="../../../mod_manager_flutter/assets/brand/logo-detailed.png" alt="" style="width: 132px; height: 132px; margin-bottom: 10px; filter: drop-shadow(0 18px 40px rgba(0,0,0,.55))">
+        <img src="../../../app/assets/brand/logo-detailed.png" alt="" style="width: 132px; height: 132px; margin-bottom: 10px; filter: drop-shadow(0 18px 40px rgba(0,0,0,.55))">
         <h1 class="disp" style="font-size: 40px; font-weight: 800; line-height: 1.05; text-transform: uppercase">Set up in<br>under a minute</h1>
         <p style="color: #A9ADB5; font-size: 14px; line-height: 1.6">Mods stay in your own library folder. Turning one on puts a link to it in ZZMI, so nothing is copied and turning it off never touches the files.</p>
       </div>
@@ -210,7 +210,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 <script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","default":"New folder","options":["New folder","Library from before","Inside ZZMI’s Mods folder"]},"platform":{"editor":"enum","options":["Linux","Windows"],"default":"Linux"},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    const C = '../../../mod_manager_flutter/assets/characters/';
+    const C = '../../../app/assets/characters/';
     const ELLEN = C + 'ellen.png', JANE = C + 'jane.png', MIYABI = C + 'miyabi.png', NICOLE = C + 'nicole.png', YANAGI = C + 'yanagi.png';
     const linux = (this.props.platform ?? 'Linux') === 'Linux';
     const scenario = this.props.scenario ?? 'New folder';

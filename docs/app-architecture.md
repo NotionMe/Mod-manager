@@ -1,6 +1,6 @@
 # App architecture: the layers of `lib/`
 
-How `mod_manager_flutter/lib/` is put together, and the parts that every screen uses.
+How `app/lib/` is put together, and the parts that every screen uses.
 
 | To read about | Go to |
 |---|---|
@@ -11,7 +11,7 @@ How `mod_manager_flutter/lib/` is put together, and the parts that every screen 
 | Who owns the library, and when it is read again | [The library](#the-library-is-a-provider-and-the-root-of-everything-about-it) |
 | The code that talks to GameBanana | [§4](#4-the-gamebanana-client-servicesgamebanana-serviceshttp) |
 
-Not here: GameBanana's own API ([`gamebanana-api.md`](gamebanana-api.md)), and everything with a doc of its own ([`README.md`](README.md) lists them). The rules that must never be missed are in [`CLAUDE.md`](../mod_manager_flutter/CLAUDE.md).
+Not here: GameBanana's own API ([`gamebanana-api.md`](gamebanana-api.md)), and everything with a doc of its own ([`README.md`](README.md) lists them). The rules that must never be missed are in [`CLAUDE.md`](../app/CLAUDE.md).
 
 ---
 

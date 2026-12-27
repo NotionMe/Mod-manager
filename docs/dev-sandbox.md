@@ -77,7 +77,7 @@ An update wipes a mod's folder, so such a link would let a development build wip
 
 1. **Run the setup script**: `tools/dev-setup.sh` on Linux, or `powershell -ExecutionPolicy Bypass -File tools\dev-setup.ps1` on Windows. It makes the sandbox folders and downloads the latest XXMI Launcher (portable) and the latest ZZMI package into `XXMI/`. Running it again skips anything already there. On Linux it needs `curl`, `unzip` or `bsdtar`, and Wine to start the launcher.
 2. **Start the sandbox's XXMI Launcher once and set the game folder in it.** The script starts it for you, through Wine on Linux, each time it runs until the game folder is set. The launcher then adds its own libraries to ZZMI. The game won't load mods until this is done. The app's first-run setup works without it.
-3. **Run the app** from `mod_manager_flutter/`: `flutter run -d linux` or `flutter run -d windows`. First run finds the sandbox's ZZMI and suggests the sandbox's library. On Linux, the launching step takes the Proton build and the Wine prefix.
+3. **Run the app** from `app/`: `flutter run -d linux` or `flutter run -d windows`. First run finds the sandbox's ZZMI and suggests the sandbox's library. On Linux, the launching step takes the Proton build and the Wine prefix.
 
 The scripts are run by hand, never by `flutter run`, and a release build needs neither. Nothing copies the real XXMI folder, since it holds the user's real mods.
 
@@ -91,7 +91,7 @@ The scripts are run by hand, never by `flutter run`, and a release build needs n
 
 - **Read and Edit** are denied in these folders:
   - `~/.local/share/zenith`, the release build's data;
-  - `~/.local/share/io.github.ralkeyofficial.Zenith`, its Flutter settings store;
+  - `~/.local/share/io.github.ralkeyofficial.Zenith`, its Flutter settings store. When that folder doesn't exist, the store is in `zenith` instead, since Flutter then looks for a folder with the program's name;
   - `~/.local/share/zzz-mod-manager`, the data of 2.x until the first start moves it;
   - `~/.local/share/io.github.notionme.ZzzModManager`, `~/.local/share/com.example.mod_manager_flutter` and `~/.local/share/mod_manager_flutter`, the stores under older app ids;
   - `~/Games/XXMI Launcher` and `~/XXMI Launcher`, XXMI's usual install folders.

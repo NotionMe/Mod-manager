@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="mod_manager_flutter/assets/brand/logo-detailed.png" alt="Zenith logo" width="140">
+<img src="app/assets/brand/logo-detailed.png" alt="Zenith logo" width="140">
 
 # Zenith
 
@@ -31,9 +31,9 @@ Your mods live in one library, sorted by character, and the game only sees the o
 
 You need Zenless Zone Zero with ZZMI, which the [XXMI Launcher](https://github.com/SpectrumQT/XXMI-Launcher) installs for you.
 
-**Windows 10 or later:** download the `windows-x64` ZIP from [Releases](https://github.com/RalkeyOfficial/zenith/releases/latest), extract it and run `mod_manager_flutter.exe`. It doesn't need administrator rights.
+**Windows 10 or later:** download the `windows-x64` ZIP from [Releases](https://github.com/RalkeyOfficial/zenith/releases/latest), extract it and run `zenith.exe`. It doesn't need administrator rights.
 
-**Linux (x86_64):** download the `linux-x86_64` archive from [Releases](https://github.com/RalkeyOfficial/zenith/releases/latest), extract it and run `mod_manager_flutter`. To give the window its icon on Wayland, and to add Zenith to your application menu, run this once from the extracted folder:
+**Linux (x86_64):** download the `linux-x86_64` archive from [Releases](https://github.com/RalkeyOfficial/zenith/releases/latest), extract it and run `zenith`. To give the window its icon on Wayland, and to add Zenith to your application menu, run this once from the extracted folder:
 
 ```bash
 ./packaging/install-desktop-entry.sh --menu

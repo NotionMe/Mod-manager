@@ -5,7 +5,7 @@
 #define MyAppVersion "3.0.0"
 #define MyAppPublisher "RalkeyOfficial"
 #define MyAppURL "https://github.com/RalkeyOfficial/zenith"
-#define MyAppExeName "mod_manager_flutter.exe"
+#define MyAppExeName "zenith.exe"
 #define MyAppId "{{22D4E18B-2B85-41E1-A6E9-C6A9C23A58D6}"
 
 [Setup]
@@ -20,7 +20,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
-SetupIconFile=..\mod_manager_flutter\assets\app_icon.ico
+SetupIconFile=..\app\assets\app_icon.ico
 MinVersion=10.0
 OutputDir=output
 OutputBaseFilename=zenith-{#MyAppVersion}-windows-x64-setup
@@ -42,7 +42,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 6.1; Check: not IsAdminInstallMode
 
 [Files]
-Source: "..\mod_manager_flutter\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\app\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 ; Bundled 7-Zip, so .rar and .7z mods install without the user fetching a tool.

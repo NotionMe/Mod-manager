@@ -32,12 +32,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd mod_manager_flutter
+          cd app
           flutter pub get
 
       - name: Build Linux Release
         run: |
-          cd mod_manager_flutter
+          cd app
           flutter build linux --release
 
       # The portable build has no package manager behind it, so it ships its own
@@ -66,7 +66,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="dev"; fi
           NAME="zenith-${VERSION}-linux-x86_64"
           mkdir -p "output/$NAME/tools"
-          cp -r mod_manager_flutter/build/linux/x64/release/bundle/* "output/$NAME/"
+          cp -r app/build/linux/x64/release/bundle/* "output/$NAME/"
           install -m755 /tmp/7z/7zzs "output/$NAME/tools/7zzs"
           # The desktop entry and its installer. A Wayland compositor takes the
           # window's icon from `<app id>.desktop`, never from the window itself,
@@ -75,10 +75,10 @@ jobs:
           # ship a ready-to-use entry because `Exec` has to name wherever the
           # user extracted it, which is why this is a script and not a file.
           install -Dm644 \
-            mod_manager_flutter/linux/packaging/io.github.ralkeyofficial.Zenith.desktop \
+            app/linux/packaging/io.github.ralkeyofficial.Zenith.desktop \
             "output/$NAME/packaging/io.github.ralkeyofficial.Zenith.desktop"
           install -Dm755 \
-            mod_manager_flutter/linux/packaging/install-desktop-entry.sh \
+            app/linux/packaging/install-desktop-entry.sh \
             "output/$NAME/packaging/install-desktop-entry.sh"
           install -m644 LICENSE "output/$NAME/LICENSE.txt"
           install -m644 THIRD_PARTY_NOTICES.md "output/$NAME/"

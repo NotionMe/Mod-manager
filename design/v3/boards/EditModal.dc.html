@@ -68,7 +68,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 <div class="app" style="--ac: {{accent}}; position: relative; width: 100%; height: 900px; background: #0B0C0E; overflow: hidden">
 
 <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column">
-  <div style="height: 44px; border-bottom: 1px solid #1E2024; background: #0A0B0D; display: flex; align-items: center; gap: 10px; padding-left: 16px"><img class="logo" src="../../../mod_manager_flutter/assets/brand/logo-mark-on-dark.png" alt="Zenith"><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
+  <div style="height: 44px; border-bottom: 1px solid #1E2024; background: #0A0B0D; display: flex; align-items: center; gap: 10px; padding-left: 16px"><img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith"><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
   <div style="flex: 1; display: flex">
     <div style="width: 216px; background: #0A0B0D; border-right: 1px solid #1E2024; padding: 22px 14px; display: flex; flex-direction: column; gap: 12px">
       <div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div>
@@ -236,7 +236,7 @@ class Component extends DCLogic {
     const sun = (this.props.character ?? 'Ellen Joe') === 'Sunbringer';
     const cur = this.state.tags ?? (sun ? ['Outfit', 'Armor'] : ['Outfit', 'Maid', 'Winter']);
     const pool = ['Recolor', 'Accessory', 'Lore-friendly', 'Toggleable'];
-    const SUN = '../../../mod_manager_flutter/assets/characters/sunbringer.png';
+    const SUN = '../../../app/assets/characters/sunbringer.png';
     const who = this.state.who ?? 'el';
     const members = [['all', 'All three', null], ['el', 'Eldreda', 'EL'], ['li', 'Lindverne', 'LI'], ['dr', 'Dracaene', 'DR']];
     const whoName = members.find((m) => m[0] === who)[1];
@@ -248,7 +248,7 @@ class Component extends DCLogic {
       name: sun ? 'Knight Armor Recolor' : 'Winter Maid Uniform',
       author: sun ? 'ironleaf' : 'frostbyte',
       charName: sun ? 'Sunbringer' : 'Ellen Joe',
-      charImg: sun ? SUN : '../../../mod_manager_flutter/assets/characters/ellen.png',
+      charImg: sun ? SUN : '../../../app/assets/characters/ellen.png',
       charAvCls: sun ? 'av av-gen has' : 'av av-ice has',
       hasMembers: sun,
       whoOpts: members.map(([key, label, ini]) => ({

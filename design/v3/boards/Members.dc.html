@@ -118,7 +118,7 @@ a.sw{display:inline-block}
 
 <header style="display: flex; align-items: center; gap: 16px; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
   <div style="display: flex; align-items: center; gap: 10px; width: 200px">
-    <img class="logo" src="../../../mod_manager_flutter/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+    <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
     <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
   </div>
   <a href="Palette.dc.html" class="field" style="width: 440px; max-width: 40%; height: 30px; margin: 0 auto; text-decoration: none; cursor: pointer">
@@ -207,7 +207,7 @@ a.sw{display:inline-block}
         <span class="disp" aria-hidden="true" style="position: absolute; right: -10px; top: -34px; font-size: 168px; font-weight: 800; line-height: 1; color: transparent; -webkit-text-stroke: 1px #7D281A; transform: skewX(-8deg)">SB</span>
         <div style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap">
           <div style="display: flex; align-items: flex-end; gap: 20px">
-            <span class="av av-gen has" style="width: 96px; height: 96px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4)"><img src="../../../mod_manager_flutter/assets/characters/sunbringer.png" alt="Sunbringer"></span>
+            <span class="av av-gen has" style="width: 96px; height: 96px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4)"><img src="../../../app/assets/characters/sunbringer.png" alt="Sunbringer"></span>
             <div style="display: flex; flex-direction: column; gap: 8px">
               <div style="display: flex; gap: 8px; align-items: center">
                 <span class="badge" style="background: #42140C; color: #FF8566">Genesis Flare</span>
@@ -458,19 +458,19 @@ class Component extends DCLogic {
     // Member tabs and member chips pick whose mods the grid shows; the other two show every group at once.
     const picks = isTabs || isChips;
     const key = view + '|' + layout + '|' + big;
-    const SUN = '../../../mod_manager_flutter/assets/characters/sunbringer.png';
+    const SUN = '../../../app/assets/characters/sunbringer.png';
     const portraits = {
-      'Alice Thymefield': '../../../mod_manager_flutter/assets/characters/alice.png',
-      'Anby Demara': '../../../mod_manager_flutter/assets/characters/anby.png',
-      'Burnice White': '../../../mod_manager_flutter/assets/characters/burnice.png',
-      'Ellen Joe': '../../../mod_manager_flutter/assets/characters/ellen.png',
-      'Hoshimi Miyabi': '../../../mod_manager_flutter/assets/characters/miyabi.png',
-      'Jane Doe': '../../../mod_manager_flutter/assets/characters/jane.png',
-      'Nicole Demara': '../../../mod_manager_flutter/assets/characters/nicole.png',
+      'Alice Thymefield': '../../../app/assets/characters/alice.png',
+      'Anby Demara': '../../../app/assets/characters/anby.png',
+      'Burnice White': '../../../app/assets/characters/burnice.png',
+      'Ellen Joe': '../../../app/assets/characters/ellen.png',
+      'Hoshimi Miyabi': '../../../app/assets/characters/miyabi.png',
+      'Jane Doe': '../../../app/assets/characters/jane.png',
+      'Nicole Demara': '../../../app/assets/characters/nicole.png',
       'Sunbringer': SUN,
-      'Tsukishiro Yanagi': '../../../mod_manager_flutter/assets/characters/yanagi.png',
-      'Vivian Banshee': '../../../mod_manager_flutter/assets/characters/vivian.png',
-      'Zhu Yuan': '../../../mod_manager_flutter/assets/characters/zhuyuan.png'
+      'Tsukishiro Yanagi': '../../../app/assets/characters/yanagi.png',
+      'Vivian Banshee': '../../../app/assets/characters/vivian.png',
+      'Zhu Yuan': '../../../app/assets/characters/zhuyuan.png'
     };
 
     const WHO = [

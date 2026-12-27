@@ -30,7 +30,7 @@ jobs:
       
       - name: Install dependencies
         run: |
-          cd mod_manager_flutter
+          cd app
           flutter pub get
       
       - name: Build Windows Release
@@ -40,7 +40,7 @@ jobs:
         env:
           CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
         run: |
-          cd mod_manager_flutter
+          cd app
           flutter build windows --release
 
       # Dropped into the build output before the ZIP is made, so the existing
@@ -55,7 +55,7 @@ jobs:
           # Pinned deliberately — 7-zip.org serves each build at its own /a/ URL
           # with no "latest" alias.
           $ver = "2602"
-          $tools = "mod_manager_flutter\build\windows\x64\runner\Release\tools"
+          $tools = "app\build\windows\x64\runner\Release\tools"
           New-Item -ItemType Directory -Path $tools -Force | Out-Null
           Invoke-WebRequest -Uri "https://www.7-zip.org/a/7z$ver-x64.exe" -OutFile "$env:TEMP\7zsetup.exe"
           & 7z x -y "-o$env:TEMP\7zwin" "$env:TEMP\7zsetup.exe" | Out-Null
@@ -83,7 +83,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: zenith-windows-raw
-          path: mod_manager_flutter/build/windows/x64/runner/Release/
+          path: app/build/windows/x64/runner/Release/
       
       # Attach to the GitHub Release (same release the Linux job targets)
       - name: Create GitHub Release

@@ -84,4 +84,4 @@ if (-not (Test-Path -LiteralPath (Join-Path $xxmi 'XXMI Launcher Config.json') -
     Write-Host 'Starting XXMI Launcher: set the game folder in it, so it fetches its own libraries into ZZMI.'
     Start-Process -FilePath $launcher -WorkingDirectory (Split-Path -Parent $launcher)
 }
-Write-Host 'From mod_manager_flutter\, run: flutter run -d windows'
+Write-Host 'From app\, run: flutter run -d windows'

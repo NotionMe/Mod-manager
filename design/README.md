@@ -4,7 +4,7 @@ The app's UI designs, as working HTML boards. Each design lives in its own folde
 
 ## Opening a design
 
-The boards load the app's own images from `mod_manager_flutter/assets`, so serve the repository root:
+The boards load the app's own images from `app/assets`, so serve the repository root:
 
 ```sh
 python3 -m http.server 8000

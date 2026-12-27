@@ -1,8 +1,8 @@
 Zenith is a Flutter desktop application (Linux + Windows) for managing Zenless Zone Zero character mods via symbolic links —
 mods are toggled by creating/removing a link in the game's mods folder rather than copying files. Targets Linux and Windows; macOS is unsupported.
 
-The repo root is a packaging/docs wrapper. The actual Flutter app lives in `mod_manager_flutter/` — run all `flutter`/`dart` commands from there.
-Its rules and doc index are in [`mod_manager_flutter/CLAUDE.md`](mod_manager_flutter/CLAUDE.md).
+The repo root is a packaging/docs wrapper. The actual Flutter app lives in `app/` — run all `flutter`/`dart` commands from there.
+Its rules and doc index are in [`app/CLAUDE.md`](app/CLAUDE.md).
 
 ## Language
 
