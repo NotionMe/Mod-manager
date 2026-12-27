@@ -75,7 +75,7 @@ mod_manager_flutter\build\windows\x64\runner\Release\
 
 ```powershell
 # З кореневої директорії проекту
-.\windows_installer\build_portable.ps1 -Version "2.2.2"
+.\windows_installer\build_portable.ps1 -Version "3.0.0"
 ```
 
 **Що включає скрипт:**
@@ -89,7 +89,7 @@ mod_manager_flutter\build\windows\x64\runner\Release\
 **Результат:**
 ```
 windows_installer\output\
-└── ZZZ-Mod-Manager-Portable-2.2.2.zip
+└── ZZZ-Mod-Manager-Portable-3.0.0.zip
 ```
 
 **Переваги:**
@@ -127,7 +127,7 @@ windows_installer\output\
 **Результат:**
 ```
 windows_installer\output\
-└── ZZZ-Mod-Manager-Setup-2.2.2.exe
+└── ZZZ-Mod-Manager-Setup-3.0.0.exe
 ```
 
 **Переваги:**
@@ -166,8 +166,8 @@ windows_installer\output\
 
 ```bash
 # Створи git tag
-git tag v2.2.2
-git push origin v2.2.2
+git tag v3.0.0
+git push origin v3.0.0
 
 # GitHub Actions автоматично:
 # 1. Зібере Windows версію

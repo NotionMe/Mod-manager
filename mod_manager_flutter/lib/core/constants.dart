@@ -10,7 +10,7 @@ class AppConstants {
   /// Single source for everything that has to *say* the version: the badge in
   /// the UI and the `User-Agent` we send to GameBanana. Bumping the release
   /// means updating this alongside `pubspec.yaml` — see CLAUDE.md's checklist.
-  static const String appVersion = '2.2.2';
+  static const String appVersion = '3.0.0';
 
   /// What we identify ourselves as on every outbound request — the JSON client,
   /// the file downloader and the preview-image fetcher alike. One string, so a
