@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,6 +19,9 @@ void main() {
   const old = '.zzz-mod-manager';
   const now = '.zenith';
   final service = ModMetadataService();
+  final cannotLock = Platform.isWindows || Process.runSync('id', ['-u']).stdout.toString().trim() == '0'
+      ? 'needs a folder this user can\'t open'
+      : false;
 
   /// A sidecar as 2.2.2 wrote it, with an imported cover and the mod's own preview.
   String sidecar({String description = 'A winter coat', String? uid}) => jsonEncode({
@@ -87,6 +91,20 @@ void main() {
       expect(coverFileFor(mod.images.first)?.path, endsWith('$old/thumbnails/01.png'));
     }, skip: Platform.isWindows ? 'chmod' : false);
 
+    test('of a library with a folder that can\'t be opened still lists every mod', () async {
+      for (final name in ['Ellen', 'Locked', 'Miyabi']) {
+        oldMod(name);
+      }
+      final locked = temp.modFolder('Locked');
+      Process.runSync('chmod', ['000', locked.path]);
+      addTearDown(() => Process.runSync('chmod', ['755', locked.path]));
+
+      final mods = await temp.service.getModsInfo();
+
+      expect(mods.map((mod) => mod.id), unorderedEquals(['Ellen', 'Locked', 'Miyabi']));
+      expect(mods.firstWhere((mod) => mod.id == 'Ellen').description, 'A winter coat');
+    }, skip: cannotLock);
+
     test('leaves the old folder alone where a new one already has the data', () async {
       oldMod('Winter Maid', uid: 'abc');
       temp.write('Winter Maid', '$now/metadata.json', jsonEncode({'uid': 'new', 'description': 'Newer'}));
@@ -152,6 +170,29 @@ void main() {
     expect(read.images.first, '$now/images/01.png');
     expect(Directory(p.join(folder, old)).existsSync(), isFalse);
     expect(Directory(p.join(folder, now, 'layers')).existsSync(), isFalse);
+  });
+
+  test('an import copies under the mod\'s lock, so a scan can\'t rename a half-copied folder', () async {
+    final source = Directory(p.join(temp.root.path, 'shared', 'Winter Maid'));
+    File(p.join(source.path, 'mod.ini'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('[Constants]');
+    File(p.join(source.path, old, 'metadata.json'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync(sidecar());
+    final target = temp.modFolder('Winter Maid');
+
+    final held = Completer<void>();
+    final holding = lockSidecar(target.path, () => held.future);
+    final importing = temp.service.importMods([source.path]);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(target.existsSync(), isFalse);
+
+    held.complete();
+    await holding;
+    expect((await importing).failure, isNull);
+    expect(File(p.join(target.path, now, 'metadata.json')).existsSync(), isTrue);
+    expect(Directory(p.join(target.path, old)).existsSync(), isFalse);
   });
 
   test('neither name counts as the mod\'s own files, so an update never takes one from an archive', () async {

@@ -189,6 +189,20 @@ void main() {
       expect(refusal, isNull);
     });
 
+    test('keeps every mod\'s versions when one mod folder can\'t be opened', () async {
+      modWithUid('Ellen', ellenUid);
+      final claimed = backup(ellenUid);
+      final orphan = backup(deadUid);
+      final locked = library.createMod('lost+found');
+      Process.runSync('chmod', ['000', locked.path]);
+      addTearDown(() => Process.runSync('chmod', ['755', locked.path]));
+
+      await clearVersions(containerWith());
+
+      expect(claimed.existsSync(), isTrue);
+      expect(orphan.existsSync(), isFalse);
+    }, skip: Platform.isWindows || runsAsRoot);
+
     test('is walked afresh, so a cached empty list from when its drive was away claims nothing wrongly', () async {
       modWithUid('Ellen', ellenUid);
       final claimed = backup(ellenUid);

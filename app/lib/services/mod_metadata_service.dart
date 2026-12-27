@@ -62,8 +62,15 @@ class ModMetadataService {
   Directory _oldDir(String modFolderPath) =>
       Directory(path.join(modFolderPath, AppConstants.oldModMetadataDirName));
 
-  /// Whether this folder still has its data under the old name ([AppConstants.oldModMetadataDirName]).
-  Future<bool> hasOldDir(String modFolderPath) => _oldDir(modFolderPath).exists();
+  /// Whether this folder still has its data under the old name ([AppConstants.oldModMetadataDirName]). False for a
+  /// folder that can't be opened, where `exists` throws: one such folder must not fail the scan of the whole library.
+  Future<bool> hasOldDir(String modFolderPath) async {
+    try {
+      return await _oldDir(modFolderPath).exists();
+    } on FileSystemException {
+      return false;
+    }
+  }
 
   /// Gives a mod's data its current name: `.zzz-mod-manager/` becomes `.zenith/`. Whether the folder is ready to be
   /// written, which it isn't when the rename is refused.
