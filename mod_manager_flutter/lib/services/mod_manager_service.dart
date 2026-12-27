@@ -1236,6 +1236,8 @@ class ModManagerService {
     String? knownCharacter,
     String? knownMember,
   }) async {
+    // Before anything looks in it: a shared folder can bring its data under the old name.
+    await _metadata.service.adoptOldDir(targetDir.path);
     // The inbound origin block is dropped, so any layer's kept copies that came with the folder are bytes nothing can explain.
     await const LayerStore().discardAll(targetDir);
     // **An identity from the moment the folder exists**, whatever created

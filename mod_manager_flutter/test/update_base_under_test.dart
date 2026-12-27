@@ -114,7 +114,7 @@ void main() {
     };
   }
 
-  String store(String uid, String relative) => '.zzz-mod-manager/layers/$uid/$relative.orig';
+  String store(String uid, String relative) => '.zenith/layers/$uid/$relative.orig';
 
   test("the base's file under one the folder puts back is kept under the given uid, and nothing under the folder's own",
       () async {
@@ -127,7 +127,7 @@ void main() {
     expect(temp.read(modName, 'Body.dds'), 'patch body', reason: "the folder's file goes back over the base's");
     expect(temp.read(modName, store(baseUid, 'Body.dds')), 'base body',
         reason: 'keyed by the bottom layer at the write, it would be under the patch, and Take out would give back nothing');
-    expect(Directory(p.join(temp.modFolder(modName).path, '.zzz-mod-manager', 'layers', ownUid)).existsSync(), isFalse);
+    expect(Directory(p.join(temp.modFolder(modName).path, '.zenith', 'layers', ownUid)).existsSync(), isFalse);
   });
 
   test('the record inserts the base under the folder\'s own layer, and taking that layer out gives back the base\'s file',
@@ -254,12 +254,12 @@ void main() {
         expect(after[entry.key], entry.value, reason: '${entry.key} changed');
       }
       expect(temp.snapshotsOf(modName), isEmpty, reason: 'refused before the snapshot');
-      expect(Directory(p.join(temp.modFolder(modName).path, '.zzz-mod-manager', 'layers', baseUid)).existsSync(), isFalse);
+      expect(Directory(p.join(temp.modFolder(modName).path, '.zenith', 'layers', baseUid)).existsSync(), isFalse);
     }
 
     test('a stack of two layers, which already has its base', () async {
       patchFolder();
-      temp.write(modName, '.zzz-mod-manager/layers/$ownUid/Body.dds.orig', 'old base body');
+      temp.write(modName, '.zenith/layers/$ownUid/Body.dds.orig', 'old base body');
       final own = oneLayer();
       await temp.writeOrigin(
         modName,
@@ -302,7 +302,7 @@ void main() {
     });
     expect(temp.read(modName, store(baseUid, 'Body.dds')), 'base body',
         reason: "the base's file is kept under the base's uid, not the patch's");
-    expect(Directory(p.join(temp.modFolder(modName).path, '.zzz-mod-manager', 'layers', ownUid)).existsSync(), isFalse);
+    expect(Directory(p.join(temp.modFolder(modName).path, '.zenith', 'layers', ownUid)).existsSync(), isFalse);
 
     final mod = ModInfo(id: modName, name: modName, characterId: 'ellen', isActive: false, origin: origin);
     final removal = await preparePatchRemoval(container, mod: mod, patch: patch);

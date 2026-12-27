@@ -38,7 +38,7 @@ class StorageScanner {
   DateTime? get libraryMeasuredAt => _libraryMeasuredAt;
 
   /// The library's own files: everything under each mod folder **except** its
-  /// `.zzz-mod-manager` sidecar, which is [sidecars].
+  /// `.zenith` sidecar, which is [sidecars].
   Future<StorageCategory> mods() async {
     final measured = await _measureLibrary();
     if (measured == null) return _libraryUnavailable(StorageCategoryId.mods);

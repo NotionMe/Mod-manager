@@ -543,7 +543,7 @@ typedef PlacedPatchLayer = ({
 ///
 /// Refused, with nothing written, when the folder is gone ([UpdateApplyFailure.modMissing]) or the placement finds
 /// nothing in the folder to match or two places for a file ([UpdateApplyFailure.layout]). [source]'s
-/// `.zzz-mod-manager/` is never read as one of its files.
+/// `.zenith/` is never read as one of its files.
 ///
 /// [dismissBase] records on the folder's base the dismissal Ignore writes, for a patch put on top of the mod an update
 /// was for ([placeUpdateAsPatch]).

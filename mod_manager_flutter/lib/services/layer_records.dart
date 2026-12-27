@@ -37,6 +37,8 @@ class LayerRecords {
   Future<LayersReady> ready(Directory modFolder, {bool underPatch = false}) async {
     try {
       return await lockSidecar(modFolder.path, () async {
+        // Or the stores would go in a second folder beside the old one.
+        if (!await _sidecars.adoptOldDir(modFolder.path)) return const LayersReady.failed(LayersNotReady.sidecar);
         final metadata = await _sidecars.read(modFolder.path);
         final current = metadata?.origin;
         final (:done, :turnBackOn) = await _finishReorder(modFolder, current);

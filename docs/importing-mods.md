@@ -132,7 +132,7 @@ Whether something is a patch is read from its files (`scanPlannedMods`). When th
 1. The mod is turned off while it is written.
 2. **A snapshot of the whole folder is taken.** Without one, nothing is written.
 3. **Everything but the sidecar is deleted.** Nothing is kept because it looks like the user's own. What they changed by hand is in the snapshot.
-4. **The dropped files are copied in.** When several folders make up one mod, each goes into a subfolder named after it, and two with the same name become `Name` and `Name (2)`. A `.zzz-mod-manager/` among them is never copied, since it would replace the user's own data with a stranger's.
+4. **The dropped files are copied in.** When several folders make up one mod, each goes into a subfolder named after it, and two with the same name become `Name` and `Name (2)`. A `.zenith/` among them is never copied, since it would replace the user's own data with a stranger's.
 5. **A recorded patch is put back.** When it has no clear place, nothing is written at all. A patch whose files were never recorded goes with the old version, and the row says so before.
 6. The mod is turned on again if it was on.
 

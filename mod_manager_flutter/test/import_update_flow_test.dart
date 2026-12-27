@@ -160,7 +160,7 @@ void main() {
 
     test('a mod whose data is locked is left as it was, with the guide', () async {
       final row = updateRow(dropped('Ellen Maid', {'ellen.ini': 'new ini'}), ellen);
-      final folder = p.join(temp.modFolder('Ellen Maid').path, '.zzz-mod-manager');
+      final folder = p.join(temp.modFolder('Ellen Maid').path, '.zenith');
       Directory(folder).createSync();
       Process.runSync('chmod', ['555', folder]);
       addTearDown(() => Process.runSync('chmod', ['755', folder]));
@@ -244,7 +244,7 @@ void main() {
     }
 
     Map<String, dynamic> sidecar(String id) =>
-        jsonDecode(File(p.join(temp.modFolder(id).path, '.zzz-mod-manager', 'metadata.json')).readAsStringSync())
+        jsonDecode(File(p.join(temp.modFolder(id).path, '.zenith', 'metadata.json')).readAsStringSync())
             as Map<String, dynamic>;
     bool linked(String id) => Link(p.join(temp.saveMods.path, id)).existsSync();
 

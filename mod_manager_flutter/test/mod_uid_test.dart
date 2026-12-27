@@ -101,7 +101,7 @@ void main() {
 
   group('assign, for a folder the app has just created', () {
     test('replaces an identity the folder arrived with', () async {
-      // `copyDirectory` carries `.zzz-mod-manager/` wholesale on ingest — on
+      // `copyDirectory` carries `.zenith/` wholesale on ingest — on
       // purpose, so a shared folder keeps its author's description and gallery
       // — so an imported folder can arrive holding **somebody else's** uid.
       // Inheriting it would give two mods one identity the moment the same
@@ -147,9 +147,9 @@ void main() {
     final uid = await uids.ensure(mod);
 
     final copy = modFolder('Ellen copy');
-    Directory(p.join(copy.path, '.zzz-mod-manager')).createSync();
-    File(p.join(mod.path, '.zzz-mod-manager', 'metadata.json')).copySync(
-      p.join(copy.path, '.zzz-mod-manager', 'metadata.json'),
+    Directory(p.join(copy.path, '.zenith')).createSync();
+    File(p.join(mod.path, '.zenith', 'metadata.json')).copySync(
+      p.join(copy.path, '.zenith', 'metadata.json'),
     );
 
     expect(await uids.read(copy), uid);

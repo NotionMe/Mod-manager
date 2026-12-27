@@ -893,7 +893,7 @@ class _UseTextState extends State<_UseText> {
 }
 
 /// Commits the staged gallery to disk: imports newly picked files and pasted bytes into the mod folder, deletes
-/// removed images **only when they are managed copies** (inside `.zzz-mod-manager/images/`, never the mod's own
+/// removed images **only when they are managed copies** (inside `.zenith/images/`, never the mod's own
 /// files such as a shipped `Preview.png`, and the service is what draws that line), and returns the final absolute
 /// paths.
 Future<List<String>> _commitGalleryImages(ModManagerService modManager, ModInfo mod, List<EditImage> items) async {

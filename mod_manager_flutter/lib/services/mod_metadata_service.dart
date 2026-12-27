@@ -37,42 +37,83 @@ Future<T> lockSidecar<T>(String modFolder, Future<T> Function() body) {
 typedef SidecarBlocked = ({bool diskFull, FileSystemException error});
 
 /// Reads and writes the per-mod metadata sidecar stored inside each mod folder
-/// at `<mod>/.zzz-mod-manager/metadata.json`. All paths are based off the mod
+/// at `<mod>/.zenith/metadata.json`. All paths are based off the mod
 /// folder so the metadata (and its images) travel with the mod.
 class ModMetadataService {
-  /// `<mod>/.zzz-mod-manager`
+  /// `<mod>/.zenith`
   String metadataDir(String modFolderPath) =>
       path.join(modFolderPath, AppConstants.modMetadataDirName);
 
-  /// `<mod>/.zzz-mod-manager/metadata.json`
+  /// `<mod>/.zenith/metadata.json`
   String metadataFile(String modFolderPath) =>
       path.join(metadataDir(modFolderPath), AppConstants.modMetadataFileName);
 
-  /// `<mod>/.zzz-mod-manager/images`
+  /// `<mod>/.zenith/images`
   String imagesDir(String modFolderPath) =>
       path.join(metadataDir(modFolderPath), AppConstants.modMetadataImagesDirName);
 
-  /// `<mod>/.zzz-mod-manager/thumbnails` — the card-sized copy of each image
+  /// `<mod>/.zenith/thumbnails` — the card-sized copy of each image
   /// in [imagesDir], under the same name. See `cover_thumbnail.dart`.
   String thumbnailsDir(String modFolderPath) => path.join(
         metadataDir(modFolderPath),
         AppConstants.modMetadataThumbnailsDirName,
       );
 
+  Directory _oldDir(String modFolderPath) =>
+      Directory(path.join(modFolderPath, AppConstants.oldModMetadataDirName));
+
+  /// Whether this folder still has its data under the old name ([AppConstants.oldModMetadataDirName]).
+  Future<bool> hasOldDir(String modFolderPath) => _oldDir(modFolderPath).exists();
+
+  /// Gives a mod's data its current name: `.zzz-mod-manager/` becomes `.zenith/`. Whether the folder is ready to be
+  /// written, which it isn't when the rename is refused.
+  ///
+  /// One rename, so a stop halfway leaves the old folder or the new one, and never half of each. The image paths
+  /// inside are [read]'s to translate. A folder that already has a sidecar under the new name keeps it, and its old
+  /// folder is left as it is.
+  Future<bool> adoptOldDir(String modFolderPath) async {
+    try {
+      await _adoptOldDirOrThrow(modFolderPath);
+      return true;
+    } catch (e) {
+      _log.warning('could not rename a mod\'s data folder', error: e, fields: {'mod': modFolderPath});
+      return false;
+    }
+  }
+
+  Future<void> _adoptOldDirOrThrow(String modFolderPath) async {
+    final old = _oldDir(modFolderPath);
+    if (!await old.exists() || await Directory(metadataDir(modFolderPath)).exists()) return;
+    await old.rename(metadataDir(modFolderPath));
+    _log.info('renamed a mod\'s data folder', fields: {'mod': modFolderPath});
+  }
+
+  /// The sidecar as it is on disk, under either name, and the name of the folder it is in. Null when there is none.
+  Future<({File file, String dirName})?> _sidecarOf(String modFolderPath) async {
+    for (final dirName in [AppConstants.modMetadataDirName, AppConstants.oldModMetadataDirName]) {
+      final file = File(path.join(modFolderPath, dirName, AppConstants.modMetadataFileName));
+      if (await file.exists()) return (file: file, dirName: dirName);
+    }
+    return null;
+  }
+
   /// Whether this folder has a sidecar at all, without parsing it.
   ///
   /// One that cannot be parsed counts too, although [read] answers null for it and the next scan replaces it.
-  Future<bool> hasSidecar(String modFolderPath) =>
-      File(metadataFile(modFolderPath)).exists();
+  Future<bool> hasSidecar(String modFolderPath) async => await _sidecarOf(modFolderPath) != null;
 
   /// Reads the sidecar. Returns null if it doesn't exist or can't be parsed.
+  ///
+  /// One under the old name is read too, for a folder that can't be written and so can't be renamed. An imported
+  /// image's path always names the folder the sidecar is in, whichever name was written.
   Future<ModMetadata?> read(String modFolderPath) async {
     try {
-      final file = File(metadataFile(modFolderPath));
-      if (!await file.exists()) return null;
-      final decoded = jsonDecode(await file.readAsString());
+      final found = await _sidecarOf(modFolderPath);
+      if (found == null) return null;
+      final decoded = jsonDecode(await found.file.readAsString());
       if (decoded is! Map<String, dynamic>) return null;
-      return ModMetadata.fromJson(decoded);
+      final metadata = ModMetadata.fromJson(decoded);
+      return _withImagesIn(found.dirName, metadata);
     } catch (e) {
       // Recoverable: the mod still works, it just loses its description and
       // tags until the sidecar is rewritten.
@@ -82,7 +123,17 @@ class ModMetadataService {
     }
   }
 
-  /// Writes the sidecar (creating the `.zzz-mod-manager` dir if needed).
+  /// [metadata] with every imported image's path naming [dirName].
+  static ModMetadata _withImagesIn(String dirName, ModMetadata metadata) =>
+      metadata.copyWith(images: [for (final image in metadata.images) _imageIn(dirName, image)]);
+
+  static String _imageIn(String dirName, String image) {
+    final parts = image.split(RegExp(r'[\\/]'));
+    final managed = parts.length > 1 && AppConstants.isModMetadataDir(parts.first) && parts.first != dirName;
+    return managed ? path.joinAll([dirName, ...parts.skip(1)]) : image;
+  }
+
+  /// Writes the sidecar (creating the `.zenith` dir if needed).
   /// Best-effort: returns false instead of throwing (e.g. read-only folder).
   Future<bool> write(String modFolderPath, ModMetadata metadata) async {
     try {
@@ -91,10 +142,11 @@ class ModMetadataService {
       // would otherwise materialize the vanished folder holding only this
       // sidecar (the "ghost folder" bug).
       if (!await Directory(modFolderPath).exists()) return false;
+      if (!await adoptOldDir(modFolderPath)) return false;
       final dir = Directory(metadataDir(modFolderPath));
       if (!await dir.exists()) await dir.create(recursive: true);
       final file = File(metadataFile(modFolderPath));
-      final json = const JsonEncoder.withIndent('  ').convert(metadata.toJson());
+      final json = const JsonEncoder.withIndent('  ').convert(_withImagesIn(AppConstants.modMetadataDirName, metadata).toJson());
       await _replace(file, utf8.encode(json));
       return true;
     } catch (e) {
@@ -114,6 +166,7 @@ class ModMetadataService {
   Future<SidecarBlocked?> checkWritable(String modFolderPath) => lockSidecar(modFolderPath, () async {
         try {
           if (!await Directory(modFolderPath).exists()) return null;
+          await _adoptOldDirOrThrow(modFolderPath);
           await Directory(metadataDir(modFolderPath)).create(recursive: true);
           final file = File(metadataFile(modFolderPath));
           if (await file.exists()) {
@@ -158,6 +211,7 @@ class ModMetadataService {
     try {
       // Don't recreate a vanished mod folder (see write()).
       if (!await Directory(modFolderPath).exists()) return null;
+      if (!await adoptOldDir(modFolderPath)) return null;
       final dir = Directory(imagesDir(modFolderPath));
       if (!await dir.exists()) await dir.create(recursive: true);
 

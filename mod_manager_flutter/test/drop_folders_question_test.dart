@@ -211,7 +211,7 @@ void main() {
     });
 
     Map<String, dynamic> sidecar(String mod) =>
-        jsonDecode(temp.read(mod, '.zzz-mod-manager/metadata.json')!) as Map<String, dynamic>;
+        jsonDecode(temp.read(mod, '.zenith/metadata.json')!) as Map<String, dynamic>;
 
     final nameFields = find.descendant(of: find.byType(FoldersModal), matching: find.byType(TextField));
 

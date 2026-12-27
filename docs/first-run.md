@@ -90,7 +90,7 @@ The code is in `screens/first_run/`, and in `services/zzmi_search.dart`, `wine_p
 ### What a card says
 
 - **Its title is the kind of install.** Two of one kind differ only by their paths.
-- **Its mods** are the folders and links in its `Mods` folder, without hidden ones and the app's own temporary ones (`DISABLED.zzz-mod-manager.`).
+- **Its mods** are the folders and links in its `Mods` folder, without hidden ones and the app's own temporary ones (`DISABLED.zenith.`).
 - **When it was last used:**
   - **With XXMI**, the last `ApplicationEvents.Launch()` line in `XXMI Launcher Log.txt` while ZZMI was the loaded package. XXMI counts its launches in the same way (`get_launch_counters_from_log`): a `Loaded package:` line for another importer makes that one the current one. The time is local, and a line without one is skipped.
   - **For the old ZZMI**, the date of `d3d11_log.txt`. Its own `d3dx.ini` turns that log on, so it is written at every run.
@@ -138,7 +138,7 @@ When `drive_c` is in a `pfx` folder, the folder above `pfx` is suggested, which 
 
 **The suggestion is `ZZZ Mods` in the home folder**, or `ZZZ Mods (2)` and so on when the name is taken by something that isn't a folder. It is made only at Continue. A development build suggests its sandbox's `library/`, reads nothing in the home folder, and refuses any folder outside.
 
-- **When the suggested folder, or one that the user picks, has mods that the app recorded, it is offered as an earlier library**, and used as it is, with its notes and update tracking. One such record (`<mod>/.zzz-mod-manager/metadata.json`) is enough. The card counts its folders, characters and size.
+- **When the suggested folder, or one that the user picks, has mods that the app recorded, it is offered as an earlier library**, and used as it is, with its notes and update tracking. One such record (`<mod>/.zenith/metadata.json`) is enough. The card counts its folders, characters and size.
 - **Every folder is read again when the step opens**, since an earlier Continue may have made one.
 - **The free space is the drive's**, found by the nearest folder on the path that exists.
 - **A folder that overlaps ZZMI's `Mods` folder is refused**, with the reason, and Continue waits (`libraryOverlap`, [`configuration.md`](configuration.md#folders-that-are-refused)).
@@ -175,7 +175,7 @@ When `drive_c` is in a `pfx` folder, the folder above `pfx` is suggested, which 
 
 1. A folder with a link anywhere in it stays, since a copy can't make links again. So does one that doesn't fit.
 2. It is copied to a hidden name in the library, `.zenith-bringing-in.…`, and then renamed. The game still loads the original.
-3. The original gets a `DISABLED.zzz-mod-manager.` name, which ZZMI doesn't load, and is then deleted.
+3. The original gets a `DISABLED.zenith.` name, which ZZMI doesn't load, and is then deleted.
 
 | When | Then |
 |---|---|

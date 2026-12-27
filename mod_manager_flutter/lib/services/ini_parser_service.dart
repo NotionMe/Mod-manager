@@ -160,7 +160,7 @@ class IniParserService {
   static bool _isLoadedIni(List<String> segments) {
     final name = segments.last.toLowerCase();
     if (!name.endsWith('.ini') || name == 'desktop.ini') return false;
-    if (segments.first == AppConstants.modMetadataDirName) return false;
+    if (AppConstants.isModMetadataDir(segments.first)) return false;
     return !segments.any(isSkippedByZzmi);
   }
 

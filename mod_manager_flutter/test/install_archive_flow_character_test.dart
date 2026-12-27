@@ -107,7 +107,7 @@ void main() {
     return result;
   }
 
-  Map<String, dynamic>? sidecarOf(String mod) => switch (temp.read(mod, '.zzz-mod-manager/metadata.json')) {
+  Map<String, dynamic>? sidecarOf(String mod) => switch (temp.read(mod, '.zenith/metadata.json')) {
     final sidecar? => jsonDecode(sidecar) as Map<String, dynamic>,
     null => null,
   };
@@ -222,7 +222,7 @@ void main() {
     final result = await run(tester, mod: misc, characterId: 'unknown');
     expect(result?.mods, ['Zhao Nicole']);
     expect(characterOf('Zhao Nicole'), isNull, reason: 'Unassigned, stored as absence; the name reads as Nicole');
-    expect(temp.read('Zhao Nicole', '.zzz-mod-manager/metadata.json'), isNot(contains('"unknown"')),
+    expect(temp.read('Zhao Nicole', '.zenith/metadata.json'), isNot(contains('"unknown"')),
         reason: 'the placeholder never reaches disk');
   });
 

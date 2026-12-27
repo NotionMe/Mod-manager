@@ -68,9 +68,9 @@ The first and the last stay in the patch's record, so every file in the folder s
 
 Most authors ship names like `Ellen.ini`. On Linux, deleting `ellen.ini` removes nothing and gives no error, and a message naming it names a file the user doesn't have. `update_applier_test.dart` covers mixed case, since fixtures in lower case can't show the difference.
 
-### Excluded from the copy: `.zzz-mod-manager/`
+### Excluded from the copy: `.zenith/`
 
-**The archive's own `.zzz-mod-manager/` is never copied in.** Anyone who shares a folder they managed with this app ships one, and copying it would replace the user's description, pictures, tags and mod page with a stranger's.
+**The archive's own `.zenith/` is never copied in.** Anyone who shares a folder they managed with this app ships one, and copying it would replace the user's description, pictures, tags and mod page with a stranger's.
 
 An install does it differently on purpose: it keeps the stranger's description and pictures and replaces only the origin block. An update wants nothing from it.
 
@@ -319,7 +319,7 @@ The message says what broke the write when the app knows (`WriteStop`): the driv
 **When two layers have the same file, the folder keeps both versions**: one in place, the other in that layer's store. Every layer has a `uid` in the record ([`metadata-schema.md`](metadata-schema.md)), and its store is named after it:
 
 ```
-<mod>/.zzz-mod-manager/layers/<layer uid>/Textures/Body.dds.orig
+<mod>/.zenith/layers/<layer uid>/Textures/Body.dds.orig
 ```
 
 Taking a patch out, changing the order of patches and updating a lower patch all need one layer's version of a few files, maybe years later. A snapshot can't promise that: only a mod's newest is safe from pruning.

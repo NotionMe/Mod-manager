@@ -561,7 +561,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(temp.read('Ellen Fix pack', 'Hair.dds'), 'patch hair', reason: 'the patch went on top of its base');
-        final sidecar = jsonDecode(File(p.join(temp.modFolder('Ellen Fix pack').path, '.zzz-mod-manager', 'metadata.json'))
+        final sidecar = jsonDecode(File(p.join(temp.modFolder('Ellen Fix pack').path, '.zenith', 'metadata.json'))
             .readAsStringSync()) as Map<String, dynamic>;
         expect(sidecar['character_id'], isNot('ellen'), reason: 'the review filed it under Unassigned');
       });
@@ -674,7 +674,7 @@ void main() {
       temp.write('Ellen Maid', 'Ellen Maid.ini', '[TextureOverrideBody]\n');
       temp.write('Ellen Maid', 'Body.dds', 'v1');
       temp.createMod('Winter Maid');
-      final locked = Directory(p.join(temp.modFolder('Ellen Maid').path, '.zzz-mod-manager'))..createSync();
+      final locked = Directory(p.join(temp.modFolder('Ellen Maid').path, '.zenith'))..createSync();
       Process.runSync('chmod', ['555', locked.path]);
       addTearDown(() => Process.runSync('chmod', ['755', locked.path]));
       File zip(String name, String file, String contents) {
@@ -960,7 +960,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final sidecar = jsonDecode(
-        File(p.join(temp.modFolder('Dracie Hoodie').path, '.zzz-mod-manager', 'metadata.json')).readAsStringSync(),
+        File(p.join(temp.modFolder('Dracie Hoodie').path, '.zenith', 'metadata.json')).readAsStringSync(),
       ) as Map<String, dynamic>;
       expect(sidecar['character_id'], 'sunbringer');
       expect(sidecar['character_member'], 'eldreda');

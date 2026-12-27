@@ -301,20 +301,20 @@ void main() {
       expect(await oldestFileMtime(tmp.path), DateTime(2024, 2, 3).toUtc());
     });
 
-    test('ignores our own .zzz-mod-manager directory', () async {
+    test('ignores our own .zenith directory', () async {
       // The sidecar and any migrated image were written by us, often long after
       // the install. They cannot drag the minimum earlier — but a folder with
       // nothing else would otherwise report our own write time as an install
       // date, which is a confident-looking number that means nothing.
-      write(path.join('.zzz-mod-manager', 'metadata.json'), DateTime(2020, 1, 1));
-      write(path.join('.zzz-mod-manager', 'images', '01.png'), DateTime(2020, 1, 1));
+      write(path.join('.zenith', 'metadata.json'), DateTime(2020, 1, 1));
+      write(path.join('.zenith', 'images', '01.png'), DateTime(2020, 1, 1));
       write('mod.ini', DateTime(2025, 6, 1));
 
       expect(await oldestFileMtime(tmp.path), DateTime(2025, 6, 1).toUtc());
     });
 
     test('returns null for a folder with nothing but our own bookkeeping', () async {
-      write(path.join('.zzz-mod-manager', 'metadata.json'), DateTime(2020, 1, 1));
+      write(path.join('.zenith', 'metadata.json'), DateTime(2020, 1, 1));
       expect(await oldestFileMtime(tmp.path), isNull);
     });
 

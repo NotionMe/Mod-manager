@@ -7,7 +7,7 @@ import 'package:mod_manager_flutter/services/metadata_autofill.dart';
 ///
 /// Worth unit-testing rather than clicking, because the failure mode is silent
 /// and destructive in the same breath — a mod folder can arrive carrying the
-/// author's own sidecar (`_copyDirectory` copies `.zzz-mod-manager/` wholesale
+/// author's own sidecar (`_copyDirectory` copies `.zenith/` wholesale
 /// and `docs/metadata-schema.md` §2 keeps the user-facing half deliberately), so
 /// "already set" routinely means "the author wrote this".
 void main() {

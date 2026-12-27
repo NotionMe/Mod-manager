@@ -129,7 +129,7 @@ void main() {
   test("a record that can't be saved stops it before anything moves", () async {
     await patched();
     activation.active.add('Ellen Swimsuit');
-    final sidecar = p.join(folder.path, '.zzz-mod-manager');
+    final sidecar = p.join(folder.path, '.zenith');
     Process.runSync('chmod', ['555', sidecar]);
     addTearDown(() => Process.runSync('chmod', ['755', sidecar]));
 

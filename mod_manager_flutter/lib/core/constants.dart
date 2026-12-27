@@ -151,10 +151,22 @@ class AppConstants {
   static const String configFileName = 'config.json';
 
   // Per-mod metadata, stored inside each mod's own folder so it travels with
-  // the mod (shareable, rename-safe). Layout: <mod>/.zzz-mod-manager/metadata.json,
-  // <mod>/.zzz-mod-manager/images/* and, beside each imported image, its
-  // card-sized copy under <mod>/.zzz-mod-manager/thumbnails/*.
-  static const String modMetadataDirName = '.zzz-mod-manager';
+  // the mod (shareable, rename-safe). Layout: <mod>/.zenith/metadata.json,
+  // <mod>/.zenith/images/* and, beside each imported image, its
+  // card-sized copy under <mod>/.zenith/thumbnails/*.
+  static const String modMetadataDirName = '.zenith';
+
+  /// What [modMetadataDirName] was called up to 2.2.2 (`docs/migrations.md`). A library, a shared folder or a saved
+  /// version can still bring one.
+  static const String oldModMetadataDirName = '.zzz-mod-manager';
+
+  /// Whether [name], an entry directly in a mod folder, is the app's own folder and no part of the mod, in any letter
+  /// case.
+  static bool isModMetadataDir(String name) {
+    final lower = name.toLowerCase();
+    return lower == modMetadataDirName || lower == oldModMetadataDirName;
+  }
+
   static const String modMetadataFileName = 'metadata.json';
   static const String modMetadataImagesDirName = 'images';
   static const String modMetadataThumbnailsDirName = 'thumbnails';

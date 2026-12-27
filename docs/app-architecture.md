@@ -170,7 +170,7 @@ The calls are in `services/windows/`, behind `WindowsLinkCalls` and `WindowsTras
 | `metadata_autofill.dart` | What may an install copy from a mod's page? | [metadata-autofill](metadata-autofill.md) |
 | `palette_search.dart` | What does the command palette find, and in what order? | [command-palette](command-palette.md) |
 
-Two parts next to them do touch the disk: `update_apply/` and `backup/` write and undo an update ([applying-updates](applying-updates.md)), and `folder_contents.dart` lists a mod's folder for patch detection and for updates, so that they all compare the same thing. It always leaves out `.zzz-mod-manager/`, since a patch would look complete if the app's own pictures counted as its files.
+Two parts next to them do touch the disk: `update_apply/` and `backup/` write and undo an update ([applying-updates](applying-updates.md)), and `folder_contents.dart` lists a mod's folder for patch detection and for updates, so that they all compare the same thing. It always leaves out `.zenith/`, since a patch would look complete if the app's own pictures counted as its files.
 
 ### The library is a provider, and the root of everything about it
 

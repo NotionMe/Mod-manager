@@ -1282,7 +1282,7 @@ Future<List<InstalledFile>> copyByLayout(UpdatePreview preview, Directory modFol
   return written;
 }
 
-/// `.zzz-mod-manager/` is **ours, and the archive's copy of it is a stranger's.**
+/// `.zenith/` is **ours, and the archive's copy of it is a stranger's.**
 ///
 /// The sidecar holds the description, the user's imported gallery, the tags and
 /// the origin block that decides which mod page this mod is checked against. A
@@ -1292,11 +1292,7 @@ Future<List<InstalledFile>> copyByLayout(UpdatePreview preview, Directory modFol
 /// it keeps a stranger's description and images on purpose and replaces only
 /// their origin block — but there is nothing here we want from the archive, so
 /// this excludes rather than merges.
-bool _isSidecar(String relativePath) {
-  final dir = AppConstants.modMetadataDirName.toLowerCase();
-  final normalized = relativePath.toLowerCase();
-  return normalized == dir || normalized.startsWith('$dir/');
-}
+bool _isSidecar(String relativePath) => AppConstants.isModMetadataDir(relativePath.split('/').first);
 
 /// Everything an update's preview finds out before it writes anything.
 class UpdatePreview {

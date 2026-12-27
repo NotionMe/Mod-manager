@@ -49,7 +49,7 @@ void main() {
     void mod(String name, {bool recorded = true, String? character}) {
       final folder = Directory(inHome('lib/$name'))..createSync(recursive: true);
       if (!recorded) return;
-      File(p.join(folder.path, '.zzz-mod-manager', 'metadata.json'))
+      File(p.join(folder.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({'character_id': ?character}));
     }

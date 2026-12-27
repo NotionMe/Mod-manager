@@ -671,7 +671,7 @@ void main() {
 
     group("a sidecar that can't be saved stops the write before anything changes", () {
       void lockSidecarFolder() {
-        final folder = p.join(temp.modFolder(modName).path, '.zzz-mod-manager');
+        final folder = p.join(temp.modFolder(modName).path, '.zenith');
         Process.runSync('chmod', ['555', folder]);
         addTearDown(() => Process.runSync('chmod', ['755', folder]));
       }

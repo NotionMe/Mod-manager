@@ -499,8 +499,8 @@ void main() {
     File(p.join(mod.path, 'A.ini')).writeAsStringSync('');
     File(p.join(mod.path, 'Body.dds')).writeAsStringSync('12345');
     File(p.join(mod.path, 'Thumbs.db')).writeAsStringSync('');
-    Directory(p.join(mod.path, '.zzz-mod-manager')).createSync();
-    File(p.join(mod.path, '.zzz-mod-manager', 'meta.json')).writeAsStringSync('{}');
+    Directory(p.join(mod.path, '.zenith')).createSync();
+    File(p.join(mod.path, '.zenith', 'meta.json')).writeAsStringSync('{}');
     final pics = Directory(p.join(root.path, 'Pics'))..createSync();
     File(p.join(pics.path, 'one.png')).writeAsStringSync('');
     File(p.join(pics.path, 'two.JPG')).writeAsStringSync('');

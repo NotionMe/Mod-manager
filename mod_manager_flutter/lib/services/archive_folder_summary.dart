@@ -68,7 +68,7 @@ FolderSummary summariseFolderSync(String folder) {
       if (entity is! File) continue;
       final relative = p.relative(entity.path, from: folder);
       final parts = p.split(relative);
-      if (parts.first == AppConstants.modMetadataDirName) continue;
+      if (AppConstants.isModMetadataDir(parts.first)) continue;
       files++;
       try {
         bytes += entity.lengthSync();

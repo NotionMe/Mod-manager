@@ -22,7 +22,7 @@ The code is in `services/storage/` and `screens/components/storage/`.
 | Category | Where | Measured by |
 |---|---|---|
 | Mods | `<modsPath>/<mod>/`, without the sidecar | A walk through the library |
-| Covers & metadata | `<modsPath>/<mod>/.zzz-mod-manager/` | The same walk |
+| Covers & metadata | `<modsPath>/<mod>/.zenith/` | The same walk |
 | Saved versions | `<appData>/backups/` | Adding up the manifests (§5) |
 | Downloads | `<appData>/downloads/` | The size of each file |
 | Logs | `<appData>/logs/` | The size of each file |

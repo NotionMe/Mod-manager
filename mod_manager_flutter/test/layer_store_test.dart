@@ -36,7 +36,7 @@ void main() {
     return file.existsSync() ? file.readAsStringSync() : null;
   }
 
-  String layers(String uid, String relative) => '.zzz-mod-manager/layers/$uid/$relative.orig';
+  String layers(String uid, String relative) => '.zenith/layers/$uid/$relative.orig';
 
   void chmod(String mode, Directory dir) => Process.runSync('chmod', [mode, dir.path]);
 
@@ -271,24 +271,24 @@ void main() {
     test('discardLayer removes one layer\'s store, discardAll every store, the development builds\' included', () async {
       write(mod, layers('aaaaaaaa', 'a.dds'), '1');
       write(mod, layers('bbbbbbbb', 'b.dds'), '2');
-      write(mod, '.zzz-mod-manager/replaced/605460/c.dds.orig', '3');
-      write(mod, '.zzz-mod-manager/metadata.json', '{}');
+      write(mod, '.zenith/replaced/605460/c.dds.orig', '3');
+      write(mod, '.zenith/metadata.json', '{}');
 
       await store.discardLayer(mod, 'aaaaaaaa');
       expect(stored(), ['bbbbbbbb/b.dds.orig']);
 
       await store.discardAll(mod);
       expect(LayerStore.rootOf(mod).existsSync(), isFalse);
-      expect(Directory(path.join(mod.path, '.zzz-mod-manager/replaced')).existsSync(), isFalse);
-      expect(read(mod, '.zzz-mod-manager/metadata.json'), '{}');
+      expect(Directory(path.join(mod.path, '.zenith/replaced')).existsSync(), isFalse);
+      expect(read(mod, '.zenith/metadata.json'), '{}');
     });
   });
 
   test('held lists every stored copy by uid and normalised path, and nothing else', () async {
     write(mod, layers('aaaaaaaa', 'Textures/Body.dds'), '1');
     write(mod, layers('bbbbbbbb', 'Ellen.ini'), '2');
-    write(mod, '.zzz-mod-manager/layers/aaaaaaaa/stray.txt', 'not ours');
-    write(mod, '.zzz-mod-manager/layers/loose.orig', 'no layer');
+    write(mod, '.zenith/layers/aaaaaaaa/stray.txt', 'not ours');
+    write(mod, '.zenith/layers/loose.orig', 'no layer');
 
     expect(await store.held(mod), {('aaaaaaaa', 'textures/body.dds'), ('bbbbbbbb', 'ellen.ini')});
     expect(await store.held(Directory(path.join(root.path, 'none'))), isEmpty);
@@ -320,21 +320,21 @@ void main() {
 
     test('a snapshot with no stores leaves none, the development builds\' included', () async {
       write(mod, layers('aaaaaaaa', 'a.dds'), '1');
-      write(mod, '.zzz-mod-manager/replaced/605460/a.dds.orig', '2');
+      write(mod, '.zenith/replaced/605460/a.dds.orig', '2');
 
       await store.matchTo(mod, snapshot);
 
       expect(LayerStore.rootOf(mod).existsSync(), isFalse);
-      expect(Directory(path.join(mod.path, '.zzz-mod-manager/replaced')).existsSync(), isFalse);
+      expect(Directory(path.join(mod.path, '.zenith/replaced')).existsSync(), isFalse);
     });
 
     test('a development build\'s store the snapshot holds stays', () async {
-      write(mod, '.zzz-mod-manager/replaced/605460/a.dds.orig', '1');
-      write(snapshot, '.zzz-mod-manager/replaced/605460/a.dds.orig', '1');
+      write(mod, '.zenith/replaced/605460/a.dds.orig', '1');
+      write(snapshot, '.zenith/replaced/605460/a.dds.orig', '1');
 
       await store.matchTo(mod, snapshot);
 
-      expect(read(mod, '.zzz-mod-manager/replaced/605460/a.dds.orig'), '1');
+      expect(read(mod, '.zenith/replaced/605460/a.dds.orig'), '1');
     });
   });
 

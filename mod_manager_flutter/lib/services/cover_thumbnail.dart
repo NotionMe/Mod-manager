@@ -21,15 +21,15 @@ import '../core/constants.dart';
 /// Where the thumbnail for an imported gallery image lives, or null for an
 /// image that never gets one.
 ///
-/// `<mod>/.zzz-mod-manager/images/01.png` maps to
-/// `<mod>/.zzz-mod-manager/thumbnails/01.png`. Only a managed image maps: a
+/// `<mod>/.zenith/images/01.png` maps to
+/// `<mod>/.zenith/thumbnails/01.png`. Only a managed image maps: a
 /// shipped `Preview.png` sits at the mod root, and this app writes nothing
 /// beside a mod author's own files.
 String? thumbnailPathFor(String imagePath) {
   final imagesDir = path.dirname(imagePath);
   final sidecarDir = path.dirname(imagesDir);
   if (path.basename(imagesDir) != AppConstants.modMetadataImagesDirName ||
-      path.basename(sidecarDir) != AppConstants.modMetadataDirName) {
+      !AppConstants.isModMetadataDir(path.basename(sidecarDir))) {
     return null;
   }
   return path.join(

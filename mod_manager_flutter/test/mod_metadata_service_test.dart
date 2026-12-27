@@ -77,7 +77,7 @@ void main() {
         description: 'A cool mod',
         tags: ['nsfw', 'recolor'],
         characterId: 'miyabi',
-        images: ['.zzz-mod-manager/images/01.png'],
+        images: ['.zenith/images/01.png'],
       );
       final restored = ModMetadata.fromJson(meta.toJson());
       expect(restored.description, meta.description);
@@ -328,7 +328,7 @@ void main() {
       final ok = await service.write(tmp.path, meta);
       expect(ok, isTrue);
 
-      final file = File(path.join(tmp.path, '.zzz-mod-manager', 'metadata.json'));
+      final file = File(path.join(tmp.path, '.zenith', 'metadata.json'));
       expect(await file.exists(), isTrue);
 
       final read = await service.read(tmp.path);
@@ -339,7 +339,7 @@ void main() {
     });
 
     test('read returns null on corrupt json', () async {
-      final dir = Directory(path.join(tmp.path, '.zzz-mod-manager'))..createSync(recursive: true);
+      final dir = Directory(path.join(tmp.path, '.zenith'))..createSync(recursive: true);
       File(path.join(dir.path, 'metadata.json')).writeAsStringSync('{ not valid json');
       expect(await service.read(tmp.path), isNull);
     });
@@ -348,7 +348,7 @@ void main() {
       // The invariant this whole design exists for: a sidecar written by a
       // newer build (or another tool) must not be stripped when an older build
       // saves an unrelated user edit.
-      final file = File(path.join(tmp.path, '.zzz-mod-manager', 'metadata.json'))
+      final file = File(path.join(tmp.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'schema_version': 1,
@@ -382,7 +382,7 @@ void main() {
       // Known gap, pinned deliberately: read() conflates "missing" and
       // "corrupt" into a single null, so unknown keys in an unparseable file
       // are lost. See docs/metadata-schema.md §2.
-      final file = File(path.join(tmp.path, '.zzz-mod-manager', 'metadata.json'))
+      final file = File(path.join(tmp.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync('{ not valid json, "vendor_x": {"id": 1}');
 
@@ -396,7 +396,7 @@ void main() {
 
     group('checkWritable', () {
       late File file;
-      setUp(() => file = File(path.join(tmp.path, '.zzz-mod-manager', 'metadata.json')));
+      setUp(() => file = File(path.join(tmp.path, '.zenith', 'metadata.json')));
 
       test('answers null and leaves the file byte for byte as it was, a corrupt one included', () async {
         file
@@ -468,8 +468,8 @@ void main() {
       final rel1 = await service.addImageBytes(tmp.path, [1, 2, 3], extension: 'png');
       final rel2 = await service.addImageBytes(tmp.path, [4, 5, 6], extension: 'png');
 
-      expect(rel1, path.join('.zzz-mod-manager', 'images', '01.png'));
-      expect(rel2, path.join('.zzz-mod-manager', 'images', '02.png'));
+      expect(rel1, path.join('.zenith', 'images', '01.png'));
+      expect(rel2, path.join('.zenith', 'images', '02.png'));
       expect(await File(path.join(tmp.path, rel1!)).exists(), isTrue);
       expect(await File(path.join(tmp.path, rel2!)).exists(), isTrue);
     });
@@ -477,7 +477,7 @@ void main() {
     test('importImageFile copies an external file into the mod folder', () async {
       final src = File(path.join(tmp.path, 'external.jpg'))..writeAsBytesSync([9, 9, 9]);
       final rel = await service.importImageFile(tmp.path, src.path);
-      expect(rel, path.join('.zzz-mod-manager', 'images', '01.jpg'));
+      expect(rel, path.join('.zenith', 'images', '01.jpg'));
       expect(await File(path.join(tmp.path, rel!)).readAsBytes(), [9, 9, 9]);
     });
   });
@@ -487,14 +487,14 @@ void main() {
   /// sidecar, best-effort to write, and gone with its image.
   group('ModMetadataService thumbnails', () {
     String thumbnail(String name) =>
-        path.join(tmp.path, '.zzz-mod-manager', 'thumbnails', name);
+        path.join(tmp.path, '.zenith', 'thumbnails', name);
 
     test('a cover wider than a card gets one, at the card width', () async {
       final wide = img.encodePng(img.Image(width: 1600, height: 900));
 
       final rel = await service.addImageBytes(tmp.path, wide);
 
-      expect(rel, path.join('.zzz-mod-manager', 'images', '01.png'));
+      expect(rel, path.join('.zenith', 'images', '01.png'));
       final written = File(thumbnail('01.png'));
       expect(written.existsSync(), isTrue);
       final decoded = img.decodePng(written.readAsBytesSync())!;
@@ -516,7 +516,7 @@ void main() {
 
       final rel = await service.addImageBytes(tmp.path, wide, extension: 'jpg');
 
-      expect(rel, path.join('.zzz-mod-manager', 'images', '01.jpg'));
+      expect(rel, path.join('.zenith', 'images', '01.jpg'));
       expect(File(thumbnail('01.png')).existsSync(), isTrue);
     });
 
@@ -526,14 +526,14 @@ void main() {
 
       final rel = await service.addImageBytes(tmp.path, gif, extension: 'gif');
 
-      expect(rel, path.join('.zzz-mod-manager', 'images', '01.gif'));
+      expect(rel, path.join('.zenith', 'images', '01.gif'));
       expect(File(thumbnail('01.png')).existsSync(), isFalse);
     });
 
     test('bytes that do not decode still import, without one', () async {
       final rel = await service.addImageBytes(tmp.path, [1, 2, 3]);
 
-      expect(rel, path.join('.zzz-mod-manager', 'images', '01.png'));
+      expect(rel, path.join('.zenith', 'images', '01.png'));
       expect(File(thumbnail('01.png')).existsSync(), isFalse);
     });
 

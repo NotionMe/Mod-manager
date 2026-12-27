@@ -145,6 +145,9 @@ class ModMetadataRepository {
   /// values still come back in memory so the app works against a read-only
   /// library.
   Future<ModMetadata> loadOrMigrate(String modName, String modFolder) async {
+    if (await _service.hasOldDir(modFolder)) {
+      await lockSidecar(modFolder, () => _service.adoptOldDir(modFolder));
+    }
     var existing = await _service.read(modFolder);
 
     // **Idempotent and offline**, the two properties every migration here has
@@ -421,7 +424,7 @@ class ModMetadataRepository {
   ///
   /// **Replaces any origin block that arrived inside the copied folder, by
   /// construction.** `_copyDirectory` copies a source folder's
-  /// `.zzz-mod-manager/` wholesale, so a mod folder passed around on Discord
+  /// `.zenith/` wholesale, so a mod folder passed around on Discord
   /// arrives carrying *someone else's* origin block — a claim about a remote
   /// file that we never made, sitting on the field the update check trusts.
   /// Because this method never reads or merges the inbound block, and

@@ -19,9 +19,9 @@ void main() {
   });
 
   String managed(String name) =>
-      path.join(mod.path, '.zzz-mod-manager', 'images', name);
+      path.join(mod.path, '.zenith', 'images', name);
   String thumbnail(String name) =>
-      path.join(mod.path, '.zzz-mod-manager', 'thumbnails', name);
+      path.join(mod.path, '.zenith', 'thumbnails', name);
 
   group('thumbnailPathFor', () {
     test('a managed image maps to a png beside it under its own number', () {

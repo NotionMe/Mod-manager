@@ -53,7 +53,7 @@ Future<bool> sameContents(File a, File b) async {
 ///
 /// [skipRelative] is given each entry's path relative to [source], with `/`
 /// separators, and skips both files and whole subtrees. The update path uses it
-/// to exclude `.zzz-mod-manager/`: an archive can legitimately contain a sidecar
+/// to exclude `.zenith/`: an archive can legitimately contain a sidecar
 /// of its own the moment anyone shares a folder they managed with this app, and
 /// an unfiltered copy would overwrite the user's description, gallery and origin
 /// block with a stranger's — including the block that decides which mod page we

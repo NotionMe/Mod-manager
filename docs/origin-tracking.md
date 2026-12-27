@@ -88,7 +88,7 @@ Provenance is `downloaded`, `imported_archive` or `imported_folder`.
 | The file and its version | **not written** | Nothing local is left to match. Folder names and `.ini` comments hold ZZMI and game versions that look like mod versions, and a wrong version is worse than none |
 | `ingest.sibling_group` | **not written** | Can't be recovered, see below |
 
-**The install date is a stand-in, and can be years too early.** A folder's own date moves with every `.ini` edit, which would hide updates, so the oldest file is the safest answer. The app's own `.zzz-mod-manager/` is left out. An import keeps each file's date from the archive, which the game's shader files need ([`shader-fixes.md`](shader-fixes.md) §1), so the oldest file often has the author's build date. Anything that compares dates has to read `installed_at_is_proxy`.
+**The install date is a stand-in, and can be years too early.** A folder's own date moves with every `.ini` edit, which would hide updates, so the oldest file is the safest answer. The app's own `.zenith/` is left out. An import keeps each file's date from the archive, which the game's shader files need ([`shader-fixes.md`](shader-fixes.md) §1), so the oldest file often has the author's build date. Anything that compares dates has to read `installed_at_is_proxy`.
 
 **It costs almost nothing, and only once per mod.** On a real library of 23 mods and 748 files, the first scan took 30 ms and later ones 7 ms. The folder is read only after a page was found. A folder that can't be written is remembered for the session, or it would be read again on every scan.
 

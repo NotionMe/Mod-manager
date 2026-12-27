@@ -38,7 +38,7 @@ void main() {
   /// The files the mod folder holds, relative and `/`-separated, without the sidecar.
   List<String> filesOfMod() => [
         for (final entity in temp.modFolder('Ellen').listSync(recursive: true))
-          if (entity is File && !p.split(p.relative(entity.path, from: temp.modFolder('Ellen').path)).contains('.zzz-mod-manager'))
+          if (entity is File && !p.split(p.relative(entity.path, from: temp.modFolder('Ellen').path)).contains('.zenith'))
             p.posix.joinAll(p.split(p.relative(entity.path, from: temp.modFolder('Ellen').path))),
       ]..sort();
 

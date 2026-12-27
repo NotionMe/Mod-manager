@@ -1,6 +1,6 @@
 # When Zenith can't save or update a mod
 
-Zenith keeps a small file inside every mod: `.zzz-mod-manager/metadata.json`. It holds the mod's description, its character, and which version you have.
+Zenith keeps a small file inside every mod: `.zenith/metadata.json`. It holds the mod's description, its character, and which version you have. In a mod from an older version the folder is still called `.zzz-mod-manager` until Zenith can rename it.
 
 Before an update, a reinstall, a patch or taking a patch out, Zenith checks that it can save that file. If it can't, it stops there. If something goes wrong later, while the new files go in, Zenith puts the old ones back. Either way **your mod is exactly as it was**, and you can start the update again once the cause is gone.
 
@@ -47,7 +47,7 @@ To see which program it is on Windows, install Microsoft PowerToys, right-click 
 
 **On Linux**
 
-1. Run `ls -ld` on the mod's `.zzz-mod-manager` folder. It should be yours, with a `w` in the first group, as in `drwxr-xr-x`.
+1. Run `ls -ld` on the mod's `.zenith` folder. It should be yours, with a `w` in the first group, as in `drwxr-xr-x`.
 2. If the `w` is missing, add it with `chmod -R u+w "<the mod's folder>"`.
 3. If the folder belongs to another user, such as `root`, make it yours with `sudo chown -R "$USER" "<the mod's folder>"`.
 4. If every mod has the problem, the drive may be mounted read-only. This is common with a Windows drive after Windows was hibernated: start Windows and shut it down fully.

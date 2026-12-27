@@ -60,7 +60,7 @@ void main() {
     final file = File(path.join(
       modsDir.path,
       modName,
-      '.zzz-mod-manager',
+      '.zenith',
       'metadata.json',
     ));
     if (!await file.exists()) return null;
@@ -73,7 +73,7 @@ void main() {
     final file = File(path.join(
       modsDir.path,
       modName,
-      '.zzz-mod-manager',
+      '.zenith',
       'metadata.json',
     ));
     if (!await file.exists()) return null;
@@ -93,12 +93,12 @@ void main() {
     });
 
     test('a fresh one, never the one the folder came with', () async {
-      // The ingest copies `.zzz-mod-manager/` wholesale on purpose, so a shared
+      // The ingest copies `.zenith/` wholesale on purpose, so a shared
       // folder arrives with its author's sidecar — uid included. Inheriting it
       // would hand two mods one snapshot group.
       final folder = await sourceFolder('Shared Ellen');
       final sidecar =
-          Directory(path.join(folder, '.zzz-mod-manager'))..createSync();
+          Directory(path.join(folder, '.zenith'))..createSync();
       File(path.join(sidecar.path, 'metadata.json')).writeAsStringSync(
         '{"schema_version": 2, "uid": "somebody-elses", '
         '"description": "from whoever shared this"}',

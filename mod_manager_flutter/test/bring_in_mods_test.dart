@@ -111,7 +111,7 @@ void main() {
       handPlaced('Ellen Maid');
       handPlaced('DISABLED_Lycaon Suit');
       handPlaced('.hidden');
-      handPlaced('DISABLED.zzz-mod-manager.relink.Old');
+      handPlaced('DISABLED.zenith.relink.Old');
       File(inMods('readme.txt')).writeAsStringSync('loose');
       temp.createMod('Linked');
       Link(inMods('Linked')).createSync(temp.modFolder('Linked').path);

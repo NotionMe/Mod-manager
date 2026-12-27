@@ -81,9 +81,9 @@ void main() {
   late _FakeImageFetcher images;
   late ModMetadataRepository repo;
 
-  /// `<mod>/.zzz-mod-manager/metadata.json` as a raw map, or null if absent.
+  /// `<mod>/.zenith/metadata.json` as a raw map, or null if absent.
   Map<String, dynamic>? sidecarOf(String modName) {
-    final f = File(path.join(modsDir.path, modName, '.zzz-mod-manager', 'metadata.json'));
+    final f = File(path.join(modsDir.path, modName, '.zenith', 'metadata.json'));
     if (!f.existsSync()) return null;
     return jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
   }
@@ -183,7 +183,7 @@ void main() {
 
       final meta = await repo.loadOrMigrate('Anby Mod', path.join(modsDir.path, 'Anby Mod'));
 
-      expect(meta.images, [path.join('.zzz-mod-manager', 'images', '01.png')]);
+      expect(meta.images, [path.join('.zenith', 'images', '01.png')]);
       expect(
         File(path.join(modsDir.path, 'Anby Mod', meta.images.first)).readAsBytesSync(),
         [1, 2, 3],
@@ -234,7 +234,7 @@ void main() {
       /// never taken again.
       void migratedMod(String modName) {
         final dir = makeMod(modName);
-        File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+        File(path.join(dir.path, '.zenith', 'metadata.json'))
           ..createSync(recursive: true)
           ..writeAsStringSync('{"schema_version": 2}');
       }
@@ -288,7 +288,7 @@ void main() {
 
     test('an existing sidecar wins outright and is not re-migrated', () async {
       final dir = makeMod('Tracked Mod');
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'schema_version': 1,
@@ -338,7 +338,7 @@ void main() {
 
     Directory stacked(String name, List<Map<String, dynamic>> downloads) {
       final dir = makeMod(name);
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'uid': 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
@@ -384,7 +384,7 @@ void main() {
       final dir = stacked('Named', [
         {'role': 'base', 'uid': '3f9a0c2e', 'mod_id': 1},
       ]);
-      final sidecar = File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'));
+      final sidecar = File(path.join(dir.path, '.zenith', 'metadata.json'));
       final before = sidecar.readAsStringSync();
 
       await repo.loadOrMigrate('Named', dir.path);
@@ -412,24 +412,24 @@ void main() {
         {'role': 'base', 'mod_id': 1},
         {'role': 'patch', 'mod_id': 2, 'files': [{'path': 'Body.dds', 'role': 'replaced'}]},
       ]);
-      final legacy = File(path.join(dir.path, '.zzz-mod-manager', 'replaced', '2', 'Body.dds.orig'))
+      final legacy = File(path.join(dir.path, '.zenith', 'replaced', '2', 'Body.dds.orig'))
         ..createSync(recursive: true)
         ..writeAsStringSync('the mod');
 
       final meta = await repo.loadOrMigrate('Old Store', dir.path);
 
       final baseUid = meta.origin!.base!.uid!;
-      final kept = File(path.join(dir.path, '.zzz-mod-manager', 'layers', baseUid, 'Body.dds.orig'));
+      final kept = File(path.join(dir.path, '.zenith', 'layers', baseUid, 'Body.dds.orig'));
       expect(kept.readAsStringSync(), 'the mod');
       expect(legacy.existsSync(), isFalse);
-      expect(Directory(path.join(dir.path, '.zzz-mod-manager', 'replaced')).existsSync(), isFalse);
+      expect(Directory(path.join(dir.path, '.zenith', 'replaced')).existsSync(), isFalse);
     });
 
     test('a sidecar that cannot be written keeps its layers unnamed, in memory too', () async {
       final dir = stacked('Locked Layers', [
         {'role': 'base', 'mod_id': 1},
       ]);
-      final sidecar = path.join(dir.path, '.zzz-mod-manager', 'metadata.json');
+      final sidecar = path.join(dir.path, '.zenith', 'metadata.json');
       Process.runSync('chmod', ['a-w', path.dirname(sidecar)]);
       addTearDown(() => Process.runSync('chmod', ['u+w', path.dirname(sidecar)]));
 
@@ -447,7 +447,7 @@ void main() {
     /// nothing to parse and falls through to the legacy migration instead.
     Directory sidecarMod(String name, Map<String, dynamic> json) {
       final dir = makeMod(name);
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode(json));
       // A file of the mod's own, so the install-date proxy has something to
@@ -513,7 +513,7 @@ void main() {
       });
 
       await repo.loadOrMigrate('Legacy Mod', dir.path);
-      final file = File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'));
+      final file = File(path.join(dir.path, '.zenith', 'metadata.json'));
       final first = file.readAsStringSync();
       final firstWrite = file.lastModifiedSync();
 
@@ -538,7 +538,7 @@ void main() {
 
       expect(meta.origin, isNull);
       final after =
-          jsonDecode(File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+          jsonDecode(File(path.join(dir.path, '.zenith', 'metadata.json'))
               .readAsStringSync()) as Map<String, Object?>;
       expect(after.containsKey('origin'), isFalse);
       // The user's own fields are untouched. The identity is the one thing this
@@ -557,7 +557,7 @@ void main() {
       });
       await repo.loadOrMigrate('Local Mod', dir.path);
       final sidecar =
-          File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'));
+          File(path.join(dir.path, '.zenith', 'metadata.json'));
       final before = sidecar.readAsStringSync();
 
       await repo.loadOrMigrate('Local Mod', dir.path);
@@ -606,7 +606,7 @@ void main() {
         'source_url': 'https://gamebanana.com/mods/531649',
       });
       // The sidecar's directory, not the file: a save renames over the file, which only the directory can refuse.
-      final sidecar = path.join(dir.path, '.zzz-mod-manager', 'metadata.json');
+      final sidecar = path.join(dir.path, '.zenith', 'metadata.json');
       Process.runSync('chmod', ['a-w', path.dirname(sidecar)]);
       addTearDown(() => Process.runSync('chmod', ['u+w', path.dirname(sidecar)]));
 
@@ -727,7 +727,7 @@ void main() {
       final dir = sidecarMod('Locked Repeat', {
         'source_url': 'https://gamebanana.com/mods/531649',
       });
-      final sidecar = path.join(dir.path, '.zzz-mod-manager', 'metadata.json');
+      final sidecar = path.join(dir.path, '.zenith', 'metadata.json');
       Process.runSync('chmod', ['a-w', path.dirname(sidecar)]);
       addTearDown(() => Process.runSync('chmod', ['u+w', path.dirname(sidecar)]));
 
@@ -757,7 +757,7 @@ void main() {
         final dir = sidecarMod(name, {
           'source_url': 'https://gamebanana.com/mods/531649',
         });
-        final sidecar = path.join(dir.path, '.zzz-mod-manager', 'metadata.json');
+        final sidecar = path.join(dir.path, '.zenith', 'metadata.json');
         Process.runSync('chmod', ['a-w', path.dirname(sidecar)]);
         addTearDown(() => Process.runSync('chmod', ['u+w', path.dirname(sidecar)]));
         return (repo, () => probes);
@@ -793,7 +793,7 @@ void main() {
         // What retrying buys: no restart needed to notice the fix.
         final (repo, _) = lockedMod('Locked Then Fixed');
         final dir = path.join(modsDir.path, 'Locked Then Fixed');
-        final sidecar = path.join(dir, '.zzz-mod-manager', 'metadata.json');
+        final sidecar = path.join(dir, '.zenith', 'metadata.json');
 
         await repo.loadOrMigrate('Locked Then Fixed', dir);
         expect(repo.takeBackfillWriteFailures(), ['Locked Then Fixed']);
@@ -833,7 +833,7 @@ void main() {
   group('save', () {
     test('clears emptied fields instead of keeping the old value', () async {
       final dir = makeMod('Edited Mod');
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'schema_version': 1,
@@ -930,7 +930,7 @@ void main() {
 
     test('preserves unknown keys already in the sidecar', () async {
       final dir = makeMod('Origin Mod');
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'schema_version': 1,
@@ -975,12 +975,12 @@ void main() {
 
     test("drops a stranger's origin block but keeps their user data", () async {
       // The rule this method exists for. `_copyDirectory` copies a source
-      // folder's `.zzz-mod-manager/` wholesale, so a mod passed around on
+      // folder's `.zenith/` wholesale, so a mod passed around on
       // Discord arrives carrying someone else's origin — a claim of `exact`
       // confidence about a remote file that we never made, on the one field
       // that gates unattended updates.
       final dir = makeMod('Shared Mod');
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'schema_version': 1,
@@ -1241,7 +1241,7 @@ void main() {
 
     test('preserves user data and unknown keys around the amendment', () async {
       makeMod('Shared Mod');
-      File(path.join(modsDir.path, 'Shared Mod', '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(modsDir.path, 'Shared Mod', '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
           'description': 'from the author',
@@ -1338,13 +1338,13 @@ void main() {
       expect(sidecar['tags'], ['Ellen: Chained school uniforms']);
       expect(sidecar['character_id'], 'ellen');
       expect(sidecar['images'], [
-        '.zzz-mod-manager/images/01.jpg',
-        '.zzz-mod-manager/images/02.jpg',
+        '.zenith/images/01.jpg',
+        '.zenith/images/02.jpg',
       ]);
       // The extension follows the url, because it is what decides how the file
       // is decoded later.
       expect(
-        File(path.join(modsDir.path, 'Ellen Swimsuit', '.zzz-mod-manager',
+        File(path.join(modsDir.path, 'Ellen Swimsuit', '.zenith',
                 'images', '01.jpg'))
             .existsSync(),
         isTrue,
@@ -1363,7 +1363,7 @@ void main() {
       // nothing. `ModManagerService.applyRemoteMetadata` folds this into the
       // origin-write failures, which the install flow already reports.
       final dir = makeMod('Locked Fill');
-      final sidecar = path.join(dir.path, '.zzz-mod-manager', 'metadata.json');
+      final sidecar = path.join(dir.path, '.zenith', 'metadata.json');
       File(sidecar)
         ..createSync(recursive: true)
         ..writeAsStringSync('{"schema_version": 1}');
@@ -1411,8 +1411,8 @@ void main() {
       // user-facing fields are deliberately kept (only `origin` is dropped), so
       // "already set" means "somebody wrote this" and it wins.
       final dir = makeMod('Shared Mod');
-      Directory(path.join(dir.path, '.zzz-mod-manager')).createSync();
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      Directory(path.join(dir.path, '.zenith')).createSync();
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
           .writeAsStringSync(jsonEncode({
         'schema_version': 2,
         'description': 'The author wrote this',
@@ -1445,8 +1445,8 @@ void main() {
 
       expect(sidecarOf('Shipped Preview')!['images'], [
         'Preview.png',
-        '.zzz-mod-manager/images/01.jpg',
-        '.zzz-mod-manager/images/02.jpg',
+        '.zenith/images/01.jpg',
+        '.zenith/images/02.jpg',
       ]);
     });
 
@@ -1496,9 +1496,9 @@ void main() {
       // The first must not read `png`, or the assertion would pass on the
       // fallback alone and prove nothing about the query or the case.
       expect(sidecarOf('Odd Urls')!['images'], [
-        '.zzz-mod-manager/images/01.jpg', // query stripped, lower-cased
-        '.zzz-mod-manager/images/02.png', // no extension at all
-        '.zzz-mod-manager/images/03.png', // too long to be one
+        '.zenith/images/01.jpg', // query stripped, lower-cased
+        '.zenith/images/02.png', // no extension at all
+        '.zenith/images/03.png', // too long to be one
       ]);
     });
 
@@ -1516,7 +1516,7 @@ void main() {
 
       expect(fill.images, 1);
       expect(sidecarOf('Ellen Swimsuit')!['images'],
-          ['.zzz-mod-manager/images/01.jpg']);
+          ['.zenith/images/01.jpg']);
       // The free fields still landed — they never needed the network.
       expect(fill.descriptions, 1);
     });
@@ -1586,7 +1586,7 @@ void main() {
 
     test('leaves the member of a mod that already has its character alone', () async {
       final dir = makeMod('Sunbringer Gala');
-      File(path.join(dir.path, '.zzz-mod-manager', 'metadata.json'))
+      File(path.join(dir.path, '.zenith', 'metadata.json'))
         ..createSync(recursive: true)
         ..writeAsStringSync(
             jsonEncode({'schema_version': 2, 'character_id': 'sunbringer', 'character_member': 'lindverne'}));

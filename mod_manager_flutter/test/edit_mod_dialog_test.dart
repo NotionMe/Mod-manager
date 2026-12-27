@@ -163,7 +163,7 @@ void main() {
   }
 
   Map<String, dynamic> sidecar(String name) =>
-      jsonDecode(File(p.join(temp.modFolder(name).path, '.zzz-mod-manager', 'metadata.json')).readAsStringSync())
+      jsonDecode(File(p.join(temp.modFolder(name).path, '.zenith', 'metadata.json')).readAsStringSync())
           as Map<String, dynamic>;
 
   group('the dialog', () {
@@ -1143,7 +1143,7 @@ void main() {
       final images = (sidecar('Winter Maid')['images'] as List).cast<String>();
       expect(images, hasLength(3));
       // Pressing the second picture made it the cover, so it is first.
-      expect(images.first, startsWith('.zzz-mod-manager/images/'));
+      expect(images.first, startsWith('.zenith/images/'));
       for (final image in images) {
         expect(temp.has('Winter Maid', image), isTrue, reason: image);
       }
@@ -1154,13 +1154,13 @@ void main() {
       tester,
     ) async {
       temp.createMod('Winter Maid');
-      temp.write('Winter Maid', '.zzz-mod-manager/images/01.png', 'a');
-      temp.write('Winter Maid', '.zzz-mod-manager/images/02.png', 'b');
+      temp.write('Winter Maid', '.zenith/images/01.png', 'a');
+      temp.write('Winter Maid', '.zenith/images/02.png', 'b');
       temp.write('Winter Maid', 'Preview.png', 'c');
       final folder = temp.modFolder('Winter Maid').path;
       final images = [
-        p.join(folder, '.zzz-mod-manager/images/01.png'),
-        p.join(folder, '.zzz-mod-manager/images/02.png'),
+        p.join(folder, '.zenith/images/01.png'),
+        p.join(folder, '.zenith/images/02.png'),
         p.join(folder, 'Preview.png'),
       ];
       await openEdit(tester, mod('Winter Maid', images: images));
@@ -1183,9 +1183,9 @@ void main() {
       await pressSave(tester);
 
       // Preview.png first (the cover now), then 01.png; 02.png was a managed copy and is gone.
-      expect(sidecar('Winter Maid')['images'], ['Preview.png', '.zzz-mod-manager/images/01.png']);
-      expect(temp.has('Winter Maid', '.zzz-mod-manager/images/02.png'), isFalse);
-      expect(temp.has('Winter Maid', '.zzz-mod-manager/images/01.png'), isTrue);
+      expect(sidecar('Winter Maid')['images'], ['Preview.png', '.zenith/images/01.png']);
+      expect(temp.has('Winter Maid', '.zenith/images/02.png'), isFalse);
+      expect(temp.has('Winter Maid', '.zenith/images/01.png'), isTrue);
     });
 
     testEdit('a shipped Preview.png that is taken out only leaves the gallery', (tester) async {

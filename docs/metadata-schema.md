@@ -24,7 +24,7 @@ Not here: the app's own settings ([`configuration.md`](configuration.md)), what 
 
 | Where | Path | Holds |
 |---|---|---|
-| The mod's sidecar | `<mod>/.zzz-mod-manager/metadata.json` | Description, author, tags, character, pictures, identity, and where the mod came from |
+| The mod's sidecar | `<mod>/.zenith/metadata.json` | Description, author, tags, character, pictures, identity, and where the mod came from |
 | The app's settings | `<appData>/config.json` | Folder paths, which mods are on, favourites, notes, theme, language and the like ([`configuration.md`](configuration.md)) |
 | SharedPreferences | set by the platform | A mirror of `config.json` ([`configuration.md`](configuration.md)) |
 | The old picture folder | `<appData>/mod_images/<mod>.png` | Pictures from before the sidecar existed. Read once, moved into the mod's folder, never written ([§4](#the-migration-hook)) |
@@ -51,7 +51,7 @@ What belongs to this installation must not travel. Whether a mod is on depends o
 
 ```
 <mod folder>/
-└── .zzz-mod-manager/
+└── .zenith/
     ├── metadata.json
     ├── images/                 imported pictures
     │   ├── 01.png
@@ -72,7 +72,7 @@ What belongs to this installation must not travel. Whether a mod is on depends o
   "author": "frostbyte",
   "tags": ["swimsuit", "4k"],
   "character_id": "ellen",
-  "images": [".zzz-mod-manager/images/01.png", "Preview.png"],
+  "images": [".zenith/images/01.png", "Preview.png"],
   "origin": {
     "provenance": "downloaded",
     "ingest": { "mode": "separate", "folders": ["Ellen Swimsuit"] },
@@ -141,7 +141,7 @@ It is 32 random hex characters, and nothing reads a meaning into it. It isn't ma
 | A scan finds a mod without one | It gets one | Libraries from before it existed |
 | A saved version is about to be made, or shader files are about to be placed | It gets one if it has none | Without an identity there is no saved version, and so no write |
 
-- **A `uid` that comes in with a folder is dropped**, like the `origin` block. An install copies `.zzz-mod-manager/` along on purpose, for the description and the pictures. Kept, installing one shared folder twice would give two mods one history, and updating either would prune the other's saved versions.
+- **A `uid` that comes in with a folder is dropped**, like the `origin` block. An install copies `.zenith/` along on purpose, for the description and the pictures. Kept, installing one shared folder twice would give two mods one history, and updating either would prune the other's saved versions.
 - **The scan does the whole library**, not only the mods that seem to need it. What needs it comes later: the first saved version, perhaps long after a rename.
 - **It doesn't raise `schema_version`**, since a missing one can only mean that the mod hasn't got one yet.
 
@@ -282,7 +282,7 @@ The list is per download because a folder can have two patches, even two from on
 - A folder whose patches have no lists keeps the `patch_files` it has, since that may be all there is.
 - Taking out the last patch that has a list empties it, since it named that patch's files (`withoutPatchLayer`). When the patch taken out had no list, `patch_files` stays.
 
-### `.zzz-mod-manager/layers/` — each layer's own version of a shared file
+### `.zenith/layers/` — each layer's own version of a shared file
 
 **When two downloads have the same file, the version that isn't in use is kept here**, in a folder named after its layer's `uid`, under its real path with `.orig` added. Which version is where, why it is inside the mod's folder, and when it is cleaned up are in [`applying-updates.md` §5](applying-updates.md#every-layers-own-version-is-kept-in-the-folder).
 
@@ -299,7 +299,7 @@ Development builds kept these versions in `replaced/<page id>/`. The scan conver
 
 **Pictures**
 
-- **`images` holds relative paths, of two kinds:** a picture the app imported (`.zzz-mod-manager/images/01.png`) and one the mod's author included (`Preview.png`).
+- **`images` holds relative paths, of two kinds:** a picture the app imported (`.zenith/images/01.png`) and one the mod's author included (`Preview.png`).
 - **A picture that is gone from the disk is left out when the mod is loaded**, without an error.
 - **`save()` drops a path outside the mod's folder.** Bring the picture in first with `ModMetadataService.importImageFile()`.
 - **An imported picture is named by number**, one above the highest there is, and keeps its own extension.

@@ -97,7 +97,7 @@ class RemoteMetadataFill {
 ///
 /// **One rule, applied per field: fill absence, never displace.** The reason is
 /// not politeness — a mod folder can arrive carrying somebody else's sidecar.
-/// `_copyDirectory` copies `.zzz-mod-manager/` wholesale, and
+/// `_copyDirectory` copies `.zenith/` wholesale, and
 /// `docs/metadata-schema.md` §2 keeps the *user-facing* half of an inbound
 /// sidecar deliberately (a shared description and gallery travelling with the
 /// folder is the whole point of the format; only the `origin` block is dropped).

@@ -38,6 +38,7 @@ Most of them are in `ModMetadataRepository.loadOrMigrate()`, which runs for each
 |---|---|---|
 | The character in `config.json` and the image in `mod_images/` → a sidecar | builds between 1.0.0 and 2.0.0 → 2.0.0 | For a mod without a sidecar. The old image is deleted only after the sidecar is written, since the copy is worth nothing until the sidecar names it |
 | `source_url` → an `origin` block at `inferred` | 2.2.2 → 3.0.0 | For a mod with a sidecar (`OriginBackfill`, [`origin-tracking.md`](origin-tracking.md#3-the-offline-backfill)). It writes only when it found something. Nothing else reads the key. **A save keeps it until the mod has a `mod_id`**, since it is all that the backfill has to go by ([`metadata-schema.md` §4.1](metadata-schema.md#41-a-key-that-is-only-read)) |
+| `<mod>/.zzz-mod-manager/` → `<mod>/.zenith/` | 2.2.2 → 3.0.0 | One rename of the folder (`ModMetadataService.adoptOldDir`), at the scan, at an import and before every write. A saved version gets it when it is listed, so a restore puts the data in the right place. **While the rename is refused, the mod can't be saved**, since a write would make a second folder beside the old one ([below](#the-old-data-folder)) |
 | Every mod gets a `uid` | 2.2.2 → 3.0.0 | On both branches ([`metadata-schema.md`](metadata-schema.md#uid--the-identity-a-rename-cannot-take-away)) |
 | `save_mods_path` → `zzmi_path` | 2.2.2 → 3.0.0 | Without a `zzmi_path`, the ZZMI folder is the one above `save_mods_path`, and the next save writes it (`ConfigService.zzmiPath`). `save_mods_path` is still written, so that an older app finds its links. A links folder that isn't called `Mods` gives way to the `Mods` next to it, since ZZMI loads only that one unless `d3dx.ini` was edited. The links in the old one are then no longer the app's ([`configuration.md`](configuration.md#picking-the-zzmi-folder)) |
 
@@ -48,7 +49,16 @@ Most of them are in `ModMetadataRepository.loadOrMigrate()`, which runs for each
 | A flat `origin` block with `companions` → the `downloads` stack | `ModOrigin.migrateFlatBlock` |
 | Every layer of the stack gets a `uid` | After the backfill. **Keep this one**: a `uid` that is damaged or appears twice is read as none, whatever wrote it, and this names the layer again |
 | A patch's roles → relative to the base | Together with the layer uids, and before every write that moves files. Each patch takes the role of the lowest patch with that path ([`metadata-schema.md`](metadata-schema.md#the-file-record-files-per-download-patch_files-for-the-folder)) |
-| `.zzz-mod-manager/replaced/<the patch's page id>/` → `layers/<the base's uid>/` | Only when `replaced/` exists, and after the two above. A file is moved only when one patch records its path, as `replaced`, and the file is from that patch's folder. It is then the base's version. Any other is dropped and logged, since nothing says which version it is. A Take out later says that the file was never saved. If the conversion stops halfway, the next scan goes on with it |
+| `.zenith/replaced/<the patch's page id>/` → `layers/<the base's uid>/` | Only when `replaced/` exists, and after the two above. A file is moved only when one patch records its path, as `replaced`, and the file is from that patch's folder. It is then the base's version. Any other is dropped and logged, since nothing says which version it is. A Take out later says that the file was never saved. If the conversion stops halfway, the next scan goes on with it |
+
+### The old data folder
+
+**The name `.zzz-mod-manager` is known for good**, since a shared folder or a saved version can bring it at any time:
+
+- **A folder that can't be written keeps the old name, and is read from there.** So a read-only library still shows its descriptions and pictures.
+- **A picture's path is read as being in the folder the sidecar is in**, whichever name the sidecar has written. The rename is then the only step, and stopping halfway breaks nothing.
+- **Both names are left out wherever the app looks at a mod's own files** (`AppConstants.isModMetadataDir`): in updates, patch detection, keys and sizes.
+- **When a mod has both, `.zenith/` counts** and the other stays as it is. That happens after going back to 2.2.2 for a while.
 
 ## Tolerances, which are not migrations
 

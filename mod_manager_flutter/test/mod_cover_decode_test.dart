@@ -101,8 +101,8 @@ void main() {
     // 3.8 MB screenshot off the disk to get there.
     // Synchronous on purpose: a `testWidgets` body runs in a fake-async zone
     // where real file I/O never completes.
-    final managed = '${temp.path}/.zzz-mod-manager/images/01.png';
-    final thumbnail = '${temp.path}/.zzz-mod-manager/thumbnails/01.png';
+    final managed = '${temp.path}/.zenith/images/01.png';
+    final thumbnail = '${temp.path}/.zenith/thumbnails/01.png';
     File(managed)
       ..createSync(recursive: true)
       ..writeAsBytesSync(_onePixelPng);

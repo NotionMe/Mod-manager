@@ -254,7 +254,7 @@ A **Note** is free text the user writes about a mod for themselves. It is in the
 
 ### In-game keys
 
-**Keys come from the `.ini` files ZZMI loads.** ZZMI's `d3dx.ini` sets `exclude_recursive = DISABLED*`, so a file or folder whose name starts with `DISABLED`, in any letter case, adds no keys. Neither does `desktop.ini` or anything in `.zzz-mod-manager/`. Edit info writes into the file a key was read from, so it never edits a file the game ignores ([`key-editing.md`](key-editing.md)).
+**Keys come from the `.ini` files ZZMI loads.** ZZMI's `d3dx.ini` sets `exclude_recursive = DISABLED*`, so a file or folder whose name starts with `DISABLED`, in any letter case, adds no keys. Neither does `desktop.ini` or anything in `.zenith/`. Edit info writes into the file a key was read from, so it never edits a file the game ignores ([`key-editing.md`](key-editing.md)).
 
 - Files are read in order of their path in the mod folder.
 - `no_` tokens name a modifier that must *not* be held, so they are left out of what is shown.
@@ -285,7 +285,7 @@ Some older ones are still a plain `AlertDialog`, such as a restore's confirmatio
 `dialogs/edit_mod/` is the one window for a mod's name, cover, author, character, description, tags and in-game keys. **Nothing is written until Save**, and the whole save holds the mod's folder as an update does.
 
 - **The rename runs last**, after every other edit is written. So a rename that fails leaves those edits saved and the folder where it was, and says why. The name is checked as it is typed, against what a folder can't be called and the names other mods have in any letter case.
-- **A picture taken out is deleted only when it is a copy the app made** in `.zzz-mod-manager/images/`. A `Preview.png` the mod shipped only leaves the gallery.
+- **A picture taken out is deleted only when it is a copy the app made** in `.zenith/images/`. A `Preview.png` the mod shipped only leaves the gallery.
 - **Author stores only a changed value**, so saving copies nothing from a page. Emptied, it is removed from the sidecar.
 - **Use GameBanana text** puts the page's description back, for a tracked mod with a base mod page. The page's text is converted the way an install converts it, so an untouched description compares equal and isn't marked Edited. When the page can't be fetched, the button and the mark stay away and nothing is raised.
 - **In-game keys** are [`key-editing.md`](key-editing.md).

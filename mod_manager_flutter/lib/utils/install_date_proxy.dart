@@ -28,7 +28,7 @@ import '../core/constants.dart';
 /// The oldest modification time of any file inside [folderPath], or null when
 /// the folder holds no files we'd count (or can't be walked at all).
 ///
-/// Our own `.zzz-mod-manager/` directory is skipped: the sidecar and any images
+/// Our own `.zenith/` directory is skipped: the sidecar and any images
 /// migrated into it were written by this app, often long after the mod was
 /// installed, so they describe our bookkeeping rather than the mod. They cannot
 /// drag the minimum *earlier*, but a folder holding nothing else would
@@ -50,7 +50,6 @@ import '../core/constants.dart';
 /// `ModMetadataRepository` remembers those folders for the session.
 Future<DateTime?> oldestFileMtime(String folderPath) async {
   DateTime? oldest;
-  final metadataDirName = AppConstants.modMetadataDirName;
 
   try {
     final stream = Directory(folderPath).list(
@@ -63,7 +62,7 @@ Future<DateTime?> oldestFileMtime(String folderPath) async {
       if (entity is! File) continue;
 
       final relative = path.relative(entity.path, from: folderPath);
-      if (path.split(relative).first == metadataDirName) continue;
+      if (AppConstants.isModMetadataDir(path.split(relative).first)) continue;
 
       try {
         final modified = (await entity.stat()).modified;

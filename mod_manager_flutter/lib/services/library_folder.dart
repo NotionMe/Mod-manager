@@ -35,7 +35,7 @@ class LibraryFolderContents {
   /// The folders directly in it, leaving out the names the library hides: every one is a mod once it is the library.
   final int folderCount;
 
-  /// The folders with the app's record, `<mod>/.zzz-mod-manager/metadata.json`.
+  /// The folders with the app's record, `<mod>/.zenith/metadata.json`.
   final int recordedMods;
 
   /// The characters the recorded mods are filed under, each once, most mods first, then by id. Built-in categories

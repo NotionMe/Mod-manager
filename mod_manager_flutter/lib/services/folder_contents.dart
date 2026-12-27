@@ -13,7 +13,7 @@ import 'ini_resources.dart';
 /// there is one definition of "what is in this folder" rather than three
 /// slightly different walks.
 ///
-/// **`.zzz-mod-manager/` is excluded throughout.** It is ours, not the mod's; a
+/// **`.zenith/` is excluded throughout.** It is ours, not the mod's; a
 /// sidecar image counted as a shipped resource would make a patch look complete,
 /// and a sidecar carried into a snapshot comparison would make every folder look
 /// changed.
@@ -196,7 +196,4 @@ Future<FolderContents?> readWholeFolderContents(Directory directory) async {
   }
 }
 
-final String _metadataDir = AppConstants.modMetadataDirName.toLowerCase();
-
-bool _isOurs(String relative) =>
-    relative == _metadataDir || relative.startsWith('$_metadataDir/');
+bool _isOurs(String relative) => AppConstants.isModMetadataDir(relative.split('/').first);

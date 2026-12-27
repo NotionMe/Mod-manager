@@ -142,8 +142,8 @@ void main() {
   test('the sidecar is the one thing the wipe leaves', () async {
     final mod = modFolder('Ellen');
     write(mod, 'ellen.ini', modIni('Body.dds'));
-    write(mod, '.zzz-mod-manager/metadata.json', '{"description":"mine"}');
-    write(mod, '.zzz-mod-manager/images/01.png', 'cover');
+    write(mod, '.zenith/metadata.json', '{"description":"mine"}');
+    write(mod, '.zenith/images/01.png', 'cover');
 
     final source = incoming('Ellen v2');
     write(source, 'ellen.ini', modIni('Body.dds'));
@@ -151,8 +151,8 @@ void main() {
     final result = await run('Ellen', mod, source);
 
     expect(result.success, isTrue);
-    expect(read(mod, '.zzz-mod-manager/metadata.json'), contains('mine'));
-    expect(read(mod, '.zzz-mod-manager/images/01.png'), 'cover');
+    expect(read(mod, '.zenith/metadata.json'), contains('mine'));
+    expect(read(mod, '.zenith/images/01.png'), 'cover');
     expect(result.droppedFiles, isEmpty,
         reason: 'the sidecar is not the old version, so it is not reported as removed');
   });

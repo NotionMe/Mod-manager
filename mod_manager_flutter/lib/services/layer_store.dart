@@ -18,7 +18,7 @@ final Logger _files = Logger('fileops');
 /// **Each layer's own version of the files it shares with another layer**, kept in the mod folder under the layer's uid:
 ///
 /// ```
-/// <mod>/.zzz-mod-manager/layers/<layer uid>/Textures/Body.dds.orig
+/// <mod>/.zenith/layers/<layer uid>/Textures/Body.dds.orig
 /// ```
 ///
 /// Which version belongs where is `layer_moves.dart`'s rule; this performs its moves. In the folder because the

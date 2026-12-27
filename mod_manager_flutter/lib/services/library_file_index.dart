@@ -36,8 +36,6 @@ Future<Map<String, Set<String>>> readLibraryFileNames({
   return index;
 }
 
-final String _ours = AppConstants.modMetadataDirName.toLowerCase();
-
 Future<Set<String>> _fileNamesIn(Directory directory) async {
   final names = <String>{};
   try {
@@ -50,7 +48,7 @@ Future<Set<String>> _fileNamesIn(Directory directory) async {
           .replaceAll(r'\', '/')
           .toLowerCase();
       // Ours, not the mod's — a sidecar image must not answer for a texture.
-      if (relative == _ours || relative.startsWith('$_ours/')) continue;
+      if (AppConstants.isModMetadataDir(relative.split('/').first)) continue;
       names.add(path.basename(relative));
     }
   } catch (_) {

@@ -511,7 +511,7 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      final sidecar = temp.read('Zhao Nicole', '.zzz-mod-manager/metadata.json');
+      final sidecar = temp.read('Zhao Nicole', '.zenith/metadata.json');
       expect(sidecar, isNotNull, reason: 'the mod was installed');
       final character = (jsonDecode(sidecar!) as Map<String, dynamic>)['character_id'] as String?;
       expect(isUnassignedCharacterId(character), isTrue, reason: 'not $character');

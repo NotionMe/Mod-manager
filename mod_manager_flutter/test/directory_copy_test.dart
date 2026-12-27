@@ -102,13 +102,13 @@ void main() {
     test('a skipped subtree is absent from the report as well as the copy',
         () async {
       write(source, 'mod.ini', 'a');
-      write(source, '.zzz-mod-manager/metadata.json', 'theirs');
+      write(source, '.zenith/metadata.json', 'theirs');
 
       final written = await copyDirectory(
         source,
         dest,
         skipRelative: (relative) =>
-            relative.split('/').first == '.zzz-mod-manager',
+            relative.split('/').first == '.zenith',
       );
 
       expect(written.map((f) => f.path), ['mod.ini']);
@@ -160,15 +160,15 @@ void main() {
   test('skipRelative drops a whole subtree', () async {
     // How the update path keeps a stranger's sidecar out of a mod folder.
     write(source, 'mod.ini', 'a');
-    write(source, '.zzz-mod-manager/metadata.json', 'theirs');
+    write(source, '.zenith/metadata.json', 'theirs');
 
     final written = await copyDirectory(
       source,
       dest,
-      skipRelative: (relative) => relative.split('/').first == '.zzz-mod-manager',
+      skipRelative: (relative) => relative.split('/').first == '.zenith',
     );
 
     expect(written.length, 1);
-    expect(read(dest, '.zzz-mod-manager/metadata.json'), isNull);
+    expect(read(dest, '.zenith/metadata.json'), isNull);
   });
 }

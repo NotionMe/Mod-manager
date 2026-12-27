@@ -2,7 +2,7 @@
 ///
 /// One rule says where every version of a shared file is: for every path a patch records, the topmost layer recording
 /// it has its version on disk, and every other layer recording it has its version in its own store
-/// (`.zzz-mod-manager/layers/<uid>/<path>.orig`). The base counts as recording a path when a patch there says
+/// (`.zenith/layers/<uid>/<path>.orig`). The base counts as recording a path when a patch there says
 /// `replaced`. A reorder, a Take out and a placement each change which layer is on top somewhere, and the plans here are
 /// the moves that keep the rule true. Pure, so it is tested without a folder; `LayerStore` performs the moves.
 ///

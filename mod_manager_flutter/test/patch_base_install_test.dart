@@ -350,7 +350,7 @@ void main() {
     expect((step as InstallEnds).result.mods, unorderedEquals(['Other', 'My fix']));
     expect(temp.read('My fix', 'Body.dds'), 'base body');
     expect(temp.read('My fix', 'fix.ini'), patchIni);
-    expect(temp.read('My fix', '.zzz-mod-manager/metadata.json'), contains('"miyabi"'));
+    expect(temp.read('My fix', '.zenith/metadata.json'), contains('"miyabi"'));
     expect(temp.modFolder('Ellen Fix').existsSync(), isFalse);
   });
 

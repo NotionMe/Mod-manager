@@ -130,7 +130,7 @@ void main() {
         ],
       );
 
-  String store(String uid, String relative) => '.zzz-mod-manager/layers/$uid/$relative.orig';
+  String store(String uid, String relative) => '.zenith/layers/$uid/$relative.orig';
 
   AppNotification card() => container.read(notificationsProvider).last;
 

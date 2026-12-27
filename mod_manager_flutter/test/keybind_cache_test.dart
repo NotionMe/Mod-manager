@@ -220,7 +220,7 @@ void main() {
       library.write('Ellen', 'Desktop.INI', '[KeyF]\nkey = VK_7\n');
       library.write(
         'Ellen',
-        '.zzz-mod-manager/stray.ini',
+        '.zenith/stray.ini',
         '[KeyG]\nkey = VK_8\n',
       );
     });

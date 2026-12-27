@@ -364,7 +364,7 @@ void main() {
     }
 
     Map<String, dynamic> sidecar(String id) =>
-        jsonDecode(File(p.join(temp.modFolder(id).path, '.zzz-mod-manager', 'metadata.json')).readAsStringSync())
+        jsonDecode(File(p.join(temp.modFolder(id).path, '.zenith', 'metadata.json')).readAsStringSync())
             as Map<String, dynamic>;
     bool linked(String id) => Link(p.join(temp.saveMods.path, id)).existsSync();
     ModInfo current(ProviderContainer container, String id) => container.read(modsProvider).firstWhere((m) => m.id == id);

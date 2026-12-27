@@ -400,7 +400,7 @@
       "keys_reload": "A change is written to the mod's .ini. Press {key} in game to load it.",
       "note_aside": "Kept by the app, outside the mod's folder, so updates and restores leave it alone",
       "in_folder": "In the folder",
-      "in_folder_note": "The folder's .zzz-mod-manager holds where the mod came from and is kept through an update; everything else in the folder is replaced by the new version. Your note and the snapshots are kept by the app, outside the folder.",
+      "in_folder_note": "The folder's .zenith holds where the mod came from and is kept through an update; everything else in the folder is replaced by the new version. Your note and the snapshots are kept by the app, outside the folder.",
       "stored_at": "Stored at",
       "linked_as": "Linked as",
       "not_linked": "Not linked while it's off"

@@ -138,7 +138,7 @@ void main() {
     launcherAt(launcher);
     zzmiAt(p.join(launcher, 'ZZMI'), mods: 2);
     Link(p.join(launcher, 'ZZMI', 'Mods', 'linked')).createSync(inHome('somewhere'));
-    Link(p.join(launcher, 'ZZMI', 'Mods', 'DISABLED.zzz-mod-manager.relink.x')).createSync(inHome('somewhere'));
+    Link(p.join(launcher, 'ZZMI', 'Mods', 'DISABLED.zenith.relink.x')).createSync(inHome('somewhere'));
     touch(p.join(launcher, 'ZZMI', 'Mods', 'readme.txt'));
     touch(p.join(launcher, 'XXMI Launcher Log.txt'),
         '2026-12-01 20:30:00,000 000001 root INFO Loaded package: ZZMI\n'

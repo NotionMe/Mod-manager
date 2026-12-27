@@ -250,7 +250,7 @@ void main() {
       await settleIo(tester);
 
       final sidecar =
-          jsonDecode(File(p.join(temp.modFolder('ellen1').path, '.zzz-mod-manager', 'metadata.json')).readAsStringSync())
+          jsonDecode(File(p.join(temp.modFolder('ellen1').path, '.zenith', 'metadata.json')).readAsStringSync())
               as Map<String, dynamic>;
       expect((sidecar['character_id'], sidecar['character_member']), ('sunbringer', 'eldreda'));
       for (final id in ['ellen1', 'battle', 'hoodie']) {

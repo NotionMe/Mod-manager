@@ -68,7 +68,7 @@ class ModUid {
   /// any it arrived with.
   ///
   /// Not [ensure], and the difference matters: `copyDirectory` carries
-  /// `.zzz-mod-manager/` wholesale on ingest — deliberately, so a shared folder
+  /// `.zenith/` wholesale on ingest — deliberately, so a shared folder
   /// keeps its author's description and gallery — so an imported folder can
   /// arrive **holding somebody else's uid**. Keeping it would give two mods one
   /// identity the moment the same shared folder is imported twice, and they

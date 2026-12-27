@@ -63,7 +63,7 @@ void main() {
     if (archiveMd5 != null) {
       temp.write(
         name,
-        '.zzz-mod-manager/metadata.json',
+        '.zenith/metadata.json',
         _sidecar(originFixture(
           modId: 100,
           modIdConfidence: OriginConfidence.exact,

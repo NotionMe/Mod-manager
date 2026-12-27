@@ -10,6 +10,7 @@ import '../../utils/directory_size.dart';
 import '../../utils/path_helper.dart';
 import '../layer_store.dart';
 import '../log/logger.dart';
+import '../mod_metadata_service.dart';
 import '../platform_service_factory.dart';
 import '../space_shortfall.dart';
 import 'retention.dart';
@@ -343,7 +344,7 @@ class SnapshotService {
 
   /// Whether [putBack] is about [relative]: everything but the mod's data, whose stores it does cover.
   static bool _putsBack(String relative) =>
-      relative.split('/').first.toLowerCase() != AppConstants.modMetadataDirName.toLowerCase() ||
+      !AppConstants.isModMetadataDir(relative.split('/').first) ||
       LayerStore.holds(relative);
 
   /// Remembers that [modFolder] was left broken as it is now and [snapshot] is what it goes back to, and whether the mod
@@ -560,6 +561,8 @@ class SnapshotService {
     if (!await files.exists()) return null;
     final manifest = File(path.join(dir.path, _manifestName));
     if (!await manifest.exists()) return null;
+    // So a restore writes the mod's data where the mod has it now.
+    await ModMetadataService().adoptOldDir(files.path);
     Map<String, dynamic>? json;
     try {
       final decoded = jsonDecode(await manifest.readAsString());

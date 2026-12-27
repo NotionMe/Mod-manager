@@ -578,7 +578,7 @@ void main() {
       isGameRunningProvider.overrideWithValue(() async => false),
     ]);
     addTearDown(container.dispose);
-    final sidecar = '${library.modFolder(modName).path}/.zzz-mod-manager';
+    final sidecar = '${library.modFolder(modName).path}/.zenith';
     Process.runSync('chmod', ['555', sidecar]);
     addTearDown(() => Process.runSync('chmod', ['755', sidecar]));
 

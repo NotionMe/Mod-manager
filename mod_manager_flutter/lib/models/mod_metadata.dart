@@ -2,7 +2,7 @@ import '../utils/zzz_characters.dart';
 import 'mod_origin.dart';
 
 /// Portable, per-mod metadata stored inside the mod's own folder
-/// (`<mod>/.zzz-mod-manager/metadata.json`) so it travels with the mod when it
+/// (`<mod>/.zenith/metadata.json`) so it travels with the mod when it
 /// is shared or renamed. This is the source of truth for everything intrinsic
 /// to a mod; per-install state (active link, favorite) stays in config.json.
 ///
@@ -100,7 +100,7 @@ class ModMetadata {
   final String? characterMember;
 
   /// Image paths **relative to the mod folder root** (e.g.
-  /// `.zzz-mod-manager/images/01.png`, or a shipped `Preview.png`). The first
+  /// `.zenith/images/01.png`, or a shipped `Preview.png`). The first
   /// entry is treated as the cover.
   final List<String> images;
 

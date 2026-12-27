@@ -101,7 +101,7 @@ Claims the UI may make
 - An update rewrites a mod folder in place: snapshot first, then everything but the sidecar is deleted and the new version written, with a recorded patch put back on top. The folder is never moved or replaced, and nothing decides which old files to keep ([`applying-updates.md`](../docs/applying-updates.md)). Taking a patch out follows the same snapshot-first rule.
 - A mod folder is a stack of downloads (`origin.downloads`, bottom-most first); position is the role, never a separate stored flag ([`origin-tracking.md`](../docs/origin-tracking.md)).
 - An `InstalledFileRole` we do not recognise resolves to `replaced`, never `added`.
-- A layer's kept version of a file is renamed, never stored under its real name — files kept in `.zzz-mod-manager/layers/` take a `.orig` suffix ([`applying-updates.md`](../docs/applying-updates.md) §5).
+- A layer's kept version of a file is renamed, never stored under its real name — files kept in `.zenith/layers/` take a `.orig` suffix ([`applying-updates.md`](../docs/applying-updates.md) §5).
 - An update is applied only by a run the user started, from a press that names the mods and the files they picked. Automatic updating, with no press, is refused rather than unbuilt; checking is automatable and opt-in ([`applying-updates.md`](../docs/applying-updates.md) §7, [`update-runs.md`](../docs/update-runs.md) §3, [`update-checks.md`](../docs/update-checks.md) §5.1).
 - Guesses may inform, never drive. A suggestion is never preselected, and nothing but a checksum match ever reaches `exact`.
 - The app never presses F10 for the user — built, measured, removed ([`mod-reload.md`](../docs/mod-reload.md)).

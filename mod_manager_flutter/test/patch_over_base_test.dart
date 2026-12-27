@@ -149,7 +149,7 @@ void main() {
     expect(origin.ingest?.patchShaped, isTrue);
     expect(origin.ingest?.siblingGroup, isNull);
     expect(origin.provenance, OriginProvenance.downloaded);
-    expect(temp.read(modName, '.zzz-mod-manager/layers/${bottom.uid}/Body.dds.orig'), 'base body',
+    expect(temp.read(modName, '.zenith/layers/${bottom.uid}/Body.dds.orig'), 'base body',
         reason: "the base's version, under the base's uid, which is what Take out gives back");
 
     final mod = ModInfo(id: modName, name: modName, characterId: 'ellen', isActive: false, origin: origin);
@@ -246,6 +246,6 @@ void main() {
     expect(temp.read(modName, 'ellen.ini'), 'patch ini');
     final [bottom, top] = temp.originOf(modName)!.downloads;
     expect({for (final f in top.files) f.path: f.role}, {'ellen.ini': InstalledFileRole.replaced});
-    expect(temp.read(modName, '.zzz-mod-manager/layers/${bottom.uid}/ellen.ini.orig'), 'base ini');
+    expect(temp.read(modName, '.zenith/layers/${bottom.uid}/ellen.ini.orig'), 'base ini');
   });
 }

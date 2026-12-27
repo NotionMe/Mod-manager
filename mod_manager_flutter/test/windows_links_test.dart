@@ -297,8 +297,8 @@ void main() {
     });
 
     test('the temporary names start with DISABLED, so ZZMI never loads one left behind', () {
-      expect(replacementLinkName('Ellen'), 'DISABLED.zzz-mod-manager.relink.Ellen');
-      expect(asideLinkName('Ellen'), 'DISABLED.zzz-mod-manager.relink-old.Ellen');
+      expect(replacementLinkName('Ellen'), 'DISABLED.zenith.relink.Ellen');
+      expect(asideLinkName('Ellen'), 'DISABLED.zenith.relink-old.Ellen');
       expect(isTemporaryLinkName(replacementLinkName('Ellen')), isTrue);
       expect(isTemporaryLinkName(asideLinkName('Ellen')), isTrue);
       expect(isTemporaryLinkName('Ellen'), isFalse);

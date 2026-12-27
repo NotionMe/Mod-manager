@@ -185,7 +185,7 @@ A mod's shader files follow too ([`shader-fixes.md`](shader-fixes.md)). What hap
 - **Linux** renames it over the old one, so the name always leads somewhere.
 - **Windows** can't rename over a link. The old one is moved aside, the new one takes its name, and the old one is deleted. When that fails, the old link is renamed back and never made again, since making it could need rights that the app doesn't have. Not yet run on Windows.
 
-**The temporary names are `DISABLED.zzz-mod-manager.relink.<name>` and, on Windows, `DISABLED.zzz-mod-manager.relink-old.<name>`.** ZZMI doesn't load a name that starts with `DISABLED`, so one left behind does no harm. The app skips every name with `DISABLED.zzz-mod-manager.` in front, which the first run uses as well ([`first-run.md`](first-run.md) §6). The next replace of that mod removes these two, and only when they are links.
+**The temporary names are `DISABLED.zenith.relink.<name>` and, on Windows, `DISABLED.zenith.relink-old.<name>`.** ZZMI doesn't load a name that starts with `DISABLED`, so one left behind does no harm. The app skips every name with `DISABLED.zenith.` in front, which the first run uses as well ([`first-run.md`](first-run.md) §6). The next replace of that mod removes these two, and only when they are links.
 
 ---
 

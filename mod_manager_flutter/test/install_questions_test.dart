@@ -439,7 +439,7 @@ void main() {
       return await run(tester, jobFor(archive, prepared: answered)) as InstallEnds;
     }
 
-    String? characterOf(String mod) => switch (temp.read(mod, '.zzz-mod-manager/metadata.json')) {
+    String? characterOf(String mod) => switch (temp.read(mod, '.zenith/metadata.json')) {
       final sidecar? => (jsonDecode(sidecar) as Map<String, dynamic>)['character_id'] as String?,
       null => null,
     };
@@ -489,7 +489,7 @@ void main() {
         ]),
       );
 
-      expect(temp.read('Ellen A', '.zzz-mod-manager/metadata.json'), contains('eldreda'));
+      expect(temp.read('Ellen A', '.zenith/metadata.json'), contains('eldreda'));
       final first = done.result.mods.first;
       expect(done.result.filed, first == 'Ellen A' ? (character: 'sunbringer', member: 'eldreda') : (character: 'ellen', member: null));
     });

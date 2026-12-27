@@ -167,7 +167,7 @@ class NetworkLinkRefused implements Exception {
 /// What every temporary name the app uses in ZZMI's Mods folder starts with: a link replace's, and first run's bring
 /// in's original set aside. `DISABLED` because ZZMI's `exclude_recursive = DISABLED*` then never loads one left
 /// behind; the rest because no mod is named so.
-const String temporaryLinkPrefix = 'DISABLED.zzz-mod-manager.';
+const String temporaryLinkPrefix = 'DISABLED.zenith.';
 
 /// The temporary name the new link for [name] is made under before it takes [name]'s place.
 String replacementLinkName(String name) => '${temporaryLinkPrefix}relink.$name';
