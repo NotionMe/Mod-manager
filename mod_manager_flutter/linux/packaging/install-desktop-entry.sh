@@ -1,5 +1,5 @@
 #!/bin/sh
-# Registers this copy of ZZZ Mod Manager with the desktop, for the current user.
+# Registers this copy of Zenith with the desktop, for the current user.
 #
 # **The window's icon depends on this on Wayland.** A Wayland compositor reads no
 # icon from the window itself — it takes the surface's app id, looks for
@@ -17,7 +17,7 @@
 # --uninstall.
 set -eu
 
-APP_ID='io.github.notionme.ZzzModManager'
+APP_ID='io.github.ralkeyofficial.Zenith'
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # The bundle root: this script lives in packaging/ beside the executable.
 BUNDLE=$(dirname -- "$HERE")

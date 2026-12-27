@@ -75,8 +75,8 @@ jobs:
           # ship a ready-to-use entry because `Exec` has to name wherever the
           # user extracted it, which is why this is a script and not a file.
           install -Dm644 \
-            mod_manager_flutter/linux/packaging/io.github.notionme.ZzzModManager.desktop \
-            "output/$NAME/packaging/io.github.notionme.ZzzModManager.desktop"
+            mod_manager_flutter/linux/packaging/io.github.ralkeyofficial.Zenith.desktop \
+            "output/$NAME/packaging/io.github.ralkeyofficial.Zenith.desktop"
           install -Dm755 \
             mod_manager_flutter/linux/packaging/install-desktop-entry.sh \
             "output/$NAME/packaging/install-desktop-entry.sh"

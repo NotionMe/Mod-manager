@@ -175,7 +175,7 @@ Press a handler that touches files with `tapWithIo`: a `testWidgets` body runs i
 
 ## App-data locations
 
-`PathHelper.getAppDataPath()`: Linux `~/.local/share/zzz-mod-manager`, Windows `%APPDATA%\zzz-mod-manager`.
+`PathHelper.getAppDataPath()`: Linux `~/.local/share/zenith`, Windows `%APPDATA%\zenith`.
 Holds `config.json`, `shader_fixes.json`, `loadouts.json`, `mod_images/`, `downloads/`, `backups/` and `logs/`.
 
 A development build uses `<root>/app-data` instead. The root is `~/.local/share/zenith-dev` (Linux, `$XDG_DATA_HOME/zenith-dev` when set) or `%APPDATA%\zenith-dev` (Windows), and also holds `library/` and `XXMI/` ([`dev-sandbox.md`](../docs/dev-sandbox.md)).

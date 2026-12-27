@@ -848,7 +848,7 @@ It also has `Core/List/New` (newest submissions), `Core/Member/Identify`, `Core/
 ```bash
 # expect: 206 + "content-range: bytes 1000-.../<total>"
 curl -sSI -L -r 1000-2000 'https://gamebanana.com/dl/1770254' \
-  -H 'User-Agent: zzz-mod-manager/2.0' | grep -Ei 'HTTP/|content-range|etag'
+  -H 'User-Agent: Zenith/3.0.0' | grep -Ei 'HTTP/|content-range|etag'
 ```
 
 **Then look for a new version**, which is only ever announced in a blog post. Go up until a `404`, and compare the keys of one profile with those of the version before:

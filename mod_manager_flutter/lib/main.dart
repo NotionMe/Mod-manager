@@ -23,6 +23,7 @@ import 'screens/first_run/first_run_screen.dart';
 import 'screens/loadouts/loadouts_screen.dart';
 import 'screens/marketplace_screen.dart';
 import 'utils/dev_sandbox.dart';
+import 'utils/path_helper.dart';
 import 'utils/state_providers.dart';
 import 'services/api_service.dart';
 import 'services/download/download_queue.dart';
@@ -37,8 +38,11 @@ void main() async {
   // **Logging first, before the binding and the window.** Nothing here needs
   // Flutter — the app-data path is environment-based and the file opens
   // lazily — and everything after this line can fail, silently if nothing logs.
+  // Only the app-data move comes before it, since the log file is in that folder.
+  final moveError = PathHelper.moveOldAppData();
   final fileLogging = readFileLoggingFromDisk();
   Log.install(buildProductionRouter(fileLogging: fileLogging));
+  if (moveError != null) Log.of('app').warning('could not move the app data of an older version', error: moveError);
 
   // The binding must be initialised in the **same zone** that guards `runApp`,
   // or the framework reports a zone mismatch and errors bypass the handler —

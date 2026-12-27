@@ -83,7 +83,7 @@ void main() {
       () {
         final redact = buildRedactor();
 
-        final line = redact('opened $home/.local/share/zzz-mod-manager');
+        final line = redact('opened $home/.local/share/zenith');
 
         expect(line, isNot(contains(home!)));
         expect(line, startsWith('opened ~'));

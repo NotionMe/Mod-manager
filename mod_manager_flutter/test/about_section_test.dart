@@ -36,7 +36,7 @@ class _FakePlatform implements PlatformService {
   String? get homeDirectoryPath => '/home/al';
 
   @override
-  String getAppDataPath() => '/home/al/.local/share/zzz-mod-manager';
+  String getAppDataPath() => '/home/al/.local/share/zenith';
 
   @override
   Future<bool> openUrlInBrowser(String url) async {
@@ -65,7 +65,7 @@ class _Library extends LibraryNotifier {
 
 void main() {
   final latest = File('test/fixtures/github/latest_release.json').readAsStringSync();
-  final releasePage = 'https://github.com/RalkeyOfficial/zzz-mod-manager/releases/tag/v2.2.2';
+  final releasePage = 'https://github.com/RalkeyOfficial/zenith/releases/tag/v2.2.2';
 
   late FakeHttpTransport transport;
   late _FakePlatform platform;
@@ -301,12 +301,12 @@ void main() {
     testWidgets('App data shows its path from home, and Open opens it', (tester) async {
       await pumpAbout(tester);
 
-      expect(find.text('~/.local/share/zzz-mod-manager'), findsOneWidget);
+      expect(find.text('~/.local/share/zenith'), findsOneWidget);
 
       await tester.tap(find.text('Open'));
       await tester.pump();
 
-      expect(platform.folders, ['/home/al/.local/share/zzz-mod-manager']);
+      expect(platform.folders, ['/home/al/.local/share/zenith']);
     });
 
     testWidgets('a folder that does not open says so, and which', (tester) async {
@@ -317,7 +317,7 @@ void main() {
 
       expect(find.text("Couldn't open the folder"), findsOneWidget);
       expect(
-        find.text("~/.local/share/zzz-mod-manager — the folder is gone, or the file manager didn't start."),
+        find.text("~/.local/share/zenith — the folder is gone, or the file manager didn't start."),
         findsOneWidget,
       );
       expect(find.textContaining('nothing has been written'), findsNothing);

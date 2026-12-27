@@ -29,7 +29,7 @@ void main() {
       await service().check();
 
       expect(transport.requests.single.toString(),
-          'https://api.github.com/repos/RalkeyOfficial/zzz-mod-manager/releases/latest');
+          'https://api.github.com/repos/RalkeyOfficial/zenith/releases/latest');
       expect(transport.sentHeaders.single['User-Agent'], AppConstants.httpUserAgent);
     });
 
@@ -60,7 +60,7 @@ void main() {
 
       expect(result.outcome, AppUpdateOutcome.upToDate);
       expect(result.checkedAt, clock);
-      expect(result.releaseUrl, 'https://github.com/RalkeyOfficial/zzz-mod-manager/releases/tag/v2.2.2');
+      expect(result.releaseUrl, 'https://github.com/RalkeyOfficial/zenith/releases/tag/v2.2.2');
     });
 
     test('an older release is not an update', () async {
@@ -76,7 +76,7 @@ void main() {
 
       expect(result.outcome, AppUpdateOutcome.newer);
       expect(result.latest, '2.2.2');
-      expect(result.releaseUrl, 'https://github.com/RalkeyOfficial/zzz-mod-manager/releases/tag/v2.2.2');
+      expect(result.releaseUrl, 'https://github.com/RalkeyOfficial/zenith/releases/tag/v2.2.2');
     });
 
     test('compares numbers, not text: 2.10.0 is newer than 2.9.0', () async {
@@ -134,7 +134,7 @@ void main() {
       transport.stub(
         AppUpdateService.latestReleaseUrl,
         body: latest.replaceFirst(
-          '"html_url":"https://github.com/RalkeyOfficial/zzz-mod-manager/releases/tag/v2.2.2"',
+          '"html_url":"https://github.com/RalkeyOfficial/zenith/releases/tag/v2.2.2"',
           '"html_url":"https://example.com/phish"',
         ),
       );
@@ -143,7 +143,7 @@ void main() {
     });
 
     for (final untrusted in [
-      'http://github.com/RalkeyOfficial/zzz-mod-manager/releases/tag/v2.2.2',
+      'http://github.com/RalkeyOfficial/zenith/releases/tag/v2.2.2',
       'https://github.com.evil.test/x',
       'https://github.com@evil.test/x',
       'https://evil.test@github.com/x',
@@ -152,7 +152,7 @@ void main() {
         transport.stub(
           AppUpdateService.latestReleaseUrl,
           body: latest.replaceFirst(
-            '"html_url":"https://github.com/RalkeyOfficial/zzz-mod-manager/releases/tag/v2.2.2"',
+            '"html_url":"https://github.com/RalkeyOfficial/zenith/releases/tag/v2.2.2"',
             '"html_url":"$untrusted"',
           ),
         );

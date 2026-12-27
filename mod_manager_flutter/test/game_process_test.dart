@@ -20,8 +20,8 @@ void main() {
     });
 
     test('is not the game when it is the app or anything else with zzz in its name', () {
-      expect(commandRunsGame('/usr/bin/zzz-mod-manager'), isFalse);
-      expect(commandRunsGame('/opt/zzz-mod-manager-git/mod_manager_flutter\u0000'), isFalse);
+      expect(commandRunsGame('/opt/zenith/zenith\u0000'), isFalse);
+      expect(commandRunsGame('/home/al/zzz-tools/zzz\u0000'), isFalse);
       expect(commandRunsGame('/home/al/Games/zzz-prefix/umu-run\u0000'), isFalse);
       expect(commandRunsGame(''), isFalse);
     });

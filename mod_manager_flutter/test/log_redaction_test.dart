@@ -20,8 +20,8 @@ void main() {
   group('the home directory', () {
     test('collapses to ~ wherever it appears', () {
       expect(
-        linux()('opened /home/ralkey/.local/share/zzz-mod-manager/logs'),
-        'opened ~/.local/share/zzz-mod-manager/logs',
+        linux()('opened /home/ralkey/.local/share/zenith/logs'),
+        'opened ~/.local/share/zenith/logs',
       );
     });
 

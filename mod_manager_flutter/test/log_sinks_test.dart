@@ -388,7 +388,7 @@ void main() {
         level: LogLevel.error,
         error: const FileSystemException(
           'Cannot open file',
-          '/home/ralkey/.local/share/zzz-mod-manager/config.json',
+          '/home/ralkey/.local/share/zenith/config.json',
         ),
       ));
 
@@ -465,7 +465,7 @@ void main() {
   test('the name of the file is the moment it was opened', () {
     expect(
       logFileName(DateTime(2026, 8, 31, 14, 2, 11)),
-      'zzz-mod-manager_2026-08-31_14-02-11.log',
+      'zenith_2026-08-31_14-02-11.log',
     );
   });
 }

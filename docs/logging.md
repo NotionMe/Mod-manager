@@ -126,7 +126,7 @@ A path stays useful that way: `~/.local/share/…/downloads/x.rar`.
 
 ## 7. The file
 
-**Each start of the app writes its own file, and the newest seven are kept**: `<appData>/logs/zzz-mod-manager_<yyyy-MM-dd_HH-mm-ss>.log`.
+**Each start of the app writes its own file, and the newest seven are kept**: `<appData>/logs/zenith_<yyyy-MM-dd_HH-mm-ss>.log`.
 
 - **The name decides which is oldest**, not the file's date, which a sync program may change.
 - **Old files go when a new one is opened**, not at the end. An app that crashes never gets there.

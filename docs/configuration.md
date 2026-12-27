@@ -20,7 +20,7 @@ Not here: what is stored about a mod, in its own folder ([`metadata-schema.md`](
 
 **Every setting is stored twice: in `SharedPreferences`, and in `<appData>/config.json`.** The running app reads the first. The file is the copy a user can open and take along, and `loadFromFile()` reads it back at every start.
 
-The app data folder is `~/.local/share/zzz-mod-manager` on Linux and `%APPDATA%\zzz-mod-manager` on Windows (`PathHelper.getAppDataPath()`). A development build has its own, and keeps its settings only in the file ([`dev-sandbox.md`](dev-sandbox.md)).
+The app data folder is `~/.local/share/zenith` on Linux and `%APPDATA%\zenith` on Windows (`PathHelper.getAppDataPath()`). A development build has its own, and keeps its settings only in the file ([`dev-sandbox.md`](dev-sandbox.md)).
 
 ```json
 {

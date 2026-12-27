@@ -1,6 +1,10 @@
 {
   "permissions": {
     "deny": [
+      "Read(~/.local/share/zenith/**)",
+      "Edit(~/.local/share/zenith/**)",
+      "Read(~/.local/share/io.github.ralkeyofficial.Zenith/**)",
+      "Edit(~/.local/share/io.github.ralkeyofficial.Zenith/**)",
       "Read(~/.local/share/zzz-mod-manager/**)",
       "Edit(~/.local/share/zzz-mod-manager/**)",
       "Read(~/.local/share/io.github.notionme.ZzzModManager/**)",
@@ -13,6 +17,12 @@
       "Edit(~/Games/XXMI Launcher/**)",
       "Read(~/XXMI Launcher/**)",
       "Edit(~/XXMI Launcher/**)",
+      "Bash(*share/zenith)",
+      "Bash(*share/zenith/*)",
+      "Bash(*share/zenith *)",
+      "Bash(*share/zenith\"*)",
+      "Bash(*share/zenith'*)",
+      "Bash(*share/io.github.ralkeyofficial.Zenith*)",
       "Bash(*share/zzz-mod-manager*)",
       "Bash(*share/io.github.notionme.ZzzModManager*)",
       "Bash(*share/com.example.mod_manager_flutter*)",

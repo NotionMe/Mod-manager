@@ -15,11 +15,11 @@ class AppConstants {
   /// What we identify ourselves as on every outbound request — the JSON client,
   /// the file downloader and the preview-image fetcher alike. One string, so a
   /// version bump can't leave one of them claiming the old release.
-  static const String httpUserAgent = 'zzz-mod-manager/$appVersion';
+  static const String httpUserAgent = 'Zenith/$appVersion';
 
   /// The app's repository: the Source code link, the base of the issue and releases pages, and the owner and name the
   /// app's update check asks GitHub about (`docs/app-updates.md`).
-  static const String repositoryUrl = 'https://github.com/RalkeyOfficial/zzz-mod-manager';
+  static const String repositoryUrl = 'https://github.com/RalkeyOfficial/zenith';
 
   /// The page for a user whose mod can't be saved: a full drive, or a file another program holds open.
   /// It opens as it was at this version's release tag, so it describes the app the user has. A development build is ahead

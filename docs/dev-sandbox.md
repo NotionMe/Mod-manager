@@ -90,12 +90,12 @@ The scripts are run by hand, never by `flutter run`, and a release build needs n
 **`.claude/settings.json` in this repo stops Claude Code from reaching the release build's known folders.** The fence in the app is the main wall; these rules only stop direct access.
 
 - **Read and Edit** are denied in these folders:
-  - `~/.local/share/zzz-mod-manager`, the release build's data;
-  - `~/.local/share/io.github.notionme.ZzzModManager`, its Flutter settings store;
-  - `~/.local/share/com.example.mod_manager_flutter`, the store under the app's older id;
-  - `~/.local/share/mod_manager_flutter`, where the store goes when the app id's folder is missing;
+  - `~/.local/share/zenith`, the release build's data;
+  - `~/.local/share/io.github.ralkeyofficial.Zenith`, its Flutter settings store;
+  - `~/.local/share/zzz-mod-manager`, the data of 2.x until the first start moves it;
+  - `~/.local/share/io.github.notionme.ZzzModManager`, `~/.local/share/com.example.mod_manager_flutter` and `~/.local/share/mod_manager_flutter`, the stores under older app ids;
   - `~/Games/XXMI Launcher` and `~/XXMI Launcher`, XXMI's usual install folders.
-- **Bash commands that name those folders** are denied. The patterns include the parent folder, such as `share/zzz-mod-manager`, so the repo's own `zzz-mod-manager` strings stay searchable.
+- **Bash commands that name those folders** are denied. The patterns include the parent folder, so the repo's own names stay searchable. The sandbox, `zenith-dev`, is next to `zenith` and stays reachable.
 - **Running a release build** is denied: `flutter run --release` and the built bundle under `build/linux/x64/release/bundle`. A release build reads the real config and prints its log to the terminal.
 
 The rules name the Linux folders only. They live only in this repo file, never in personal or global Claude settings, and name no personal paths. The user's library has no rule, because its location is different for everyone.

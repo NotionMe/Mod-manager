@@ -35,7 +35,7 @@ String logFileName(DateTime when, {int collision = 0}) {
 /// How many runs' log files are kept, the default of every rotation and the number About tells the user.
 const int keptLogFiles = 7;
 
-const String logFilePrefix = 'zzz-mod-manager_';
+const String logFilePrefix = 'zenith_';
 const String logFileSuffix = '.log';
 
 final RegExp _logFileName = RegExp(

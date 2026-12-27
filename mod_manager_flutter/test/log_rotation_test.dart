@@ -22,8 +22,8 @@ void main() {
     test('recognises only what this app writes', () {
       expect(isLogFileName(at(9)), isTrue);
       expect(isLogFileName('notes.txt'), isFalse);
-      expect(isLogFileName('zzz-mod-manager_2026-08-31.log'), isFalse);
-      expect(isLogFileName('zzz-mod-manager_old.log'), isFalse);
+      expect(isLogFileName('zenith_2026-08-31.log'), isFalse);
+      expect(isLogFileName('zenith_old.log'), isFalse);
       expect(isLogFileName('crash.dmp'), isFalse);
     });
   });
@@ -73,14 +73,14 @@ void main() {
         for (var h = 1; h <= 9; h++) at(h),
         'notes.txt',
         'crash.dmp',
-        'zzz-mod-manager_old.log',
+        'zenith_old.log',
       ];
 
       final deleted = planLogRotation(names, keep: 7);
 
       expect(deleted, isNot(contains('notes.txt')));
       expect(deleted, isNot(contains('crash.dmp')));
-      expect(deleted, isNot(contains('zzz-mod-manager_old.log')));
+      expect(deleted, isNot(contains('zenith_old.log')));
     });
 
     test('are not counted towards the cap either', () {

@@ -74,4 +74,4 @@ Don't skip step 2 when the mod has a patch. Zenith would work from the old list,
 
 ## Still stuck?
 
-[Open an issue](https://github.com/RalkeyOfficial/zzz-mod-manager/issues/new) and say what the message was, which system you use, and where your mods are stored.
+[Open an issue](https://github.com/RalkeyOfficial/zenith/issues/new) and say what the message was, which system you use, and where your mods are stored.

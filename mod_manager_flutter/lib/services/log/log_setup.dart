@@ -158,7 +158,7 @@ void applyFileLogging(bool enabled, {Directory? logsDirectory}) {
 String diagnosticsText() {
   final redactor = Log.router.redactor;
   final buffer = StringBuffer()
-    ..writeln('zzz-mod-manager ${AppConstants.appVersion} · '
+    ..writeln('Zenith ${AppConstants.appVersion} · '
         '${Platform.operatingSystem} · '
         '${Platform.operatingSystemVersion} · '
         'locale=${Platform.localeName}')

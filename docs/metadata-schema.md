@@ -31,8 +31,8 @@ Not here: the app's own settings ([`configuration.md`](configuration.md)), what 
 
 `<appData>` comes from `PathHelper.getAppDataPath()`:
 
-- Linux: `$XDG_DATA_HOME/zzz-mod-manager`, or `~/.local/share/zzz-mod-manager` when that isn't set;
-- Windows: `%APPDATA%\zzz-mod-manager`;
+- Linux: `$XDG_DATA_HOME/zenith`, or `~/.local/share/zenith` when that isn't set;
+- Windows: `%APPDATA%\zenith`;
 - a development build: `app-data` inside its sandbox, such as `~/.local/share/zenith-dev/app-data` ([`dev-sandbox.md`](dev-sandbox.md)).
 
 ### The split rule

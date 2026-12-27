@@ -272,7 +272,7 @@ abstract class PlatformService {
   /// Whether the game is running: a process of `ZenlessZoneZero.exe` ([commandRunsGame], [tasklistShowsGame]).
   ///
   /// Under Wine and Proton the game is still a `ZenlessZoneZero.exe` process. Matching on the executable's name rather
-  /// than on "zzz" keeps the app's own `zzz-mod-manager` out of the answer. A failed look reads as not running, since
+  /// than on "zzz" keeps other programs and folders with that in their name out of the answer. A failed look reads as not running, since
   /// the answer only gates a reminder. Never throws.
   Future<bool> isGameRunning();
 

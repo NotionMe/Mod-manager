@@ -14,7 +14,7 @@ The app may check for mod updates at the start, when the user has switched that 
 
 ## 2. What it calls
 
-**One request: `GET https://api.github.com/repos/RalkeyOfficial/zzz-mod-manager/releases/latest`** (`AppUpdateService`, with the address made from `AppConstants.repositoryUrl`).
+**One request: `GET https://api.github.com/repos/RalkeyOfficial/zenith/releases/latest`** (`AppUpdateService`, with the address made from `AppConstants.repositoryUrl`).
 
 - **It needs no token.** Without one, GitHub allows 60 requests an hour for each IP address, far more than anyone presses.
 - **It may take 15 seconds in all.** The answer is a few kilobytes, so it doesn't need the stall timeout that downloads have ([`downloads.md`](downloads.md) §5).

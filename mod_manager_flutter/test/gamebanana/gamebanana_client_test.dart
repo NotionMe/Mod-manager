@@ -91,7 +91,7 @@ void main() {
       await buildClient().modProfile(1);
 
       final userAgent = transport.sentHeaders.single['User-Agent'];
-      expect(userAgent, startsWith('zzz-mod-manager/'));
+      expect(userAgent, startsWith('Zenith/'));
       expect(userAgent, isNot(contains('Mozilla')));
       expect(userAgent, isNot(contains('Chrome')));
     });

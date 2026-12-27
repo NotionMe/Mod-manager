@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as path;
 
+import '../core/constants.dart';
 import 'dev_sandbox.dart';
 
 /// Helper class to get correct paths for assets depending on the environment
@@ -28,21 +29,63 @@ class PathHelper {
   static String getAppDataPath() => _appDataPath ??=
       appDataPathFor(dev: DevSandbox.isActive, windows: Platform.isWindows, env: Platform.environment);
 
+  /// Moves the app data 2.x kept in `zzz-mod-manager` to the folder this version uses, or uses the old folder for this
+  /// run when it can't be moved, so the app never starts as if it were new (`docs/migrations.md`).
+  ///
+  /// Called once, by `main`, before anything asks for [getAppDataPath]. It isn't part of that getter, so a test that
+  /// asks for a path can't move the developer's own data. A development build has no old folder.
+  ///
+  /// Returns what stopped the move, for the log, which doesn't exist yet at that point.
+  static Object? moveOldAppData() {
+    if (DevSandbox.isActive) return null;
+    try {
+      final env = Platform.environment;
+      final settled = settleAppData(
+        current: appDataPathFor(dev: false, windows: Platform.isWindows, env: env),
+        old: path.join(_dataHome(windows: Platform.isWindows, env: env), oldAppDataName),
+      );
+      _appDataPath = settled.path;
+      return settled.error;
+    } catch (e) {
+      return e;
+    }
+  }
+
+  /// What the app-data folder was called up to 2.2.2.
+  static const String oldAppDataName = 'zzz-mod-manager';
+
+  /// The app-data folder to use, once [old] has been moved to [current] where there is something to move.
+  ///
+  /// [current] is in use once it has a `config.json`, and [old] is then left alone. An empty or foreign folder of that
+  /// name doesn't count.
+  @visibleForTesting
+  static ({String path, Object? error}) settleAppData({required String current, required String old}) {
+    if (File(path.join(current, AppConstants.configFileName)).existsSync() || !Directory(old).existsSync()) {
+      return (path: current, error: null);
+    }
+    try {
+      Directory(old).renameSync(current);
+      return (path: current, error: null);
+    } on FileSystemException catch (e) {
+      return (path: old, error: e);
+    }
+  }
+
   /// Where a development build keeps everything: `$XDG_DATA_HOME/zenith-dev` (default `~/.local/share/zenith-dev`)
   /// on Linux, `%APPDATA%\zenith-dev` on Windows. Ask `DevSandbox.rootPath`, which a test can move.
   static String getDevSandboxPath() => _devSandboxPathFor(windows: Platform.isWindows, env: Platform.environment);
 
   /// The app-data folder a build of this kind would use with [env] as its environment.
   ///
-  ///   Release, Linux:     `$XDG_DATA_HOME/zzz-mod-manager`, default `~/.local/share/zzz-mod-manager`
-  ///   Release, Windows:   `%APPDATA%\zzz-mod-manager`
+  ///   Release, Linux:     `$XDG_DATA_HOME/zenith`, default `~/.local/share/zenith`
+  ///   Release, Windows:   `%APPDATA%\zenith`
   ///   Development:        `<sandbox root>/app-data`, the root as in [getDevSandboxPath]
   @visibleForTesting
   static String appDataPathFor({required bool dev, required bool windows, required Map<String, String> env}) {
     final context = windows ? path.windows : path.posix;
     return dev
         ? context.join(_devSandboxPathFor(windows: windows, env: env), 'app-data')
-        : context.join(_dataHome(windows: windows, env: env), 'zzz-mod-manager');
+        : context.join(_dataHome(windows: windows, env: env), 'zenith');
   }
 
   /// An empty `XDG_DATA_HOME` counts as unset here, as it does in `tools/dev-setup.sh`, so the root is never a
@@ -70,8 +113,8 @@ class PathHelper {
   /// pre-sidecar image into the mod folder it belongs to
   /// (`ModMetadataRepository.loadOrMigrate`). Never written to.
   ///
-  ///   Windows:      `%APPDATA%\zzz-mod-manager\mod_images`
-  ///   Linux:        `~/.local/share/zzz-mod-manager/mod_images`
+  ///   Windows:      `%APPDATA%\zenith\mod_images`
+  ///   Linux:        `~/.local/share/zenith/mod_images`
   ///   Development:  `<sandbox root>/app-data/mod_images`
   ///
   /// The directory empties itself as mods migrate — the source is deleted once
@@ -109,8 +152,8 @@ class PathHelper {
 
   /// Where downloaded mod archives land.
   ///
-  ///   Windows:      `%APPDATA%\zzz-mod-manager\downloads`
-  ///   Linux:        `~/.local/share/zzz-mod-manager/downloads`
+  ///   Windows:      `%APPDATA%\zenith\downloads`
+  ///   Linux:        `~/.local/share/zenith/downloads`
   ///   Development:  `<sandbox root>/app-data/downloads`
   ///
   /// Every incoming archive goes here regardless of how it arrived, and is
@@ -121,8 +164,8 @@ class PathHelper {
 
   /// Where this run's log file is written, alongside the last six.
   ///
-  ///   Windows:      `%APPDATA%\zzz-mod-manager\logs`
-  ///   Linux:        `~/.local/share/zzz-mod-manager/logs`
+  ///   Windows:      `%APPDATA%\zenith\logs`
+  ///   Linux:        `~/.local/share/zenith/logs`
   ///   Development:  `<sandbox root>/app-data/logs`
   ///
   /// A directory of its own rather than a single file beside `config.json`,

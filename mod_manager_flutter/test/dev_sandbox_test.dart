@@ -7,11 +7,11 @@ import 'package:path/path.dart' as p;
 
 void main() {
   group('PathHelper.appDataPathFor', () {
-    test('a release build on Linux keeps the app data where it always was', () {
+    test('a release build on Linux keeps the app data in the user\'s data folder', () {
       expect(PathHelper.appDataPathFor(dev: false, windows: false, env: {'HOME': '/h'}),
-          '/h/.local/share/zzz-mod-manager');
+          '/h/.local/share/zenith');
       expect(PathHelper.appDataPathFor(dev: false, windows: false, env: {'HOME': '/h', 'XDG_DATA_HOME': '/x'}),
-          '/x/zzz-mod-manager');
+          '/x/zenith');
     });
 
     test('a development build on Linux keeps its app data in the sandbox', () {
@@ -27,7 +27,7 @@ void main() {
     });
 
     test('on Windows a release build uses APPDATA, and a development build the sandbox inside it', () {
-      expect(PathHelper.appDataPathFor(dev: false, windows: true, env: {'APPDATA': r'C:\A'}), r'C:\A\zzz-mod-manager');
+      expect(PathHelper.appDataPathFor(dev: false, windows: true, env: {'APPDATA': r'C:\A'}), r'C:\A\zenith');
       expect(PathHelper.appDataPathFor(dev: true, windows: true, env: {'APPDATA': r'C:\A'}), r'C:\A\zenith-dev\app-data');
     });
   });
@@ -35,7 +35,7 @@ void main() {
   group('PathHelper.appDataPathFor with variables missing', () {
     test('a release build on Windows without APPDATA uses the roaming folder of the user profile', () {
       expect(PathHelper.appDataPathFor(dev: false, windows: true, env: {'USERPROFILE': r'C:\Users\al'}),
-          r'C:\Users\al\AppData\Roaming\zzz-mod-manager');
+          r'C:\Users\al\AppData\Roaming\zenith');
     });
 
     test('with neither APPDATA nor USERPROFILE no folder is made up', () {

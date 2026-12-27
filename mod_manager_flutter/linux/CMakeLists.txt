@@ -14,7 +14,7 @@ set(BINARY_NAME "mod_manager_flutter")
 # the installed desktop entry's filename and the installed icon's filename must
 # be the same three strings or the window gets a generic placeholder icon and an
 # anonymous taskbar entry. See `linux/packaging/`.
-set(APPLICATION_ID "io.github.notionme.ZzzModManager")
+set(APPLICATION_ID "io.github.ralkeyofficial.Zenith")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

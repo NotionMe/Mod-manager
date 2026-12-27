@@ -13,7 +13,7 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 
 ## 1. One id in several places
 
-**`io.github.notionme.ZzzModManager` must be the same in all of these. Otherwise the window loses its icon and its name in the taskbar**, and nothing in the app can notice or repair that:
+**`io.github.ralkeyofficial.Zenith` must be the same in all of these. Otherwise the window loses its icon and its name in the taskbar**, and nothing in the app can notice or repair that:
 
 | Where | As |
 |---|---|

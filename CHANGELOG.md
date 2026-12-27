@@ -191,6 +191,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The app has a new look: a dark ink background with a violet accent, or a light paper theme, set in the Geist and Unbounded typefaces, with a new app and window icon.
 - The same kind of text is the same size on every screen.
 - A button reached with Tab shows an accent ring around it.
+- The app is called Zenith. Your settings, loadouts and saved versions move to the new `zenith` app data folder the first time it starts.
 - A mod's description, pictures and tracking are kept in a `.zenith` folder inside the mod, instead of `.zzz-mod-manager`. Existing folders are renamed when the library is read.
 - A mod with no character saved for it is listed under Unassigned, instead of being sorted to a character guessed from its folder name every time the library is read.
 - The Default sort is **Recently added**: a character's mods are listed newest first, with mods that have no install date last.

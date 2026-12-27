@@ -24,7 +24,7 @@ void main() {
     await en.load();
   });
 
-  const archive = '/home/someone/.local/share/zzz-mod-manager/downloads/mod.rar';
+  const archive = '/home/someone/.local/share/zenith/downloads/mod.rar';
 
   test('a missing 7-Zip names the tool and says the download is fine', () {
     final lines = extractFailureMessage(en,

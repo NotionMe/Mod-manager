@@ -669,7 +669,7 @@ class LinuxPlatformService implements PlatformService {
   /// Channel backed by the GTK clipboard reader in the Linux runner
   /// (`linux/runner/my_application.cc`).
   static const MethodChannel _clipboardChannel =
-      MethodChannel('mod_manager/clipboard');
+      MethodChannel('zenith/clipboard');
 
   /// `7zzs` is 7-Zip's **statically linked** Linux build and what the portable
   /// tarball ships — the target distro's libstdc++ is unknown, and a dynamic

@@ -17,7 +17,7 @@ struct _MyApplication
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
-// Handles the "mod_manager/clipboard" channel. Reads the clipboard's
+// Handles the "zenith/clipboard" channel. Reads the clipboard's
 // `text/html` target directly from the GTK clipboard — the same way native
 // apps (e.g. LibreOffice) do — so pasting formatted text into the description
 // editors works without any external CLI tool. Returns null when the clipboard
@@ -134,7 +134,7 @@ static void my_application_activate(GApplication *application)
   GtkWidget *header_bar = gtk_header_bar_new();
   gtk_window_set_titlebar(window, header_bar);
   gtk_widget_hide(header_bar);
-  gtk_window_set_title(window, "ZZZ Mod Manager");
+  gtk_window_set_title(window, "Zenith");
   set_window_icon(window);
 
   // Start at a sensible size before the window is shown so it doesn't appear
@@ -162,7 +162,7 @@ static void my_application_activate(GApplication *application)
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->clipboard_channel = fl_method_channel_new(
       fl_engine_get_binary_messenger(engine),
-      "mod_manager/clipboard",
+      "zenith/clipboard",
       FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->clipboard_channel, clipboard_method_call_cb, self, nullptr);
