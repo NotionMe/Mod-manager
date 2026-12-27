@@ -1,6 +1,6 @@
 # Developer documentation
 
-For people working *on* ZZZ Mod Manager. How to use the app is in the root [`README.md`](../README.md).
+For people working *on* Zenith. How to use the app is in the root [`README.md`](../README.md).
 
 ## The app's parts
 
@@ -15,6 +15,7 @@ For people working *on* ZZZ Mod Manager. How to use the app is in the root [`REA
 | [`first-run.md`](first-run.md) | The setup at the first start, and finding ZZMI |
 | [`launch-game.md`](launch-game.md) | Launch game, on Windows and through Wine or Proton |
 | [`app-updates.md`](app-updates.md) | The check for a new version of the app itself |
+| [`building.md`](building.md) | Building the app from source, and how its downloads are made |
 | [`dev-sandbox.md`](dev-sandbox.md) | The folder that a development build runs in, and how to set it up |
 
 ## The library
@@ -67,7 +68,6 @@ For people working *on* ZZZ Mod Manager. How to use the app is in the root [`REA
 | [`../CLAUDE.md`](../CLAUDE.md) | Rules for the whole repo: language, packaging, the changelog |
 | [`../mod_manager_flutter/CLAUDE.md`](../mod_manager_flutter/CLAUDE.md) | The app's rules, how to work on it, and an index of these docs |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | What changed in each release |
-| [`../BUILD_WINDOWS_GUIDE.md`](../BUILD_WINDOWS_GUIDE.md) | Building and packaging for Windows |
 
 ## Rules for these docs
 

@@ -65,7 +65,7 @@ Mod metadata/scan logic lives in services held as singletons via `ApiService`; c
 
 System dependencies (Linux dev): the C++ toolchain (`clang`, `cmake`, `ninja`, `pkg-config`) + `gtk3`, `libx11` and `libxi` for building; and `7z` (Arch: `7zip`, not the older `p7zip` port) for archive imports. `7za` and `7zr` are found as a fallback but cannot read `.rar`.
 
-Clipboard HTML (paste-as-markdown) is read natively: Linux via the GTK clipboard in the runner (`linux/runner/my_application.cc`, channel `mod_manager/clipboard`), Windows via `pasteboard`. No external CLI tool.
+Clipboard HTML (paste-as-markdown) is read natively: Linux via the GTK clipboard in the runner (`linux/runner/my_application.cc`, channel `zenith/clipboard`), Windows via `pasteboard`. No external CLI tool.
 
 ## Rules that must not be missed
 

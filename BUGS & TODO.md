@@ -47,3 +47,7 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 - [ ] **Redesign the whole UI from scratch.** Until then, layout and polish bugs are left alone, because a fix would be thrown away. These are waiting on it:
   - [ ] A marketplace file row overflows at 1.6× text scale, because the scan chip and the Download button can't shrink. Seen at 530px and 600px window widths.
   - [ ] Some elements look too large or too small at the app-wide 16px type scale, for example the Single/Multi toggle's label is too large for its box. Pick a text role per element during the redesign, never a `fontSize:` literal.
+
+## Before the v3 release
+
+- [ ] **Put real screenshots in the README.** `README.md` has two marked spots: the Library on a character's page, and Browse with Loadouts or Updates. Take them once the last big v3 feature is in, and leave out mature covers.
