@@ -97,7 +97,7 @@ class InstalledFile {
   static List<InstalledFile> parseList(Object? raw) => raw is List
       ? <InstalledFile>[
           for (final entry in raw)
-            if (fromJson(entry) case final file?) file,
+            ?fromJson(entry),
         ]
       : const <InstalledFile>[];
 

@@ -13,6 +13,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'support/library_override.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The library's service with no library folder set.
 class _NoLibrary extends RecordingService {
@@ -28,7 +29,7 @@ void main() {
     final temp = await TempLibrary.create(prefix: 'zzz_mod_rollback_');
     final service = _NoLibrary(temp);
     final mod = ModInfo(id: 'Ellen', name: 'Ellen', characterId: 'ellen', isActive: false);
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       ...service.overrides,
       libraryOf([mod]),
     ]);
@@ -59,7 +60,7 @@ void main() {
     Future<void> broken({bool other = false, bool restoreFails = false}) async {
       temp = await TempLibrary.create(prefix: 'zzz_mod_rollback_');
       snapshots = _OneKept(temp.snapshots.rootPath, restoreFails: restoreFails);
-      container = ProviderContainer(overrides: [...temp.overrides, snapshotServiceProvider.overrideWithValue(snapshots)]);
+      container = testContainer(overrides: [...temp.overrides, snapshotServiceProvider.overrideWithValue(snapshots)]);
       addTearDown(container.dispose);
       for (final name in ['Ellen Maid', 'Ellen School']) {
         temp.write(name, 'ellen.ini', 'v1');

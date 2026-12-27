@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/installed_file.dart';
 import 'package:mod_manager_flutter/models/mod_download.dart';
@@ -19,6 +18,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 class _Activation implements ModActivationPort {
   final List<String> calls = [];
@@ -525,7 +525,7 @@ void main() {
         ),
       );
       expect(await library.service.activateMod('Ellen'), isTrue);
-      final container = ProviderContainer(overrides: library.overrides);
+      final container = testContainer(overrides: library.overrides);
       addTearDown(container.dispose);
       final gateway = ResolveOriginGateway(container.read(modManagerServiceProvider.future), container: container);
 

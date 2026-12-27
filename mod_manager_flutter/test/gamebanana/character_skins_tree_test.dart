@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
 import 'package:mod_manager_flutter/services/gamebanana/gamebanana_client.dart';
@@ -9,6 +8,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import '../support/fake_http_transport.dart';
 import '../support/fixtures.dart';
 import '../support/log_capture.dart';
+import '../support/test_container.dart';
 
 /// The Character Skins tree, built from the categories captured on 2026-12-02: Character Skins' 67 children, and
 /// Sunbringer's three member categories under it.
@@ -93,7 +93,7 @@ void main() {
   group('characterSkinsTreeProvider', () {
     test('asks for Character Skins, then for the children of each child that has its own', () async {
       final asked = <int>[];
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           categoryChildrenProvider.overrideWith((ref, id) async {
             asked.add(id);
@@ -116,7 +116,7 @@ void main() {
     test('the tree answers empty when the categories cannot be fetched', () async {
       final log = LogCapture.install();
       final transport = FakeHttpTransport()..stubAnything(statusCode: 500, body: '{}');
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [gameBananaClientProvider.overrideWithValue(GameBananaClient(transport: transport, maxRetries: 0))],
       );
       addTearDown(container.dispose);
@@ -132,7 +132,7 @@ void main() {
       const endpoints = GameBananaEndpoints(gameId: 19567);
       final transport = FakeHttpTransport()
         ..enqueueError(endpoints.categories(categoryId: kCharacterSkinsCategoryId), StateError('offline'));
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           gameBananaClientProvider.overrideWithValue(
             GameBananaClient(transport: transport, endpoints: endpoints, maxRetries: 0),
@@ -157,7 +157,7 @@ void main() {
       const endpoints = GameBananaEndpoints(gameId: 19567);
       final transport = FakeHttpTransport()
         ..enqueueError(endpoints.categories(categoryId: kCharacterSkinsCategoryId), StateError('offline'));
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           gameBananaClientProvider.overrideWithValue(
             GameBananaClient(transport: transport, endpoints: endpoints, maxRetries: 0),
@@ -179,7 +179,7 @@ void main() {
       LogCapture.install();
       final asked = <int>[];
       var membersFail = true;
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           categoryChildrenProvider.overrideWith((ref, id) async {
             asked.add(id);
@@ -201,7 +201,7 @@ void main() {
     test('a fresh failure answers empty without asking twice in one call', () async {
       LogCapture.install();
       final asked = <int>[];
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           categoryChildrenProvider.overrideWith((ref, id) async {
             asked.add(id);

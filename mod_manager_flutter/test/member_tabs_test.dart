@@ -9,6 +9,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The member tabs of an agent with members: what each tab shows, what its tile says, which tab the page opens on,
 /// and the providers that count and filter inside the picked tab (`docs/library-screen.md` §18).
@@ -27,7 +28,7 @@ void main() {
   final library = [gala, gala2, battle, maid, lind, hoodie, ellen1, ellen2];
 
   ProviderContainer containerWith(List<ModInfo> mods, {String character = 'sunbringer'}) {
-    final container = ProviderContainer(overrides: [libraryOf(mods)]);
+    final container = testContainer(overrides: [libraryOf(mods)]);
     addTearDown(container.dispose);
     container.read(selectedCharacterIdProvider.notifier).state = character;
     return container;

@@ -3,10 +3,11 @@ library;
 
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
+
+import 'support/test_container.dart';
 
 /// How Settings reads the folder chosen as the Wine prefix, checked on real folders.
 void main() {
@@ -18,7 +19,7 @@ void main() {
   });
 
   Future<WinePrefixLayout> layoutOf(String folder) async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     container.read(winePrefixProvider.notifier).state = folder;
     // Listened to so the auto-disposed provider stays alive until its answer arrives.

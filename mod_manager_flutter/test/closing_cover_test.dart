@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/screens/components/zenith_dialog.dart';
 import 'package:mod_manager_flutter/screens/shell/app_frame.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// While closing waits for a write, the app takes no press or key, and says why once the wait is noticeable.
 void main() {
   testWidgets('presses and keys stop at once, and the window that says why comes after half a second', (tester) async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     var presses = 0;
     final focus = FocusNode();

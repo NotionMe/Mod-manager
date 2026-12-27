@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
@@ -37,6 +37,7 @@ import 'support/localized_harness.dart';
 import 'support/recording_service.dart';
 import 'support/system_temp.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// A snapshot store with no room for any snapshot.
 class _RefusingSnapshots extends SnapshotService {
@@ -137,7 +138,7 @@ void main() {
 
   group('put it into a mod you already have', () {
     Future<void> mount(WidgetTester tester, {SnapshotService? snapshots}) async {
-      container = ProviderContainer(overrides: [
+      container = testContainer(overrides: [
         modManagerServiceProvider.overrideWith((ref) async => service),
         snapshotServiceProvider.overrideWithValue(snapshots ?? temp.snapshots),
         isGameRunningProvider.overrideWithValue(() async => false),
@@ -557,7 +558,7 @@ void main() {
         final bytes = utf8.encode(entry.value);
         archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
       }
-      final body = ZipEncoder().encode(archive)!;
+      final body = ZipEncoder().encode(archive);
       final url = Uri.parse('https://gamebanana.com/dl/$fileId');
       transport.enqueue(url, body: body);
       return GbFile(idRow: fileId, file: 'base$fileId.zip', filesize: body.length, downloadUrl: '$url');
@@ -576,7 +577,7 @@ void main() {
     }
 
     Future<void> combine(WidgetTester tester, ModInfo mod, GbFile file, {int page = 100}) async {
-      container = ProviderContainer(overrides: [
+      container = testContainer(overrides: [
         ...service.overrides,
         isGameRunningProvider.overrideWithValue(() async => false),
         downloadServiceProvider.overrideWith(
@@ -782,7 +783,7 @@ void main() {
       final mod = await folder(tester);
       final before = everything();
 
-      container = ProviderContainer(overrides: service.overrides);
+      container = testContainer(overrides: service.overrides);
       addTearDown(container.dispose);
       await pumpLocalized(
         tester,

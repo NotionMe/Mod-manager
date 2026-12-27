@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/screens/dialogs/remove_patch_flow.dart';
 import 'package:mod_manager_flutter/services/patch_removal.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/button_feedback.dart';
@@ -156,7 +156,7 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _crumbs(context, loc, profile.valueOrNull, failed: profile.hasError),
+          _crumbs(context, loc, profile.value, failed: profile.hasError),
           Expanded(
             child: profile.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -186,7 +186,7 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
   Widget _crumbs(BuildContext context, AppLocalizations loc, GbMod? mod, {required bool failed}) {
     final url = mod?.profileUrl ?? 'https://gamebanana.com/mods/${widget.modId}';
     final category = mod?.displayCategory;
-    final tree = ref.watch(characterSkinsTreeProvider).valueOrNull ?? CharacterSkinsTree.empty;
+    final tree = ref.watch(characterSkinsTreeProvider).value ?? CharacterSkinsTree.empty;
     return PageCrumbs(
       backTooltip: loc.t('marketplace.back'),
       onBack: widget.onBack,
@@ -233,9 +233,9 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
 
   Widget _body(BuildContext context, GbMod mod) {
     final treatment = contentTreatment(mod.effectiveVisibility, ref.watch(contentFilterProvider));
-    final installed = ref.watch(installedModsIndexProvider).valueOrNull ?? InstalledModsIndex.empty;
+    final installed = ref.watch(installedModsIndexProvider).value ?? InstalledModsIndex.empty;
     final tree = ref.watch(characterSkinsTreeProvider);
-    final loadedTree = tree.valueOrNull ?? CharacterSkinsTree.empty;
+    final loadedTree = tree.value ?? CharacterSkinsTree.empty;
     final filing = RemoteModMetadata.filingForMod(mod, tree: loadedTree);
     // Without the tree a member's mod maps to no agent, or to its agent with no member, so Install for and Install
     // wait while it loads, the retry of a failure included, for a mod the tree could file otherwise. An ordinary
@@ -874,7 +874,7 @@ class _GbUpdates extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    final updates = [...?ref.watch(modUpdatesProvider(modId)).valueOrNull]
+    final updates = [...?ref.watch(modUpdatesProvider(modId)).value]
       ..sort((a, b) => (b.dateAdded ?? epoch).compareTo(a.dateAdded ?? epoch));
     if (updates.isEmpty) return const SizedBox.shrink();
     final loc = context.loc;

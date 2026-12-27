@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -536,8 +536,8 @@ class _BugReports extends ConsumerWidget {
   /// "2.2.2 · Linux · ZZMI found · 61 mods", leaving out what is not known yet.
   String _summary(BuildContext context, WidgetRef ref) {
     final loc = context.loc;
-    final zzmi = ref.watch(zzmiFoundProvider).valueOrNull;
-    final mods = ref.watch(libraryProvider).valueOrNull?.length;
+    final zzmi = ref.watch(zzmiFoundProvider).value;
+    final mods = ref.watch(libraryProvider).value?.length;
     return [
       AppConstants.appVersion,
       platform.platformName,

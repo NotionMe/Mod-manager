@@ -3,9 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -38,6 +39,7 @@ import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// A mod's page in Browse: the crumbs, the gallery, the author's update posts, and the panel that decides what an
 /// install carries, the character, the files and whether the new mods are turned on.
@@ -95,7 +97,7 @@ void main() {
     List<Override> extra = const [],
     Future<void> Function(ProviderContainer container)? beforeMount,
   }) async {
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       modProfileProvider(700727).overrideWith((ref) async => readProfile?.call() ?? profile ?? mod()),
       modUpdatesProvider(700727).overrideWith((ref) => (updates ?? () async => const <GbUpdate>[])()),
       contentFilterProvider.overrideWith((ref) => ContentFilterMode.show),
@@ -458,7 +460,7 @@ void main() {
         final archive = Archive();
         final ini = '[TextureOverrideBody]\nhash = 1\n'.codeUnits;
         archive.addFile(ArchiveFile('Zhao Nicole/mod.ini', ini.length, ini));
-        zip = File(p.join(downloads.path, 'Zhao Nicole.zip'))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+        zip = File(p.join(downloads.path, 'Zhao Nicole.zip'))..writeAsBytesSync(ZipEncoder().encode(archive));
       });
       const file = GbFile(idRow: 11, file: 'Zhao Nicole.zip');
       const page = GbMod(

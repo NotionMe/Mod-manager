@@ -91,7 +91,7 @@ final updateUndoProvider = Provider.autoDispose.family<UpdateUndoProblem?, Updat
     result: result,
     folderUid: ref.watch(modsProvider.select((mods) => mods.where((m) => m.id == folderId).firstOrNull?.uid)),
     // A list being read again may be the one the newest write has just changed, so it counts as not read.
-    snapshots: snapshots.isLoading || snapshots.hasError ? null : snapshots.valueOrNull,
+    snapshots: snapshots.isLoading || snapshots.hasError ? null : snapshots.value,
     writesStarted: ref.watch(modWritesStartedProvider.select((started) => started[folderId])),
     beingWritten: ref.watch(modWritesInProgressProvider.select((writing) => writing.contains(folderId))),
   );

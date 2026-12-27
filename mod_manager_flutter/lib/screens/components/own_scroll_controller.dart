@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Gives its [builder] a private [ScrollController] tied to this element's
 /// lifetime. The mods grid and the grouped view live inside an

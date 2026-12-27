@@ -16,9 +16,8 @@ final Logger _log = Logger('metadata');
 /// scan has not brought into line yet, or one a hand edit or an older build left, is brought into line here first and
 /// saved. Built like `ModUid`, over the folder's own sidecar, and like it needs no library configured.
 class LayerRecords {
-  LayerRecords({ModMetadataService? service, LayerStore store = const LayerStore()})
-      : _sidecars = service ?? ModMetadataService(),
-        _store = store;
+  LayerRecords({ModMetadataService? service, this._store = const LayerStore()})
+      : _sidecars = service ?? ModMetadataService();
 
   final ModMetadataService _sidecars;
   final LayerStore _store;

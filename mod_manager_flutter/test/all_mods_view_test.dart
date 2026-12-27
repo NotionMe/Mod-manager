@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +23,7 @@ import 'support/held_write.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The All mods page: its Can't be checked filter, "mark as current" from the selection bar, and the Updates column.
 void main() {
@@ -59,7 +60,7 @@ void main() {
     ValueListenable<bool>? shown,
     Size surfaceSize = const Size(1400, 900),
   }) async {
-    container = ProviderContainer(overrides: [
+    container = testContainer(overrides: [
       libraryOf(mods),
       deadModLinksProvider.overrideWith((ref) async => missing),
     ]);

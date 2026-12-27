@@ -5,12 +5,12 @@
 /// [buildMarkdownStyleSheet], so the reading experience is the same everywhere
 /// and a change here moves all of them at once.
 ///
-/// The defaults from `MarkdownStyleSheet.fromTheme` are a starting point, not a design:
+/// The markdown package's own defaults are a starting point, not a design:
 /// they take `bodyMedium`'s tight line height for running text and draw a horizontal rule as a **5px** slab,
 /// which reads as a bar rather than a separator. What follows replaces every element that a description actually uses.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../core/palette.dart';
@@ -94,7 +94,7 @@ MarkdownStyleSheet buildMarkdownStyleSheet(BuildContext context) {
   // the block line by line.
   final codeChip = scheme.onSurface.withValues(alpha: 0.10);
 
-  return MarkdownStyleSheet.fromTheme(theme).copyWith(
+  return MarkdownStyleSheet(
     p: body,
     // Paragraphs top up `blockSpacing` so that two of them end up exactly one
     // blank line apart. `blockSpacing` alone is too tight for a paragraph

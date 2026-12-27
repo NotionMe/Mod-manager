@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/screens/components/library_actions_host.dart';
@@ -12,6 +13,7 @@ import 'package:mod_manager_flutter/services/origin_write.dart';
 import 'all_mods_harness.dart';
 import 'library_override.dart';
 import 'localized_harness.dart';
+import 'test_container.dart';
 
 /// The text a page under the palette shows, so a test can tell the page is there.
 const palettePageText = 'the page';
@@ -30,7 +32,7 @@ Future<ProviderContainer> pumpPaletteHost(
   ModRecordFetcher? updateFetcher,
   Widget? page,
 }) async {
-  final container = ProviderContainer(overrides: [libraryOf(mods), ...overrides]);
+  final container = testContainer(overrides: [libraryOf(mods), ...overrides]);
   addTearDown(container.dispose);
   await loadTableFonts(tester);
   await pumpLocalized(

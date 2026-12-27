@@ -26,7 +26,7 @@ void main() {
       final bytes = (contents[entry] ?? entry).codeUnits;
       archive.addFile(ArchiveFile(entry, bytes.length, bytes)..lastModTime = shipped);
     }
-    return File(p.join(temp.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(p.join(temp.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   Future<ArchiveExtractionResult> extractResult(File archive) async {

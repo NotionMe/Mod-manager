@@ -2,12 +2,11 @@
 /// that catch what nobody caught before.
 ///
 /// This runs **first in `main()`**, before the Flutter binding and before
-/// `window_manager`. It can, because nothing here needs Flutter:
+/// the window is opened. It can, because nothing here needs Flutter:
 /// `PathHelper.getAppDataPath()` is synchronous and environment-based, the
 /// redactor reads two environment variables, and the file sink opens lazily on
-/// its first line. That ordering is the point — `windowManager.ensureInitialized()`
-/// failing on a broken display is currently a completely silent death, and it is
-/// the single most valuable thing this file makes visible.
+/// its first line. That ordering is the point: a start that fails after it, such
+/// as on a broken display, leaves a line in the log instead of nothing.
 ///
 /// **Nothing in here may log.** `PathHelper`, the redactor and the setting read
 /// all run *inside* logger construction; a log call from any of them would

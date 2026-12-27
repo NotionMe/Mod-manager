@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +20,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/fixtures.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// Browse's pages over the grid: a mod's page, the author's page it links to, a mod from there, and back down the
 /// stack one page at a time.
@@ -37,7 +38,7 @@ void main() {
 
   /// The screen as Browse, the page the sidebar shows, with [around] putting other widgets beside it.
   Future<ProviderContainer> pumpScreen(WidgetTester tester, {Widget Function(Widget screen)? around}) async {
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [
         marketplacePageFetcherProvider.overrideWithValue(
           (query, page, {refresh = false}) async =>
@@ -370,7 +371,7 @@ void main() {
     });
 
     test("a mod opened from outside Browse is the only page, and reads back as the mod on top", () {
-      final container = ProviderContainer();
+      final container = testContainer();
       addTearDown(container.dispose);
       final navigator = container.read(marketplaceRoutesProvider.notifier);
       navigator.openFromGrid(1);

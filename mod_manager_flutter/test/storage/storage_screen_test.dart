@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mod_manager_flutter/core/app_window.dart';
 import 'package:mod_manager_flutter/core/button_working.dart';
 import 'package:mod_manager_flutter/core/constants.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
@@ -37,6 +39,7 @@ import '../support/all_mods_harness.dart';
 import '../support/library_override.dart';
 import '../support/localized_harness.dart';
 import '../support/seeded_queue.dart';
+import '../support/test_container.dart';
 
 /// A platform that answers only how much space is free, by path.
 class _FakePlatform implements PlatformService {
@@ -219,7 +222,7 @@ void main() {
     bool warm = true,
     Brightness brightness = Brightness.dark,
   }) async {
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       storageScannerProvider.overrideWithValue(scanner),
       libraryOf(mods),
       ...overrides,
@@ -322,7 +325,7 @@ void main() {
       final walks = scanner.reads[StorageCategoryId.mods];
 
       roots.backups.deleteSync(recursive: true);
-      (tester.state(find.byType(StorageSection)) as WindowListener).onWindowFocus();
+      AppWindow.instance.handleEvent(const WindowFocusedEvent(windowId: 1));
       for (var i = 0; i < 20 && total() == before; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 50));
@@ -1318,17 +1321,23 @@ void main() {
 
     testWidgets('the notice\'s Rescan waits for the walk, as the hero\'s does', (tester) async {
       final roots = rootsOver(library: stockedLibrary());
-      await mount(tester, scannerOver(roots), mods: [mod('Ellen'), mod('Nicole'), mod('Arrived')]);
+      final container = await mount(
+        tester,
+        scannerOver(roots),
+        mods: [mod('Ellen'), mod('Nicole'), mod('Arrived')],
+        // Rescan replaces the scanner, so the provider has to make one.
+        overrides: [storageScannerProvider.overrideWith((ref) => scannerOver(roots))],
+      );
       final notice = find.widgetWithText(TextButton, 'Rescan the library');
       expect(tester.widget<TextButton>(notice).onPressed, isNotNull);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Measured just now'));
+      await tester.runAsync(() => tester.tap(find.widgetWithText(TextButton, 'Measured just now')));
       await tester.pump();
 
       expect(find.text('Measuring…'), findsWidgets);
       expect(tester.widget<TextButton>(notice).onPressed, isNull, reason: 'a walk is already measuring');
 
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.runAsync(() => container.read(storageCategoryProvider(StorageCategoryId.mods).future));
       await tester.pumpAndSettle();
 
       expect(tester.widget<TextButton>(notice).onPressed, isNotNull);

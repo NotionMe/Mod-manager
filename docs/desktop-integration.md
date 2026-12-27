@@ -72,14 +72,29 @@ GTK draws the edge that one resizes by, and only for a window that is *decorated
 | **A hidden header bar, still decorated: what the app does** | None | Yes, by GTK's edge |
 
 - **The runner sets a header bar and hides it.** GTK then keeps drawing the shadow and the edge, and tells KWin that it does so. Flutter fills all that is visible.
-- **`TitleBarStyle.hidden` is safe only because that header bar is there.** Without it, `window_manager` calls `set_decorated(FALSE)` itself.
+- **`TitleBarStyle.hidden` is never set on Linux** (`PlatformService.runnerHidesTitleBar`). There, `window_manager` also limits the mouse to what is inside the window, so GTK's edge around it no longer resizes. The runner has already hidden the bar.
 - **GNOME never adds a bar.** There, `set_decorated(FALSE)` gives a bare window without a shadow or an edge.
 
 `test/desktop_entry_test.dart` checks both halves.
 
 ### On Windows
 
-**`TitleBarStyle.hidden` keeps Windows' own edge on every side but the top.** A strip of 4 px over the top of the bar does that one (`startResizing`). It stops before the buttons, so the top pixels of Close still close the window. Linux has the strip too, next to GTK's edge, and a maximised window has none.
+**`AppWindow.open` sets `TitleBarStyle.hidden`, which hides Windows' title bar and keeps its edge on every side.** At the top that edge lies over the app's own bar and its buttons, about 8 px high, so a press on the top pixels of Close resizes the window. A maximised window has no edge, and Close works up to the corner. This comes from reading the source of `window_manager`.
+
+The bar also has a strip of 4 px along the top that resizes (`startResizing`). It is for Linux, next to GTK's edge, and stops before the buttons.
+
+### One class owns the window
+
+**`AppWindow` (`core/app_window.dart`) is the only code that calls `window_manager`.** It sizes and shows the window, and tells the rest of the app when the focus comes back, when the window is maximised and when it is asked to close. In a widget test it does nothing, and `test/support/fake_app_window.dart` records what is called on it.
+
+- **A close is refused and handed to `CloseWaitsForWrites`**, which waits for the writes in flight and then ends the app itself.
+- **The window menu opens on the press of the right button, not on its release.** Wayland opens it only while a button is down.
+
+### Skia draws the app on Linux
+
+**The runner turns Flutter's Impeller renderer off, because of a bug in Flutter 3.50** ([flutter#196865](https://github.com/flutter/flutter/issues/196865)). Impeller cuts off any gradient longer than 256 px there, with a hard edge, so the first-run screen's glow and the fades on the Updates and author pages come out wrong. It does so on every driver tried: AMD's OpenGL, OpenGL over Vulkan, and software.
+
+[The fix](https://github.com/flutter/flutter/pull/196997) is in Flutter 3.52. **Remove the line from the runner once the app builds with 3.52 or later.**
 
 ### What differs from a normal title bar
 
@@ -91,7 +106,7 @@ GTK draws the edge that one resizes by, and only for a window that is *decorated
 - KDE shows GTK's shadow and not its own, and its setting for the size of the edge does nothing.
 - The top corners are square.
 - X11 without a compositor shows a thin frame inside the window, and no shadow.
-- On Windows 11, pointing at maximise doesn't open the snap layouts. The runner would have to answer `WM_NCHITTEST` with `HTMAXBUTTON`. Win+Z does open them.
+- On Windows 11, pointing at maximise doesn't open the snap layouts. `window_manager` has `MaximizeButtonArea` for it, which the app doesn't use. Win+Z does open them.
 - Windows 10 shows a light line of 1 px at the top.
 
 **Nothing here has run on Windows yet.**

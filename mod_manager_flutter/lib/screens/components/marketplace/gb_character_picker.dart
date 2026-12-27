@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/palette.dart';
@@ -192,7 +192,7 @@ class _GbCharacterPickerState extends ConsumerState<GbCharacterPicker> {
   /// A press on a tile that isn't the pick, and Enter in the search on the first match, which never clears: an agent
   /// with members is picked with Everything and its step opened; any other agent is picked.
   void _pickAgent(_Agent agent) {
-    if (_stepAgent(agent.character, ref.read(characterSkinsTreeProvider).valueOrNull) != null) {
+    if (_stepAgent(agent.character, ref.read(characterSkinsTreeProvider).value) != null) {
       _pickKeepingOpen(agent);
     } else {
       _pick(agent);
@@ -232,14 +232,14 @@ class _GbCharacterPickerState extends ConsumerState<GbCharacterPicker> {
   Widget build(BuildContext context) {
     final children = ref.watch(categoryChildrenProvider(kCharacterSkinsCategoryId));
     final counts = ref.watch(libraryGroupCountsProvider);
-    final agents = [for (final node in children.valueOrNull ?? const <GbCategoryNode>[]) _Agent(node)]
+    final agents = [for (final node in children.value ?? const <GbCategoryNode>[]) _Agent(node)]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final mine = [
       for (final agent in agents)
         if ((counts[agent.rosterId]?.mods ?? 0) > 0) agent,
     ];
     // Watched so the step appears when the tree lands.
-    final tree = ref.watch(characterSkinsTreeProvider).valueOrNull;
+    final tree = ref.watch(characterSkinsTreeProvider).value;
     final character = widget.query.character;
     final stepAgent = _stepAgent(character, tree);
     final step = stepAgent == null || tree == null
@@ -565,7 +565,7 @@ class _ChipFace extends StatelessWidget {
               fit: BoxFit.cover,
               alignment: const Alignment(0, -0.5),
               gaplessPlayback: true,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             )
           : Text(
               nameInitials(character.name),
@@ -892,7 +892,7 @@ class _AgentTile extends StatelessWidget {
                           // The face sits in the top half of every portrait.
                           alignment: const Alignment(0, -0.5),
                           gaplessPlayback: true,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         )
                       else
                         Center(

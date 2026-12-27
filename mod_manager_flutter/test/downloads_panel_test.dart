@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,10 +27,12 @@ import 'package:mod_manager_flutter/services/download/download_request.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
+import 'support/find_tooltip.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/recording_queue.dart';
 import 'support/seeded_queue.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// The Downloads panel and the sidebar row that opens it (`docs/downloads.md` §13 and §14).
@@ -595,7 +597,7 @@ void main() {
 
     testWidgets('Turn on for a mod the library has not read yet reads it, and turns the mod on', (t) async {
       final enabled = <String>[];
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           downloadQueueProvider.overrideWith(
             () => RowActionQueue([
@@ -945,7 +947,7 @@ void main() {
         job(subject: 'Locked', state: DownloadJobState.waiting, wait: const InstallWait(InstallQuestion.password)),
       ]);
       // The real host, so the dialog opens from its context as it does in the app.
-      final host = ProviderContainer(
+      final host = testContainer(
         parent: container,
         overrides: [downloadQuestionsProvider.overrideWith((ref) => DownloadQuestions())],
       );
@@ -1009,7 +1011,7 @@ void main() {
       expect(triangle.size, 12);
       expect(triangle.color, dark.badgeUpdate.foreground);
       expect(colorOf(t, '2'), dark.badgeUpdate.foreground);
-      expect(find.byTooltip('2 downloads need your attention'), findsOneWidget);
+      expect(findUnspokenTooltip('2 downloads need your attention'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('2 downloads need your attention')), findsOneWidget);
       expect(find.text('1'), findsNothing);
     });
@@ -1022,7 +1024,7 @@ void main() {
         container: container,
         locale: const Locale('uk'),
       );
-      expect(find.byTooltip('1 завантаження потребує вашої уваги'), findsOneWidget);
+      expect(findUnspokenTooltip('1 завантаження потребує вашої уваги'), findsOneWidget);
     });
 
     testWidgets('downloads in progress or waiting for a slot, paused included, are a plain count', (t) async {
@@ -1053,7 +1055,7 @@ void main() {
       final cross = t.widget<Icon>(find.byIcon(Icons.highlight_off_rounded));
       expect(cross.size, 12);
       expect(cross.color, light.badgeMissing.foreground);
-      expect(find.byTooltip('1 download failed'), findsOneWidget);
+      expect(findUnspokenTooltip('1 download failed'), findsOneWidget);
     });
 
     testWidgets('nothing in flight and nothing failed is no badge at all', (t) async {

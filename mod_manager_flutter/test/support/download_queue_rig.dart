@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/services/download/download_queue.dart';
 import 'package:mod_manager_flutter/services/download/download_service.dart';
 
 import 'fake_download_transport.dart';
+import 'test_container.dart';
 
 /// The real download queue over a scripted transport and a temp directory, for the queue's tests.
 ///
@@ -28,7 +30,7 @@ class DownloadQueueRig {
   static Uri urlFor(int fileId) => Uri.parse('https://gamebanana.com/dl/$fileId');
 
   /// A container whose download service is this rig's, with [overrides] after it.
-  ProviderContainer container([List<Override> overrides = const []]) => ProviderContainer(
+  ProviderContainer container([List<Override> overrides = const []]) => testContainer(
         overrides: [
           downloadServiceProvider.overrideWith(
             (ref) => DownloadService(

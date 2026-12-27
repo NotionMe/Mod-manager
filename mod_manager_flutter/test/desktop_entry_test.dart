@@ -98,9 +98,7 @@ void main() {
   test('the window stays decorated behind the drawn title bar', () {
     // The app hides a GTK header bar rather than the decoration. An undecorated
     // window has no shadow and no edge to resize by, and on KDE Wayland KWin
-    // adds a title bar of its own above the app's. Without the header bar,
-    // window_manager's hidden style falls back to undecorating the window.
-    // All of it is silent at build time.
+    // adds a title bar of its own above the app's. It is silent at build time.
     final runner = File('linux/runner/my_application.cc').readAsStringSync();
     expect(runner, contains('gtk_window_set_titlebar(window, header_bar)'));
     expect(runner, isNot(contains('gtk_window_set_decorated(window, FALSE)')));

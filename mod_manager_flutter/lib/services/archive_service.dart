@@ -144,9 +144,7 @@ class ArchiveExtractionResult {
 /// Taken by [ArchiveService.listArchive] and handed to [ArchiveService.extractArchive], so a caller that has to know
 /// about a password before the unpack lists each archive once: the drop, which asks every password up front.
 class ArchiveListing {
-  const ArchiveListing._(this.archivePath, {({int? size, bool encrypted})? zip, ProbeResult? sevenZip})
-      : _zip = zip,
-        _sevenZip = sevenZip;
+  const ArchiveListing._(this.archivePath, {this._zip, this._sevenZip});
 
   /// The archive this listing is of.
   final String archivePath;
@@ -264,7 +262,7 @@ class ArchiveService {
         final zipListing = carried != null ? carried._zip : _zipListing(archiveFile);
         needed = zipListing?.size;
         zipEncrypted = zipListing?.encrypted ?? false;
-        if (zipEncrypted && password == null) return refused(passwordMissing);
+        if (zipEncrypted && password == null) return await refused(passwordMissing);
       } else if (extension == '.rar' || extension == '.7z') {
         ProbeResult? sevenZipListing;
         final carriedListing = carried?._sevenZip;
@@ -280,7 +278,7 @@ class ArchiveService {
             });
           }
         }
-        if (password == null && _listsLocked(sevenZipListing)) return refused(passwordMissing);
+        if (password == null && _listsLocked(sevenZipListing)) return await refused(passwordMissing);
         if (password != null &&
             sevenZipListing != null &&
             !sevenZipListing.timedOut &&
@@ -289,7 +287,7 @@ class ArchiveService {
             'archive': path.basename(archiveFile.path),
             'stage': 'listing',
           });
-          return refused(ArchiveExtractionResult.failure(
+          return await refused(ArchiveExtractionResult.failure(
             'The password did not open the archive',
             reason: ExtractFailure.wrongPassword,
           ));
@@ -319,7 +317,7 @@ class ArchiveService {
           'in_flight': inFlight.count,
           'into': tempExtractDir.path,
         });
-        return refused(ArchiveExtractionResult.noSpace(shortfall));
+        return await refused(ArchiveExtractionResult.noSpace(shortfall));
       }
 
       bool isExtracted = false;
@@ -336,7 +334,7 @@ class ArchiveService {
       }
 
       if (failure == ExtractFailure.passwordRequired || failure == ExtractFailure.wrongPassword) {
-        return refused(ArchiveExtractionResult.failure(
+        return await refused(ArchiveExtractionResult.failure(
           extractionError ?? 'The archive is encrypted',
           reason: failure,
         ));
@@ -350,7 +348,7 @@ class ArchiveService {
           'reason': failure.name,
           'detail': error,
         });
-        return refused(ArchiveExtractionResult.failure(error, reason: failure));
+        return await refused(ArchiveExtractionResult.failure(error, reason: failure));
       }
 
       // After the success check, so a failed extraction (e.g. no 7-Zip
@@ -373,7 +371,7 @@ class ArchiveService {
         });
         // English: this string is shown to the user verbatim by the drag-in
         // path, which renders `error` into a notification body.
-        return refused(ArchiveExtractionResult.failure(
+        return await refused(ArchiveExtractionResult.failure(
           'The archive contains no mod folders',
         ));
       }
@@ -469,7 +467,7 @@ class ArchiveService {
     }
     try {
       final decoder = ZipDecoder();
-      final archive = decoder.decodeBuffer(input);
+      final archive = decoder.decodeStream(input);
       var total = 0;
       for (final entry in archive) {
         if (entry.isFile) total += entry.size;
@@ -534,7 +532,7 @@ class ArchiveService {
   static Future<void> deleteExtraction(Iterable<String> folders) async {
     final roots = <String>{
       for (final folder in folders)
-        if (_extractionRootOf(folder) case final root?) root,
+        ?_extractionRootOf(folder),
     };
     for (final root in roots) {
       await _deleteQuietly(Directory(root));
@@ -624,7 +622,7 @@ class ArchiveService {
         if (file.isFile) {
           final outFile = File(sanitizedPath);
           await outFile.create(recursive: true);
-          await outFile.writeAsBytes(file.content as List<int>);
+          await outFile.writeAsBytes(file.content);
           await _keepArchiveTime(outFile, file);
           extracted++;
         } else {
@@ -651,14 +649,14 @@ class ArchiveService {
   /// `Process.run` closes the child's stdin, so an encrypted archive without a
   /// password exits 255 at the prompt rather than waiting, and a wrong password
   /// exits 2 at once.
-  static Future<_7ZipResult> _extractWith7Zip(
+  static Future<_SevenZipResult> _extractWith7Zip(
     File archiveFile,
     Directory destination, {
     String? password,
   }) async {
     final sevenZipPath = await _locate7Zip();
     if (sevenZipPath == null) {
-      return const _7ZipResult(
+      return const _SevenZipResult(
         false,
         '7-Zip not found on PATH',
         ExtractFailure.missingSevenZip,
@@ -684,7 +682,7 @@ class ArchiveService {
         'code': error.errorCode,
         if (password != null) 'password': true,
       });
-      return _7ZipResult(false, '7-Zip did not start: ${error.message}');
+      return _SevenZipResult(false, '7-Zip did not start: ${error.message}');
     }
 
     if (result.exitCode != 0) {
@@ -700,7 +698,7 @@ class ArchiveService {
         2 when password != null => ExtractFailure.wrongPassword,
         _ => ExtractFailure.other,
       };
-      return _7ZipResult(
+      return _SevenZipResult(
         false,
         errorOutput.isNotEmpty ? errorOutput : 'Extraction failed',
         failure,
@@ -708,7 +706,7 @@ class ArchiveService {
     }
 
     _log.debug('7-Zip finished');
-    return const _7ZipResult(true);
+    return const _SevenZipResult(true);
   }
 
   /// A 7-Zip shipped alongside the app, or null.
@@ -1108,12 +1106,12 @@ class ArchiveService {
   }
 }
 
-class _7ZipResult {
+class _SevenZipResult {
   final bool success;
   final String? error;
   final ExtractFailure failure;
 
-  const _7ZipResult(
+  const _SevenZipResult(
     this.success, [
     this.error,
     this.failure = ExtractFailure.other,

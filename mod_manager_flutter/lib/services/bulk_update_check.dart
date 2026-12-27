@@ -338,8 +338,7 @@ Future<BulkUpdateCheckOutcome> runBulkUpdateCheck({
       releases: groupsFor[baseModId] ?? ReleaseGroups.empty,
       companionRemotes: <int, GbMod>{
         for (final download in origin.patches)
-          if (download.modId case final id?)
-            if (records[id] case final record?) id: record,
+          ?download.modId: ?records[download.modId],
       },
       companionReleases: groupsFor,
     );

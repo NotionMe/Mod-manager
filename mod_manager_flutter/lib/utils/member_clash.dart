@@ -41,7 +41,7 @@ List<MemberLook> memberClashView(
   final on = [
     for (final mod in library)
       if (mod.isActive && mod.id != turningOn.id && libraryGroupOf(mod.characterId) == group) mod,
-    if (movedFrom != null) movedFrom,
+    ?movedFrom,
   ];
   return [
     for (final m in membersOf(turningOn.characterId))

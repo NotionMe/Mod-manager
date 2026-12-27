@@ -118,9 +118,8 @@ class AppVersion implements Comparable<AppVersion> {
 
 /// Asks GitHub for the latest release of the app. Never throws: every failure is an [AppUpdateResult.failed].
 class AppUpdateService {
-  AppUpdateService({HttpTransport? transport, DateTime Function()? now, String? currentVersion, Duration? timeout})
-    : _transport = transport,
-      _now = now ?? DateTime.now,
+  AppUpdateService({this._transport, DateTime Function()? now, String? currentVersion, Duration? timeout})
+    : _now = now ?? DateTime.now,
       _current = currentVersion ?? AppConstants.appVersion,
       _timeout = timeout ?? const Duration(seconds: 15);
 

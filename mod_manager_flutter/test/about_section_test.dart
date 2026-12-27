@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +19,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'support/all_mods_harness.dart' show loadTableFonts;
 import 'support/fake_http_transport.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// A platform that opens nothing and records what it was asked to.
 class _FakePlatform implements PlatformService {
@@ -89,7 +90,7 @@ void main() {
     Locale locale = const Locale('en'),
     Brightness brightness = Brightness.dark,
   }) async {
-    container = ProviderContainer(
+    container = testContainer(
       overrides: [
         appUpdateServiceProvider.overrideWithValue(
           AppUpdateService(transport: transport, currentVersion: current, now: now),
@@ -399,7 +400,7 @@ void main() {
 
   for (final width in [1200.0, 480.0]) {
     testWidgets('lays out in the Settings page\'s unbounded-height scroll view at ${width.toInt()}px', (tester) async {
-      container = ProviderContainer(overrides: [libraryProvider.overrideWith(() => _Library(const []))]);
+      container = testContainer(overrides: [libraryProvider.overrideWith(() => _Library(const []))]);
       addTearDown(container.dispose);
       await pumpLocalized(
         tester,

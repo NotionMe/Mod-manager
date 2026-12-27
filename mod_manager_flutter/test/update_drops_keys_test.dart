@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -22,6 +22,7 @@ import 'support/recording_service.dart';
 import 'support/system_temp.dart';
 import 'support/temp_library.dart';
 import 'support/named_base_write.dart';
+import 'support/test_container.dart';
 
 /// A write of the base a dropped patch names drops the mod's cached keys whether or not it lands: a write that failed
 /// part-way may still have changed the folder, and a file written over one of the same size can keep its times on
@@ -58,7 +59,7 @@ void main() {
       final bytes = utf8.encode(entry.value);
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    final body = ZipEncoder().encode(archive)!;
+    final body = ZipEncoder().encode(archive);
     final url = Uri.parse('https://gamebanana.com/dl/$fileId');
     transport.enqueue(url, body: body);
     return GbFile(idRow: fileId, file: 'ellen$fileId.zip', filesize: body.length, downloadUrl: '$url');
@@ -80,7 +81,7 @@ void main() {
   /// Writes [file] as [mod]'s base from a button, with every origin write throwing once it starts, and waits for it to end.
   Future<Object?> runFailingAtTheRecord(WidgetTester tester, ModInfo mod, GbFile file) async {
     Object? changed;
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       ...service.overrides,
       downloadServiceProvider.overrideWith(
         (ref) => DownloadService(

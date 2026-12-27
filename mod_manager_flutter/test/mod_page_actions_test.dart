@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -22,6 +22,7 @@ import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// What the History tab of a mod's page writes, against a real library in a temp directory: the snapshot list read
 /// from each snapshot's own sidecar, a restore, and taking an ignored update back (`docs/library-screen.md` §15).
@@ -61,7 +62,7 @@ void main() {
       originFixture(modId: modId, modIdConfidence: OriginConfidence.exact, fileId: 222, versionConfidence: OriginConfidence.exact),
     );
 
-    final container = ProviderContainer(overrides: temp.overrides);
+    final container = testContainer(overrides: temp.overrides);
     addTearDown(container.dispose);
     final entries = await container.read(modSnapshotsProvider(temp.uidOf(modName)!).future);
 
@@ -75,7 +76,7 @@ void main() {
       modName,
       originFixture(modId: modId, modIdConfidence: OriginConfidence.exact, updatesDismissedUntil: DateTime(2026, 9, 30)),
     );
-    final container = ProviderContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
+    final container = testContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
     addTearDown(container.dispose);
     container.read(modUpdateChecksProvider.notifier).state = {
       modName: const UpdateCheck(outcome: UpdateOutcome.updateAvailable, dismissed: true, subject: DownloadKey.base(modId)),
@@ -120,7 +121,7 @@ void main() {
       ]),
     );
     expect(check.layers.where((layer) => layer.check.hasUpdate), hasLength(2), reason: 'listed under both');
-    final container = ProviderContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
+    final container = testContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
     addTearDown(container.dispose);
     container.read(modUpdateChecksProvider.notifier).state = {modName: check};
 
@@ -133,7 +134,7 @@ void main() {
   });
 
   test('a mod stays marked as being written until its last write ends', () async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final first = Completer<void>();
     final second = Completer<void>();
@@ -200,7 +201,7 @@ void main() {
         temp.write(modName, 'mod.ini', 'new');
         temp.write(modName, 'added later.dds', 'x');
       });
-      final container = ProviderContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
+      final container = testContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
       addTearDown(container.dispose);
       final working = <AppNotification>[];
       final listening = container.listen<List<AppNotification>>(notificationsProvider, (_, next) {
@@ -293,7 +294,7 @@ void main() {
       // Its files gone, its folder kept, so the safety copy the restore takes first gets an id of its own.
       Directory('${snapshot.directory.path}/files').deleteSync(recursive: true);
     });
-    final container = ProviderContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
+    final container = testContainer(overrides: [libraryOf([mod()]), ...temp.overrides]);
     addTearDown(container.dispose);
     bool? restored;
     await pumpLocalized(

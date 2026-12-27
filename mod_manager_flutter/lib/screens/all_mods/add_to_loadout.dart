@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -20,7 +20,7 @@ final Logger _log = Logger('loadouts');
 Future<void> addToLoadout(BuildContext context, ProviderContainer container, List<ModInfo> selected) async {
   final loc = context.loc;
   final notify = context.notify;
-  if (container.read(loadoutsProvider).valueOrNull is LoadoutsUnreadable) {
+  if (container.read(loadoutsProvider).value is LoadoutsUnreadable) {
     _reportUnreadable(loc, notify, container);
     return;
   }

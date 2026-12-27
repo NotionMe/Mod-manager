@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,23 +9,20 @@ import 'package:mod_manager_flutter/screens/shell/title_bar.dart';
 import 'package:mod_manager_flutter/screens/shell/title_bar_search.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
+import 'support/fake_app_window.dart';
 import 'support/localized_harness.dart';
-import 'support/window_manager_mock.dart';
+import 'support/test_container.dart';
 
 /// The title bar's search field (`docs/command-palette.md` §1, `docs/desktop-integration.md` §4): its width and
 /// place, that a press opens the palette at once, and that the window still drags, maximises and opens its menu on
 /// both sides of it.
 void main() {
-  late List<String> calls;
-  var maximized = false;
+  late FakeAppWindow window;
 
-  setUp(() {
-    maximized = false;
-    calls = mockWindowManager(maximized: () => maximized);
-  });
+  setUp(() => window = FakeAppWindow());
 
   Future<ProviderContainer> pumpBar(WidgetTester tester, {bool search = true, double width = 1440}) async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     await pumpLocalized(
       tester,
@@ -71,7 +68,7 @@ void main() {
     await tester.tap(field());
     await tester.pump(Duration.zero);
     expect(container.read(commandPaletteRequestProvider), 2, reason: 'a second press raises it again, to close it');
-    expect(calls, isNot(contains('maximize')), reason: 'two presses on the field are not a double-click on the bar');
+    expect(window.calls, isNot(contains('maximize')), reason: 'two presses on the field are not a double-click on the bar');
   });
 
   for (final side in ['left', 'right']) {
@@ -84,22 +81,24 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(spot);
       await tester.pumpAndSettle();
-      expect(calls, contains('maximize'));
+      expect(window.calls, contains('maximize'));
 
-      await tester.tapAt(spot, buttons: kSecondaryButton);
+      final press = await tester.startGesture(spot, buttons: kSecondaryButton);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(window.calls, contains('showMenu'), reason: 'Wayland opens the menu only while the button is down');
+      await press.up();
       await tester.pumpAndSettle();
-      expect(calls, contains('popUpWindowMenu'));
 
       await tester.dragFrom(spot, const Offset(60, 0));
       await tester.pumpAndSettle();
-      expect(calls, contains('startDragging'));
+      expect(window.calls, contains('startDragging'));
     });
   }
 
   // Above the field, maximised: the top resize strip is gone then, so these pixels are the bar's own.
   for (final (y, isMaximized) in [(3.0, true), (40.0, false)]) {
     testWidgets('the strip at y $y over the field double-clicks and opens the window menu', (tester) async {
-      maximized = isMaximized;
+      window.maximized.value = isMaximized;
       final container = await pumpBar(tester);
       final spot = Offset(tester.getCenter(field()).dx, y);
 
@@ -107,11 +106,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tapAt(spot);
       await tester.pumpAndSettle();
-      expect(calls, contains(isMaximized ? 'unmaximize' : 'maximize'));
+      expect(window.calls, contains(isMaximized ? 'unmaximize' : 'maximize'));
 
       await tester.tapAt(spot, buttons: kSecondaryButton);
       await tester.pumpAndSettle();
-      expect(calls, contains('popUpWindowMenu'));
+      expect(window.calls, contains('showMenu'));
       expect(container.read(commandPaletteRequestProvider), 0, reason: 'the strip is not the field');
 
       // The field itself still answers at once.
@@ -139,10 +138,10 @@ void main() {
     await pumpBar(tester);
 
     for (final (label, method) in [('Minimize', 'minimize'), ('Maximize', 'maximize'), ('Close', 'close')]) {
-      calls.clear();
+      window.calls.clear();
       tester.semantics.tap(find.semantics.byLabel(label));
       await tester.pump();
-      expect(calls, contains(method), reason: label);
+      expect(window.calls, contains(method), reason: label);
     }
     semantics.dispose();
   });

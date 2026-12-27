@@ -435,7 +435,7 @@ class ModOrigin {
       if (uid == null || !kept.add(uid)) fresh.add(i);
     }
     if (fresh.isEmpty) return stack;
-    final taken = {for (final download in stack) if (download.uid case final uid?) uid};
+    final taken = {for (final download in stack) ?download.uid};
     String mint() {
       final uid = newLayerUid(taken);
       taken.add(uid);

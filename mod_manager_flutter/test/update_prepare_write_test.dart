@@ -24,6 +24,7 @@ import 'package:path/path.dart' as p;
 import 'support/origin_shorthand.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// `prepareUpdate` and `writeUpdate` against a real library in a temp directory: the questions an update finds, none for a plain one, and what a write reports.
 void main() {
@@ -48,7 +49,7 @@ void main() {
     calls = [];
     temp = await TempLibrary.create(prefix: 'zzz_update_prepare_');
     service = RecordingService(temp);
-    container = ProviderContainer(overrides: service.overrides);
+    container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
     archives = Directory(p.join(temp.root.path, 'archives'))..createSync();
     unpacks = [];
@@ -61,7 +62,7 @@ void main() {
       final bytes = entry.value.codeUnits;
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   /// The mod folder as an installed mod, with [origin] on disk when there is one.
@@ -786,7 +787,7 @@ void main() {
 
       setUp(() {
         failing = _FailingActivity(temp);
-        container = ProviderContainer(overrides: failing.overrides);
+        container = testContainer(overrides: failing.overrides);
         addTearDown(container.dispose);
       });
 

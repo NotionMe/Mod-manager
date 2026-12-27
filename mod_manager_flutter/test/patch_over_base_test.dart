@@ -19,6 +19,7 @@ import 'package:path/path.dart' as p;
 
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// Counts the origin writes, which a new folder made base first makes once.
 class _CountingService extends RecordingService {
@@ -47,7 +48,7 @@ void main() {
   setUp(() async {
     temp = await TempLibrary.create(prefix: 'zzz_over_base_');
     service = _CountingService(temp);
-    container = ProviderContainer(overrides: service.overrides);
+    container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
     scratch = Directory(p.join(temp.root.path, 'scratch'))..createSync();
   });
@@ -58,7 +59,7 @@ void main() {
       final bytes = entry.value.codeUnits;
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return File(p.join(scratch.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(p.join(scratch.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   /// A folder of the patch's unpack, holding [files].

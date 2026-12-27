@@ -148,7 +148,7 @@ class ShaderFixesRecord {
     return ShaderFixesRecord(
       [
         for (final entry in json['files'] as List)
-          if (ShaderEntry.fromJson(entry) case final parsed?) parsed,
+          ?ShaderEntry.fromJson(entry),
       ],
       {
         if (sources is Map)

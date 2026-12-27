@@ -68,16 +68,14 @@ final Logger _log = Logger('snapshot');
 /// carries the name the mod had when it was taken, which is what a screen
 /// shows; the path is for the machine.
 class SnapshotService {
-  /// [freeSpace] is the free-space seam `ArchiveService.extractArchive` and `DownloadService` take, for the preflight in [take]; the platform's answer by default.
+  /// [_freeSpace] is the free-space seam `ArchiveService.extractArchive` and `DownloadService` take, for the preflight in [take]; the platform's answer by default.
   /// [deleteTree] removes a snapshot's directory once its manifest is gone; a recursive delete by default, injected by a test that needs it to stop part-way.
   SnapshotService({
-    String? rootPath,
+    this._rootPath,
     this.policy = RetentionPolicy.standard,
-    Future<int?> Function(String path)? freeSpace,
+    this._freeSpace,
     Future<void> Function(Directory dir)? deleteTree,
-  })  : _rootPath = rootPath,
-        _freeSpace = freeSpace,
-        _deleteTree = deleteTree ?? _deleteRecursively;
+  })  : _deleteTree = deleteTree ?? _deleteRecursively;
 
   final String? _rootPath;
   final RetentionPolicy policy;

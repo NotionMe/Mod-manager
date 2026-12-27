@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +38,7 @@ import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_queue.dart';
+import 'support/test_container.dart';
 
 /// The two surfaces the update check reaches the user through: the All mods
 /// button that checks the whole library, and the per-mod dialog.
@@ -91,7 +92,7 @@ void main() {
       Size surfaceSize = const Size(1400, 900),
     }) async {
       await tester.pumpWidget(const SizedBox());
-      container = ProviderContainer(overrides: [libraryOf(mods)]);
+      container = testContainer(overrides: [libraryOf(mods)]);
       addTearDown(container.dispose);
       container.read(selectedCharacterIdProvider.notifier).state = selected;
       container.read(allModsSearchProvider.notifier).state = search;
@@ -734,7 +735,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       final (client, _) = fakeClient();
       final target = mod('Ellen', origin: origin(fileId: 1696178));
-      final container = ProviderContainer(overrides: [gameBananaClientProvider.overrideWithValue(client)]);
+      final container = testContainer(overrides: [gameBananaClientProvider.overrideWithValue(client)]);
       addTearDown(container.dispose);
       final busyDuringWrites = <bool>[];
 
@@ -954,7 +955,7 @@ void main() {
       final (client, transport) = fakeClient();
       final target = mod('Ellen', origin: origin(fileId: 1696178));
       final written = <ModOrigin?>[];
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         gameBananaClientProvider.overrideWithValue(client),
       ]);
       addTearDown(container.dispose);
@@ -1008,7 +1009,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         final (client, _) = fakeClient();
         final target = mod('Ellen', origin: origin(fileId: 1696178));
-        container = ProviderContainer(overrides: [
+        container = testContainer(overrides: [
           gameBananaClientProvider.overrideWithValue(client),
         ]);
         addTearDown(container.dispose);
@@ -1105,7 +1106,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       final (client, _) = fakeClient();
       final target = mod('Ellen', origin: origin(fileId: 10));
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         gameBananaClientProvider.overrideWithValue(client),
       ]);
       addTearDown(container.dispose);
@@ -1161,7 +1162,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       final (client, _) = fakeClient();
       final target = mod('Ellen', origin: origin(fileId: 10));
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         gameBananaClientProvider.overrideWithValue(client),
       ]);
       addTearDown(container.dispose);
@@ -1216,7 +1217,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         final (client, _) = fakeClient();
         final target = folder ?? mod('Ellen', origin: origin(fileId: 10));
-        final container = ProviderContainer(overrides: [gameBananaClientProvider.overrideWithValue(client)]);
+        final container = testContainer(overrides: [gameBananaClientProvider.overrideWithValue(client)]);
         addTearDown(container.dispose);
         // As a real check carries it: the layer it is about, which is what lets Update write.
         container.read(modUpdateChecksProvider.notifier).state = {
@@ -1782,7 +1783,7 @@ void main() {
         // ever holds what a **bulk** pass banked. A per-mod check banks
         // nothing, so a folder that read "Patched by Megalodon Maid Ellen" came
         // back as "Patched by GameBanana mod #528481".
-        final container = ProviderContainer(
+        final container = testContainer(
           overrides: [
             gameBananaClientProvider.overrideWithValue(mixedClient().$1),
           ],
@@ -1918,7 +1919,7 @@ void main() {
               '{"_idRow":901,"_sName":"Patch notes v9","_tsDateAdded":1900000000,"_sText":"<p>Fixed the hem</p>"},'
               '{"_idRow":902,"_sName":"Undated notes","_sText":"<p>Who knows when</p>"}]}',
         );
-        final container = ProviderContainer(
+        final container = testContainer(
           overrides: [
             gameBananaClientProvider.overrideWithValue(
               GameBananaClient(transport: transport, endpoints: endpoints),
@@ -2084,7 +2085,7 @@ void main() {
         final (client, _) = mixedClient();
         final target = mixedMod();
         final queue = RecordingQueue(adds: {'EllenBikini'});
-        final container = ProviderContainer(overrides: [
+        final container = testContainer(overrides: [
           gameBananaClientProvider.overrideWithValue(client),
           libraryOf([target]),
           downloadQueueProvider.overrideWith(() => queue),

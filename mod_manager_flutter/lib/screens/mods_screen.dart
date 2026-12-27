@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
@@ -184,7 +184,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
 
   /// The library as it stands, to edit a copy of. Null before the first scan has landed, so callers can fall back to a full [loadMods].
   List<ModInfo>? _currentAllMods() {
-    final mods = ref.read(libraryProvider).valueOrNull;
+    final mods = ref.read(libraryProvider).value;
     return mods == null ? null : List<ModInfo>.from(mods);
   }
 
@@ -517,7 +517,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
       // Whatever this session already knows. Nothing is fetched for a menu.
       patchNames: {
         for (final entry in ref.read(knownModPagesProvider).entries)
-          if (entry.value.name case final name?) entry.key: name,
+          entry.key: ?entry.value.name,
       },
     );
   }

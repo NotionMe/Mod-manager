@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -35,7 +35,7 @@ void main() {
     final archive = Archive();
     final ini = '[TextureOverrideBody]\nhash = 1\n'.codeUnits;
     archive.addFile(ArchiveFile('$folder/mod.ini', ini.length, ini));
-    return File(path)..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(path)..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   // A Zhao skin whose name reads as Nicole, filed under Ellen Joe upstream: three different answers.

@@ -136,7 +136,7 @@ class RemoteModMetadata {
           // gallery images publish only `_sFile` and `_sFile100`, so
           // negotiating a size would shrink nothing but the *cover* — the one
           // image most likely to be opened full-screen from the details panel.
-          if (_httpUri(image.fullUrl) case final url?) url,
+          ?_httpUri(image.fullUrl),
       ],
     );
   }

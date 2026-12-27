@@ -1,5 +1,4 @@
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -12,6 +11,7 @@ import '../../../utils/byte_format.dart';
 import '../../../utils/home_relative.dart';
 import '../../../utils/notification_actions.dart';
 import '../../../utils/notifications.dart';
+import '../../../utils/pick_folder.dart';
 import '../../../utils/state_providers.dart';
 import '../network_link_notice.dart';
 import 'settings_widgets.dart';
@@ -22,7 +22,7 @@ typedef PathsWriter =
     Future<List<String>> Function({required String modsPath, required String zzmiPath, Set<String>? networkRefused});
 
 /// Asks the user for a folder, or null when they cancel.
-typedef FolderPicker = Future<String?> Function();
+typedef FolderPicker = Future<String?> Function(String title);
 
 /// Where ZZMI's links and shader fixes go, or null when the ZZMI folder holds no `d3dx.ini`.
 typedef ZzmiPlaces = ({String links, String shaders});
@@ -59,7 +59,7 @@ class FoldersSection extends ConsumerWidget {
     final zzmi = ref.watch(zzmiPathProvider);
     final library = ref.watch(modsPathProvider);
     final places = ref.watch(zzmiPlacesProvider);
-    final free = ref.watch(libraryFreeSpaceProvider).valueOrNull;
+    final free = ref.watch(libraryFreeSpaceProvider).value;
     String shown(String path) => homeRelative(path, home: platform.homeDirectoryPath);
 
     return SettingsSectionBlock(
@@ -126,7 +126,7 @@ class FoldersSection extends ConsumerWidget {
   }
 
   Future<void> _changeZzmi(BuildContext context, WidgetRef ref) async {
-    final picked = await (picker ?? _pickFolder)();
+    final picked = await (picker ?? pickFolderPath)(context.loc.t('settings.paths.zzmi'));
     if (picked == null || !context.mounted) return;
     final resolved = await resolveZzmiFolder(picked) ?? picked;
     if (!context.mounted) return;
@@ -134,12 +134,10 @@ class FoldersSection extends ConsumerWidget {
   }
 
   Future<void> _changeLibrary(BuildContext context, WidgetRef ref) async {
-    final picked = await (picker ?? _pickFolder)();
+    final picked = await (picker ?? pickFolderPath)(context.loc.t('settings.paths.mods'));
     if (picked == null || !context.mounted) return;
     await _apply(context, ref, modsPath: p.normalize(picked), zzmiPath: ref.read(zzmiPathProvider));
   }
-
-  Future<String?> _pickFolder() => FilePicker.platform.getDirectoryPath();
 
   /// Saves the folders and reads the library again, since either one changes which mods read as on. Says only what
   /// went wrong: a mod whose link couldn't follow, a folder the library can't be, a write that failed.

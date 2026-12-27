@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/services/writes_in_flight.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/held_write.dart';
+import 'support/test_container.dart';
 
 /// What closing the app waits for: the writes into mod folders running at the moment, for at most a bound.
 void main() {
@@ -103,7 +103,7 @@ void main() {
   });
 
   test('a write whileWritingMod is asked for once closing has begun marks nothing', () async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     WritesInFlight.shared.close();
     addTearDown(WritesInFlight.shared.reopenForTests);
@@ -118,7 +118,7 @@ void main() {
   });
 
   test('every write whileWritingMod marks is counted', () async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final before = WritesInFlight.shared.count;
 

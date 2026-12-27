@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:mod_manager_flutter/utils/theme_setting.dart';
+
+import 'support/test_container.dart';
 
 /// The theme choice, from the stored string to the colour on screen.
 ///
@@ -40,7 +42,7 @@ void main() {
 
   group('what the app draws', () {
     ProviderContainer containerOn(Brightness desktop) {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           platformBrightnessProvider.overrideWith((ref) => desktop),
         ],

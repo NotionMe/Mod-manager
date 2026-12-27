@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/models/loadout.dart';
@@ -17,6 +18,7 @@ import 'support/held_write.dart';
 import 'support/library_override.dart';
 import 'support/loadout_fixtures.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The save window, and renaming, duplicating and deleting a loadout from its ⋯ menu.
 void main() {
@@ -28,7 +30,7 @@ void main() {
     Override? library,
     LoadoutStore? store,
   }) async {
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       library ?? libraryOf(mods),
       loadoutStoreProvider.overrideWithValue(store ?? LoadoutStore(path: path)),
     ]);

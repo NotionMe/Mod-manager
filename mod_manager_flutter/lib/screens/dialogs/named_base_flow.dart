@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
@@ -43,8 +43,8 @@ final class FetchedBase extends BaseFetch {
     required this.ready,
     required this.download,
     required this.extractRoot,
-    required DownloadQueue queue,
-  }) : _queue = queue;
+    required this._queue,
+  });
 
   /// The preview the write writes, its request the one the fetch made.
   final PreparedFolders ready;

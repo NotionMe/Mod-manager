@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/screens/components/mod_details_panel.dart';
 
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The details panel folds a long description to three lines, with More and Less.
 void main() {
@@ -23,7 +23,7 @@ void main() {
   );
 
   Future<void> pumpPanel(WidgetTester tester) async {
-    final container = ProviderContainer(overrides: [libraryOf([mod])]);
+    final container = testContainer(overrides: [libraryOf([mod])]);
     addTearDown(container.dispose);
     await pumpLocalized(
       tester,

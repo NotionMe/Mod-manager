@@ -146,6 +146,10 @@ static void my_application_activate(GApplication *application)
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
+  // Skia rather than Impeller, which cuts off gradients longer than 256 px in
+  // Flutter 3.50 (flutter#196865). Goes with Flutter 3.52, which has the fix.
+  // See docs/desktop-integration.md §4.
+  fl_dart_project_set_enable_impeller(project, FALSE);
 
   FlView *view = fl_view_new(project);
   gtk_widget_show(GTK_WIDGET(view));

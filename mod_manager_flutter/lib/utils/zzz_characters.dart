@@ -112,9 +112,9 @@ class CharacterMember {
     required this.id,
     required this.name,
     this.aliases = const [],
-    String? shortLabel,
+    this._shortLabel,
     this.hasPortrait = false,
-  }) : _shortLabel = shortLabel;
+  });
 
   /// Stored in a mod's sidecar as `character_member`, so it never changes once shipped.
   /// Unique across the roster, and never an agent's id. Also the portrait's basename in `assets/characters/`.

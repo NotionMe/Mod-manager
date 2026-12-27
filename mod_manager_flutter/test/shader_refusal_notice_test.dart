@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/screens/components/shader_fixes_notices.dart';
@@ -9,6 +8,7 @@ import 'package:mod_manager_flutter/utils/notifications.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// **A shader refusal says whose files are in the way, as they are.** Another copy of the mod is not named as
 /// another mod, and a link is not described as different contents.
@@ -23,7 +23,7 @@ void main() {
   });
 
   String bodyOf(ShaderPlacementRefused refusal) {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     reportShaderRefusal(loc, container.read(notificationsProvider.notifier), refusal);
     return container.read(notificationsProvider).single.body;
@@ -52,7 +52,7 @@ void main() {
   });
 
   test('no shader folder offers Open Settings, where the ZZMI folder is chosen', () {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     reportShaderRefusal(loc, container.read(notificationsProvider.notifier),
         const ShaderPlacementRefused.noShaderFolder('Jiggle'), container: container);
@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets("another copy's files that could not be put back offer Open folder", (tester) async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     await pumpLocalized(tester, const ShaderRestartNoticeHost(child: SizedBox()), container: container);
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marks the part of an action the button shows as working: [task], the wait on disk, network or the game. A
 /// question the action asks first, such as a confirmation, stays outside it.

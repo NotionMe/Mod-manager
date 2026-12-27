@@ -80,18 +80,16 @@ class ModMetadataRepository {
 
   ModMetadataRepository(
     this._tagStore, {
-    required String? Function() modsPath,
+    required this._modsPath,
     ModMetadataService? service,
     String Function()? legacyImagesPath,
     OriginBackfill? backfill,
-    ImageFetcher? imageFetcher,
+    this._imageFetcher,
     ModUid? uids,
-  })  : _modsPath = modsPath,
-        _uids = uids ?? ModUid(service: service),
+  })  : _uids = uids ?? ModUid(service: service),
         _service = service ?? ModMetadataService(),
         _legacyImagesPath = legacyImagesPath ?? PathHelper.getModImagesPath,
-        _backfill = backfill ?? const OriginBackfill(),
-        _imageFetcher = imageFetcher;
+        _backfill = backfill ?? const OriginBackfill();
 
   /// Fetches preview images for [applyRemoteMetadata]. Built on first use so a
   /// repository that never autofills — every test of the rules above, and every
@@ -666,7 +664,7 @@ class ModMetadataRepository {
     var storedImages = 0;
     if (plan.imageUrls.isNotEmpty) {
       final stored = <String>[
-        if (plan.shippedPreview case final shipped?) shipped,
+        ?plan.shippedPreview,
       ];
       for (final url in plan.imageUrls) {
         final data = bytes[url];

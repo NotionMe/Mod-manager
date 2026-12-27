@@ -229,6 +229,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Library reads the mod folder again whenever you return to the app's window, so mods added and `.ini` keys edited outside the app show up without a refresh.
 - Changing the Mod library points the links of mods it also has at the new folder, so they stay on.
 - ZZMI's Mods folder, a folder within it that ZZMI loads, or one that holds it can't be chosen as the Mod library.
+- On Linux, choosing a file or folder opens your desktop's own dialog. The app no longer needs zenity, kdialog or qarma for it.
 
 ### Removed
 

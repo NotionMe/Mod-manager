@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -291,7 +291,7 @@ class _GalleryState extends State<_Gallery> {
       fit: BoxFit.cover,
       cacheWidth: decodeWidth,
       gaplessPlayback: true,
-      errorBuilder: (_, __, ___) => DottedGround(ground: ground),
+      errorBuilder: (_, _, _) => DottedGround(ground: ground),
     );
 
     return Column(

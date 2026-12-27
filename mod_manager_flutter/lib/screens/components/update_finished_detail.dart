@@ -3,7 +3,7 @@
 /// The Updates page's row and the Downloads panel's Finished line draw the same lines from the same job.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';

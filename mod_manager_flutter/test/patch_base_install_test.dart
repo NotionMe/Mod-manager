@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -33,6 +33,7 @@ import 'support/localized_harness.dart';
 import 'support/recording_service.dart';
 import 'support/system_temp.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// A Browse install whose patch the user answered as a new mod with the mod it patches: the base is downloaded and
 /// checked before anything is written, the folder is made base first, and a base that does not come installs nothing
@@ -68,7 +69,7 @@ void main() {
       final bytes = utf8.encode(entry.value);
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return ZipEncoder().encode(archive)!;
+    return ZipEncoder().encode(archive);
   }
 
   /// The base's file, served once at its own url.
@@ -99,7 +100,7 @@ void main() {
       );
 
   Future<void> mount(WidgetTester tester) async {
-    container = ProviderContainer(overrides: [
+    container = testContainer(overrides: [
       ...service.overrides,
       downloadServiceProvider.overrideWith(
         (ref) => DownloadService(

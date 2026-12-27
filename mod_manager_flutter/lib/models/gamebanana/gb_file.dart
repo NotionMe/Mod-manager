@@ -100,5 +100,5 @@ class GbFile {
   }
 
   static List<GbFile> listFrom(Object? value) =>
-      <GbFile>[for (final e in gbObjects(value)) if (fromJson(e) case final f?) f];
+      <GbFile>[for (final e in gbObjects(value)) ?fromJson(e)];
 }

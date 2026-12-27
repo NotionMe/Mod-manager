@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants.dart';
@@ -42,10 +42,10 @@ class LaunchSettingsSection extends ConsumerWidget {
     final write = writer ?? writeLaunchSetting;
 
     final target = ref.watch(launchTargetProvider);
-    final launcher = target.isNotEmpty ? target : ref.watch(xxmiLauncherProvider).valueOrNull;
+    final launcher = target.isNotEmpty ? target : ref.watch(xxmiLauncherProvider).value;
     final runner = ref.watch(wineRunnerProvider);
     final prefix = ref.watch(winePrefixProvider);
-    final layout = ref.watch(winePrefixLayoutProvider).valueOrNull ?? WinePrefixLayout.compatData;
+    final layout = ref.watch(winePrefixLayoutProvider).value ?? WinePrefixLayout.compatData;
     final isProton = WineRunner.isProton(runner);
     final useUmu = ref.watch(wineUseUmuProvider);
     final directProton = isProton && !useUmu;
@@ -164,7 +164,7 @@ class _RunnerControl extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loc = context.loc;
-    final found = ref.watch(wineRunnersProvider).valueOrNull ?? const <WineRunner>[];
+    final found = ref.watch(wineRunnersProvider).value ?? const <WineRunner>[];
     final recommended = {
       for (final build in found)
         if (build.isRecommended) build.path,

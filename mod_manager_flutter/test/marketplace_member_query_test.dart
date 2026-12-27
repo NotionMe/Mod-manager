@@ -11,6 +11,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart';
+import 'support/test_container.dart';
 
 /// The member in Browse's query: what a member pick asks GameBanana for, the whole agent's listing, the category
 /// link and Find mods (`docs/marketplace.md`, `docs/agent-members.md` §9).
@@ -203,7 +204,7 @@ void main() {
 
   group('showBrowseFor', () {
     ProviderContainer containerWithTree() {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           // By category id: the tree reads Character Skins' children, then each agent's that has its own.
           categoryChildrenProvider.overrideWith((ref, id) async => capturedCategoryChildren(id)),
@@ -266,7 +267,7 @@ void main() {
     });
 
     test('a member GameBanana has no category for opens on Everything', () async {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           categoryChildrenProvider.overrideWith(
             (ref, id) async => [for (final node in capturedCategoryChildren(id)) if (node.idRow != 52086) node],
@@ -294,7 +295,7 @@ void main() {
 
       ProviderContainer containerWaitingForTree() {
         roster = Completer();
-        final container = ProviderContainer(
+        final container = testContainer(
           overrides: [
             categoryChildrenProvider.overrideWith(
               (ref, id) => id == kCharacterSkinsCategoryId ? roster.future : Future.value(capturedCategoryChildren(id)),
@@ -367,7 +368,7 @@ void main() {
     });
 
     test('without the tree Browse opens unfiltered', () async {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [categoryChildrenProvider.overrideWith((ref, id) async => throw const GbFormatException('down'))],
       );
       addTearDown(container.dispose);

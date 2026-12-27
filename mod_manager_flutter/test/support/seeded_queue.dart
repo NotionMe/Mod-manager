@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/services/download/download_job.dart';
 import 'package:mod_manager_flutter/services/download/download_queue.dart';
+
+import 'test_container.dart';
 
 /// A download queue that starts with [_seed] in it rather than empty, for a test that needs jobs in a given state.
 ///
@@ -35,7 +38,7 @@ class SeededQueue extends DownloadQueue {
 
 /// A container whose download queue is [queue], already built, with [overrides] after it. Disposed when the test ends.
 ProviderContainer queueContainer(DownloadQueue queue, [List<Override> overrides = const []]) {
-  final container = ProviderContainer(overrides: [downloadQueueProvider.overrideWith(() => queue), ...overrides]);
+  final container = testContainer(overrides: [downloadQueueProvider.overrideWith(() => queue), ...overrides]);
   addTearDown(container.dispose);
   container.read(downloadQueueProvider);
   return container;

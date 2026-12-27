@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
@@ -27,6 +27,7 @@ import 'support/all_mods_harness.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/seeded_queue.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// Every reason a press of Undo stores, with its words.
@@ -183,7 +184,7 @@ void main() {
     Set<String> offered = const {},
     UpdateUndoProblem otherwise = UpdateUndoProblem.writtenSince,
   }) {
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       downloadQueueProvider.overrideWith(() => SeededQueue(jobs)),
       libraryOf([for (final id in library) mod(id)]),
       updateUndoProvider.overrideWith((ref, key) => offered.contains(key.modId) ? null : otherwise),

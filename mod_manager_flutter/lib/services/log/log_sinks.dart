@@ -99,19 +99,17 @@ class TerminalLogSink extends LogSink {
 class FileLogSink implements LogSink {
   FileLogSink({
     required this.directory,
-    required DateTime Function() now,
+    required this._now,
     this.keep = keptLogFiles,
     this.maxBytes = 16 * 1024 * 1024,
     String? lineEnding,
     IOSink Function(File file)? openSink,
-    void Function(String reason)? onDisabled,
-  })  : _now = now,
-        // CRLF on Windows: a log is meant to be opened by whoever is being
+    this._onDisabled,
+  })  : // CRLF on Windows: a log is meant to be opened by whoever is being
         // asked for it, and plenty of Windows tooling still renders a
         // LF-only file as one enormous line.
         _lineEnding = lineEnding ?? (Platform.isWindows ? '\r\n' : '\n'),
-        _openSink = openSink ?? _defaultOpen,
-        _onDisabled = onDisabled;
+        _openSink = openSink ?? _defaultOpen;
 
   final Directory directory;
   final DateTime Function() _now;

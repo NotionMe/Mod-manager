@@ -49,7 +49,7 @@ class DownloadService {
     Future<int?> Function(String path)? freeSpace,
     this.stallTimeout = const Duration(seconds: 60),
     this.progressInterval = const Duration(milliseconds: 500),
-    ResumePolicy policy = const ResumePolicy(),
+    this._policy = const ResumePolicy(),
   })  : assert(
           pump == null || transport == null,
           'Pass a pump or a transport, not both — they name the same layer.',
@@ -68,8 +68,7 @@ class DownloadService {
         ),
         _now = now ?? DateTime.now,
         _freeSpace = freeSpace ??
-            PlatformServiceFactory.getInstance().freeSpaceBytes,
-        _policy = policy;
+            PlatformServiceFactory.getInstance().freeSpaceBytes;
 
   final DownloadPump _pump;
   final DownloadPaths _paths;

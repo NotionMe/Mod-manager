@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The accent picked in Settings › Appearance, stored by [name] under `config.json`'s `accent` key.
 enum AccentChoice {

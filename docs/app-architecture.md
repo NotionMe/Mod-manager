@@ -95,9 +95,8 @@ Three kinds of button differ:
 
 **`utils/markdown_style.dart` is the only place that says how markdown looks.** Every description is drawn through `utils/markdown_description.dart`, which uses it. A second style sheet anywhere is a bug.
 
-It works around the library in three places that look like mistakes:
+It works around the library in two places that look like mistakes:
 
-- A builder for `hr` is ignored, so the line is made by `horizontalRuleDecoration` alone.
 - `fitContent` has to be `false`, or every block becomes as narrow as its text.
 - A code block takes over the background of inline `code`, unless it is given a `syntaxHighlighter`.
 

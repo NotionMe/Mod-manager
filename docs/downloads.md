@@ -344,7 +344,7 @@ Rejected: keeping the connection open while paused. It holds the connection and 
 
 ### What 7-Zip and `package:archive` do with one
 
-Measured on 2026-10-21 with 7-Zip 26.04 on Linux and `package:archive` 3.6.1, run from Dart the way the app does, on archives made by 7-Zip.
+Measured with 7-Zip 26.04 on Linux, run from Dart the way the app does, and with `package:archive` 4.8.3, on archives made by 7-Zip.
 
 **Unpacking with 7-Zip** (`7z x`, with its input closed). Plain archives exit 0 in every case:
 
@@ -365,11 +365,10 @@ Measured on 2026-10-21 with 7-Zip 26.04 on Linux and `package:archive` 3.6.1, ru
 
 With the right password, a 7z with encrypted file names lists normally.
 
-**`package:archive` can list an encrypted zip and not unpack it:**
+**`package:archive` lists and unpacks an encrypted zip:**
 
-- The size is there, and bit 0 of each file's flags says that it is encrypted.
-- **ZipCrypto fails with the right password** (`Invalid CRC`). Python reads the same file with the same password, so the archive is fine.
-- **AES failed on one file of three with the right password** (`macs don't match`).
+- The size is in the list, and bit 0 of each file's flags says that it is encrypted.
+- ZipCrypto and AES both unpack with the right password. A wrong or missing one throws a `FormatException`.
 
 **A `ProcessException` prints the whole command line, password included.**
 
@@ -381,7 +380,7 @@ Not measured: rar, passwords outside ASCII, and anything on Windows, where argum
 - **Zip: by the flag in its own index**, without 7-Zip.
 - **If the listing said nothing, an unpack that exits 255** needs a password too.
 - **`ProcessProbe` closes the input of every program it runs.** Left open, a program that asks for something hangs until the timeout.
-- **An encrypted zip is unpacked by 7-Zip.** Without 7-Zip it fails like a rar, with a message that names 7-Zip. Rejected: `package:archive` 4, which would also change the `image` package (see `pubspec.yaml`), and isn't measured.
+- **An encrypted zip is unpacked by 7-Zip.** Without 7-Zip it fails like a rar, with a message that names 7-Zip. `package:archive` could unpack it too, and isn't used for it: every locked archive then takes one path, with one set of exit codes to tell a wrong password from a damaged file.
 
 ### Asking for it
 

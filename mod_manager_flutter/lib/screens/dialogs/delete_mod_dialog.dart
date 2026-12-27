@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/button_working.dart';
@@ -168,7 +168,7 @@ class _DeleteModDialogState extends ConsumerState<DeleteModDialog> {
     final mod = widget.mod;
     final group = libraryGroupOf(mod.characterId);
     final character = modCharacterName(mod, loc);
-    final size = ref.watch(modSizeProvider(mod.id)).valueOrNull?.bytes;
+    final size = ref.watch(modSizeProvider(mod.id)).value?.bytes;
     final agent = characterById(group);
     final member = memberOf(group, mod.characterMember);
     // Who goes back to the default look: the member a mod changes, or every member for a mod for the whole agent.

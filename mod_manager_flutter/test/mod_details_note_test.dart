@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -9,6 +9,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The details panel's note has no Save button: it is saved when typing pauses, and on the way out
 /// (`docs/library-screen.md` §11).
@@ -42,7 +43,7 @@ void main() {
 
   Future<void> pumpPanel(WidgetTester tester, ModInfo mod, {Map<String, String> notes = const {}}) async {
     // The library is held in memory: the panel's size row reads it, and a real scan would reach ApiService.
-    container = ProviderContainer(overrides: [libraryOf([ellen, miyabi])]);
+    container = testContainer(overrides: [libraryOf([ellen, miyabi])]);
     addTearDown(container.dispose);
     container.read(modNotesProvider.notifier).state = notes;
     writes = [];

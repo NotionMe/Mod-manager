@@ -6,7 +6,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg)
-![Flutter](https://img.shields.io/badge/Flutter-3.8.1+-02569B.svg)
+![Flutter](https://img.shields.io/badge/Flutter-3.50+-02569B.svg)
 
 ## 📋 Зміст
 
@@ -99,7 +99,7 @@ makepkg -si
 
 1. **Встановіть залежності**:
 ```bash
-sudo pacman -S flutter gtk3 glib2 libx11
+sudo pacman -S flutter gtk3 glib2 libx11 libxi
 ```
 
 2. **Клонуйте репозиторій**:
@@ -336,11 +336,12 @@ reload_fixes = no_modifiers VK_F10
 
 ### Передумови
 
-- Flutter SDK 3.8.1 або вище
+- Flutter SDK 3.50 або вище
 - Linux (протестовано на Arch Linux)
 - GTK 3
 - GLib 2
 - libX11
+- libXi
 
 ### Кроки збірки
 

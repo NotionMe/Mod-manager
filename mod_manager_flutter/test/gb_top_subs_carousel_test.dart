@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -17,6 +17,7 @@ import 'support/fixtures.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The "best of" carousel — **one card at a time**, stepped with arrows.
 ///
@@ -297,7 +298,7 @@ void main() {
     testWidgets('holds while the mod detail view is open', (tester) async {
       // The browse view stays mounted under the detail view, so the carousel is
       // still ticking behind an overlay unless it is told to stop.
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           topSubsProvider.overrideWith((ref) async => three()),
           contentFilterProvider.overrideWith((ref) => ContentFilterMode.show),
@@ -626,7 +627,7 @@ void main() {
     });
 
     testWidgets('In library shows the mod in the Characters view', (tester) async {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           topSubsProvider.overrideWith((ref) async => [sub(4242, GbTopSubPeriod.today, name: 'Target')]),
           contentFilterProvider.overrideWith((ref) => ContentFilterMode.show),

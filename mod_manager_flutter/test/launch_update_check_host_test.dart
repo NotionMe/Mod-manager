@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/button_working.dart';
@@ -19,6 +19,7 @@ import 'support/all_mods_harness.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The opt-in startup check, from the side that has a `BuildContext`.
 ///
@@ -83,7 +84,7 @@ void main() {
     fetchCalls = 0;
     // Empty rather than absent, so nothing reaches the real scan: the host is
     // being tested against a library that arrives, which `libraryLands` does.
-    container = ProviderContainer(overrides: [libraryOf(const [])]);
+    container = testContainer(overrides: [libraryOf(const [])]);
     addTearDown(container.dispose);
   });
 

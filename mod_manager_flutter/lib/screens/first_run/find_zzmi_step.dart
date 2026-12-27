@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';
@@ -93,7 +93,7 @@ class _FindZzmiStepState extends State<FindZzmiStep> {
                           ),
                       ],
                     ),
-                  ChooseFolderCard(label: loc.t('first_run.zzmi.choose'), onTap: model.chooseFolder),
+                  ChooseFolderCard(label: loc.t('first_run.zzmi.choose'), onTap: () => model.chooseFolder(loc.t('settings.paths.zzmi'))),
                   if (model.refusal case final refusal?) OutsideSandboxText(refusal),
                 ],
               ),

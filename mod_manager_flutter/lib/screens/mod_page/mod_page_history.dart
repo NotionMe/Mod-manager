@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/button_working.dart';
@@ -61,7 +61,7 @@ class ModHistoryTab extends ConsumerWidget {
     final uid = mod.uid;
     final snapshots = uid == null
         ? const <SnapshotEntry>[]
-        : ref.watch(modSnapshotsProvider(uid)).valueOrNull ?? const <SnapshotEntry>[];
+        : ref.watch(modSnapshotsProvider(uid)).value ?? const <SnapshotEntry>[];
     final origin = mod.origin;
     final patches = origin?.patches ?? const <ModDownload>[];
     final ignored = [for (final download in origin?.downloads ?? const <ModDownload>[]) if (download.updatesDismissedUntil != null) download];
@@ -236,7 +236,7 @@ class _CurrentRow extends ConsumerWidget {
     final named = base?.versionConfidence.namesFile ?? false;
     final (page: _, file: recorded) = installedRecord(mod, records);
     final file = named ? recorded : null;
-    final size = ref.watch(modSizeProvider(mod.id)).valueOrNull;
+    final size = ref.watch(modSizeProvider(mod.id)).value;
     final facts = [
       loc.t('library.history.current'),
       if (file?.dateAdded case final date?) loc.t('library.details.uploaded_on', params: {'date': formatResolveDate(date)}),

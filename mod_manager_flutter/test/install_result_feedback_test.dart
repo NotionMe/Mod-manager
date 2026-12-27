@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show FileSystemException;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -12,6 +12,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 final swimsuit = ModInfo(id: 'Ellen Swimsuit', name: 'Ellen Swimsuit', characterId: 'ellen', isActive: false);
 
@@ -42,7 +43,7 @@ void main() {
   List<AppNotification> raised() => container.read(notificationsProvider);
   NotificationCenter center() => container.read(notificationsProvider.notifier);
 
-  setUp(() => container = ProviderContainer());
+  setUp(() => container = testContainer());
   tearDown(() => container.dispose());
 
   /// Reports [result], into the Working card [into] raises in the same press when given. Raised there rather than
@@ -115,7 +116,7 @@ void main() {
 
   testWidgets('Open on a mod no longer in the library goes nowhere, and says so', (tester) async {
     container.dispose();
-    container = ProviderContainer(overrides: [libraryOf(const [])]);
+    container = testContainer(overrides: [libraryOf(const [])]);
     container.read(destinationProvider.notifier).state = AppDestination.browse;
     await report(
       tester,
@@ -134,7 +135,7 @@ void main() {
 
   testWidgets('Open shows the installed mod in the Characters view, its details panel open', (tester) async {
     container.dispose();
-    container = ProviderContainer(overrides: [libraryOf([swimsuit])]);
+    container = testContainer(overrides: [libraryOf([swimsuit])]);
     container.read(destinationProvider.notifier).state = AppDestination.browse;
     await report(
       tester,
@@ -155,7 +156,7 @@ void main() {
     // The install card is raised before the scan that reads the new mod has finished; the list in hand predates it.
     final scans = <Completer<List<ModInfo>>>[];
     container.dispose();
-    container = ProviderContainer(overrides: [libraryProvider.overrideWith(() => _ScanOnDemand(scans))]);
+    container = testContainer(overrides: [libraryProvider.overrideWith(() => _ScanOnDemand(scans))]);
     final keep = container.listen(modsProvider, (_, _) {});
     addTearDown(keep.close);
     scans.last.complete(const []);
@@ -202,7 +203,7 @@ void main() {
     Future<void> raiseAndScan(WidgetTester tester, {required bool failFirst}) async {
       scans = [];
       container.dispose();
-      container = ProviderContainer(overrides: [libraryProvider.overrideWith(() => _ScanOnDemand(scans))]);
+      container = testContainer(overrides: [libraryProvider.overrideWith(() => _ScanOnDemand(scans))]);
       final keep = container.listen(modsProvider, (_, _) {});
       addTearDown(keep.close);
       scans.last.complete(const []);

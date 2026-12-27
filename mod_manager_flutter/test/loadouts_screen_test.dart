@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -25,6 +26,7 @@ import 'support/localized_harness.dart';
 import 'support/mods_screen_harness.dart' show cardOf;
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The Loadouts page: the list, what Apply would change, Applied, taking a character out, and a file that can't be read.
 void main() {
@@ -37,7 +39,7 @@ void main() {
     List<Override> overrides = const [],
     Override? library,
   }) async {
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       library ?? libraryOf(mods),
       loadoutStoreProvider.overrideWithValue(LoadoutStore(path: path)),
       ...overrides,

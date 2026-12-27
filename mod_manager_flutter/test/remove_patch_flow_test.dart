@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -24,6 +24,7 @@ import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// A snapshot store with no room for any snapshot.
 class _RefusingSnapshots extends SnapshotService {
@@ -196,7 +197,7 @@ void main() {
   /// A container over the temp library, and every Working card its stack
   /// raises from now on, as each first appeared.
   ({ProviderContainer container, List<AppNotification> working}) watched() {
-    final container = ProviderContainer(overrides: library.overrides);
+    final container = testContainer(overrides: library.overrides);
     addTearDown(container.dispose);
     final working = <AppNotification>[];
     final listening = container.listen<List<AppNotification>>(
@@ -482,7 +483,7 @@ void main() {
     library.createMod(modName);
     await tester.runAsync(() => library.writeOrigin(modName, origin));
     final service = RecordingService(library)..failOriginWrites = true;
-    final container = ProviderContainer(overrides: service.overrides);
+    final container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
 
     await press(tester, origin, container: container);
@@ -499,7 +500,7 @@ void main() {
     final locked = Directory(p.join(library.modFolder(modName).path, 'Locked'))..createSync();
     Process.runSync('chmod', ['000', locked.path]);
     addTearDown(() => Process.runSync('chmod', ['755', locked.path]));
-    final container = ProviderContainer(overrides: library.overrides);
+    final container = testContainer(overrides: library.overrides);
     addTearDown(container.dispose);
 
     await press(tester, origin, container: container);
@@ -522,7 +523,7 @@ void main() {
     // The files have moved by then, and the record is the last step.
     final origin = await patchedFolder(tester);
     final service = RecordingService(library)..failOriginWrites = true;
-    final container = ProviderContainer(overrides: service.overrides);
+    final container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
 
     await press(tester, origin, container: container);
@@ -539,7 +540,7 @@ void main() {
     final origin = await patchedFolder(tester);
     var backupsReads = 0;
     var libraryReads = 0;
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       modManagerServiceProvider.overrideWith((ref) async => library.service),
       snapshotServiceProvider.overrideWithValue(_RefusingSnapshots(library.snapshots.rootPath)),
       isGameRunningProvider.overrideWithValue(() async => false),
@@ -571,7 +572,7 @@ void main() {
   testWidgets("a Take out of a mod whose data can't be saved moves nothing, says why and links the guide", (tester) async {
     final origin = await patchedFolder(tester);
     final before = library.read(modName, 'Ellen.ini');
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       modManagerServiceProvider.overrideWith((ref) async => library.service),
       snapshotServiceProvider.overrideWithValue(library.snapshots),
       isGameRunningProvider.overrideWithValue(() async => false),
@@ -686,7 +687,7 @@ void main() {
   testWidgets('a record that cannot be saved after the files are out is said, not reported as done', (tester) async {
     final origin = await patchedFolder(tester);
     final service = RecordingService(library)..failOriginWrites = true;
-    final container = ProviderContainer(overrides: service.overrides);
+    final container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
 
     await press(tester, origin, container: container);

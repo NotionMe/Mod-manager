@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -27,6 +28,7 @@ import 'support/origin_shorthand.dart';
 import 'support/recording_queue.dart';
 import 'support/seeded_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The results-grid card, as the Browse artboard draws it.
 ///
@@ -75,7 +77,7 @@ void main() {
     Brightness brightness = Brightness.dark,
     Locale locale = const Locale('en'),
   }) async {
-    final container = ProviderContainer(overrides: overrides);
+    final container = testContainer(overrides: overrides);
     addTearDown(container.dispose);
     await pumpLocalized(
       tester,
@@ -709,7 +711,7 @@ void main() {
   });
 
   testWidgets('relative ages read as words in Ukrainian too', (tester) async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     await pumpLocalized(
       tester,

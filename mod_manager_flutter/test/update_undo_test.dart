@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gb_file.dart';
@@ -44,6 +44,7 @@ import 'support/origin_shorthand.dart';
 import 'support/recording_service.dart';
 import 'support/seeded_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// A queue the test puts the job in once its unpack has run, as the host hands it to the install lane.
@@ -222,7 +223,7 @@ void main() {
       service = RecordingService(temp);
       snapshots = _Snapshots(temp.snapshots.rootPath);
       queue = _Queue();
-      container = ProviderContainer(overrides: [
+      container = testContainer(overrides: [
         modManagerServiceProvider.overrideWith((ref) async => service),
         snapshotServiceProvider.overrideWithValue(snapshots),
         downloadQueueProvider.overrideWith(() => queue),
@@ -237,7 +238,7 @@ void main() {
         final bytes = entry.value.codeUnits;
         archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
       }
-      return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+      return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
     }
 
     ModOrigin origin(String name, {int modId = 100, String? group}) => originFixture(
@@ -1324,7 +1325,7 @@ void main() {
 
   group('the write counter (whileWritingModCounted)', () {
     test("a write alone has its count; one that starts while another runs has none", () async {
-      final container = ProviderContainer();
+      final container = testContainer();
       addTearDown(container.dispose);
       final (_, alone) = await whileWritingModCounted(container, 'Ellen', () async {});
       expect(alone, 1);
@@ -1338,7 +1339,7 @@ void main() {
 
   test("a saved version added or removed reads each mod's list once again", () async {
     final service = _CountingSnapshots();
-    final container = ProviderContainer(overrides: [snapshotServiceProvider.overrideWithValue(service)]);
+    final container = testContainer(overrides: [snapshotServiceProvider.overrideWithValue(service)]);
     addTearDown(container.dispose);
     final list = container.listen(modSnapshotListProvider('uid'), (_, _) {});
     Future<void> settle() async {

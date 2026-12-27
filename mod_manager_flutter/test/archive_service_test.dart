@@ -20,7 +20,7 @@ File _makeZip(String zipPath, Map<String, String> entries) {
       archive.addFile(ArchiveFile(name, bytes.length, bytes));
     }
   });
-  final bytes = ZipEncoder().encode(archive)!;
+  final bytes = ZipEncoder().encode(archive);
   final file = File(zipPath)..writeAsBytesSync(bytes);
   return file;
 }
@@ -620,8 +620,8 @@ void main() {
       // Stored rather than deflated, so a flipped byte in the entry's data fails its checksum at the unpack while
       // the central directory still lists it.
       final bytes = 'x' * 5000;
-      final archive = Archive()..addFile(ArchiveFile('Mod/mod.ini', bytes.length, bytes.codeUnits)..compress = false);
-      final encoded = ZipEncoder().encode(archive)!;
+      final archive = Archive()..addFile(ArchiveFile('Mod/mod.ini', bytes.length, bytes.codeUnits)..compression = CompressionType.none);
+      final encoded = ZipEncoder().encode(archive);
       encoded[100] ^= 0xff;
       final zip = File(path.join(tmp.path, 'Broken.zip'))..writeAsBytesSync(encoded);
 

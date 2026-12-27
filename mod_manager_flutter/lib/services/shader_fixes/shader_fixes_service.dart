@@ -53,9 +53,8 @@ class ShaderPlacementRefused implements Exception {
 /// sidecar, because it is a fact about this install and not about the mod.
 class ShaderFixesService {
   /// [copyFile] copies one file keeping its time; a test passes one that fails partway.
-  ShaderFixesService({String? recordPath, Future<void> Function(File source, String target)? copyFile})
-      : _recordPath = recordPath,
-        _copyFile = copyFile ?? copyKeepingTime;
+  ShaderFixesService({this._recordPath, Future<void> Function(File source, String target)? copyFile})
+      : _copyFile = copyFile ?? copyKeepingTime;
 
   final String? _recordPath;
   final Future<void> Function(File source, String target) _copyFile;

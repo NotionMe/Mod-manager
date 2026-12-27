@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/services/api_service.dart';
 import 'package:mod_manager_flutter/services/storage/storage_providers.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import '../support/temp_library.dart';
+import '../support/test_container.dart';
 
 /// The chain from the configured library to the folder Settings' Storage section measures.
 ///
@@ -18,7 +18,7 @@ import '../support/temp_library.dart';
 void main() {
   test('the configured library reaches modsPathProvider', () async {
     final library = await TempLibrary.create();
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
 
     await ApiService.initialize(container: container);
@@ -28,7 +28,7 @@ void main() {
 
   test('and from there into the roots the scan walks', () async {
     final library = await TempLibrary.create();
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
 
     await ApiService.initialize(container: container);
@@ -39,7 +39,7 @@ void main() {
 
   test('repointing the library repoints the roots', () async {
     final library = await TempLibrary.create();
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     await ApiService.initialize(container: container);
 
@@ -61,7 +61,7 @@ void main() {
 
   test('no library configured leaves the roots saying so, not empty-stringed',
       () async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
 
     // Never hydrated: the default is '', which must read as "not set" rather

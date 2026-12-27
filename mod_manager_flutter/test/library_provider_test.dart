@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 
 import 'support/origin_shorthand.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// **The library belongs to no screen.**
 ///
@@ -35,7 +36,7 @@ void main() {
   }
 
   ProviderContainer container() {
-    final container = ProviderContainer(overrides: temp.overrides);
+    final container = testContainer(overrides: temp.overrides);
     addTearDown(container.dispose);
     return container;
   }
@@ -48,7 +49,7 @@ void main() {
       snapshots: temp.snapshots,
     );
     ApiService.useLibraryForTests(temp.config, service: held);
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       modManagerServiceProvider.overrideWith((ref) async => held),
       snapshotServiceProvider.overrideWithValue(temp.snapshots),
     ]);
@@ -145,7 +146,7 @@ void main() {
 
     final published = <List<ModInfo>>[];
     ref.listen<AsyncValue<List<ModInfo>>>(libraryProvider, (_, next) {
-      final mods = next.valueOrNull;
+      final mods = next.value;
       if (mods != null) published.add(mods);
     });
 
@@ -156,7 +157,7 @@ void main() {
   });
 
   test('a rescan does not return before the library is readable', () async {
-    // What the Library page does next is build its groups from `valueOrNull`, so a
+    // What the Library page does next is build its groups from `value`, so a
     // rescan that returns while the state is still loading paints an empty grid
     // and then rebuilds it a frame later.
     installMod('Ellen School');

@@ -1,7 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -15,6 +14,7 @@ import 'package:path/path.dart' as p;
 
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// **No install falls back to a folder of the patch alone** (`docs/origin-tracking.md` §10): an answer that can't be
 /// carried out is asked again with its reason, and a patch nobody could be asked about is left out.
@@ -236,7 +236,7 @@ void main() {
         prompt: (context, {required List<PatchInstallSubject> subjects, required List<ModInfo> library, bool combined = false}) async =>
             null,
       );
-      final container = ProviderContainer();
+      final container = testContainer();
       addTearDown(container.dispose);
       final folders = [patchFolder, modFolder];
 

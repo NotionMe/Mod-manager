@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -20,6 +19,7 @@ import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_queue.dart';
+import 'support/test_container.dart';
 
 /// The press of "Update N" (`docs/update-runs.md` §3, §9): the picks go into the download queue as a run and the list
 /// closes, with no window per mod, and the button is never held off by the run.
@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('a mod gone from the library between the list and the press is left out', (tester) async {
     final queue = RecordingQueue();
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [libraryOf([mods.first]), downloadQueueProvider.overrideWith(() => queue)],
     );
     addTearDown(container.dispose);
@@ -119,7 +119,7 @@ void main() {
   testWidgets('a pick that adds nothing says so, rather than closing as if it worked', (tester) async {
     // Adds A and not B, as the queue does when B's file is already in another download.
     final queue = RecordingQueue(adds: {'A'}, notAdded: UpdateNotAdded.fileHeld);
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [libraryOf(mods), downloadQueueProvider.overrideWith(() => queue)],
     );
     addTearDown(container.dispose);
@@ -163,7 +163,7 @@ void main() {
       Map<String, UpdateNotAdded> reasons = const {},
       String locale = 'en',
     }) async {
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         libraryOf(library),
         downloadQueueProvider.overrideWith(() => RecordingQueue(reasons: reasons)),
       ]);

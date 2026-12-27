@@ -6,12 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:win32/win32.dart'
     show
+        ArenaExtension,
         CoTaskMemFree,
-        FAILED,
         FOLDERID_Downloads,
-        GUIDFromString,
         KF_FLAG_DEFAULT,
-        NULL,
         SHGetKnownFolderPath,
         SW_SHOWNORMAL,
         ShellExecute;
@@ -48,10 +46,8 @@ Future<List<DeadModLink>> readWindowsDeadModLinks(
 String explorerSelectParameters(String filePath) => '/select,"${filePath.replaceAll('/', r'\')}"';
 
 class WindowsPlatformService implements PlatformService {
-  /// [calls] and [trash] are the seams a test replaces the Win32 calls through.
-  WindowsPlatformService({WindowsLinkCalls calls = const WindowsLinkCalls(), WindowsTrashCalls trash = const WindowsTrashCalls()})
-    : _calls = calls,
-      _trash = trash;
+  /// [_calls] and [_trash] are the seams a test replaces the Win32 calls through.
+  WindowsPlatformService({this._calls = const WindowsLinkCalls(), this._trash = const WindowsTrashCalls()});
 
   final WindowsLinkCalls _calls;
   final WindowsTrashCalls _trash;
@@ -343,20 +339,14 @@ class WindowsPlatformService implements PlatformService {
     // Asked of Windows, since the user may have moved the folder to another drive.
     try {
       final folder = using((arena) {
-        final found = arena<Pointer<Utf16>>();
-        final result = SHGetKnownFolderPath(
-          GUIDFromString(FOLDERID_Downloads, allocator: arena),
-          KF_FLAG_DEFAULT,
-          NULL,
-          found,
-        );
+        final found = SHGetKnownFolderPath(FOLDERID_Downloads.toNative(allocator: arena), KF_FLAG_DEFAULT, null);
         try {
-          return FAILED(result) ? null : found.value.toDartString();
+          return found.toDartString();
         } finally {
-          CoTaskMemFree(found.value);
+          CoTaskMemFree(found);
         }
       });
-      if (folder != null && folder.isNotEmpty) return folder;
+      if (folder.isNotEmpty) return folder;
       _log.warning('Windows did not say where the Downloads folder is');
     } catch (error, stack) {
       _log.warning('could not resolve the Downloads folder',
@@ -372,13 +362,13 @@ class WindowsPlatformService implements PlatformService {
       // ShellExecute hands the path over as it is: explorer.exe given it as an argument reads a comma in it as a
       // separator, and may open another folder. Anything at or below 32 is an error code.
       final result = using((arena) => ShellExecute(
-            0,
-            'open'.toNativeUtf16(allocator: arena),
-            folderPath.toNativeUtf16(allocator: arena),
-            nullptr,
-            nullptr,
+            null,
+            arena.pcwstr('open'),
+            arena.pcwstr(folderPath),
+            null,
+            null,
             SW_SHOWNORMAL,
-          ));
+          )).address;
       if (result <= 32) {
         _log.warning('could not open folder', fields: {'path': folderPath, 'code': result});
         return false;
@@ -397,13 +387,13 @@ class WindowsPlatformService implements PlatformService {
     if (await File(filePath).exists()) {
       try {
         final result = using((arena) => ShellExecute(
-              0,
-              'open'.toNativeUtf16(allocator: arena),
-              'explorer.exe'.toNativeUtf16(allocator: arena),
-              explorerSelectParameters(filePath).toNativeUtf16(allocator: arena),
-              nullptr,
+              null,
+              arena.pcwstr('open'),
+              arena.pcwstr('explorer.exe'),
+              arena.pcwstr(explorerSelectParameters(filePath)),
+              null,
               SW_SHOWNORMAL,
-            ));
+            )).address;
         if (result > 32) {
           _log.debug('file shown in its folder', fields: {'path': filePath});
           return true;
@@ -419,6 +409,9 @@ class WindowsPlatformService implements PlatformService {
 
   @override
   bool get launchesThroughWine => false;
+
+  @override
+  bool get runnerHidesTitleBar => false;
 
   @override
   Future<List<WineRunner>> findWineRunners() async => const [];

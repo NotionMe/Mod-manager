@@ -10,6 +10,7 @@ import '../../services/platform_service.dart';
 import '../../services/platform_service_factory.dart';
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
+import '../../utils/pick_folder.dart';
 import '../../utils/state_providers.dart';
 
 /// The settings that say what Launch game starts and how. See `docs/launch-game.md`.
@@ -27,12 +28,12 @@ Future<String?> pickLaunchPath(BuildContext context, LaunchSetting setting) asyn
   final loc = context.loc;
   switch (setting) {
     case LaunchSetting.prefix:
-      return FilePicker.platform.getDirectoryPath(dialogTitle: loc.t('settings.launch.prefix_choose'));
+      return pickFolderPath(loc.t('settings.launch.prefix_choose'));
     case LaunchSetting.target:
     case LaunchSetting.runner:
       final title = setting == LaunchSetting.target ? 'shell.launch.choose' : 'settings.launch.runner_choose';
-      final picked = await FilePicker.platform.pickFiles(dialogTitle: loc.t(title));
-      return picked?.files.single.path;
+      final picked = await FilePicker.pickFile(dialogTitle: loc.t(title));
+      return picked?.path;
     case LaunchSetting.arguments:
       return null;
   }

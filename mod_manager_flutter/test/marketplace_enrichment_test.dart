@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
 import 'package:mod_manager_flutter/services/gamebanana/file_selection.dart';
@@ -8,6 +7,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart';
+import 'support/test_container.dart';
 
 /// The `Mod/Multi` enrichment that fills out a Browse card: download count, category and files, which a listing
 /// does not carry. Parsed from two captured responses (2026-10-21): one for the ids of `mod_index_p1`, and one for
@@ -70,7 +70,7 @@ void main() {
   group('the provider', () {
     test('asks for the four properties, once per id list', () async {
       final transport = FakeHttpTransport()..stubAnything(body: loadGbFixture('mod_multi_enrich_p1'));
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [gameBananaClientProvider.overrideWithValue(GameBananaClient(transport: transport))],
       );
       addTearDown(container.dispose);
@@ -93,7 +93,7 @@ void main() {
 
     test('a failed request is no enrichment, not an error', () async {
       final transport = FakeHttpTransport()..stubAnything(statusCode: 500, body: '{}');
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [gameBananaClientProvider.overrideWithValue(GameBananaClient(transport: transport, maxRetries: 0))],
       );
       addTearDown(container.dispose);

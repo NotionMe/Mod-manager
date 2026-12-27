@@ -15,6 +15,7 @@ import 'package:path/path.dart' as path;
 
 import '../support/library_override.dart';
 import '../support/seeded_queue.dart';
+import '../support/test_container.dart';
 
 /// The Storage reclaim's gate as the app wires it, from the download queue: the temp extractions a download is
 /// still using are refused whole, whatever their age.
@@ -54,7 +55,7 @@ void main() {
       ..writeAsStringSync('[Constants]')
       ..setLastModifiedSync(DateTime.now().subtract(const Duration(hours: 6)));
 
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       storageRootsProvider.overrideWithValue(roots()),
       downloadQueueProvider.overrideWith(() => SeededQueue([job(state)])),
       libraryOf(const []),
@@ -85,7 +86,7 @@ void main() {
     File(path.join(root.path, 'appdata', 'logs', logFileName(DateTime(2026, 1, 1))))
       ..createSync(recursive: true)
       ..writeAsStringSync('log');
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       storageRootsProvider.overrideWithValue(roots()),
       downloadQueueProvider.overrideWith(() => SeededQueue(const [])),
       libraryOf(const []),

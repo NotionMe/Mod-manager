@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +46,7 @@ import 'support/origin_shorthand.dart';
 import 'support/recording_service.dart';
 import 'support/seeded_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// `DownloadQueueHost`'s update drain, through the stage seam:
@@ -1650,7 +1651,7 @@ void main() {
         temp.write('mod1', 'mod1.ini', '[TextureOverrideBody]\nhash = 1\n');
       });
       final service = RecordingService(temp);
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         downloadQueueProvider.overrideWith(
           () => SeededQueue([landed(1, 10, mods: [baseOf('mod1', 1), baseOf('Shrine', 1)])]),
         ),
@@ -2053,7 +2054,7 @@ void main() {
           originFixture(modId: 1, modIdConfidence: OriginConfidence.exact, fileId: 5),
         );
       });
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         downloadQueueProvider.overrideWith(() => SeededQueue([landed(1, 10, mods: [baseOf('mod1', 1, heldFileId: 5)])])),
         libraryOf([kimono]),
         ...RecordingService(temp).overrides,

@@ -6,7 +6,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg)
-![Flutter](https://img.shields.io/badge/Flutter-3.8.1+-02569B.svg)
+![Flutter](https://img.shields.io/badge/Flutter-3.50+-02569B.svg)
 
 ## 📋 Table of Contents
 
@@ -98,7 +98,7 @@ makepkg -si
 
 1. **Install dependencies**:
 ```bash
-sudo pacman -S flutter gtk3 glib2 libx11
+sudo pacman -S flutter gtk3 glib2 libx11 libxi
 ```
 
 2. **Clone the repository**:
@@ -336,11 +336,12 @@ You can manually edit `config.json`:
 
 ### Prerequisites
 
-- Flutter SDK 3.8.1 or higher
+- Flutter SDK 3.50 or higher
 - Linux (tested on Arch Linux)
 - GTK 3
 - GLib 2
 - libX11
+- libXi
 
 ### Build Steps
 

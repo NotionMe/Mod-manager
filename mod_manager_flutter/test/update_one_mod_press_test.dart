@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
@@ -28,6 +28,7 @@ import 'support/mods_screen_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// One mod's Update is a run of one (`docs/update-runs.md` §9): the update window's button puts one job in the queue,
 /// through the press Update N uses, and closes, with nothing confirmed, waited on or reported in a window.
@@ -76,7 +77,7 @@ void main() {
     Future<void> open(WidgetTester tester, {ModInfo? of, UpdateCheck? check, ModUpdateGateway? gateway}) async {
       final mod = of ?? ellen();
       queue = RecordingQueue(adds: {mod.id});
-      container = ProviderContainer(overrides: [
+      container = testContainer(overrides: [
         libraryOf([mod]),
         downloadQueueProvider.overrideWith(() => queue),
         gameBananaClientProvider.overrideWithValue(quietClient()),

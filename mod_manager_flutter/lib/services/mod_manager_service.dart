@@ -464,7 +464,7 @@ class ModManagerService {
       if (target == null) return false;
 
       // The same folder may be reached another way, such as a library path that is itself a link.
-      return isSameFolder(target, path.join(library, modName), platform: _platformService);
+      return await isSameFolder(target, path.join(library, modName), platform: _platformService);
     } catch (e) {
       return false;
     }
@@ -1081,29 +1081,6 @@ class ModManagerService {
       return await findShippedPreview(path.join(modsPath!, modName));
     } catch (e) {
       return null;
-    }
-  }
-
-  Future<void> _safeRemove(String filePath) async {
-    try {
-      // Використовуємо platformService для видалення links
-      final isLink = await _platformService.isModLink(filePath);
-      
-      if (isLink) {
-        await _platformService.removeModLink(filePath);
-        return;
-      }
-      
-      // Якщо це не link, видаляємо звичайним способом
-      final entity = await FileSystemEntity.type(filePath);
-      if (entity == FileSystemEntityType.directory) {
-        await Directory(filePath).delete(recursive: true);
-      } else if (entity == FileSystemEntityType.file) {
-        await File(filePath).delete();
-      }
-    } catch (error, stack) {
-      _files.warning('could not remove',
-          error: error, stack: stack, fields: {'path': filePath});
     }
   }
 

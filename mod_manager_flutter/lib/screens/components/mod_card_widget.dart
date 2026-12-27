@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
@@ -276,7 +276,7 @@ class _ModCardWidgetState extends ConsumerState<ModCardWidget> {
             // The file was there when the card mounted and is checked again
             // only when the path changes, so one deleted underneath an open tab
             // lands here rather than as the framework's error widget.
-            errorBuilder: (_, __, ___) => empty,
+            errorBuilder: (_, _, _) => empty,
           )
         else
           empty,

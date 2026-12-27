@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -21,6 +21,7 @@ import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/mods_screen_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The Library's character list is the roster, not a summary of the library: an agent with no mods has a row too.
 void main() {
@@ -33,7 +34,7 @@ void main() {
 
   /// [dragged] puts a draggable mod beside the list, standing in for a card of the grid.
   Future<void> pumpList(WidgetTester tester, List<ModInfo> mods, {ModInfo? dragged}) async {
-    container = ProviderContainer(overrides: [libraryOf(mods)]);
+    container = testContainer(overrides: [libraryOf(mods)]);
     addTearDown(container.dispose);
     retagged = [];
     hideEmptyWrites = [];
@@ -470,7 +471,7 @@ void main() {
     });
 
     testWidgets('says nothing about hidden rows until the first scan returns', (tester) async {
-      container = ProviderContainer(overrides: [libraryProvider.overrideWith(_NeverScanned.new)]);
+      container = testContainer(overrides: [libraryProvider.overrideWith(_NeverScanned.new)]);
       addTearDown(container.dispose);
       container.read(hideEmptyCharactersProvider.notifier).state = true;
       await pumpLocalized(

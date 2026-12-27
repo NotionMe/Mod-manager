@@ -296,7 +296,7 @@ Future<PatchQuestion> preparePatchQuestion({
   // The mods the page links, which the new-mod card lists first. Linked is not named: none is picked.
   final suggested = {
     for (final requirement in patchRequirements)
-      if (requirement.modId case final id?) id,
+      ?requirement.modId,
   }.toList();
 
   return PatchQuestion(

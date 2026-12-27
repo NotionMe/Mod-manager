@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,13 +92,13 @@ class _AllModsViewState extends ConsumerState<AllModsView> {
     final palette = ZenithPalette.of(context);
     final library = ref.watch(libraryProvider);
     final mods = ref.watch(modsProvider);
-    final missing = ref.watch(deadModLinksProvider).valueOrNull ?? const [];
+    final missing = ref.watch(deadModLinksProvider).value ?? const [];
     final checks = ref.watch(modUpdateChecksProvider);
     final filter = ref.watch(allModsFilterProvider);
     final session = AllModsContext(
       checks: checks,
       pages: ref.watch(knownModPagesProvider),
-      sizes: ref.watch(librarySizesProvider).valueOrNull ?? const {},
+      sizes: ref.watch(librarySizesProvider).value ?? const {},
       loc: loc,
     );
     final rows = visibleAllModsRows(
@@ -276,7 +276,7 @@ class _AllModsViewState extends ConsumerState<AllModsView> {
     final loadouts = ref.watch(loadoutsProvider);
     final stored = storedLoadouts(loadouts);
     final noLoadouts = stored?.isEmpty ?? false;
-    final canAdd = loadouts.valueOrNull is LoadoutsUnreadable || (stored?.isNotEmpty ?? false);
+    final canAdd = loadouts.value is LoadoutsUnreadable || (stored?.isNotEmpty ?? false);
 
     // Held off while a switch press lands too: under One at a time, a press and a bulk Enable running together could
     // leave two of a character's mods on.

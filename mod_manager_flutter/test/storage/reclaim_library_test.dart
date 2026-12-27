@@ -15,6 +15,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as path;
 
 import '../support/temp_library.dart';
+import '../support/test_container.dart';
 
 /// The Storage reclaim over a real library, as the app wires it: the scan answers an empty list, not an error, for a library it cannot find or list, and an empty list must never read as "no mod has a saved version".
 void main() {
@@ -56,7 +57,7 @@ void main() {
       );
 
   ProviderContainer containerWith({String zzmi = 'zzmi'}) {
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       ...library.overrides,
       storageRootsProvider.overrideWithValue(roots()),
       zzmiPathProvider.overrideWith((_) => zzmi),
@@ -150,7 +151,7 @@ void main() {
             .firstOrNull;
 
     final zip = File(path.join(library.root.path, 'Mod.zip'))
-      ..writeAsBytesSync(ZipEncoder().encode(Archive()..addFile(ArchiveFile('Mod/a.ini', 1, [0])))!);
+      ..writeAsBytesSync(ZipEncoder().encode(Archive()..addFile(ArchiveFile('Mod/a.ini', 1, [0]))));
     // Held at its space check, before it is known to fit.
     final asked = Completer<void>();
     final free = Completer<int?>();

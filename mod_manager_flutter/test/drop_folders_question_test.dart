@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/screens/components/character_pick.dart';
 import 'package:mod_manager_flutter/screens/dialogs/folders_modal.dart';
@@ -48,7 +48,7 @@ void main() {
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
     final dir = Directory(p.join(temp.root.path, 'drop'))..createSync(recursive: true);
-    return File(p.join(dir.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(p.join(dir.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   group('variantFoldersOf', () {

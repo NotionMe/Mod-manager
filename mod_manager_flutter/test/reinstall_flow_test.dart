@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -21,6 +21,7 @@ import 'support/log_capture.dart';
 import 'support/origin_shorthand.dart';
 import 'support/recording_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// **Reinstalling the version already installed**, up to the point where it
 /// becomes a job of the update run.
@@ -78,7 +79,7 @@ void main() {
     UpdateNotAdded notAdded = UpdateNotAdded.inRun,
   }) async {
     queue = RecordingQueue(adds: adds, notAdded: notAdded);
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       gameBananaClientProvider.overrideWithValue(
         GameBananaClient(transport: http, maxRetries: 0),
       ),

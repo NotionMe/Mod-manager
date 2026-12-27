@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/services/log/log_level.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
 
 import 'support/log_capture.dart';
+import 'support/test_container.dart';
 
 /// The notification queue: the list half, with no widgets and no clock.
 ///
@@ -16,7 +17,7 @@ void main() {
   List<AppNotification> state() => container.read(notificationsProvider);
 
   setUp(() {
-    container = ProviderContainer();
+    container = testContainer();
   });
 
   tearDown(() => container.dispose());

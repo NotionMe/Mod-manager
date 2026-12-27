@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,7 +92,7 @@ class _GbBrowseViewState extends ConsumerState<GbBrowseView> {
   void _maybeLoadMore() {
     if (!mounted || !_scroll.hasClients) return;
     final listing = ref.read(marketplaceFeedProvider);
-    final feed = listing.valueOrNull;
+    final feed = listing.value;
     if (listing.hasError || feed == null || feed.isComplete || feed.loadingMore || feed.loadMoreError != null) return;
     final position = _scroll.position;
     if (position.extentAfter <= position.viewportDimension) {
@@ -179,13 +179,13 @@ class _GbBrowseViewState extends ConsumerState<GbBrowseView> {
     final hideInstalled = ref.watch(marketplaceHideInstalledProvider);
     // While the library snapshot loads, `empty` means "nothing is known to be installed" — no badge, rather than a
     // badge that might be wrong.
-    final installed = ref.watch(installedModsIndexProvider).valueOrNull ?? InstalledModsIndex.empty;
+    final installed = ref.watch(installedModsIndexProvider).value ?? InstalledModsIndex.empty;
     final enrichment = <int, GbMod>{
       for (final page in feed.pages)
-        ...?ref.watch(modEnrichmentProvider(ModIdList([for (final mod in page) mod.idRow]))).valueOrNull,
+        ...?ref.watch(modEnrichmentProvider(ModIdList([for (final mod in page) mod.idRow]))).value,
     };
     // Without the tree a member's listing would read as its whole agent, so the cards wait for it to be filed.
-    final tree = ref.watch(characterSkinsTreeProvider).valueOrNull;
+    final tree = ref.watch(characterSkinsTreeProvider).value;
 
     // Both filters drop records on the client, so switching either is instant and re-uses the loaded pages.
     final records = feed.records;
@@ -530,7 +530,7 @@ class _FilterBar extends ConsumerWidget {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final query = ref.watch(marketplaceQueryProvider);
-    final roots = ref.watch(rootCategoriesProvider).valueOrNull ?? const <GbCategoryNode>[];
+    final roots = ref.watch(rootCategoriesProvider).value ?? const <GbCategoryNode>[];
     final hideInstalled = ref.watch(marketplaceHideInstalledProvider);
 
     void setQuery(MarketplaceQuery next) => ref.read(marketplaceQueryProvider.notifier).state = next;
@@ -621,7 +621,7 @@ class _RenderEndWrap extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EndWrapParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EndWrapParentData> {
-  _RenderEndWrap({required double spacing, required double runSpacing}) : _spacing = spacing, _runSpacing = runSpacing;
+  _RenderEndWrap({required this._spacing, required this._runSpacing});
 
   double _spacing;
   set spacing(double value) {

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/screens/components/library_actions_host.dart';
@@ -10,6 +11,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'library_override.dart';
 import 'localized_harness.dart';
 import 'temp_library.dart';
+import 'test_container.dart';
 
 /// Mounts the Library page the way `main.dart` does, under a [LibraryActionsHost], and hands back its container.
 ///
@@ -35,7 +37,7 @@ Future<ProviderContainer> pumpModsScreen(
   /// Anything else the test puts in place, such as the download queue or the GameBanana client.
   List<Override> overrides = const [],
 }) async {
-  final container = ProviderContainer(
+  final container = testContainer(
     overrides: [
       library ?? libraryOf(mods),
       ...services ?? temp.overrides,

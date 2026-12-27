@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -26,6 +26,7 @@ import 'package:path/path.dart' as p;
 
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The sidebar, the status bar and Launch game, from the side the user sees.
 void main() {
@@ -36,7 +37,7 @@ void main() {
   ];
 
   ProviderContainer containerWith({bool zzmiFound = false, String zzmiPath = ''}) {
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [
         libraryOf(mods),
         zzmiFoundProvider.overrideWith((ref) async => zzmiFound),
@@ -103,7 +104,7 @@ void main() {
     });
 
     testWidgets('with Hide empty on, counts every agent until the first scan returns', (tester) async {
-      final container = ProviderContainer(overrides: [libraryProvider.overrideWith(_NeverScanned.new)]);
+      final container = testContainer(overrides: [libraryProvider.overrideWith(_NeverScanned.new)]);
       addTearDown(container.dispose);
       container.read(hideEmptyCharactersProvider.notifier).state = true;
       await pumpSidebar(tester, container);
@@ -190,7 +191,7 @@ void main() {
       await tester.runAsync(() => store.write([
             Loadout(id: 'summer', name: 'Summer', entries: const [], savedAt: DateTime.utc(2026, 12, 1)),
           ]));
-      final container = ProviderContainer(overrides: [libraryOf(mods), loadoutStoreProvider.overrideWithValue(store)]);
+      final container = testContainer(overrides: [libraryOf(mods), loadoutStoreProvider.overrideWithValue(store)]);
       addTearDown(container.dispose);
       await tester.runAsync(() => container.read(loadoutsProvider.future));
       await pumpSidebar(tester, container);
@@ -276,7 +277,7 @@ void main() {
     late int asked;
 
     ProviderContainer launchContainer({String? launcherBeside = beside}) {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [libraryOf(mods), xxmiLauncherProvider.overrideWith((ref) async => launcherBeside)],
       );
       addTearDown(container.dispose);
@@ -496,7 +497,7 @@ void main() {
       bool useUmu = true,
       String? umuRun = '/usr/bin/umu-run',
     }) async {
-      container = ProviderContainer(
+      container = testContainer(
         overrides: [
           xxmiLauncherProvider.overrideWith((ref) async => launcherBeside),
           winePrefixLayoutProvider.overrideWith((ref) async => prefixLayout),
@@ -675,7 +676,7 @@ void main() {
     });
 
     testWidgets('for a Proton runner, the umu-launcher switch starts on and saves when turned off', (tester) async {
-      final fresh = ProviderContainer();
+      final fresh = testContainer();
       addTearDown(fresh.dispose);
       expect(fresh.read(wineUseUmuProvider), isTrue, reason: 'umu-launcher is on by default');
 

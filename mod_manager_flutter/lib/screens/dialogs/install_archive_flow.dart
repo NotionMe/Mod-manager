@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
@@ -607,11 +607,11 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
                 },
                 knownCharacters: {
                   for (final dir in directoriesToImport)
-                    if (filedAs(plan.modOf(dir)).character case final character?) dir: character,
+                    dir: ?filedAs(plan.modOf(dir)).character,
                 },
                 knownMembers: {
                   for (final dir in directoriesToImport)
-                    if (filedAs(plan.modOf(dir)).member case final member?) dir: member,
+                    dir: ?filedAs(plan.modOf(dir)).member,
                 },
                 targetNames: targetNames,
               );

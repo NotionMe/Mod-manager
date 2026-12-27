@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:mod_manager_flutter/core/palette.dart' show AccentChoice;
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:mod_manager_flutter/utils/theme_setting.dart';

@@ -14,10 +14,9 @@ typedef ModFiling = ({String characterId, String? member});
 /// roster doesn't know files under the whole agent.
 class CharacterSkinsTree {
   const CharacterSkinsTree({
-    required List<GbCategoryNode> agents,
-    required Map<int, List<GbCategoryNode>> membersOf,
-  }) : _agents = agents,
-       _membersOf = membersOf;
+    required this._agents,
+    required this._membersOf,
+  });
 
   static const empty = CharacterSkinsTree(agents: [], membersOf: {});
 

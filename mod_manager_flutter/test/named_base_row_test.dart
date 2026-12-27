@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -25,6 +25,7 @@ import 'support/origin_shorthand.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
 import 'support/named_base_write.dart';
+import 'support/test_container.dart';
 
 /// The download of the base a dropped patch names stays on the panel until its write ends, and every way the write
 /// ends ends it: Finished as the base installed, failed with its own headline, or off the list when declined
@@ -60,7 +61,7 @@ void main() {
       final bytes = utf8.encode(entry.value);
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return serveBytes(fileId, ZipEncoder().encode(archive)!);
+    return serveBytes(fileId, ZipEncoder().encode(archive));
   }
 
   Future<ModInfo> installed(WidgetTester tester, ModOrigin origin) async {
@@ -89,7 +90,7 @@ void main() {
     Object? changed;
     final window = ValueNotifier(true);
     addTearDown(window.dispose);
-    container = ProviderContainer(overrides: [
+    container = testContainer(overrides: [
       ...service.overrides,
       downloadServiceProvider.overrideWith(
         (ref) => DownloadService(

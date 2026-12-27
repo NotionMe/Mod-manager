@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
@@ -28,6 +28,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// **The patch install, shared by both ways a mod gets into the library.**
 ///
@@ -106,7 +107,7 @@ void main() {
       activation: _FakeActivation(),
     );
     origins = {};
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     notify = container.read(notificationsProvider.notifier);
   });
@@ -598,7 +599,7 @@ void main() {
 
     /// A container holding a session verdict for Ellen and for a mod the install doesn't touch.
     ProviderContainer withVerdicts() {
-      final container = ProviderContainer();
+      final container = testContainer();
       addTearDown(container.dispose);
       container.read(modUpdateChecksProvider.notifier).state = {
         'Ellen': const UpdateCheck(outcome: UpdateOutcome.upToDate),

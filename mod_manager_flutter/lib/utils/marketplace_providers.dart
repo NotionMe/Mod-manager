@@ -10,6 +10,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/misc.dart';
 
 import '../models/gamebanana/gamebanana.dart';
 import '../services/gamebanana/character_skins_tree.dart';
@@ -216,7 +218,7 @@ Future<void> showBrowseFor(ProviderContainer container, String characterId, {Mem
   final query = container.read(marketplaceQueryProvider.notifier);
   final unfiltered = MarketplaceQuery(sort: query.state.sort);
   MarketplaceQuery filtered(CharacterSkinsTree tree) => _browseQuery(unfiltered, tree, characterId, tab);
-  final loaded = container.read(characterSkinsTreeProvider).valueOrNull;
+  final loaded = container.read(characterSkinsTreeProvider).value;
   query.state = loaded == null ? unfiltered : filtered(loaded);
   container.read(marketplaceSearchSetProvider.notifier).state++;
   container.read(marketplaceRoutesProvider.notifier).toGrid();
@@ -231,7 +233,7 @@ Future<void> showBrowseFor(ProviderContainer container, String characterId, {Mem
 Future<void> afterCharacterSkinsTree(ProviderContainer container, void Function(CharacterSkinsTree tree) act) async {
   final calls = container.read(_treeWaitsProvider.notifier);
   final call = ++calls.state;
-  final loaded = container.read(characterSkinsTreeProvider).valueOrNull;
+  final loaded = container.read(characterSkinsTreeProvider).value;
   if (loaded != null) {
     act(loaded);
     return;
@@ -462,7 +464,7 @@ class MarketplaceFeedNotifier extends AsyncNotifier<MarketplaceFeed> {
   /// but a later page from the cache can be minutes older than the page above it, and a Refresh would then be fresh
   /// only for its first page.
   Future<void> loadMore() async {
-    final current = state.valueOrNull;
+    final current = state.value;
     if (current == null || state.isLoading || state.hasError || current.isComplete || current.loadingMore) return;
     final generation = _generation;
     final query = ref.read(marketplaceQueryProvider);
@@ -578,7 +580,7 @@ final categoryChildrenProvider = FutureProvider.family<List<GbCategoryNode>, int
 /// all GameBanana has under Character Skins.
 ///
 /// A flow reads [characterSkinsTreeOrEmpty]. A widget build that files a mod holds while the tree loads with no value
-/// and the tree could change the filing, as the mod page's Install for does. `valueOrNull ?? CharacterSkinsTree.empty`
+/// and the tree could change the filing, as the mod page's Install for does. `value ?? CharacterSkinsTree.empty`
 /// fits only a build where a missing tree costs nothing.
 final characterSkinsTreeProvider = FutureProvider<CharacterSkinsTree>((ref) async {
   final agents = await ref.watch(categoryChildrenProvider(kCharacterSkinsCategoryId).future);
@@ -606,15 +608,15 @@ Future<CharacterSkinsTree> characterSkinsTreeOrEmpty(ProviderContainer container
 /// A FutureProvider otherwise keeps its error for the session. Categories that loaded are left as they are.
 void retryFailedCharacterSkinsTree(ProviderContainer container) {
   bool failed(ProviderBase<AsyncValue<Object?>> provider) =>
-      container.exists(provider) && container.read(provider) is AsyncError;
+      container.read(provider.exists) && container.read(provider) is AsyncError;
 
   var retry = failed(characterSkinsTreeProvider);
   final root = categoryChildrenProvider(kCharacterSkinsCategoryId);
   if (failed(root)) {
     container.invalidate(root);
     retry = true;
-  } else if (container.exists(root)) {
-    for (final agent in container.read(root).valueOrNull ?? const <GbCategoryNode>[]) {
+  } else if (container.read(root.exists)) {
+    for (final agent in container.read(root).value ?? const <GbCategoryNode>[]) {
       final members = categoryChildrenProvider(agent.idRow);
       if (agent.hasChildren && failed(members)) {
         container.invalidate(members);
@@ -773,31 +775,35 @@ bool isCreatorFeedCapped(MarketplaceFeed feed) => !feed.isComplete && feed.pages
 final creatorFeedProvider = AsyncNotifierProvider.autoDispose
     .family<CreatorFeedNotifier, MarketplaceFeed, CreatorListing>(CreatorFeedNotifier.new);
 
-class CreatorFeedNotifier extends AutoDisposeFamilyAsyncNotifier<MarketplaceFeed, CreatorListing> {
+class CreatorFeedNotifier extends AsyncNotifier<MarketplaceFeed> {
+  CreatorFeedNotifier(this.listing);
+
+  final CreatorListing listing;
+
   /// Bumped by every build and by disposal, so the loop of a feed that was rebuilt or closed stops at its next page.
   int _generation = 0;
 
   @override
-  Future<MarketplaceFeed> build(CreatorListing arg) async {
+  Future<MarketplaceFeed> build() async {
     ref.onDispose(() => _generation++);
     final generation = ++_generation;
     // Each page that lands is a new state, which asks for the next: page 2 follows page 1 becoming the state.
     listenSelf((_, next) {
       if (generation == _generation && next.hasValue && !next.isLoading) _loadNext(generation);
     });
-    return MarketplaceFeed.first(await ref.watch(creatorPageFetcherProvider)(arg, 1));
+    return MarketplaceFeed.first(await ref.watch(creatorPageFetcherProvider)(listing, 1));
   }
 
   /// Fetches the next page again after one failed, and the rest after it.
   void retry() {
-    final current = state.valueOrNull;
+    final current = state.value;
     if (current?.loadMoreError == null) return;
     state = AsyncData(current!.copyWith(clearError: true));
   }
 
   /// Fetches the next page, unless one is in flight, the last is in, the cap is reached or the last one failed.
   Future<void> _loadNext(int generation) async {
-    final current = state.valueOrNull;
+    final current = state.value;
     if (current == null ||
         current.isComplete ||
         current.loadingMore ||
@@ -807,7 +813,7 @@ class CreatorFeedNotifier extends AutoDisposeFamilyAsyncNotifier<MarketplaceFeed
     }
     state = AsyncData(current.copyWith(loadingMore: true));
     try {
-      final page = await ref.read(creatorPageFetcherProvider)(arg, current.pages.length + 1);
+      final page = await ref.read(creatorPageFetcherProvider)(listing, current.pages.length + 1);
       if (generation == _generation) state = AsyncData(current.append(page));
     } on Object catch (error) {
       if (generation == _generation) state = AsyncData(current.copyWith(loadingMore: false, loadMoreError: error));

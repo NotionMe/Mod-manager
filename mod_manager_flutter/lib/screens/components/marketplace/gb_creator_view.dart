@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/palette.dart';
@@ -148,7 +148,7 @@ class _GbCreatorViewState extends ConsumerState<GbCreatorView> {
   Widget _body(BuildContext context, AppLocalizations loc) {
     final listing = _listing;
     final async = ref.watch(creatorFeedProvider(listing));
-    final feed = async.valueOrNull;
+    final feed = async.value;
     final counted = _countedFeed;
     if (feed != null && (counted == null || !feed.loadingMore || feed.records.length >= counted.records.length)) {
       _countedFeed = feed;
@@ -165,7 +165,7 @@ class _GbCreatorViewState extends ConsumerState<GbCreatorView> {
     final filter = ref.watch(contentFilterProvider);
     final hideInstalled = ref.watch(marketplaceHideInstalledProvider);
     // Null while the library loads: the header leaves out what it has, and no card claims a mod is installed.
-    final library = ref.watch(installedModsIndexProvider).valueOrNull;
+    final library = ref.watch(installedModsIndexProvider).value;
     final installed = library ?? InstalledModsIndex.empty;
 
     // The content filter drops records as Browse's does, before anything is counted.
@@ -287,11 +287,11 @@ class _GbCreatorViewState extends ConsumerState<GbCreatorView> {
     } else {
       final enrichment = <int, GbMod>{
         for (final page in feed.pages)
-          ...?ref.watch(modEnrichmentProvider(ModIdList([for (final mod in page) mod.idRow]))).valueOrNull,
+          ...?ref.watch(modEnrichmentProvider(ModIdList([for (final mod in page) mod.idRow]))).value,
       };
       // The marker waits for the tree, without which a member's listing reads as its whole agent. The groups don't:
       // a listing names Character Skins as its root, so a member's mod groups under its agent by name.
-      final tree = ref.watch(characterSkinsTreeProvider).valueOrNull;
+      final tree = ref.watch(characterSkinsTreeProvider).value;
       slivers.add(
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(32, 20, 32, 0),

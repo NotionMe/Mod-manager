@@ -6,6 +6,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/library_override.dart';
+import 'support/test_container.dart';
 
 /// The Folder missing rows follow the links folder on every scan, not only on one that changed the library: a drive
 /// unplugged or plugged back in changes only the links.
@@ -15,7 +16,7 @@ void main() {
 
   setUp(() {
     links = Directory.systemTemp.createTempSync('zzz_dead_links_provider_');
-    container = ProviderContainer(overrides: [
+    container = testContainer(overrides: [
       libraryOf(const []),
       linksFolderProvider.overrideWithValue(links.path),
     ]);

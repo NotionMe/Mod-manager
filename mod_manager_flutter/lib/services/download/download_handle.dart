@@ -56,12 +56,10 @@ class DownloadResult {
 /// A running download, from the caller's side.
 class DownloadHandle {
   DownloadHandle({
-    required Stream<DownloadProgress> progress,
-    required Future<DownloadResult> done,
-    required Future<void> Function({bool deletePartial}) onCancel,
-  })  : _progress = progress,
-        _done = done,
-        _onCancel = onCancel;
+    required this._progress,
+    required this._done,
+    required this._onCancel,
+  });
 
   final Stream<DownloadProgress> _progress;
   final Future<DownloadResult> _done;

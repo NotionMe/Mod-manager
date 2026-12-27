@@ -34,7 +34,7 @@ class LoadoutsUnreadable extends LoadoutsRead {
 ///
 /// Reads and writes run one at a time, in the order they were called.
 class LoadoutStore {
-  LoadoutStore({String? path}) : _path = path;
+  LoadoutStore({this._path});
 
   static const int schemaVersion = 1;
 

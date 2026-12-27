@@ -94,7 +94,7 @@ class GbUpdate {
       fileRowIds: <int>{
         if (json['_aFileRowIds'] case final List<Object?> raw)
           for (final entry in raw)
-            if (gbInt(entry) case final fileId?) fileId,
+            ?gbInt(entry),
       },
       files: GbFile.listFrom(json['_aFiles']),
       isSignificant: gbBool(json['_bIsSignificant']),
@@ -102,7 +102,7 @@ class GbUpdate {
       changeLog: <GbChangeLogEntry>[
         if (json['_aChangeLog'] case final List<Object?> raw)
           for (final entry in raw)
-            if (GbChangeLogEntry.fromJson(entry) case final parsed?) parsed,
+            ?GbChangeLogEntry.fromJson(entry),
       ],
     );
   }

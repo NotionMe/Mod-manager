@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'dart:io';
 
 // ignore: depend_on_referenced_packages
-import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -41,6 +41,7 @@ import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// A widget test with semantics on, which the finders by label need, and off again before the test ends.
 void testEdit(String description, Future<void> Function(WidgetTester tester) body) {
@@ -120,7 +121,7 @@ void main() {
     int ioRounds = 2,
   }) async {
     await loadTableFonts(tester);
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [
         libraryOf([subject, ...others]),
         ...temp.overrides,
@@ -1101,7 +1102,7 @@ void main() {
       temp.createMod('Winter Maid');
       final picked = picture('picked.png');
       final dropped = picture('dropped.jpg', seed: 3);
-      FilePicker.platform = _FakePicker([picked.path]);
+      FilePickerPlatform.instance = _FakePicker([picked.path]);
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('pasteboard'),
         (call) async => call.method == 'image' ? Uint8List.fromList(List.generate(32, (i) => i)) : null,
@@ -1118,7 +1119,7 @@ void main() {
       final target = tester.widgetList<DropTarget>(find.byType(DropTarget)).single;
       target.onDragDone?.call(
         DropDoneDetails(
-          files: [XFile(dropped.path), XFile(p.join(pictures.path, 'notes.txt'))],
+          files: [DropItemFile(dropped.path), DropItemFile(p.join(pictures.path, 'notes.txt'))],
           localPosition: Offset.zero,
           globalPosition: Offset.zero,
         ),
@@ -1736,26 +1737,36 @@ void main() {
 }
 
 /// Answers the picker with [paths] without opening a window.
-class _FakePicker extends FilePicker {
+class _FakePicker extends FilePickerPlatform {
   _FakePicker(this.paths);
 
   final List<String> paths;
 
   @override
-  Future<FilePickerResult?> pickFiles({
+  Future<List<PlatformFile>> pickFiles({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = true,
-    int compressionQuality = 30,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
-  }) async => paths.isEmpty
-      ? null
-      : FilePickerResult([for (final path in paths) PlatformFile(path: path, name: p.basename(path), size: 1)]);
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async => [for (final path in paths) _PickedFile(path)];
+}
+
+final class _PickedFile extends PlatformFile {
+  _PickedFile(String path) : uri = Uri.file(path);
+
+  @override
+  final Uri uri;
+
+  @override
+  String get name => p.basename(uri.toFilePath());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

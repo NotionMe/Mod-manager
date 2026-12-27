@@ -5,7 +5,7 @@
 /// and a block of facts always arrives under a heading that says what the block is for.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 

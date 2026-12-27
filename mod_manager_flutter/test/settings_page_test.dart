@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/screens/components/settings/about_section.dart';
@@ -11,6 +11,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/all_mods_harness.dart' show loadTableFonts;
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The Settings page: the list of sections, and how it moves between them.
 void main() {
@@ -23,7 +24,7 @@ void main() {
   }) async {
     // The test font draws every glyph a full em wide, which no row of the page is laid out for.
     await loadTableFonts(tester);
-    container = ProviderContainer(
+    container = testContainer(
       overrides: [
         xxmiLauncherProvider.overrideWith((ref) async => null),
         winePrefixLayoutProvider.overrideWith((ref) async => WinePrefixLayout.compatData),

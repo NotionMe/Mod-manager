@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/button_working.dart';
@@ -23,6 +23,7 @@ import 'support/all_mods_harness.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The whole-library check runs in [LibraryActionsHost], above the pages, so it outlives the All mods page it was
 /// started from, and one pass runs at a time.
@@ -52,7 +53,7 @@ void main() {
   ];
 
   Future<void> pumpHost(WidgetTester tester, {OriginWriter? originWriter}) async {
-    container = ProviderContainer(overrides: [libraryOf(library)]);
+    container = testContainer(overrides: [libraryOf(library)]);
     addTearDown(container.dispose);
     pageShown = ValueNotifier(true);
     addTearDown(pageShown.dispose);

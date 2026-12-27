@@ -63,9 +63,9 @@ class GbImage {
     if (content == null) return const [];
     return <GbImage>[
       for (final entry in gbObjects(content['screenshots']))
-        if (GbImage.fromJson(entry) case final parsed?) parsed,
+        ?GbImage.fromJson(entry),
       if (gbObject(content['screenshot']) case final single?)
-        if (GbImage.fromJson(single) case final parsed?) parsed,
+        ?GbImage.fromJson(single),
     ];
   }
 

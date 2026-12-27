@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 
+import '../../core/app_window.dart';
 import '../../utils/state_providers.dart';
 
 /// Reads the library again whenever the window regains focus, so a mod added or an `.ini` edited outside the app
@@ -16,23 +16,20 @@ class RescanOnWindowFocus extends ConsumerStatefulWidget {
   ConsumerState<RescanOnWindowFocus> createState() => _RescanOnWindowFocusState();
 }
 
-class _RescanOnWindowFocusState extends ConsumerState<RescanOnWindowFocus> with WindowListener {
+class _RescanOnWindowFocusState extends ConsumerState<RescanOnWindowFocus> {
   @override
   void initState() {
     super.initState();
-    windowManager.addListener(this);
+    AppWindow.instance.focusGained.addListener(_rescan);
   }
 
   @override
   void dispose() {
-    windowManager.removeListener(this);
+    AppWindow.instance.focusGained.removeListener(_rescan);
     super.dispose();
   }
 
-  @override
-  void onWindowFocus() {
-    unawaited(ref.read(libraryProvider.notifier).rescan());
-  }
+  void _rescan() => unawaited(ref.read(libraryProvider.notifier).rescan());
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

@@ -5,6 +5,8 @@ import 'package:mod_manager_flutter/models/gamebanana/gb_file.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gb_mod.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
+import 'support/test_container.dart';
+
 /// A page fetched outside the whole-library check replaces the check's record of it and the page fetched before it,
 /// unless it is the older read: a mod's page goes through the response cache, which the check bypasses.
 void main() {
@@ -20,14 +22,14 @@ void main() {
 
   /// Keeps [fetched] the way a mod's page does, over a check that holds [record], or over [earlier] fetched before.
   Future<ProviderContainer> keepOver(WidgetTester tester, GbMod? record, GbMod fetched, {GbMod? earlier}) async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     if (record != null) container.read(modUpdateRecordsProvider.notifier).state = {1: record};
     if (earlier != null) container.read(fetchedModPagesProvider.notifier).state = {1: earlier};
     late WidgetRef widgetRef;
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
-      child: Consumer(builder: (_, ref, __) {
+      child: Consumer(builder: (_, ref, _) {
         widgetRef = ref;
         return const SizedBox();
       }),

@@ -20,8 +20,8 @@ import 'pump_body.dart';
 class InlineDownloadPump implements DownloadPump {
   InlineDownloadPump(
     this._transport, {
-    IOSink Function(File file, FileMode mode)? openSink,
-  }) : _openSink = openSink;
+    this._openSink,
+  });
 
   final DownloadTransport _transport;
   final IOSink Function(File file, FileMode mode)? _openSink;

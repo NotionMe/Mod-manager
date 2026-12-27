@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -33,6 +34,7 @@ import 'support/recording_service.dart';
 import 'support/system_temp.dart';
 import 'support/temp_library.dart';
 import 'support/named_base_write.dart';
+import 'support/test_container.dart';
 
 /// The base a dropped patch names, fetched and written in its own window (`fetchNamedBase`, `writeFetchedBase`), driven as the user meets
 /// it: the archive's password asked again and declined, and the choice of the archive's folders.
@@ -80,7 +82,7 @@ void main() {
       final bytes = utf8.encode(entry.value);
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return serveBytes(fileId, ZipEncoder().encode(archive)!);
+    return serveBytes(fileId, ZipEncoder().encode(archive));
   }
 
   Future<ModInfo> installed(WidgetTester tester, {ModIngest? ingest}) async {
@@ -107,7 +109,7 @@ void main() {
       {List<Override> extra = const []}) async {
     window = ValueNotifier(true);
     addTearDown(window.dispose);
-    container = ProviderContainer(overrides: [
+    container = testContainer(overrides: [
       ...service.overrides,
       ...extra,
       downloadServiceProvider.overrideWith(

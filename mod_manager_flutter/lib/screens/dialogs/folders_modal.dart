@@ -8,7 +8,7 @@
 /// Nothing is ticked for the user in either. The hints beside a folder are guesses from what is inside it and decide nothing.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';

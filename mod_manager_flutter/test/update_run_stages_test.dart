@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -39,6 +39,7 @@ import 'support/recording_queue.dart';
 import 'support/recording_service.dart';
 import 'support/seeded_queue.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// An update run's two stages against a real library in a temp directory:
@@ -56,7 +57,7 @@ void main() {
   setUp(() async {
     temp = await TempLibrary.create(prefix: 'zzz_update_run_');
     service = RecordingService(temp);
-    container = ProviderContainer(overrides: service.overrides);
+    container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
     archives = Directory(p.join(temp.root.path, 'archives'))..createSync();
   });
@@ -67,7 +68,7 @@ void main() {
       final bytes = entry.value.codeUnits;
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   File plainZip() => zip('plain.zip', {'Ellen/Ellen.ini': ini, 'Ellen/Body.dds': 'v2'});
@@ -372,7 +373,7 @@ void main() {
       final job = landed(plainZip());
       final ready = await prepared(job);
       final writing = unpacked(job, ready);
-      final seeded = ProviderContainer(
+      final seeded = testContainer(
         overrides: [...service.overrides, downloadQueueProvider.overrideWith(() => SeededQueue([writing]))],
       );
       addTearDown(seeded.dispose);
@@ -681,7 +682,7 @@ void main() {
       final writing = unpacked(job, ready);
       final other = updateJob(5, state: DownloadJobState.done, mods: [baseOf('Miyabi', 100), baseOf(modName, 100)])
           .copyWith(modResults: [UpdateModResult.written(baseOf('Miyabi', 100)), UpdateModResult.written(baseOf(modName, 100))]);
-      final seeded = ProviderContainer(
+      final seeded = testContainer(
         overrides: [...service.overrides, downloadQueueProvider.overrideWith(() => SeededQueue([other, writing]))],
       );
       addTearDown(seeded.dispose);
@@ -747,7 +748,7 @@ void main() {
 
       test('one that broke part-way drops it and keeps it as the mark it removed', () async {
         final job = await patchInstalled();
-        final breaking = ProviderContainer(overrides: [
+        final breaking = testContainer(overrides: [
           ...service.overrides,
           snapshotServiceProvider.overrideWithValue(BreakingSnapshots(p.join(temp.root.path, 'backups'))),
         ]);
@@ -767,7 +768,7 @@ void main() {
       final job = landed(plainZip());
       final ready = await prepared(job);
 
-      final full = ProviderContainer(overrides: [
+      final full = testContainer(overrides: [
         ...service.overrides,
         snapshotServiceProvider.overrideWithValue(
           SnapshotService(rootPath: p.join(temp.root.path, 'backups'), freeSpace: (_) async => 1),
@@ -1330,7 +1331,7 @@ void main() {
     test('a group that fails part-way keeps the folders that were written as written', () async {
       await group(bigOne: 'Miyabi');
       final picks = job(['Ellen', 'Miyabi']);
-      final tight = ProviderContainer(overrides: [
+      final tight = testContainer(overrides: [
         ...service.overrides,
         // Room for Ellen's snapshot and not Miyabi's.
         snapshotServiceProvider.overrideWithValue(

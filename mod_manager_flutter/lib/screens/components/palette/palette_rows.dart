@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -227,7 +227,7 @@ class PaletteEntryRow extends ConsumerWidget {
       current: current,
       hint: hint ?? open,
       onTap: onTap,
-      semanticLabel: [title, if (subtitle != null) subtitle, for (final (label, _) in badges) label].join(', '),
+      semanticLabel: [title, ?subtitle, for (final (label, _) in badges) label].join(', '),
       semanticActions: actions,
     );
 

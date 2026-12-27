@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -18,6 +18,7 @@ import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/seeded_queue.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// "Update N" beside Check all for updates, on All mods and on Updates: shown for the mods that have a file to
@@ -138,7 +139,7 @@ void main() {
       });
 
       testWidgets('the Updates header does the same (${locale.languageCode})', (tester) async {
-        final container = ProviderContainer(overrides: [libraryOf(mods)]);
+        final container = testContainer(overrides: [libraryOf(mods)]);
         addTearDown(container.dispose);
         container.read(modUpdateChecksProvider.notifier).state = {'A': withFile(100)};
         await loadTableFonts(tester);
@@ -163,7 +164,7 @@ void main() {
 
   group('on the Updates page', () {
     Future<ProviderContainer> pumpUpdates(WidgetTester tester, Map<String, UpdateCheck> checks) async {
-      final container = ProviderContainer(overrides: [libraryOf(mods)]);
+      final container = testContainer(overrides: [libraryOf(mods)]);
       addTearDown(container.dispose);
       container.read(modUpdateChecksProvider.notifier).state = checks;
       await loadTableFonts(tester);

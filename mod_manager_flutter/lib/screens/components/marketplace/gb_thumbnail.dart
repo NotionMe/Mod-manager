@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../models/gamebanana/gb_image.dart';
 import '../../../services/gamebanana/content_filter.dart';
@@ -83,7 +83,7 @@ class GbThumbnail extends StatelessWidget {
         // No loading spinner per tile: a grid of them flickering is worse than
         // tiles that simply fill in. The container behind is already the right size
         // and colour, so nothing reflows.
-        errorBuilder: (context, _, __) => _placeholder(context),
+        errorBuilder: (context, _, _) => _placeholder(context),
       );
     } else {
       // Two layers, no cross-fade: the small copy sits underneath and the large one
@@ -117,7 +117,7 @@ class GbThumbnail extends StatelessWidget {
               lowRes,
               fit: fit,
               cacheWidth: placeholderMinWidth,
-              errorBuilder: (context, _, __) => _placeholder(context),
+              errorBuilder: (context, _, _) => _placeholder(context),
             ),
           ),
           Image.network(
@@ -127,7 +127,7 @@ class GbThumbnail extends StatelessWidget {
             // Nothing on error, so the small copy underneath stays visible. Falling
             // back to the "no image" icon here would replace a usable preview with
             // an error state.
-            errorBuilder: (context, _, __) => const SizedBox.shrink(),
+            errorBuilder: (context, _, _) => const SizedBox.shrink(),
           ),
         ],
       );

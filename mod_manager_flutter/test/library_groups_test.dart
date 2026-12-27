@@ -7,6 +7,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:mod_manager_flutter/utils/zzz_characters.dart';
 
 import 'support/library_override.dart';
+import 'support/test_container.dart';
 
 /// The rows of the Library's character list: which row a mod is filed under, which row is on screen, what each row
 /// counts, and the One at a time default per row.
@@ -15,7 +16,7 @@ void main() {
       ModInfo(id: id, name: id, characterId: characterId, isActive: active);
 
   ProviderContainer containerWith(List<ModInfo> mods) {
-    final container = ProviderContainer(overrides: [libraryOf(mods)]);
+    final container = testContainer(overrides: [libraryOf(mods)]);
     addTearDown(container.dispose);
     return container;
   }

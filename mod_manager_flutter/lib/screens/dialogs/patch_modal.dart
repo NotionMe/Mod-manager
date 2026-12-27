@@ -9,7 +9,7 @@
 /// Its hints say what puts a row where it is and decide nothing.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';

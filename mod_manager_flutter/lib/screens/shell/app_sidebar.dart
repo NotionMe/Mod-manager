@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/button_working.dart';
@@ -150,7 +150,7 @@ class _ZzmiCard extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
     final loc = context.loc;
-    final found = ref.watch(zzmiFoundProvider).valueOrNull ?? false;
+    final found = ref.watch(zzmiFoundProvider).value ?? false;
     final active = ref.watch(modsProvider).where((m) => m.isActive).length;
     final dot = found ? palette.accent : palette.red;
     final secondary = text.bodySmall?.copyWith(color: palette.text2);

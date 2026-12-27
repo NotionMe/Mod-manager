@@ -63,7 +63,7 @@ Mod metadata/scan logic lives in services held as singletons via `ApiService`; c
 
 `flutter doctor`: only Flutter and Linux toolchain matter here; the Android toolchain and Chrome/web ✗ marks are expected.
 
-System dependencies (Linux dev): the C++ toolchain (`clang`, `cmake`, `ninja`, `pkg-config`) + `gtk3` for building; and `7z` (Arch: `7zip`, not the older `p7zip` port) for archive imports. `7za` and `7zr` are found as a fallback but cannot read `.rar`.
+System dependencies (Linux dev): the C++ toolchain (`clang`, `cmake`, `ninja`, `pkg-config`) + `gtk3`, `libx11` and `libxi` for building; and `7z` (Arch: `7zip`, not the older `p7zip` port) for archive imports. `7za` and `7zr` are found as a fallback but cannot read `.rar`.
 
 Clipboard HTML (paste-as-markdown) is read natively: Linux via the GTK clipboard in the runner (`linux/runner/my_application.cc`, channel `mod_manager/clipboard`), Windows via `pasteboard`. No external CLI tool.
 
@@ -73,8 +73,12 @@ Platform
 - Never branch on `Platform.isX` for platform-specific behaviour in business logic. Add a method to `PlatformService` and implement it in both `LinuxPlatformService` and `WindowsPlatformService`.
 
 The window — full reasoning in [`desktop-integration.md`](../docs/desktop-integration.md)
-- The app draws its own title bar, `ZenithTitleBar`, above every page. On Wayland, hiding the system bar the wrong way breaks edge resize: never call `gtk_window_set_decorated(window, FALSE)` and never remove the runner's hidden `GtkHeaderBar`, which is what keeps the window decorated while `TitleBarStyle.hidden` is set. Without the header bar, `window_manager` falls back to undecorating the window.
+- The app draws its own title bar, `ZenithTitleBar`, above every page. On Wayland, hiding the system bar the wrong way breaks edge resize: never call `gtk_window_set_decorated(window, FALSE)` and never remove the runner's hidden `GtkHeaderBar`, which is what keeps the window decorated. Never set `TitleBarStyle.hidden` on Linux either: it takes away the edge that resizes.
+- Only `AppWindow` (`core/app_window.dart`) calls `window_manager`.
 - The application id is one string in three places: `APPLICATION_ID` in `linux/CMakeLists.txt`, the `linux/packaging/<id>.desktop` filename, and the installed icon's filename. Keep all three in sync.
+
+Widgets
+- Material widgets come from `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`: the two don't share a theme.
 
 Text — full reasoning in [`app-architecture.md`](../docs/app-architecture.md) §1
 - Never write a `fontSize:` literal. Sizes are roles on `Theme.of(context).textTheme`, and `core/type_scale.dart` is the only place the scale is set. The exceptions are markdown's `MarkdownScale` and a badge sized to the icon it sits on.
@@ -135,6 +139,8 @@ A question asked mid-install reads the disk instead — nothing has invalidated 
 Work that outlives the press that started it must not be owned by a tab. Its `BuildContext` dies on the next tab switch, silently and mid-await.
 Mount a host above the switcher instead — `DownloadQueueHost` in `main.dart` is the pattern, and `downloads.md` §8 is why.
 
+Riverpod's own retry is off (`noProviderRetry`): a load that failed stays failed until the user asks again. A provider's `.future` throws the failure itself, while `ref.watch(provider)` on a failed one and `requireValue` throw it inside a `ProviderException`.
+
 ## Localization
 
 Custom JSON i18n (not ARB/gen-l10n). Strings live in `assets/l10n/en.json` and `uk.json` as nested objects; look up with `context.loc.t('navigation.mods')`.
@@ -153,6 +159,8 @@ A counted string goes through `loc.plural(base, count)`, never a hand-written `c
 Much of the codebase still has legacy Ukrainian comments and strings. Per the root `CLAUDE.md`, write all new and edited code in English regardless.
 
 ## Testing
+
+A test makes its container with `testContainer` (`test/support/test_container.dart`), never `ProviderContainer`: it has the app's retry setting, and lets a test replace what its harness overrides.
 
 Widget tests need `test/support/localized_harness.dart`, never a plain `MaterialApp`. `AppLocalizations.delegate` loads its JSON from the asset bundle asynchronously, and `pumpAndSettle` does not wait for real async I/O —
 it returns once no frames are scheduled, long before a bundle read finishes, so the result renders an empty box forever with no exception and every assertion passes vacuously.

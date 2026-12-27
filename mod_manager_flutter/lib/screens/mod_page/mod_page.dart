@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -356,7 +356,7 @@ class _CarouselState extends State<_Carousel> {
                 fit: BoxFit.cover,
                 cacheWidth: 1280,
                 gaplessPlayback: true,
-                errorBuilder: (_, __, ___) => DottedGround(ground: ground),
+                errorBuilder: (_, _, _) => DottedGround(ground: ground),
               ),
             ),
           ),
@@ -577,7 +577,7 @@ class _TabBar extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final keys = modKeyRows(mod).length;
     final uid = mod.uid;
-    final snapshots = uid == null ? 0 : (ref.watch(modSnapshotsProvider(uid)).valueOrNull?.length ?? 0);
+    final snapshots = uid == null ? 0 : (ref.watch(modSnapshotsProvider(uid)).value?.length ?? 0);
     // The installed files the History tab lists: the one in use and each snapshot.
     final history = snapshots == 0 ? null : snapshots + 1;
     return Container(

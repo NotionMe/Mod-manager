@@ -15,22 +15,23 @@ import 'windows_paths.dart';
 
 final Logger _files = Logger('fileops');
 
-/// A [FileSystemException] for a failed call on [path], carrying the error the call left.
-FileSystemException _failure(String message, String path) => FileSystemException(message, path, OSError('', GetLastError()));
+/// A [FileSystemException] for a failed call on [path], carrying [error], the one the call left.
+FileSystemException _failure(String message, String path, WIN32_ERROR error) =>
+    FileSystemException(message, path, OSError('', error));
 
 /// The error a symlink fails with for want of rights: on Windows without Developer Mode or admin rights.
 const int errorPrivilegeNotHeld = ERROR_PRIVILEGE_NOT_HELD;
 
-/// The error making a directory symlink through [create], `CreateSymbolicLinkW` given its flags, ends in, read by
-/// [lastError], or null when it is made. Windows 10 before build 14972 refuses the unprivileged flag with
+/// The error making a directory symlink through [create], `CreateSymbolicLinkW` given its flags, ends in, or null when
+/// it is made. Windows 10 before build 14972 refuses the unprivileged flag with
 /// `ERROR_INVALID_PARAMETER`, so only that is tried once more without it, as dart:io's `Link.create` does; any other
 /// error is the one reported, so a symlink failing for another reason never reads as wanting Developer Mode.
-int? symlinkError(int Function(int flags) create, int Function() lastError) {
-  if (create(SYMBOLIC_LINK_FLAG_DIRECTORY | SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE) != 0) return null;
-  final first = lastError();
-  if (first != ERROR_INVALID_PARAMETER) return first;
-  if (create(SYMBOLIC_LINK_FLAG_DIRECTORY) != 0) return null;
-  return lastError();
+int? symlinkError(Win32Result<bool> Function(SYMBOLIC_LINK_FLAGS flags) create) {
+  final first = create(SYMBOLIC_LINK_FLAG_DIRECTORY | SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE);
+  if (first.value) return null;
+  if (first.error != ERROR_INVALID_PARAMETER) return first.error;
+  final second = create(SYMBOLIC_LINK_FLAG_DIRECTORY);
+  return second.value ? null : second.error;
 }
 
 /// The calls that make, read, move and remove the links, behind one class so the logic that replaces a link can run
@@ -55,9 +56,9 @@ class WindowsLinkCalls {
   /// [target] goes in plainly where it fits ([symlinkTargetForm]), since the symlink keeps it as the name shown.
   void createDirectorySymlink(String linkPath, String target) {
     using((arena) {
-      final link = longPathForm(linkPath).toNativeUtf16(allocator: arena);
-      final to = symlinkTargetForm(target).toNativeUtf16(allocator: arena);
-      final error = symlinkError((flags) => CreateSymbolicLink(link, to, flags), GetLastError);
+      final link = arena.pcwstr(longPathForm(linkPath));
+      final to = arena.pcwstr(symlinkTargetForm(target));
+      final error = symlinkError((flags) => CreateSymbolicLink(link, to, flags));
       if (error != null) throw FileSystemException('could not make the symlink', linkPath, OSError('', error));
     });
   }
@@ -68,34 +69,39 @@ class WindowsLinkCalls {
   void createJunction(String linkPath, String target) {
     final buffer = mountPointReparseBuffer(target);
     using((arena) {
-      final link = longPathForm(linkPath).toNativeUtf16(allocator: arena);
-      if (CreateDirectory(link, nullptr) == 0) throw _failure('could not make the junction folder', linkPath);
+      final link = arena.pcwstr(longPathForm(linkPath));
+      final folder = CreateDirectory(link, null);
+      if (!folder.value) throw _failure('could not make the junction folder', linkPath, folder.error);
       var made = false;
       try {
-        final handle = CreateFile(
+        final opened = CreateFile(
           link,
           GENERIC_WRITE,
           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-          nullptr,
+          null,
           OPEN_EXISTING,
           FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS,
-          0,
+          null,
         );
-        if (handle == INVALID_HANDLE_VALUE) throw _failure('could not open the junction folder', linkPath);
+        final handle = opened.value;
+        if (!handle.isValid) throw _failure('could not open the junction folder', linkPath, opened.error);
         try {
           final data = arena<Uint8>(buffer.length);
           data.asTypedList(buffer.length).setAll(0, buffer);
           final returned = arena<Uint32>();
-          final set = DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, data, buffer.length, nullptr, 0, returned, nullptr);
-          if (set == 0) throw _failure('could not make the junction', linkPath);
+          final set = DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, data, buffer.length, null, 0, returned, null);
+          if (!set.value) throw _failure('could not make the junction', linkPath, set.error);
           made = true;
         } finally {
           CloseHandle(handle);
         }
       } finally {
-        if (!made && RemoveDirectory(link) == 0) {
-          // An empty folder is left at the link's name, and the mod of that name reads off.
-          _files.warning('junction folder left behind', error: OSError('', GetLastError()), fields: {'path': linkPath});
+        if (!made) {
+          final removed = RemoveDirectory(link);
+          if (!removed.value) {
+            // An empty folder is left at the link's name, and the mod of that name reads off.
+            _files.warning('junction folder left behind', error: OSError('', removed.error), fields: {'path': linkPath});
+          }
         }
       }
     });
@@ -126,6 +132,6 @@ class WindowsLinkCalls {
   bool isOnNetworkDrive(String path) {
     final root = driveRootOf(path);
     if (root == null) return false;
-    return using((arena) => GetDriveType(root.toNativeUtf16(allocator: arena)) == DRIVE_REMOTE);
+    return using((arena) => GetDriveType(arena.pcwstr(root)) == DRIVE_REMOTE);
   }
 }

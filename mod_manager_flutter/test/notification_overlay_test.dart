@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/button_feedback.dart';
@@ -11,6 +11,7 @@ import 'package:mod_manager_flutter/screens/shell/status_bar.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
 
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The corner of the window notifications live in.
 ///
@@ -25,7 +26,7 @@ void main() {
   NotificationCenter center() => container.read(notificationsProvider.notifier);
   final palette = ZenithPalette.dark(AccentChoice.violet);
 
-  setUp(() => container = ProviderContainer());
+  setUp(() => container = testContainer());
   tearDown(() => container.dispose());
 
   /// The overlay, mounted the way `main.dart` mounts it: above the app's own content rather than inside it.

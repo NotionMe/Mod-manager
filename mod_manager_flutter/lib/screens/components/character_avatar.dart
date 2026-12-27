@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants.dart';
 import '../../utils/zzz_characters.dart';
@@ -116,7 +116,7 @@ class CharacterAvatar extends StatelessWidget {
               // sidebar and picker use — so this would miss their warm entry
               // and pay a fresh decode. These are 250px bundled assets, already
               // smaller than any slot's 2x; there is nothing to reclaim.
-              errorBuilder: (_, __, ___) => placeholder,
+              errorBuilder: (_, _, _) => placeholder,
             ),
     );
 

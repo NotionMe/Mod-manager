@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -106,9 +106,6 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
     // and this screen's first build reads it through `installedModsIndexProvider`;
     // an invalidate here makes that read rebuild the library mid-build and mark the Library dirty, which throws.
     // The scan is async either way, so the badges show the cached library until the scan ends.
-    //
-    // `WidgetRef.invalidate` is the one member of `ref` that resolves its container with `listen: true`,
-    // which `initState` forbids, so it never runs there directly.
     // The flag keeps it to once — this also fires on a theme or locale change.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.invalidate(libraryProvider);
@@ -179,7 +176,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
 
   /// What the crumb for [route] says: the mod's name, or the member's.
   String _crumbLabel(MarketplaceRoute route) => switch (route) {
-    MarketplaceModRoute(:final modId) => ref.watch(modProfileProvider(modId)).valueOrNull?.name ?? '#$modId',
+    MarketplaceModRoute(:final modId) => ref.watch(modProfileProvider(modId)).value?.name ?? '#$modId',
     MarketplaceCreatorRoute(:final member) => member.name ?? '#${member.idRow}',
   };
 

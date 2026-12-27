@@ -4,7 +4,7 @@ publish_to: "none"
 version: 2.2.2+1
 
 environment:
-  sdk: ^3.8.1
+  sdk: ^3.14.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -18,62 +18,58 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  file_picker: ^6.0.0
-  url_launcher: ^6.2.5
-  archive: ^3.5.1
+  file_picker: ^13.6.3
+  url_launcher: ^6.3.3
+  archive: ^4.8.3
 
   # Markdown rendering for mod descriptions (maintained successor to the
   # discontinued flutter_markdown). `markdown` is the underlying parser, pinned
   # directly so we can supply a custom blockquote syntax.
-  flutter_markdown_plus: ^1.0.0
-  markdown: ^7.3.1
+  flutter_markdown_plus: ^2.0.0
+  markdown: ^7.4.0
 
   # State Management
-  flutter_riverpod: ^2.6.1
-
-  # UI Components
-  animations: ^2.0.11
+  flutter_riverpod: ^3.5.0
 
   # HTTP Client
-  http: ^1.3.0
+  http: ^1.7.0
 
   # md5 for archive fingerprinting. Available transitively already, but declared
   # because we import it directly: an undeclared transitive dep trips
   # `depend_on_referenced_packages` and can disappear on a `pub upgrade`.
-  crypto: ^3.0.6
+  crypto: ^3.0.8
 
   # Decoding and resizing a cover at import, for the thumbnail written beside it.
-  # Resolves to 4.3.0 because 4.4 and later require `archive` 4, and the pin on
-  # `archive` above is what holds it there; bumping `archive` moves this too.
-  image: ^4.3.0
+  image: ^4.15.1
 
   # Path utilities
   path: ^1.9.1
 
   # Shared Preferences
-  shared_preferences: ^2.5.3
+  shared_preferences: ^2.5.6
   # The in-memory store a development build keeps its settings in, so they stay inside the sandbox.
-  shared_preferences_platform_interface: ^2.4.1
+  shared_preferences_platform_interface: ^2.4.2
 
   # Clipboard support
-  pasteboard: ^0.2.0
+  pasteboard: ^0.6.2
 
   # Window management
-  window_manager: ^0.4.3
+  window_manager: ^0.7.2
 
   # Desktop drag and drop support
-  desktop_drop: ^0.4.4
-  
+  # Held at 0.8: 0.9 and later need cross_file 0.4, and file_picker still needs 0.3.
+  desktop_drop: ^0.8.4
+  # The dropped files' type. Follows the version desktop_drop and file_picker agree on.
+  cross_file: ^0.3.5+4
+
   # Windows-specific dependencies (працюють на всіх платформах, але активні тільки на Windows)
-  win32: ^5.5.0
-  ffi: ^2.1.0
+  win32: ^6.4.0
+  ffi: ^2.2.0
 
   # Converts pasted rich text (HTML from the clipboard) into markdown so the
   # description editors keep bold/italic/links/headers etc.
   html2md: ^1.3.2
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
@@ -84,7 +80,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

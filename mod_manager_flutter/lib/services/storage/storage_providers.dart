@@ -73,7 +73,7 @@ final storageFreeSpaceProvider = FutureProvider<List<VolumeFreeSpace>>((ref) {
 final storageTotalsProvider = Provider<StorageTotals>((ref) {
   return StorageTotals.from([
     for (final id in StorageCategoryId.values)
-      ref.watch(storageCategoryProvider(id)).valueOrNull,
+      ref.watch(storageCategoryProvider(id)).value,
   ]);
 });
 

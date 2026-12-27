@@ -215,7 +215,7 @@ Future<UpdateReport> _writeFolders(
   final notifier = container.read(modUpdateChecksProvider.notifier);
   final removed = {
     for (final id in outcome.settledMarks)
-      if (notifier.state[id] case final mark?) id: mark,
+      id: ?notifier.state[id],
   };
   final settled = <String, UpdateCheck>{};
   for (final MapEntry(key: id, value: mark) in removed.entries) {

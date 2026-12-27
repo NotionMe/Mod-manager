@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -174,7 +174,7 @@ Future<bool> bulkDelete(BuildContext context, ProviderContainer container, List<
     savedBytes += versions.fold<int>(0, (sum, snapshot) => sum + snapshot.sizeBytes);
   }
   if (!context.mounted) return false;
-  final sizes = container.read(librarySizesProvider).valueOrNull;
+  final sizes = container.read(librarySizesProvider).value;
   // No total until every ticked mod is measured: a mod left out would make "N in all" too small.
   final total = sizes == null || selected.any((m) => !sizes.containsKey(m.id))
       ? null

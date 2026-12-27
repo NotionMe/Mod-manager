@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gb_exceptions.dart';
@@ -11,6 +11,7 @@ import 'package:mod_manager_flutter/utils/notifications.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// What a whole-library check says: an Update card with Review when it found something, a warning when some mods
 /// could not be reached, and a note when there was nothing to find.
@@ -18,7 +19,7 @@ void main() {
   late ProviderContainer container;
   List<AppNotification> raised() => container.read(notificationsProvider);
 
-  setUp(() => container = ProviderContainer());
+  setUp(() => container = testContainer());
   tearDown(() => container.dispose());
 
   BulkUpdateCheckOutcome outcome({

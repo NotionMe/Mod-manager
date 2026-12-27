@@ -5,12 +5,12 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart' show md5;
 // ignore: depend_on_referenced_packages
-import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gb_file.dart';
@@ -202,7 +202,7 @@ void main() {
     testWidgets('of an archive imports the mod inside it', (tester) async {
       final ini = '[TextureOverrideBody]\n'.codeUnits;
       final archive = Archive()..addFile(ArchiveFile('Swimsuit/Swimsuit.ini', ini.length, ini));
-      final zip = File(p.join(temp.root.path, 'Swimsuit.zip'))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+      final zip = File(p.join(temp.root.path, 'Swimsuit.zip'))..writeAsBytesSync(ZipEncoder().encode(archive));
       final container = await pumpModsScreen(tester, temp, [mod('Winter Maid')]);
       final raised = <AppNotification>[];
       container.listen(notificationsProvider, (_, next) => raised.addAll(next));
@@ -279,7 +279,7 @@ void main() {
       final ini = '[TextureOverrideBody]\n'.codeUnits;
       final archive = Archive()..addFile(ArchiveFile('Locked/Locked.ini', ini.length, ini));
       final zip = File(p.join(temp.root.path, 'Locked.zip'))
-        ..writeAsBytesSync(ZipEncoder(password: 'SECRET').encode(archive)!);
+        ..writeAsBytesSync(ZipEncoder(password: 'SECRET').encode(archive));
       final container = await pumpModsScreen(tester, temp, [mod('Winter Maid')]);
       final raised = <AppNotification>[];
       container.listen(notificationsProvider, (_, next) => raised.addAll(next));
@@ -412,7 +412,7 @@ void main() {
           final bytes = utf8.encode(entry.value);
           archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
         }
-        return ZipEncoder().encode(archive)!;
+        return ZipEncoder().encode(archive);
       }
 
       Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
@@ -680,7 +680,7 @@ void main() {
       File zip(String name, String file, String contents) {
         final bytes = utf8.encode(contents);
         final archive = Archive()..addFile(ArchiveFile('$name/$file', bytes.length, bytes));
-        return File(p.join(temp.root.path, '$name.zip'))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+        return File(p.join(temp.root.path, '$name.zip'))..writeAsBytesSync(ZipEncoder().encode(archive));
       }
 
       final service = RecordingService(temp)..failOriginWrites = true;
@@ -930,7 +930,7 @@ void main() {
     Future<void> dropAt(WidgetTester tester, Directory dropped, Offset at) async {
       await tester.runAsync(() async {
         page(tester).onDragDone?.call(
-          DropDoneDetails(files: [XFile(dropped.path)], localPosition: at, globalPosition: at),
+          DropDoneDetails(files: [DropItemFile(dropped.path)], localPosition: at, globalPosition: at),
         );
         await Future<void>.delayed(const Duration(milliseconds: 100));
       });
@@ -1025,7 +1025,7 @@ void main() {
       final second = folder('Ellen Maid');
       await tester.runAsync(() async {
         page(tester).onDragDone?.call(
-          DropDoneDetails(files: [XFile(first.path)], localPosition: Offset.zero, globalPosition: Offset.zero),
+          DropDoneDetails(files: [DropItemFile(first.path)], localPosition: Offset.zero, globalPosition: Offset.zero),
         );
         await Future<void>.delayed(const Duration(milliseconds: 100));
       });
@@ -1039,7 +1039,7 @@ void main() {
       expect(find.text('Add it here'), findsNothing, reason: 'the page would ignore the drop');
 
       page(tester).onDragDone?.call(
-        DropDoneDetails(files: [XFile(second.path)], localPosition: over, globalPosition: over),
+        DropDoneDetails(files: [DropItemFile(second.path)], localPosition: over, globalPosition: over),
       );
       await tester.pump();
       expect(find.text('Add it here'), findsNothing);

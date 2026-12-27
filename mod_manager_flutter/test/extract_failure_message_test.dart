@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/screens/components/extract_failure_message.dart';
 import 'package:mod_manager_flutter/services/archive_service.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
+
+import 'support/test_container.dart';
 
 /// What an unpack failure tells the user.
 ///
@@ -117,7 +118,7 @@ void main() {
   });
 
   test('every reason offers Open folder on the kept archive, given a center to report with', () {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final notify = container.read(notificationsProvider.notifier);
     for (final reason in ExtractFailure.values) {

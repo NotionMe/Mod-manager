@@ -32,8 +32,8 @@ final Logger _files = Logger('fileops');
 ///
 /// A reorder's journal ([LayerJournal]) sits beside the stores as `layers/moving.json`.
 class LayerStore {
-  /// [rename] is the one rename every move tries first, a seam for a test that refuses it.
-  const LayerStore({Future<void> Function(File source, String target) rename = _renameFile}) : _rename = rename;
+  /// [_rename] is the one rename every move tries first, a seam for a test that refuses it.
+  const LayerStore({this._rename = _renameFile});
 
   final Future<void> Function(File source, String target) _rename;
 
@@ -177,7 +177,7 @@ class LayerStore {
       _live(modFolder, relativePath),
       for (final uid in owners) ...[
         _exact(modFolder, uid, relativePath),
-        if ((await _lookUp('put back', modFolder, uid, relativePath)).file case final found?) found,
+        ?(await _lookUp('put back', modFolder, uid, relativePath)).file,
       ],
     ];
     for (final target in targets) {
@@ -527,7 +527,7 @@ class LayerStore {
     try {
       if (!await dir.exists()) return;
       await dir.delete(recursive: true);
-      _files.debug('removed stored copies', fields: {'dir': dir.path, if (uid != null) 'layer': uid});
+      _files.debug('removed stored copies', fields: {'dir': dir.path, 'layer': ?uid});
     } catch (e) {
       _log.warning('could not remove stored copies', error: e, fields: {'dir': dir.path});
     }

@@ -339,6 +339,9 @@ class LinuxPlatformService implements PlatformService {
   bool get launchesThroughWine => true;
 
   @override
+  bool get runnerHidesTitleBar => true;
+
+  @override
   Future<List<WineRunner>> findWineRunners() async {
     final home = homeDirectoryPath;
     return home == null ? const [] : wine_runners.findWineRunners(home: home);

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +25,7 @@ import 'support/localized_harness.dart';
 import 'support/mods_screen_harness.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// What an import does with the rows set to Update it once the review is answered (`docs/importing-mods.md` §3, §5):
 /// a mod that became busy meanwhile, a library that is not set, and a refused new mod next to an update.
@@ -86,7 +87,7 @@ void main() {
     setUp(() {
       ellen = mod('Ellen Maid');
       temp.write('Ellen Maid', 'ellen.ini', 'old ini');
-      container = ProviderContainer(overrides: [libraryOf([ellen]), ...temp.overrides]);
+      container = testContainer(overrides: [libraryOf([ellen]), ...temp.overrides]);
       addTearDown(container.dispose);
     });
 
@@ -114,7 +115,7 @@ void main() {
     });
 
     test('a mod left broken has Restore on its card', () async {
-      container = ProviderContainer(overrides: [
+      container = testContainer(overrides: [
         libraryOf([ellen]),
         ...temp.overrides,
         snapshotServiceProvider.overrideWithValue(BreakingSnapshots(temp.snapshots.rootPath)),
@@ -175,7 +176,7 @@ void main() {
       final other = mod('Nicole Maid');
       temp.write('Nicole Maid', 'nicole.ini', 'old');
       container.dispose();
-      container = ProviderContainer(overrides: [libraryOf([ellen, other]), ...temp.overrides]);
+      container = testContainer(overrides: [libraryOf([ellen, other]), ...temp.overrides]);
       addTearDown(container.dispose);
       final rows = [
         updateRow(dropped('Ellen Maid', {'ellen.ini': 'new ini'}), ellen),
@@ -250,7 +251,7 @@ void main() {
     test('moves the mod', () async {
       final gala = sun('Sunbringer Gala', member: 'eldreda');
       await install([gala]);
-      final container = ProviderContainer(overrides: [libraryOf([gala]), ...temp.overrides]);
+      final container = testContainer(overrides: [libraryOf([gala]), ...temp.overrides]);
       addTearDown(container.dispose);
 
       final result = await updateFromDropped(
@@ -272,7 +273,7 @@ void main() {
       final maid = ModInfo(id: 'Ellen Maid', name: 'Ellen Maid', characterId: 'ellen', isActive: false);
       temp.write(maid.id, 'ellen.ini', 'old ini');
       await temp.service.setModCharacter(maid.id, 'ellen');
-      final container = ProviderContainer(overrides: [libraryOf([maid]), ...temp.overrides]);
+      final container = testContainer(overrides: [libraryOf([maid]), ...temp.overrides]);
       addTearDown(container.dispose);
       final source = dropped(maid.id, {'ellen.ini': 'new ini'});
       final review = evaluateImport(
@@ -315,7 +316,7 @@ void main() {
       final gala = sun('Sunbringer Gala', member: 'lindverne', on: true);
       final battle = sun('Battle Maid', member: 'eldreda', on: true);
       await tester.runAsync(() => install([gala, battle]));
-      final container = ProviderContainer(overrides: [libraryOf([gala, battle]), ...temp.overrides]);
+      final container = testContainer(overrides: [libraryOf([gala, battle]), ...temp.overrides]);
       addTearDown(container.dispose);
       late BuildContext context;
       await pumpLocalized(

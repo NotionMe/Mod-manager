@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/screens/components/import_failure_message.dart';
 import 'package:mod_manager_flutter/services/import_result.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
+
+import 'support/test_container.dart';
 
 /// What an import failure tells the user.
 ///
@@ -49,7 +50,7 @@ void main() {
   });
 
   test('an unset library offers Open Settings, which opens it', () {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final lines = importFailureMessage(en, ImportFailure.libraryNotConfigured, container: container);
 

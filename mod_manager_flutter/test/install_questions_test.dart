@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -40,7 +40,7 @@ void main() {
       final bytes = entry.value.codeUnits;
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return file..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return file..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   const modIni = '[TextureOverrideBody]\nhash = 1\n';

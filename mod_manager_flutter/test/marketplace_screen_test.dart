@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -216,7 +217,7 @@ void main() {
       tester,
       ValueListenableBuilder<bool>(
         valueListenable: showMarketplace,
-        builder: (_, marketplace, __) => AnimatedSwitcher(
+        builder: (_, marketplace, _) => AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           child: marketplace
               ? const MarketplaceScreen(key: ValueKey('marketplace'))
@@ -252,7 +253,7 @@ void main() {
       tester,
       ValueListenableBuilder<bool>(
         valueListenable: showMarketplace,
-        builder: (_, marketplace, __) => AnimatedSwitcher(
+        builder: (_, marketplace, _) => AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           child: marketplace
               ? const MarketplaceScreen(key: ValueKey('marketplace'))
@@ -672,7 +673,7 @@ class _LibraryPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(libraryProvider);
-    return Text('${library.valueOrNull?.length}');
+    return Text('${library.value?.length}');
   }
 }
 

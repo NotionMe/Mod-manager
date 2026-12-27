@@ -328,7 +328,7 @@ Future<UpdateStageResult> writeUpdateJob(
   report = report.copyWith(
     undo: {
       for (final mod in job.update!.mods)
-        if (_undoRecordFor(mod, results[mod.modId], report) case final record?) mod.modId: record,
+        mod.modId: ?_undoRecordFor(mod, results[mod.modId], report),
     },
     leftOut: switch (prepared) {
       PreparedFolders() => _leftOut([

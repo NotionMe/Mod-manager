@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reads `config.json`'s `theme` key, **failing to [ThemeMode.system]**.
 ///

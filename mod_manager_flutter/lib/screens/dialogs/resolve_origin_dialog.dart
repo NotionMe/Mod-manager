@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
@@ -94,7 +94,7 @@ class ResolveOriginResult {
 /// Production wraps the library service read through `modManagerServiceProvider`.
 /// What the indirection buys is a test seam: a recorder stands in for the whole local side, so a widget test that mounts this dialog reaches no library at all.
 class ResolveOriginGateway {
-  const ResolveOriginGateway(this._service, {ProviderContainer? container}) : _container = container;
+  const ResolveOriginGateway(this._service, {this._container});
 
   final Future<ModManagerService> _service;
 
@@ -503,7 +503,7 @@ class _ResolveOriginDialogState extends ConsumerState<ResolveOriginDialog> {
   /// The files step 3's patches record, which the base's file picker greys and never selects.
   Set<int> get _heldFileIds => {
         for (final patch in _patches)
-          if (patch.download.fileId case final id?) id,
+          ?patch.download.fileId,
       };
 
   /// The file the base will record: the picked row, else the one on record while step 1 still names that page and step 2 is not "I don't know which file".
@@ -968,7 +968,7 @@ class _ResolveOriginDialogState extends ConsumerState<ResolveOriginDialog> {
       heldFileIds: {?_baseFileId, ..._heldFileIds},
       refusedPageIds: {
         for (final patch in _patches)
-          if (patch.download.modId case final id?) id,
+          ?patch.download.modId,
       },
     );
     if (outcome is! CompanionNamed || !mounted) return;
@@ -1070,7 +1070,7 @@ class _ResolveOriginDialogState extends ConsumerState<ResolveOriginDialog> {
       // A page is never refused: the patch's own page can be its base.
       heldFileIds: {
         for (final download in origin.downloads)
-          if (download.fileId case final id?) id,
+          ?download.fileId,
         if (!_dontKnow) ?_selectedFile?.idRow,
       },
     );

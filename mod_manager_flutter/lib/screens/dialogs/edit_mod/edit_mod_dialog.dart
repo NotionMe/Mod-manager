@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pasteboard/pasteboard.dart';
@@ -248,11 +248,11 @@ class _EditModDialogState extends ConsumerState<EditModDialog> {
   }
 
   Future<void> _pickImages() async {
-    final result = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.image);
-    if (result == null || !mounted) return;
+    final picked = await FilePicker.pickFiles(dialogTitle: context.loc.t('mods.edit.cover_add'), type: FileType.image);
+    if (!mounted) return;
     final added = [
-      for (final file in result.files)
-        if (file.path != null) EditImage.picked(file.path!),
+      for (final file in picked)
+        if (file.path case final path?) EditImage.picked(path),
     ];
     if (added.isNotEmpty) setState(() => _images = [..._images, ...added]);
   }

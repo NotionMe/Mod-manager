@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';
@@ -104,7 +104,7 @@ class CharacterTile extends StatelessWidget {
             // The face sits in the top half of every portrait.
             alignment: const Alignment(0, -0.5),
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
           Positioned(left: 0, right: 0, bottom: 0, height: 2, child: ColoredBox(color: tone.foreground)),
         ],

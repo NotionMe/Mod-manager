@@ -5,7 +5,7 @@
 /// shows under the list. A picked mod that already holds a patch from the same page says so. None of it picks anything.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';

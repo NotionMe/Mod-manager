@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -127,7 +127,7 @@ class _DownloadsPanelState extends ConsumerState<DownloadsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<int>(downloadsPanelCloseRequestProvider, (_, __) => _close());
+    ref.listen<int>(downloadsPanelCloseRequestProvider, (_, _) => _close());
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final jobs = ref.watch(downloadQueueProvider);

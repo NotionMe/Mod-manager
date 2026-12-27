@@ -1,20 +1,20 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/screens/shell/app_frame.dart';
 import 'package:mod_manager_flutter/screens/shell/title_bar.dart';
 import 'package:mod_manager_flutter/utils/dev_sandbox.dart';
 
+import 'support/fake_app_window.dart';
 import 'support/localized_harness.dart';
-import 'support/window_manager_mock.dart';
 
 /// The DEV mark beside the wordmark: a development build shows it with the sandbox folder in its tooltip, a release
 /// build never does, and the bar still drags the window from it.
 void main() {
-  late List<String> calls;
+  late FakeAppWindow window;
 
-  setUp(() => calls = mockWindowManager());
+  setUp(() => window = FakeAppWindow());
 
   Future<void> pumpBar(WidgetTester tester, {bool search = true}) async {
     await pumpLocalized(
@@ -79,6 +79,6 @@ void main() {
 
     await tester.dragFrom(tester.getCenter(find.text('DEV')), const Offset(40, 0));
     await tester.pumpAndSettle();
-    expect(calls, contains('startDragging'));
+    expect(window.calls, contains('startDragging'));
   });
 }

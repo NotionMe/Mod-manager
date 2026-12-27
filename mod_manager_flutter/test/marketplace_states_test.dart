@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
 import 'package:mod_manager_flutter/screens/components/marketplace/gb_browse_view.dart';
@@ -11,6 +12,7 @@ import 'package:mod_manager_flutter/utils/marketplace_providers.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// What the two browser screens say when they have nothing to show.
 ///
@@ -50,7 +52,7 @@ void main() {
     void Function(ContentFilterMode)? onFilter,
     MarketplaceQuery? query,
   }) async {
-    final container = ProviderContainer(overrides: browseOverrides(firstPage, filter: filter));
+    final container = testContainer(overrides: browseOverrides(firstPage, filter: filter));
     addTearDown(container.dispose);
     if (query != null) container.read(marketplaceQueryProvider.notifier).state = query;
     await pumpLocalized(
@@ -121,7 +123,7 @@ void main() {
         GbDetailView(
           modId: 999999999,
           onBack: () {},
-          onQueue: (_, __, {characterId, characterMember, required intent}) {},
+          onQueue: (_, _, {characterId, characterMember, required intent}) {},
           onOpenInBrowser: (_) {},
         ),
         overrides: [

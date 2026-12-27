@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/models/mod_download.dart';
@@ -19,6 +18,7 @@ import 'package:mod_manager_flutter/utils/directory_copy.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The **whole install path** for an asset-only patch, over a real archive.
 ///
@@ -143,7 +143,7 @@ void main() {
     ]);
     final loc = AppLocalizations(const Locale('en'));
     await loc.load();
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final notify = container.read(notificationsProvider.notifier);
     await applyPatchInstall(

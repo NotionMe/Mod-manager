@@ -81,7 +81,7 @@ GbPage<T> parseEnvelope<T>(String body, T? Function(Map<String, dynamic>) item) 
   return GbPage<T>(
     records: <T>[
       for (final record in gbObjects(decoded['_aRecords']))
-        if (item(record) case final parsed?) parsed,
+        ?item(record),
     ],
     recordCount: gbInt(metadata['_nRecordCount']),
     perPage: gbInt(metadata['_nPerpage']),
@@ -106,7 +106,7 @@ List<T> parseBareList<T>(String body, T? Function(Map<String, dynamic>) item) {
   return <T>[
     for (final entry in decoded)
       if (entry is Map<String, dynamic>)
-        if (item(entry) case final parsed?) parsed,
+        ?item(entry),
   ];
 }
 

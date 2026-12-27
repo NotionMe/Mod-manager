@@ -7,6 +7,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/library_override.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The "needs attention" filter, at the provider level.
 ///
@@ -43,7 +44,7 @@ void main() {
   ];
 
   ProviderContainer containerWith(List<ModInfo> mods) {
-    final container = ProviderContainer(overrides: [libraryOf(mods)]);
+    final container = testContainer(overrides: [libraryOf(mods)]);
     addTearDown(container.dispose);
     return container;
   }

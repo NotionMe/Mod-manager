@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 
+import '../../../core/app_window.dart';
 import '../../../core/button_working.dart';
 import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
@@ -77,7 +77,7 @@ const Map<StorageCategoryId, String> _hintKeys = {
   StorageCategoryId.logs: 'storage.categories.logs_hint',
 };
 
-class _StorageSectionState extends ConsumerState<StorageSection> with WindowListener {
+class _StorageSectionState extends ConsumerState<StorageSection> {
   bool _refreshedOnEntry = false;
 
   /// The category under the pointer or holding keyboard focus, on the meter or in the list.
@@ -94,18 +94,15 @@ class _StorageSectionState extends ConsumerState<StorageSection> with WindowList
   @override
   void initState() {
     super.initState();
-    windowManager.addListener(this);
+    // The rows open their folders in the file manager, so what was deleted there is gone from the numbers on return.
+    AppWindow.instance.focusGained.addListener(_readCheapAgain);
   }
 
   @override
   void dispose() {
-    windowManager.removeListener(this);
+    AppWindow.instance.focusGained.removeListener(_readCheapAgain);
     super.dispose();
   }
-
-  /// The rows open their folders in the file manager, so what was deleted there is gone from the numbers on return.
-  @override
-  void onWindowFocus() => _readCheapAgain();
 
   @override
   void didChangeDependencies() {
@@ -167,11 +164,11 @@ class _StorageSectionState extends ConsumerState<StorageSection> with WindowList
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final categories = {
-      for (final id in StorageCategoryId.values) id: ref.watch(storageCategoryProvider(id)).valueOrNull,
+      for (final id in StorageCategoryId.values) id: ref.watch(storageCategoryProvider(id)).value,
     };
     final totals = ref.watch(storageTotalsProvider);
     final measuring = ref.watch(storageCategoryProvider(StorageCategoryId.mods)).isLoading || !totals.isComplete;
-    final library = ref.watch(libraryProvider).valueOrNull;
+    final library = ref.watch(libraryProvider).value;
     final modsByFolder = {for (final mod in library ?? const <ModInfo>[]) mod.id: mod};
     final saved = categories[StorageCategoryId.savedVersions];
 
@@ -216,7 +213,7 @@ class _StorageSectionState extends ConsumerState<StorageSection> with WindowList
     bool measuring,
   ) {
     final text = Theme.of(context).textTheme;
-    final volumes = ref.watch(storageFreeSpaceProvider).valueOrNull ?? const <VolumeFreeSpace>[];
+    final volumes = ref.watch(storageFreeSpaceProvider).value ?? const <VolumeFreeSpace>[];
     final measuredAt = ref.read(storageScannerProvider).libraryMeasuredAt;
 
     final segments = [

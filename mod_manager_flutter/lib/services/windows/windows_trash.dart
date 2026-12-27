@@ -13,7 +13,7 @@ import '../platform_service.dart' show TrashResult;
 /// The flags of the delete: into the Recycle Bin, a prompt from Windows when the folder would be destroyed instead
 /// (a drive with no bin, a folder too large for it), and no progress or error windows. `FOF_NOCONFIRMATION` is left
 /// off so that prompt shows.
-const int recycleFlags = FOF_ALLOWUNDO | FOF_WANTNUKEWARNING | FOF_SILENT | FOF_NOERRORUI;
+final int recycleFlags = FOF_ALLOWUNDO | FOF_WANTNUKEWARNING | FOF_SILENT | FOF_NOERRORUI;
 
 /// What `SHFileOperationW` returned: [code] is its result, zero for success, and [aborted] is `fAnyOperationsAborted`,
 /// which is set when the user cancelled a prompt.
@@ -39,16 +39,15 @@ class WindowsTrashCalls {
 /// The call itself, top-level so [Isolate.run] can take it whole.
 RecycleCallResult recycleSync(String path) => using((arena) {
   final operation = arena<SHFILEOPSTRUCT>();
-  final from = recycleSource(path).toNativeUtf16(allocator: arena);
   operation.ref
-    ..hwnd = 0
+    ..hwnd = HWND(nullptr)
     ..wFunc = FO_DELETE
-    ..pFrom = from
-    ..pTo = nullptr
+    ..pFrom = arena.pwstr(recycleSource(path))
+    ..pTo = PWSTR(nullptr)
     ..fFlags = recycleFlags
-    ..fAnyOperationsAborted = 0
+    ..fAnyOperationsAborted = false
     ..hNameMappings = nullptr
-    ..lpszProgressTitle = nullptr;
-  final code = SHFileOperation(operation);
-  return (code: code, aborted: operation.ref.fAnyOperationsAborted != 0);
+    ..lpszProgressTitle = PWSTR(nullptr);
+  final code = SHFileOperation(operation).value;
+  return (code: code, aborted: operation.ref.fAnyOperationsAborted);
 });

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/button_feedback.dart';
 import '../../core/palette.dart';
@@ -221,7 +221,7 @@ class _ProtonPart extends StatelessWidget {
   Future<void> _chooseFolder(BuildContext context) async {
     final loc = context.loc;
     final notify = context.notify;
-    final refused = await model.chooseProtonFolder();
+    final refused = await model.chooseProtonFolder(context.loc.t('first_run.launch.choose_proton_folder'));
     if (refused != null) notify.error(loc.t('first_run.launch.not_proton_title'), body: refused);
   }
 
@@ -538,7 +538,7 @@ class _PrefixCard extends StatelessWidget {
           if (layoutWarning != null) _warning(context, loc.t(layoutWarning)),
         ],
       ),
-      trailing: _change(context, model.pickPrefix),
+      trailing: _change(context, () => model.pickPrefix(loc.t('settings.launch.prefix_choose'))),
     );
   }
 }

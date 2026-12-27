@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_theme.dart';
@@ -175,13 +175,13 @@ class _GbTopSubsCarouselState extends ConsumerState<GbTopSubsCarousel> {
     // installed" — Install rather than an In library that might be wrong. Same
     // reading as the grid beneath, so the two cannot disagree about a mod that
     // appears in both.
-    final installed = ref.watch(installedModsIndexProvider).valueOrNull ?? InstalledModsIndex.empty;
+    final installed = ref.watch(installedModsIndexProvider).value ?? InstalledModsIndex.empty;
 
     // Absent rather than empty on loading or error. This is a decorative strip
     // above the real content: a spinner or an error box here would report a problem
     // the user cannot act on and did not ask about, while the grid below already
     // surfaces any outage.
-    final all = subs.valueOrNull;
+    final all = subs.value;
     if (all == null || all.isEmpty) return const SizedBox.shrink();
 
     // Flattened in period order, so stepping right walks today -> … -> all time.
@@ -198,7 +198,7 @@ class _GbTopSubsCarouselState extends ConsumerState<GbTopSubsCarousel> {
     if (visible.isEmpty) return const SizedBox.shrink();
 
     final enrichment =
-        ref.watch(modEnrichmentProvider(ModIdList([for (final sub in all) sub.idRow]))).valueOrNull ?? const {};
+        ref.watch(modEnrichmentProvider(ModIdList([for (final sub in all) sub.idRow]))).value ?? const {};
 
     final count = visible.length;
     // Kept on the state so the timer can wrap without reaching into these locals.

@@ -138,13 +138,11 @@ Map<String, UpdateCheck> mergedChecks(
 /// what the write took away.
 class UpdateCheckStart {
   UpdateCheckStart({
-    required Map<String, UpdateCheck> checks,
+    required this._checks,
     required Iterable<ModInfo> mods,
-    required Map<String, int> writesStarted,
+    required this._writesStarted,
     required Set<String> writing,
-  })  : _checks = checks,
-        _origins = {for (final mod in mods) mod.id: mod.origin},
-        _writesStarted = writesStarted,
+  })  : _origins = {for (final mod in mods) mod.id: mod.origin},
         _writingAtStart = writing;
 
   final Map<String, UpdateCheck> _checks;

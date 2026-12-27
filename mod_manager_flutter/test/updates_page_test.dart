@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +24,7 @@ import 'support/all_mods_harness.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The Library's Updates page: the coverage strip, the newer files, and the Can't be checked section.
 void main() {
@@ -73,7 +74,7 @@ void main() {
     gone.clear();
     opened.clear();
     shownUpdates.clear();
-    container = ProviderContainer(overrides: [libraryOf(mods)]);
+    container = testContainer(overrides: [libraryOf(mods)]);
     addTearDown(container.dispose);
     container.read(modUpdateChecksProvider.notifier).state = checks;
     await loadTableFonts(tester);

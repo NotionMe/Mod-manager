@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/main.dart';
@@ -32,6 +33,7 @@ import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/palette_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The command palette on Ctrl K (`docs/command-palette.md`): when it opens, what it draws, its keys, and that each
 /// result runs the code its own button runs.
@@ -790,7 +792,7 @@ void main() {
 
   testWidgets('the main screen hosts it: Ctrl K opens it there', (tester) async {
     final temp = await tester.runAsync(() => TempLibrary.create(prefix: 'zzz_palette_main_'));
-    final container = ProviderContainer(overrides: [libraryOf(const []), ...temp!.overrides]);
+    final container = testContainer(overrides: [libraryOf(const []), ...temp!.overrides]);
     addTearDown(container.dispose);
     await pumpLocalized(tester, const MainScreen(), container: container, settle: false);
     await tester.pump();

@@ -159,7 +159,7 @@ class _ReleasePost {
         update.dateAdded,
         {
           for (final file in update.files)
-            if (file.dateAdded case final at?) file.idRow: at,
+            file.idRow: ?file.dateAdded,
         },
       );
 
@@ -623,15 +623,13 @@ bool Function(GbFile) _heldElsewhere({
 }) {
   final held = <int>{
     for (final other in others)
-      if (other.fileId case final id?) id,
+      ?other.fileId,
   };
   final labels = <String>{
     for (final other in others)
       if (other.modId != null && other.modId == download.modId)
-        if (_labelKey(other.versionLabel) ??
-                _labelKey(_fileById(all, other.fileId)?.description)
-            case final key?)
-          key,
+        ?_labelKey(other.versionLabel) ??
+                _labelKey(_fileById(all, other.fileId)?.description),
   };
   return (file) {
     if (held.contains(file.idRow)) return true;

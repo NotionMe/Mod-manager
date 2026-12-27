@@ -10,6 +10,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The toolbar's One at a time switch for the character on screen (`docs/library-screen.md` §10): it shows the
 /// saved choice, and changes only once the change is saved.
@@ -18,7 +19,7 @@ void main() {
   late List<(String, bool)> writes;
 
   Future<void> pumpToolbar(WidgetTester tester, Future<bool> Function() result) async {
-    container = ProviderContainer(overrides: [
+    container = testContainer(overrides: [
       libraryOf([ModInfo(id: 'Winter Maid', name: 'Winter Maid', characterId: 'ellen', isActive: false)]),
     ]);
     addTearDown(container.dispose);

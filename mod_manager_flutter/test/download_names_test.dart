@@ -19,6 +19,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'support/held_write.dart';
 import 'support/library_override.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// `ModDownload.name`: a display copy of a mod page's title, saved with each layer so a folder lists its downloads
 /// by name after a restart without a request (`docs/origin-tracking.md` §10).
@@ -159,7 +160,7 @@ void main() {
     });
 
     testWidgets("after a check, leaves a mod whose folder is being written", (tester) async {
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         libraryOf([mod('a', stacked()), mod('b', stacked())]),
       ]);
       addTearDown(container.dispose);

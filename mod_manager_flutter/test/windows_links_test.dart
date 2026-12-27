@@ -9,6 +9,7 @@ import 'package:mod_manager_flutter/services/windows/reparse_points.dart';
 import 'package:mod_manager_flutter/services/windows/windows_links.dart' show symlinkError;
 import 'package:mod_manager_flutter/services/windows/windows_paths.dart';
 import 'package:path/path.dart' as p;
+import 'package:win32/win32.dart' show ERROR_SUCCESS, WIN32_ERROR, Win32Result;
 
 import 'support/fake_windows_link_calls.dart';
 import 'support/log_capture.dart';
@@ -106,13 +107,11 @@ void main() {
     /// expects it to report [error] after calls with [flags].
     void expectRun(List<int> errors, {required int? error, required List<int> flags}) {
       final called = <int>[];
-      var last = 0;
       final reported = symlinkError((given) {
         called.add(given);
-        if (called.length > errors.length) return 1;
-        last = errors[called.length - 1];
-        return 0;
-      }, () => last);
+        if (called.length > errors.length) return const Win32Result(value: true, error: ERROR_SUCCESS);
+        return Win32Result(value: false, error: WIN32_ERROR(errors[called.length - 1]));
+      });
       expect(reported, error);
       expect(called, flags);
     }

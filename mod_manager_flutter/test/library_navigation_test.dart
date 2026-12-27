@@ -5,6 +5,7 @@ import 'package:mod_manager_flutter/utils/member_tabs.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/library_override.dart';
+import 'support/test_container.dart';
 
 /// The rules the sidebar, Settings' Storage section, a notification's Open Settings and the command palette share
 /// (`docs/command-palette.md` §5).
@@ -19,7 +20,7 @@ void main() {
   );
 
   ProviderContainer containerOn(AppDestination destination) {
-    final container = ProviderContainer(overrides: [libraryOf([maid, gloves])]);
+    final container = testContainer(overrides: [libraryOf([maid, gloves])]);
     addTearDown(container.dispose);
     container.read(destinationProvider.notifier).state = destination;
     return container;

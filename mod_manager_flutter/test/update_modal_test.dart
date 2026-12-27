@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +23,7 @@ import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/seeded_queue.dart';
+import 'support/test_container.dart';
 import 'support/update_jobs.dart';
 
 /// The list behind "Update N": a snapshot of every mod with a newer file, a file picked for each, Ignore with Undo,
@@ -91,7 +92,7 @@ void main() {
     result = null;
     closed = false;
     final library = mods ?? [shark, kimono];
-    container = ProviderContainer(
+    container = testContainer(
       overrides: [
         libraryOf(library),
         downloadQueueProvider.overrideWith(() => SeededQueue(jobs)),

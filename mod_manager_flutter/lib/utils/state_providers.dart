@@ -3,8 +3,10 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:path/path.dart' as p;
 import '../core/constants.dart';
 import '../core/palette.dart';
@@ -64,6 +66,10 @@ final Logger _loadoutsLog = Logger('loadouts');
 // The notification stack lives in `notifications.dart` for the same reason: it
 // is one subsystem with its own vocabulary (kinds, repeats, handles), and
 // call sites reach it through `context.notify` rather than through a provider.
+
+/// Riverpod's retry, off for the whole app: a load that failed stays failed until the user asks again, since the
+/// page that shows it has its own Try again, and GameBanana limits how often it may be asked.
+Duration? noProviderRetry(int retryCount, Object error) => null;
 
 /// The library's service: scanning, linking, importing, and the sidecar writes.
 ///
@@ -215,7 +221,7 @@ class LibraryNotifier extends AsyncNotifier<List<ModInfo>> {
   Future<void> _walk() async {
     try {
       final scanned = await _walkUntilCurrent(_generation);
-      final current = state.valueOrNull;
+      final current = state.value;
       if (current == null || !listEquals(current, scanned)) {
         state = AsyncValue.data(scanned);
       }
@@ -264,7 +270,7 @@ final libraryScansProvider = StateProvider<int>((ref) => 0);
 /// their next visit to the Library — the one moment they cannot see the badge.
 /// Building the index over an already-scanned list is **under 1 ms**.
 ///
-/// Read it as `valueOrNull ?? InstalledModsIndex.empty`: while it loads, "nothing
+/// Read it as `value ?? InstalledModsIndex.empty`: while it loads, "nothing
 /// is known to be installed" renders no badge, which is the right way to be wrong.
 final installedModsIndexProvider =
     FutureProvider<InstalledModsIndex>((ref) async {
@@ -413,7 +419,7 @@ void openSettings(ProviderContainer container, [SettingsSection section = Settin
 /// Anything asking a question about the whole library wants this rather than
 /// [currentCharacterSkinsProvider], which is one tab's worth.
 final modsProvider = Provider<List<ModInfo>>((ref) {
-  return ref.watch(libraryProvider).valueOrNull ?? const <ModInfo>[];
+  return ref.watch(libraryProvider).value ?? const <ModInfo>[];
 });
 
 /// How many mods one row of the Library's character list holds, how many are on, and how many the last check
@@ -1264,7 +1270,7 @@ Future<Set<DownloadKey>> ignoreUpdate(
     for (final layer in check.layers)
       if (layer.key case final key? when key != subject && key.modId == subject.modId)
         if (layer.check.hasUpdate && same.isNotEmpty && setEquals(listed(layer.check), same))
-          if (layer.check.dismissableUpTo case final date?) key: date,
+          key: ?layer.check.dismissableUpTo,
   };
   final write = writer ?? originWriterFor(container.read(modManagerServiceProvider.future));
   final result = await whileWritingMod(
@@ -1516,7 +1522,7 @@ Future<T> whileWritingMod<T>(ProviderContainer container, String modId, Future<T
         // Read off [libraryProvider], not [modsProvider]: a read of [modsProvider] leaves it listening, so every later invalidate of the library would scan.
         // A library nobody has read yet holds no mod, and reading it would start a scan.
         // A library that has been invalidated is rebuilt by this read rather than at the next frame, and while that scan runs the read answers with the previous list.
-        final mods = container.exists(libraryProvider) ? container.read(libraryProvider).valueOrNull : null;
+        final mods = container.read(libraryProvider.exists) ? container.read(libraryProvider).value : null;
         final active = mods?.where((m) => m.id == modId).firstOrNull?.isActive ?? false;
         onAtStart.state = {...onAtStart.state, modId: active};
       }
@@ -1588,7 +1594,7 @@ bool turnOffDuringWrite(ProviderContainer container, String modId) {
 bool leftOffAfterWrite(ProviderContainer container, String modId) {
   if (container.read(_turnedOffDuringWriteProvider).contains(modId)) return true;
   if (container.read(_onAtWriteStartProvider)[modId] ?? true) return false;
-  final library = container.exists(libraryProvider) ? container.read(libraryProvider).valueOrNull : null;
+  final library = container.read(libraryProvider.exists) ? container.read(libraryProvider).value : null;
   final mod = library?.where((m) => m.id == modId).firstOrNull;
   if (library == null || mod == null) return false;
   return modsToSwitchOff(library, mod, container.read(oneAtATimeProvider),
@@ -1637,7 +1643,7 @@ final loadoutStoreProvider = Provider<LoadoutStore>((ref) => LoadoutStore());
 final loadoutsProvider = AsyncNotifierProvider<LoadoutsNotifier, LoadoutsRead>(LoadoutsNotifier.new);
 
 /// The stored loadouts in [read], a value of [loadoutsProvider], or null until the file is read and while it can't be.
-List<Loadout>? storedLoadouts(AsyncValue<LoadoutsRead> read) => switch (read.valueOrNull) {
+List<Loadout>? storedLoadouts(AsyncValue<LoadoutsRead> read) => switch (read.value) {
       LoadoutsReadOk(:final loadouts) => loadouts,
       _ => null,
     };

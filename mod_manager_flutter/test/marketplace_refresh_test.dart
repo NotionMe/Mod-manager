@@ -8,6 +8,7 @@ import 'package:mod_manager_flutter/utils/marketplace_providers.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/fake_http_transport.dart';
+import 'support/test_container.dart';
 
 /// Refresh has to reach the network.
 ///
@@ -188,7 +189,7 @@ void main() {
     const query = MarketplaceQuery();
     transport.stub(browseUrl(query), body: page1);
 
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       gameBananaClientProvider.overrideWithValue(client),
     ]);
     addTearDown(container.dispose);
@@ -207,7 +208,7 @@ void main() {
       ..stub(browseUrl(query), body: _page(ids: [1, 2], total: 4))
       ..stub(browseUrl(query, page: 2), body: _page(ids: [3, 4], total: 4));
 
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       gameBananaClientProvider.overrideWithValue(client),
     ]);
     addTearDown(container.dispose);
@@ -231,7 +232,7 @@ void main() {
       ..stub(browseUrl(query), body: _page(ids: [1, 2], total: 6))
       ..stub(browseUrl(query, page: 2), body: _page(ids: [3, 4], total: 6));
 
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       gameBananaClientProvider.overrideWithValue(client),
     ]);
     addTearDown(container.dispose);
@@ -258,7 +259,7 @@ void main() {
 
   group('the feed pages through the listing', () {
     ProviderContainer feedOver(Map<int, Object> pages, {List<int>? asked}) {
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         marketplacePageFetcherProvider.overrideWithValue((query, page, {refresh = false}) async {
           asked?.add(page);
           final result = pages[page];
@@ -325,7 +326,7 @@ void main() {
 
     test('a next page that lands after the query changed is dropped', () async {
       final late = Completer<GbPage<GbMod>>();
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         marketplacePageFetcherProvider.overrideWithValue((query, page, {refresh = false}) {
           if (page == 2) return late.future;
           return Future.value(GbPage(records: [GbMod(idRow: query.hasText ? 10 : 1)], recordCount: 9));
@@ -347,7 +348,7 @@ void main() {
 
     test("a failed first page of a new query never asks for its page 2 onto the old query's cards", () async {
       final asked = <(int?, int)>[];
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         marketplacePageFetcherProvider.overrideWithValue((query, page, {refresh = false}) async {
           asked.add((query.typeId, page));
           if (query.typeId == null) {
@@ -376,7 +377,7 @@ void main() {
   group('the query', () {
     test('an equal query changes nothing: no page 1 again, no listener told', () async {
       final asked = <int>[];
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         marketplacePageFetcherProvider.overrideWithValue((query, page, {refresh = false}) async {
           asked.add(page);
           return GbPage(records: const [GbMod(idRow: 1)], recordCount: 1);

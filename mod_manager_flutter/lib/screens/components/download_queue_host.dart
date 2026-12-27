@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -1162,7 +1162,7 @@ class _DownloadQueueHostState extends ConsumerState<DownloadQueueHost> {
           store: into == null
               ? null
               : () => queue.answerUpdate(job.seq, asking: wait.asking, prepared: kept.withAnswer(aboutId, PlaceAsPatch(into))),
-          fields: {if (into != null) 'into': into, if (into != null) 'on_top': into == mod.id},
+          fields: {'into': ?into, if (into != null) 'on_top': into == mod.id},
         );
 
       case UpdateQuestionKind.unrecordedPatch:

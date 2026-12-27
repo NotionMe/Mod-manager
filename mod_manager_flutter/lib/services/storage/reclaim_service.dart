@@ -77,11 +77,10 @@ class ReclaimService {
     required this.modNames,
     required this.claimedSnapshotUids,
     DateTime Function()? now,
-    Future<int?> Function(String path)? freeSpace,
+    this._freeSpace,
     this.rules = const ReclaimRules(),
   })  : downloadWaiting = downloadWaiting ?? _never,
-        _now = now ?? DateTime.now,
-        _freeSpace = freeSpace;
+        _now = now ?? DateTime.now;
 
   final StorageRoots roots;
 

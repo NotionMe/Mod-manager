@@ -1,16 +1,17 @@
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/services/backup/retention.dart';
 import 'package:mod_manager_flutter/services/backup/snapshot_service.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/test_container.dart';
+
 /// Snapshots to keep, from the setting down to what `prune` leaves on disk.
 void main() {
   test('the snapshot service keeps as many as the setting says', () {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
 
     expect(container.read(snapshotServiceProvider).policy.keepPerMod, defaultSnapshotsToKeep);

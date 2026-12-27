@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/app_theme.dart';
@@ -33,6 +32,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'support/all_mods_harness.dart' show loadDisplayFont, loadTableFonts;
 import 'support/fake_first_run.dart';
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// Welcome, Pick a library folder and Bring in mods you already have, from the side the user sees, and the app opening
 /// the setup on first run.
@@ -386,7 +386,7 @@ void main() {
       await loadDisplayFont(tester);
       await tester.binding.setSurfaceSize(const Size(1440, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final container = ProviderContainer();
+      final container = testContainer();
       addTearDown(container.dispose);
 
       Future<void> mount(String system) async {
@@ -399,9 +399,7 @@ void main() {
                 supportedLocales: const [Locale('en'), Locale('uk')],
                 localizationsDelegates: [
                   _Both(en, uk),
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
                 ],
                 theme: buildAppTheme(brightness: Brightness.dark, accent: AccentChoice.violet),
                 home: stillMotion(

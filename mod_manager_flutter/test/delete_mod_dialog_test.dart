@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -10,6 +10,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The question before a delete, and what the flow does with the trash's answer.
 void main() {
@@ -165,7 +166,7 @@ void main() {
       temp = (await tester.runAsync(() => TempLibrary.create(prefix: 'zzz_delete_dialog_')))!;
       temp.createMod('Winter Maid');
       temp.trash.answer = answer;
-      container = ProviderContainer(overrides: temp.overrides);
+      container = testContainer(overrides: temp.overrides);
       addTearDown(container.dispose);
       deleted = false;
       hostShown = ValueNotifier(true);

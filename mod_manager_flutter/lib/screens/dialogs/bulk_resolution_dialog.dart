@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -816,8 +816,8 @@ class _BulkResolutionDialogState extends State<BulkResolutionDialog> {
   String _candidateLabel(ResolveCandidate candidate, AppLocalizations loc) {
     final parts = <String>[
       fileDisplayName(candidate.file),
-      if (fileDisplayDetail(candidate.file) case final detail?) detail,
-      if (_reasonLabel(candidate.reason, loc) case final reason?) reason,
+      ?fileDisplayDetail(candidate.file),
+      ?_reasonLabel(candidate.reason, loc),
     ];
     return parts.join(' · ');
   }

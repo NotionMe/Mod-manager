@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +30,7 @@ import 'package:mod_manager_flutter/services/update_check.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/all_mods_harness.dart';
+import 'support/find_tooltip.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/recording_queue.dart';
@@ -367,12 +368,12 @@ void main() {
 
     testWidgets('an update waiting on a question is the amber pill', (t) async {
       await pumpItem(t, seeded([askingJob(1, const UpdateWait(UpdateQuestionKind.password)), writingJob(2, null)]));
-      expect(find.byTooltip('1 download needs your attention'), findsOneWidget);
+      expect(findUnspokenTooltip('1 download needs your attention'), findsOneWidget);
     });
 
     testWidgets('a failed update is the red pill', (t) async {
       await pumpItem(t, seeded([failedJob(1, const DownloadNetworkException('gone'))]));
-      expect(find.byTooltip('1 download failed'), findsOneWidget);
+      expect(findUnspokenTooltip('1 download failed'), findsOneWidget);
     });
 
     testWidgets('updates at work are the plain count', (t) async {

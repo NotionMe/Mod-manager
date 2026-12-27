@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/type_scale.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -11,6 +12,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'library_override.dart';
 import 'localized_harness.dart';
+import 'test_container.dart';
 
 /// The All mods page with every callback a no-op unless given. Mount it under a `LibraryActionsHost`, which its
 /// buttons reach, after [loadTableFonts].
@@ -71,7 +73,7 @@ Future<ProviderContainer> pumpAllModsTable(
   Locale locale = const Locale('en'),
   Size surfaceSize = const Size(1400, 900),
 }) async {
-  final container = ProviderContainer(overrides: [libraryOf(mods), ...overrides]);
+  final container = testContainer(overrides: [libraryOf(mods), ...overrides]);
   addTearDown(container.dispose);
 
   await loadTableFonts(tester);

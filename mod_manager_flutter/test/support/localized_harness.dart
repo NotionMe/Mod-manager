@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/app_theme.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/screens/components/notification_overlay.dart';
+import 'package:mod_manager_flutter/utils/state_providers.dart' show noProviderRetry;
+
+import 'test_container.dart';
 
 /// Wraps a widget in a `MaterialApp` whose localizations are **already loaded**.
 ///
@@ -80,9 +83,7 @@ Future<void> pumpLocalized(
     // The Material and Widgets ones as `main.dart` has them, so a field or a dialog renders in Ukrainian too.
     localizationsDelegates: [
       _PreloadedLocalizations(loaded!),
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
     ],
     supportedLocales: [locale],
     // The app's own theme, so a layout test measures the text and the controls the app renders.
@@ -98,7 +99,7 @@ Future<void> pumpLocalized(
   await tester.pumpWidget(
     container != null
         ? UncontrolledProviderScope(container: container, child: app)
-        : ProviderScope(overrides: overrides ?? const [], child: app),
+        : ProviderScope(retry: noProviderRetry, overrides: lastOverrides(overrides ?? const []), child: app),
   );
   // A rebuild loop shows up here as a pumpAndSettle timeout rather than as a
   // failed expectation, which is the point of settling instead of pumping once.

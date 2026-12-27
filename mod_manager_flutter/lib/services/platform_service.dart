@@ -310,6 +310,9 @@ abstract class PlatformService {
   /// Whether Launch game runs the launcher under Wine or Proton, so Settings shows where to find them.
   bool get launchesThroughWine;
 
+  /// Whether the runner has hidden the desktop's own title bar before the app starts (`AppWindow.open`).
+  bool get runnerHidesTitleBar;
+
   /// The Wine and Proton builds Settings offers to run the launcher with; empty where [launchesThroughWine] is false.
   Future<List<WineRunner>> findWineRunners();
 

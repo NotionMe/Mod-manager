@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -41,7 +41,7 @@ class _DownloadsNavItemState extends ConsumerState<DownloadsNavItem> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<int>(downloadsPanelRequestProvider, (_, __) => _open());
+    ref.listen<int>(downloadsPanelRequestProvider, (_, _) => _open());
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final jobs = ref.watch(downloadQueueProvider);

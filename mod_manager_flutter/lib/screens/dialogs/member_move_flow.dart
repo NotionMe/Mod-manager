@@ -119,7 +119,7 @@ Future<(MemberMove, MemberClashAnswer)> planAndAskMemberMove(
 /// it turned off. A move that turned others off has changed what is on, and has no Undo, so it reminds about F10.
 void putMemberMove(ProviderContainer container, NotificationCenter notify, AppLocalizations loc, MemberMove move) {
   // The move is one sidecar field, plus the mods it turned off.
-  final allMods = container.read(libraryProvider).valueOrNull;
+  final allMods = container.read(libraryProvider).value;
   if (allMods != null) {
     container.read(libraryProvider.notifier).put([
       for (final candidate in allMods)

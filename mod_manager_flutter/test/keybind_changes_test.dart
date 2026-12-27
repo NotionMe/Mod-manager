@@ -10,7 +10,7 @@ import 'package:mod_manager_flutter/services/update_apply/keybind_changes.dart';
 void main() {
   KeybindInfo bind(String section, String? key) => KeybindInfo(
         section: section,
-        keys: {if (key != null) 'key': key, 'type': 'cycle'},
+        keys: {'key': ?key, 'type': 'cycle'},
       );
 
   test('a moved key is reported with both sides', () {

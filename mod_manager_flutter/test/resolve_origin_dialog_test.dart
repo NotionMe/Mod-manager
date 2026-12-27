@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/core/palette.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
@@ -45,6 +46,7 @@ import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// Records what the dialog would have done locally, and touches nothing.
 ///
@@ -1791,7 +1793,7 @@ void main() {
       // shown as current — the mod's own "you have the latest file", about a
       // folder that is now known to be two things.
       await tester.pumpWidget(const SizedBox());
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         gameBananaClientProvider.overrideWithValue(
           GameBananaClient(transport: bothPages(), maxRetries: 0),
         ),

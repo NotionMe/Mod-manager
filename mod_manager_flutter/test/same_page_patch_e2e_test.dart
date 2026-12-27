@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -27,6 +26,8 @@ import 'package:mod_manager_flutter/services/update_apply/update_applier.dart';
 import 'package:mod_manager_flutter/services/update_apply/update_write_route.dart';
 import 'package:mod_manager_flutter/services/update_check.dart';
 import 'package:path/path.dart' as p;
+
+import 'support/test_container.dart';
 
 class _NoActivation implements ModActivationPort {
   @override
@@ -149,7 +150,7 @@ void main() {
       folders: [fix.path],
       modsPath: modsPath,
     );
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final notify = container.read(notificationsProvider.notifier);
     await applyPatchInstall(

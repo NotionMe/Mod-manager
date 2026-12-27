@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/screens/components/settings/folders_section.dart';
@@ -15,18 +15,21 @@ import 'package:path/path.dart' as p;
 import 'support/fake_windows_link_calls.dart';
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// **Changing the folders in Settings.** A pick applies at once. The Mod library can't be ZZMI's Mods folder, and a
 /// library change that leaves some links behind names those mods.
 void main() {
   late TempLibrary temp;
   late ProviderContainer container;
+  late List<String> titles;
 
   Future<void> pumpFolders(WidgetTester tester, {required String Function() pick, PlatformService? platform}) async {
+    titles = [];
     await tester.runAsync(() async {
       temp = await TempLibrary.create(prefix: 'zzz_settings_save_', platform: platform);
       // The real lookup runs a process with a timeout, which a widget test's clock leaves pending.
-      container = ProviderContainer(overrides: [
+      container = testContainer(overrides: [
         ...temp.overrides,
         libraryFreeSpaceProvider.overrideWith((ref) async => 212 * 1024 * 1024 * 1024),
       ]);
@@ -35,7 +38,12 @@ void main() {
     addTearDown(container.dispose);
     await pumpLocalized(
       tester,
-      FoldersSection(picker: () async => pick()),
+      FoldersSection(
+        picker: (title) async {
+          titles.add(title);
+          return pick();
+        },
+      ),
       container: container,
     );
     expectBuilt(FoldersSection);
@@ -57,10 +65,17 @@ void main() {
     expect(find.textContaining('free on this drive'), findsOneWidget);
   });
 
+  testWidgets("each folder's dialog is titled after the folder it asks for", (tester) async {
+    await pumpFolders(tester, pick: () => temp.mods.path);
+    await tapWithIo(tester, find.widgetWithText(OutlinedButton, 'Change').first);
+    await tapWithIo(tester, changeLibrary());
+    expect(titles, ['ZZMI folder', 'Mod library']);
+  });
+
   test('a folder holding d3dx.ini is looked up as ZZMI, and one without is not', () async {
     final zzmi = Directory.systemTemp.createTempSync('zzz_settings_places_');
     addTearDown(() => zzmi.deleteSync(recursive: true));
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     container.read(zzmiPathProvider.notifier).state = zzmi.path;
     final held = container.listen(zzmiPlacesProvider, (_, _) {});
@@ -77,7 +92,7 @@ void main() {
 
   group('the ZZMI row', () {
     Future<void> pumpRow(WidgetTester tester, {required bool found, String zzmi = '/home/al/Games/XXMI/ZZMI'}) async {
-      final container = ProviderContainer(overrides: [
+      final container = testContainer(overrides: [
         zzmiPlacesProvider.overrideWith((ref) async => found ? (links: '$zzmi/Mods', shaders: '$zzmi/ShaderFixes') : null),
         libraryFreeSpaceProvider.overrideWith((ref) async => null),
       ]);

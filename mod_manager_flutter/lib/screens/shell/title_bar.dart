@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:window_manager/window_manager.dart' show ResizeEdge;
 
+import '../../core/app_window.dart';
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
@@ -12,9 +13,8 @@ import 'title_bar_search.dart';
 ///
 /// Dragging it moves the window, a double-click maximises or restores, and a right-click opens the desktop's own
 /// window menu, all around the search field when it is drawn. Edge resizing is the platform's: GTK draws a
-/// resize border outside the window on Linux, and Windows keeps its own border on every side but the top, which
-/// [_TopResizeEdge] covers.
-class ZenithTitleBar extends StatefulWidget {
+/// resize border outside the window on Linux, and Windows keeps its own on every side. [_TopResizeEdge] adds to it.
+class ZenithTitleBar extends StatelessWidget {
   const ZenithTitleBar({super.key, this.search = false});
 
   static const double height = 44;
@@ -23,49 +23,24 @@ class ZenithTitleBar extends StatefulWidget {
   /// one screen that hosts the palette.
   final bool search;
 
-  @override
-  State<ZenithTitleBar> createState() => _ZenithTitleBarState();
-}
-
-class _ZenithTitleBarState extends State<ZenithTitleBar> with WindowListener {
-  bool _maximized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    windowManager.addListener(this);
-    windowManager.isMaximized().then((value) {
-      if (mounted) setState(() => _maximized = value);
-    });
-  }
-
-  @override
-  void dispose() {
-    windowManager.removeListener(this);
-    super.dispose();
-  }
-
-  @override
-  void onWindowMaximize() => setState(() => _maximized = true);
-
-  @override
-  void onWindowUnmaximize() => setState(() => _maximized = false);
-
-  Future<void> _toggleMaximize() async =>
-      _maximized ? windowManager.unmaximize() : windowManager.maximize();
-
   /// A part of the bar that drags the window, maximises it on a double-click and opens the window menu on a
   /// right-click.
   Widget _drag([Widget? child]) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onPanStart: (_) => windowManager.startDragging(),
-    onDoubleTap: _toggleMaximize,
-    onSecondaryTap: () => windowManager.popUpWindowMenu(),
+    onPanStart: (_) => AppWindow.instance.startDragging(),
+    onDoubleTap: AppWindow.instance.toggleMaximized,
+    // On the press rather than the release: Wayland opens the menu only while a button is down.
+    onSecondaryTapDown: (details) => AppWindow.instance.showMenu(details.globalPosition),
     child: child,
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: AppWindow.instance.maximized,
+    builder: (context, maximized, _) => _bar(context, maximized),
+  );
+
+  Widget _bar(BuildContext context, bool maximized) {
     final palette = ZenithPalette.of(context);
     final loc = context.loc;
 
@@ -84,7 +59,7 @@ class _ZenithTitleBarState extends State<ZenithTitleBar> with WindowListener {
               builder: (context, constraints) => Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.search) ...[
+                  if (search) ...[
                     // The search field sits between drag areas and never inside one, or the double-click detector
                     // would hold its tap back until the double-tap timeout passed. The two equal areas centre it in
                     // the room left beside the wordmark and the window buttons.
@@ -122,23 +97,23 @@ class _ZenithTitleBarState extends State<ZenithTitleBar> with WindowListener {
                   _WindowButton(
                     label: loc.t('shell.window.minimize'),
                     glyph: _Glyph.minimize,
-                    onPressed: () => windowManager.minimize(),
+                    onPressed: AppWindow.instance.minimize,
                   ),
                   _WindowButton(
-                    label: loc.t(_maximized ? 'shell.window.restore' : 'shell.window.maximize'),
-                    glyph: _maximized ? _Glyph.restore : _Glyph.maximize,
-                    onPressed: _toggleMaximize,
+                    label: loc.t(maximized ? 'shell.window.restore' : 'shell.window.maximize'),
+                    glyph: maximized ? _Glyph.restore : _Glyph.maximize,
+                    onPressed: AppWindow.instance.toggleMaximized,
                   ),
                   _WindowButton(
                     label: loc.t('shell.window.close'),
                     glyph: _Glyph.close,
-                    onPressed: () => windowManager.close(),
+                    onPressed: AppWindow.instance.close,
                     isClose: true,
                   ),
                 ],
               ),
             ),
-            if (!_maximized) const _TopResizeEdge(),
+            if (!maximized) const _TopResizeEdge(),
           ],
         ),
       ),
@@ -284,11 +259,11 @@ class _GlyphPainter extends CustomPainter {
   bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color;
 }
 
-/// A strip along the top edge that resizes the window. Windows keeps no native resize border above a hidden title
-/// bar; on Linux GTK's border sits outside the window and this one just adds to it.
+/// A strip along the top edge that resizes the window, on Linux next to GTK's border outside it. Windows' own border
+/// lies over this strip and takes the press first.
 ///
-/// It stops at the window buttons, so the top pixels of Close close the window. The top-right corner is left to
-/// the native border on the right.
+/// It stops at the window buttons, so on Linux the top pixels of Close close the window. The top-right corner is
+/// left to the native border on the right.
 class _TopResizeEdge extends StatelessWidget {
   const _TopResizeEdge();
 
@@ -301,7 +276,7 @@ class _TopResizeEdge extends StatelessWidget {
       cursor: cursor,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onPanStart: (_) => windowManager.startResizing(resize),
+        onPanStart: (_) => AppWindow.instance.startResizing(resize),
       ),
     );
 

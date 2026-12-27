@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +24,7 @@ import 'support/all_mods_harness.dart' show loadDisplayFont, loadTableFonts;
 import 'support/fixtures.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// A creator's page, on a real captured `Generic_Submitter` listing: Exce (member 2307694), 24 mods, three of them
 /// Jane Doe skins.
@@ -69,7 +70,7 @@ void main() {
     String parent = 'Nocturne of Light',
     AccentChoice accent = AccentChoice.violet,
   }) async {
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [
         accentProvider.overrideWith((ref) => accent),
         creatorPageFetcherProvider.overrideWithValue(fetch),
@@ -422,7 +423,7 @@ void main() {
 
     test('fetches every page in turn, and stops at the twentieth with more left', () async {
       final asked = <(GbModSort, int)>[];
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           creatorPageFetcherProvider.overrideWithValue(
             fetcher({
@@ -452,7 +453,7 @@ void main() {
 
     test('stops at the record count, so a member with 60 mods costs two requests', () async {
       final asked = <(GbModSort, int)>[];
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           creatorPageFetcherProvider.overrideWithValue(
             fetcher({

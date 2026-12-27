@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -190,7 +190,7 @@ class _Summary extends ConsumerWidget {
 
     int? total = 0;
     for (final mod in mods) {
-      final size = ref.watch(modSizeProvider(mod.id)).valueOrNull;
+      final size = ref.watch(modSizeProvider(mod.id)).value;
       total = size == null || total == null ? null : total + size.bytes;
     }
 

@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../core/button_feedback.dart';
 import '../../core/palette.dart';
@@ -103,7 +104,7 @@ void showImageLightbox(BuildContext context, String imagePath) {
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: palette.overlay,
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, __) => GestureDetector(
+    pageBuilder: (context, _, _) => GestureDetector(
       onTap: () => Navigator.of(context).pop(),
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -113,7 +114,7 @@ void showImageLightbox(BuildContext context, String imagePath) {
             child: Image.file(
               File(imagePath),
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, size: 64, color: palette.text3),
+              errorBuilder: (_, _, _) => Icon(Icons.broken_image_outlined, size: 64, color: palette.text3),
             ),
           ),
         ),
@@ -627,7 +628,7 @@ class ModFacts extends ConsumerWidget {
     final (page: _, file: recorded) = installedRecord(mod, ref.watch(knownModPagesProvider));
     final file = (base?.versionConfidence.namesFile ?? false) ? recorded : null;
     final check = ref.watch(modUpdateChecksProvider.select((checks) => checks[mod.id]));
-    final size = ref.watch(modSizeProvider(mod.id)).valueOrNull;
+    final size = ref.watch(modSizeProvider(mod.id)).value;
     final baseCheck = baseUpdateCheck(mod, check);
 
     String? uploaded;

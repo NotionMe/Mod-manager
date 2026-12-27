@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gb_file.dart';
@@ -27,6 +28,7 @@ import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The per-mod dialog's local side, keeping each mod's origin "on disk" in [onDisk] and touching no library.
 class _FakeGateway implements ResolveOriginGateway {
@@ -460,7 +462,7 @@ void main() {
       },
     );
     const unknown = UpdateCheck(outcome: UpdateOutcome.versionUnknown);
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     container.read(modUpdateChecksProvider.notifier).state = {
       'written': unknown,

@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 import 'dart:io';
 import 'core/app_theme.dart';
+import 'core/app_window.dart';
 import 'core/constants.dart';
 import 'core/font_licenses.dart';
 import 'screens/mods_screen.dart';
@@ -30,15 +29,14 @@ import 'services/download/download_queue.dart';
 import 'services/log/log_setup.dart';
 import 'services/log/logger.dart';
 import 'services/log/system_probe.dart';
+import 'services/platform_service_factory.dart';
 import 'services/writes_in_flight.dart';
 import 'l10n/app_localizations.dart';
 
 void main() async {
-  // **Logging first, before the binding and before window_manager.** Nothing
-  // here needs Flutter — the app-data path is environment-based and the file
-  // opens lazily — and everything after this line can fail. A
-  // `windowManager.ensureInitialized()` that throws on a broken display is
-  // otherwise a completely silent death.
+  // **Logging first, before the binding and the window.** Nothing here needs
+  // Flutter — the app-data path is environment-based and the file opens
+  // lazily — and everything after this line can fail, silently if nothing logs.
   final fileLogging = readFileLoggingFromDisk();
   Log.install(buildProductionRouter(fileLogging: fileLogging));
 
@@ -72,34 +70,14 @@ Future<void> _startUp() async {
   // No webview platform to register any more: the marketplace is a native
   // GameBanana browser on both platforms, which is what removed the last
   // Windows-only initialisation step here.
-  await windowManager.ensureInitialized();
-
-  WindowOptions windowOptions = WindowOptions(
-    size: Size(
-      AppConstants.defaultWindowWidth.toDouble(),
-      AppConstants.defaultWindowHeight.toDouble(),
-    ),
-    minimumSize: Size(
-      AppConstants.minWindowWidth.toDouble(),
-      AppConstants.minWindowHeight.toDouble(),
-    ),
-    center: true,
-    backgroundColor: Colors.transparent,
-    skipTaskbar: false,
-    // The app draws its own title bar (`ZenithTitleBar`). On Linux this hides
-    // the runner's header bar and keeps the GTK frame that resizes the window;
-    // on Windows it drops the caption and keeps the border. See
-    // `docs/desktop-integration.md` §4.
-    titleBarStyle: TitleBarStyle.hidden,
+  AppWindow.instance.open(
+    size: Size(AppConstants.defaultWindowWidth.toDouble(), AppConstants.defaultWindowHeight.toDouble()),
+    minimumSize: Size(AppConstants.minWindowWidth.toDouble(), AppConstants.minWindowHeight.toDouble()),
+    hideTitleBar: !PlatformServiceFactory.getInstance().runnerHidesTitleBar,
   );
 
-  windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.show();
-    await windowManager.focus();
-  });
-
   registerFontLicenses();
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(const ProviderScope(retry: noProviderRetry, child: MyApp()));
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -196,9 +174,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       supportedLocales: const [Locale('en'), Locale('uk')],
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       onGenerateTitle: (context) => context.loc.t('app.title'),
       // The title bar, notifications and the focus ring sit above the navigator, around every page.
@@ -253,33 +229,23 @@ class CloseWaitsForWrites extends ConsumerStatefulWidget {
   ConsumerState<CloseWaitsForWrites> createState() => _CloseWaitsForWritesState();
 }
 
-class _CloseWaitsForWritesState extends ConsumerState<CloseWaitsForWrites> with WindowListener {
+class _CloseWaitsForWritesState extends ConsumerState<CloseWaitsForWrites> {
   @override
   void initState() {
     super.initState();
-    windowManager.addListener(this);
-    // Without it the window closes natively and [onWindowClose] only races the exit, so nothing it waits for is waited for.
-    _preventClose(true);
+    AppWindow.instance.onCloseRequested = _onCloseRequested;
   }
 
   @override
   void dispose() {
-    _preventClose(false);
-    windowManager.removeListener(this);
+    AppWindow.instance.onCloseRequested = null;
     super.dispose();
-  }
-
-  static void _preventClose(bool prevent) {
-    unawaited(windowManager.setPreventClose(prevent).catchError((Object error) {
-      Log.of('app').warning('could not hold the window open on close', error: error);
-    }));
   }
 
   bool _closing = false;
 
-  @override
-  void onWindowClose() async {
-    // Arrives twice per press, as `close` and through [onWindowEvent].
+  Future<void> _onCloseRequested() async {
+    // A second press while the first still waits.
     if (_closing) return;
     _closing = true;
     try {
@@ -302,18 +268,12 @@ class _CloseWaitsForWritesState extends ConsumerState<CloseWaitsForWrites> with 
         onTimeout: () {},
       );
     } finally {
-      // In its own try, so a destroy that throws still reaches the exit; one that never returns would still hold the process. The log is already shut down, so nothing is said.
+      // Gone from the screen at once, however long the process takes to end.
       try {
-        await windowManager.destroy();
-      } catch (_) {}
-      exit(0);
-    }
-  }
-
-  @override
-  void onWindowEvent(String eventName) {
-    if (eventName == 'close') {
-      onWindowClose();
+        AppWindow.instance.hide();
+      } finally {
+        exit(0);
+      }
     }
   }
 

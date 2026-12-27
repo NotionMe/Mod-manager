@@ -9,6 +9,8 @@ import 'package:mod_manager_flutter/services/loadout_store.dart';
 import 'package:mod_manager_flutter/utils/loadout_plan.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
+import 'support/test_container.dart';
+
 /// A store whose writes can be made to fail.
 class _FailingStore extends LoadoutStore {
   _FailingStore({super.path});
@@ -34,7 +36,7 @@ void main() {
   });
 
   ProviderContainer containerWith(LoadoutStore store) {
-    final container = ProviderContainer(overrides: [loadoutStoreProvider.overrideWithValue(store)]);
+    final container = testContainer(overrides: [loadoutStoreProvider.overrideWithValue(store)]);
     addTearDown(container.dispose);
     return container;
   }

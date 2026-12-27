@@ -8,6 +8,8 @@ import 'package:mod_manager_flutter/models/loadout.dart';
 import 'package:mod_manager_flutter/services/loadout_store.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
 
+import 'support/test_container.dart';
+
 void main() {
   late Directory temp;
   late LoadoutStore store;
@@ -159,7 +161,7 @@ void main() {
   });
 
   test("in tests the default path is refused, and the provider's read fails with how to give it a temp store", () async {
-    final container = ProviderContainer();
+    final container = testContainer();
     addTearDown(container.dispose);
     final defaultStore = container.read(loadoutStoreProvider);
 

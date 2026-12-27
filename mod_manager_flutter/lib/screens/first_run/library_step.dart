@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/button_working.dart';
@@ -103,7 +103,7 @@ class _LibraryStepState extends State<LibraryStep> {
                         ),
                     ],
                   ),
-                ChooseFolderCard(label: loc.t('first_run.library.choose'), onTap: model.chooseFolder),
+                ChooseFolderCard(label: loc.t('first_run.library.choose'), onTap: () => model.chooseFolder(loc.t('settings.paths.mods'))),
               ],
             ),
             if (chosen != null)

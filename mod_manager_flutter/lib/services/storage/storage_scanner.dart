@@ -22,9 +22,7 @@ const String archiveExtractPrefix = 'zzz_archive_extract_';
 ///
 /// **No method here throws.** A category that could not be read comes back saying so, because the section has to draw the other five either way and a thrown exception would take the whole screen with it.
 class StorageScanner {
-  StorageScanner(this.roots, {SnapshotService? snapshots, PlatformService? platform})
-      : _snapshots = snapshots,
-        _platform = platform;
+  StorageScanner(this.roots, {this._snapshots, this._platform});
 
   final StorageRoots roots;
   final SnapshotService? _snapshots;
@@ -239,7 +237,7 @@ class StorageScanner {
     ];
     return collapseVolumes([
       for (final volume in probed)
-        if (volume != null) volume,
+        ?volume,
     ]);
   }
 

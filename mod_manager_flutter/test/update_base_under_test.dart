@@ -20,6 +20,7 @@ import 'package:path/path.dart' as p;
 
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// A base written **under** a folder whose record names none (`UpdateRequest.baseUnder`): the base's kept files are
 /// filed under the uid the caller made, and the record after the files inserts the base under the folder's own layer
@@ -37,7 +38,7 @@ void main() {
   setUp(() async {
     temp = await TempLibrary.create(prefix: 'zzz_base_under_');
     service = RecordingService(temp);
-    container = ProviderContainer(overrides: service.overrides);
+    container = testContainer(overrides: service.overrides);
     addTearDown(container.dispose);
     archives = Directory(p.join(temp.root.path, 'archives'))..createSync();
   });
@@ -48,7 +49,7 @@ void main() {
       final bytes = entry.value.codeUnits;
       archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
     }
-    return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive)!);
+    return File(p.join(archives.path, name))..writeAsBytesSync(ZipEncoder().encode(archive));
   }
 
   /// The base's archive: its own `.ini`, the texture the patch replaces, and one the patch doesn't have.

@@ -1,9 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gb_enums.dart';
 import 'package:mod_manager_flutter/services/gamebanana/content_filter.dart';
 import 'package:mod_manager_flutter/utils/marketplace_providers.dart';
 import 'package:mod_manager_flutter/utils/state_providers.dart';
+
+import 'support/test_container.dart';
 
 /// The two marketplace preferences that survive a restart: the browse sort and the
 /// adult-content filter.
@@ -54,7 +55,7 @@ void main() {
     test('not on a hardcoded sort', () {
       // This is the wiring that makes the setting take effect. Hydration writes
       // `marketplaceSortProvider`; the query has to read it rather than default.
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           marketplaceSortProvider.overrideWith((ref) => GbModSort.mostLiked),
         ],
@@ -66,7 +67,7 @@ void main() {
     });
 
     test('falls back to the documented default with nothing stored', () {
-      final container = ProviderContainer();
+      final container = testContainer();
       addTearDown(container.dispose);
 
       expect(container.read(marketplaceQueryProvider).sort,
@@ -79,7 +80,7 @@ void main() {
       // The query reads the preference rather than watching it: re-creating the
       // query when the preference changed would throw away the chips and the
       // search. The sort menu updates both explicitly instead.
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           marketplaceSortProvider.overrideWith((ref) => GbModSort.newest),
         ],

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/l10n/app_localizations.dart';
@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// The switch's press, shared by the Library's switches and the command palette's Space and Turn on
 /// (`docs/command-palette.md` §5).
@@ -40,7 +41,7 @@ void main() {
       ModInfo(id: name, name: name, characterId: characterId, characterMember: member, isActive: active);
 
   ProviderContainer containerOver(List<ModInfo> mods) {
-    final container = ProviderContainer(overrides: [...temp.overrides, libraryOf(mods)]);
+    final container = testContainer(overrides: [...temp.overrides, libraryOf(mods)]);
     addTearDown(container.dispose);
     return container;
   }

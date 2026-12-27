@@ -210,7 +210,7 @@ BulkResolutionPlan planBulkResolution({
     if (base.versionConfidence == OriginConfidence.unknown) {
       final held = {
         for (final patch in origin.patches)
-          if (patch.fileId case final id?) id,
+          ?patch.fileId,
       };
       heldFiles = [
         for (final file in remote.allFiles ?? const <GbFile>[])

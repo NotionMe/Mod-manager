@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +25,7 @@ import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// The Browse page: header and search, the carousel, the pinned filter bar with its chips, switch and menus, and the
 /// grid's infinite scroll. Every provider is faked so nothing touches the network, and the listing is a fetcher
@@ -88,7 +89,7 @@ void main() {
     Future<List<GbCategoryNode>> Function(int id)? children,
     MarketplaceQuery? query,
   }) async {
-    final container = ProviderContainer(
+    final container = testContainer(
       overrides: [
         marketplacePageFetcherProvider.overrideWithValue(listing.fetch),
         rootCategoriesProvider.overrideWith((ref) async => rootNodes ?? roots),

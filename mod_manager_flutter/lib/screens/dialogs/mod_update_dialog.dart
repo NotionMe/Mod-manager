@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -443,7 +443,7 @@ class _ModUpdateDialogState extends ConsumerState<ModUpdateDialog> {
 
     final byLayer = <DownloadKey, UpdateCheck>{
       for (final layer in folded.layers)
-        if (layer.key case final key?) key: layer.check,
+        ?layer.key: layer.check,
     };
 
     // **A verdict with no per-layer breakdown belongs to the only layer there is.** A folder with one download folds to it, so the two are the same answer —

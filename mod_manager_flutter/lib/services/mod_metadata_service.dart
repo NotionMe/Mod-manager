@@ -225,7 +225,7 @@ class ModMetadataService {
       final bytes = await source.readAsBytes();
       var ext = path.extension(sourcePath).replaceFirst('.', '').toLowerCase();
       if (ext.isEmpty) ext = 'png';
-      return addImageBytes(modFolderPath, bytes, extension: ext);
+      return await addImageBytes(modFolderPath, bytes, extension: ext);
     } catch (e) {
       _log.error('could not import an image',
           error: e, fields: {'mod': modFolderPath});

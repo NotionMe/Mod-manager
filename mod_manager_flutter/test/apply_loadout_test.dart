@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
@@ -14,6 +14,7 @@ import 'support/held_write.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
+import 'support/test_container.dart';
 
 /// Apply over a real library in a temp directory: what it turns on and off, what it leaves alone, and what it reports (`docs/loadouts.md` §5).
 void main() {
@@ -64,7 +65,7 @@ void main() {
     bool gameRunning = false,
   }) async {
     applying = null;
-    final container = ProviderContainer(overrides: [
+    final container = testContainer(overrides: [
       libraryOf(mods),
       ...temp.overrides,
       if (gameRunning) isGameRunningProvider.overrideWithValue(() async => true),

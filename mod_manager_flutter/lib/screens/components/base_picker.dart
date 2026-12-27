@@ -5,7 +5,7 @@
 /// is picked once its mod is.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -335,7 +335,7 @@ class _BasePickerState extends ConsumerState<BasePicker> {
     final detail = [
       if (page?.submitter?.name case final by? when by.isNotEmpty) loc.t('marketplace.by_author', params: {'author': by}),
       // A listing names the character in its sub-category, a profile in its category.
-      if ((page?.subCategory ?? page?.category)?.name case final category?) category,
+      ?(page?.subCategory ?? page?.category)?.name,
     ].join(' · ');
     final hint = linked
         ? loc.t(widget.linkedFrom == null ? 'mods.base_picker.linked_patch' : 'mods.base_picker.linked',

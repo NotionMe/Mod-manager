@@ -11,7 +11,7 @@ Flutter **НЕ підтримує cross-compilation** для Windows з Linux. �
 
 #### Передумови:
 - Windows 10/11 (x64)
-- Flutter SDK 3.8.1+ 
+- Flutter SDK 3.50+
 - Git
 - (Опціонально) Inno Setup 6 для installer
 

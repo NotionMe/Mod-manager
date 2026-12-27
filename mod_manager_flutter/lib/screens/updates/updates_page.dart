@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -386,7 +386,7 @@ class _StripState extends State<_Strip> with SingleTickerProviderStateMixin {
       final moved = {
         for (final (i, from) in places.indexed)
           if (from != null)
-            if (_fades[from] case final fade?) i: fade,
+            i: ?_fades[from],
       };
       _fades
         ..clear()

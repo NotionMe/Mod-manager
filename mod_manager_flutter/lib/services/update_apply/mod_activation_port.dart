@@ -19,7 +19,7 @@ final Logger _log = Logger('mods');
 /// The refusal itself is reported for the notice host to show, since the mod was
 /// on before and is off now.
 class ModManagerActivationPort implements ModActivationPort {
-  const ModManagerActivationPort(this._mods, {bool Function(String modName)? leaveOff}) : _leaveOff = leaveOff;
+  const ModManagerActivationPort(this._mods, {this._leaveOff});
 
   final ModManagerService _mods;
 

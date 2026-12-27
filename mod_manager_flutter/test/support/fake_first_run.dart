@@ -272,7 +272,7 @@ FirstRunSeams fakeSeams(
   final fileAnswers = [...filePicks];
   return FirstRunSeams(
     platform: platform,
-    pickFolder: pickFolder ?? () async => folderAnswers.isEmpty ? null : folderAnswers.removeAt(0),
+    pickFolder: (_) async => pickFolder != null ? pickFolder() : (folderAnswers.isEmpty ? null : folderAnswers.removeAt(0)),
     pickLaunchFile: (_, _) async => fileAnswers.isEmpty ? null : fileAnswers.removeAt(0),
     searchSandbox: searchSandbox ?? ({required xxmi, required throughWine}) => platform.findZzmiInstalls(),
     describeChosen: (picked) async {

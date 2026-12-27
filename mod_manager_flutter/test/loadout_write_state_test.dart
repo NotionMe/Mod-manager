@@ -5,6 +5,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 
 import 'support/held_write.dart';
 import 'support/library_override.dart';
+import 'support/test_container.dart';
 
 /// What a mod being written will be when its write ends (`docs/loadouts.md` §4): a write turns the mod off and back on, so saving or applying a loadout reads it through `onAfterWrite` rather than its switch.
 void main() {
@@ -14,7 +15,7 @@ void main() {
   late ProviderContainer container;
 
   setUp(() {
-    container = ProviderContainer(overrides: [libraryOf([mod('a', active: true), mod('b', active: false)])]);
+    container = testContainer(overrides: [libraryOf([mod('a', active: true), mod('b', active: false)])]);
     addTearDown(container.dispose);
     expect(container.read(modsProvider), hasLength(2), reason: 'the library is scanned, as it is from launch');
   });

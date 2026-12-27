@@ -63,8 +63,8 @@ class DownloadResponse {
     required this.body,
     this.contentLength = -1,
     this.headers = const {},
-    Future<void> Function()? onDiscard,
-  }) : _onDiscard = onDiscard;
+    this._onDiscard,
+  });
 
   final int statusCode;
 

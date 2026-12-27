@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Unbounded: page titles, a character's name, the wordmark. Always 700 or 800.
 const String kDisplayFont = 'Unbounded';

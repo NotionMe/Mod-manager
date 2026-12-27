@@ -104,7 +104,7 @@ class _SwitchPress {
 
       // Flip the flags in the library rather than rescanning: the toggle is one
       // link, plus the set of mods the enable just turned off.
-      final allMods = container.read(libraryProvider).valueOrNull;
+      final allMods = container.read(libraryProvider).value;
       if (allMods != null) {
         container.read(libraryProvider.notifier).put([
           for (final candidate in allMods)

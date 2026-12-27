@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mod_manager_flutter/models/character_info.dart';
 import 'package:mod_manager_flutter/models/gamebanana/gamebanana.dart';
@@ -12,6 +11,7 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
+import 'support/test_container.dart';
 
 /// A mod's author is the one stored in its sidecar, else the page the session holds; and the user's names for its keys
 /// replace the sections' own (`docs/library-screen.md` §12, `docs/key-editing.md` §2).
@@ -51,7 +51,7 @@ void main() {
       Map<String, Map<String, String>> labels = const {},
       bool withPage = false,
     }) async {
-      final container = ProviderContainer(
+      final container = testContainer(
         overrides: [
           libraryOf([subject]),
           modKeysProvider.overrideWith((ref) => labels),

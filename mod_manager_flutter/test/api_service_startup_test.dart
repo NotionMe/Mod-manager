@@ -10,6 +10,8 @@ import 'package:mod_manager_flutter/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/test_container.dart';
+
 /// What [ApiService.initialize] reads at startup, and what a development build refuses to take from it.
 /// It runs the real initialize over the temp app-data folder the suite gives every test.
 void main() {
@@ -24,7 +26,7 @@ void main() {
     temp = Directory.systemTemp.createTempSync('zenith_startup');
     sandbox = p.join(temp.path, 'sandbox');
     config = File(p.join(PathHelper.getAppDataPath(), 'config.json'));
-    container = ProviderContainer();
+    container = testContainer();
     ApiService.resetForTests();
     ApiService.allowInitializeForTests();
     addTearDown(() {

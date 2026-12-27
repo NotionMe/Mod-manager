@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
@@ -21,6 +20,7 @@ import '../../services/zzmi_search.dart'
     show describeChosenZzmi, preselectedZzmiInstall, recommendedZzmiInstall, searchDevSandboxZzmi;
 import '../../utils/dev_sandbox.dart';
 import '../../utils/directory_size.dart';
+import '../../utils/pick_folder.dart';
 import '../../utils/relative_age.dart';
 import '../../utils/relative_time.dart';
 import '../../utils/zzz_characters.dart';
@@ -38,7 +38,7 @@ typedef SandboxZzmiSearch = Future<List<ZzmiInstall>> Function({required String 
 class FirstRunSeams {
   FirstRunSeams({
     PlatformService? platform,
-    this.pickFolder = _pickFolder,
+    this.pickFolder = pickFolderPath,
     this.pickLaunchFile = pickLaunchPath,
     this.searchSandbox = searchDevSandboxZzmi,
     this.describeChosen = describeChosenZzmi,
@@ -108,8 +108,6 @@ String _systemLanguage() => PlatformDispatcher.instance.locale.languageCode;
 Future<int> _measureFolder(String folder) async => (await measureDirectory(folder)).bytes;
 
 Future<LibraryOverlap?> _overlap(String library, String zzmi) => libraryOverlap(library, linksFolderIn(zzmi));
-
-Future<String?> _pickFolder() => FilePicker.platform.getDirectoryPath();
 
 /// What Bring in mods reads and does, from ZZMI's Mods folder into the library (`docs/first-run.md` §6).
 class BringInSource {
@@ -207,11 +205,11 @@ mixin _FencedPick on _StepModel {
   /// Why the last folder picked here was refused, until the next pick or selection.
   OutsideDevSandbox? get refusal => _refusal;
 
-  /// Runs [seams]' picker and fence. Returns the folder picked, or null when nothing was, the folder was refused, or
-  /// the step was left before it answered.
-  Future<String?> _pickInsideSandbox(FirstRunSeams seams) async {
+  /// Runs [seams]' picker, under [title], and fence. Returns the folder picked, or null when nothing was, the folder was
+  /// refused, or the step was left before it answered.
+  Future<String?> _pickInsideSandbox(FirstRunSeams seams, String title) async {
     final pick = await _pickHere<(String, OutsideDevSandbox?)>(() async {
-      final picked = await seams.pickFolder();
+      final picked = await seams.pickFolder(title);
       if (picked == null) return null;
       try {
         await seams.fence(picked);
@@ -278,9 +276,9 @@ class FindZzmiModel extends _StepModel with _FencedPick {
   }
 
   /// Choose a different folder: the pick joins the list as its own card, selected, or selects the card it already has.
-  Future<void> chooseFolder() async {
+  Future<void> chooseFolder(String title) async {
     final install = await _pickHere(() async {
-      final picked = await _pickInsideSandbox(_seams);
+      final picked = await _pickInsideSandbox(_seams, title);
       return picked == null ? null : _seams.describeChosen(picked);
     });
     if (install == null) return;
@@ -447,9 +445,9 @@ class LaunchModel extends _StepModel {
 
   /// "Choose a Proton folder instead": a folder holding a `proton` file joins the list, selected. Returns a picked
   /// folder that holds none, and null otherwise.
-  Future<String?> chooseProtonFolder() async {
+  Future<String?> chooseProtonFolder(String title) async {
     final visit = _visit;
-    final folder = await _pickHere(_seams.pickFolder);
+    final folder = await _pickHere(() => _seams.pickFolder(title));
     if (folder == null) return null;
     final holds = await _seams.holdsProton(folder);
     if (visit != _visit || _disposed) return null;
@@ -475,8 +473,8 @@ class LaunchModel extends _StepModel {
     changed();
   }
 
-  Future<void> pickPrefix() async {
-    final picked = await _pickHere(_seams.pickFolder);
+  Future<void> pickPrefix(String title) async {
+    final picked = await _pickHere(() => _seams.pickFolder(title));
     if (picked == null) return;
     _prefixPicked = p.normalize(picked);
     changed();
@@ -600,8 +598,8 @@ class LibraryModel extends _StepModel with _FencedPick {
   }
 
   /// Choose a different folder: the pick joins the list as its own card, selected, or selects the card it already has.
-  Future<void> chooseFolder() async {
-    final picked = await _pickInsideSandbox(_seams);
+  Future<void> chooseFolder(String title) async {
+    final picked = await _pickInsideSandbox(_seams, title);
     if (picked == null) return;
     final path = p.normalize(picked);
     final existing = _choices.where((c) => _seams.platform.samePath(c.path, path)).firstOrNull;

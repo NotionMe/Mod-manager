@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Browse keeps its hidden pages mounted in an `IndexedStack` and relies on it to keep them out of Tab's reach. This

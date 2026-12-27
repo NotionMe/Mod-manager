@@ -7,13 +7,14 @@ import 'package:mod_manager_flutter/utils/notification_actions.dart';
 import 'package:mod_manager_flutter/utils/notifications.dart';
 
 import 'support/localized_harness.dart';
+import 'support/test_container.dart';
 
 /// The actions several kinds of card share. What a press does is checked here once, rather than at every card.
 void main() {
   late ProviderContainer container;
   NotificationCenter center() => container.read(notificationsProvider.notifier);
 
-  setUp(() => container = ProviderContainer());
+  setUp(() => container = testContainer());
   tearDown(() => container.dispose());
 
   /// Answers every clipboard write with [answer].

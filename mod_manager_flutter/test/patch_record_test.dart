@@ -322,7 +322,7 @@ void main() {
             version: '1.0',
             versionConfidence: OriginConfidence.user,
           ),
-          if (extra != null) extra,
+          ?extra,
         ]);
 
     ModOrigin? updated(ModOrigin? origin) => withDownloadUpdatedTo(
