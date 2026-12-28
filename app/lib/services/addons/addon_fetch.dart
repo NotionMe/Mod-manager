@@ -49,6 +49,56 @@ Future<ArchiveExtractionResult> unpackAddonDownload(
   return result;
 }
 
+/// The page that Zenith reads for [id], as it is now ([addonPageId]). A failure is thrown as an [AddonStop].
+Future<GbMod> readAddonPage(ProviderContainer container, AddonId id) async {
+  try {
+    return await container.read(addonPagesProvider.notifier).read(id);
+  } catch (e) {
+    throw AddonStop(AddonFailed(AddonFailure.page, e));
+  }
+}
+
+/// [file], picked from [page]. When none was, this version isn't supported, which is thrown as an [AddonStop].
+GbFile pickedAddonFile(GbFile? file, GbMod page, {bool noOutlines = false}) =>
+    file ??
+    (throw AddonStop(
+      AddonUnsupported([
+        for (final file in page.currentFiles ?? const <GbFile>[]) ?file.file,
+      ], noOutlines: noOutlines),
+    ));
+
+/// Remembers that this version of Zenith doesn't support [file], which has another shape inside.
+Future<void> rememberRefusedFile(
+  ProviderContainer container,
+  AddonId id,
+  GbFile file,
+) async {
+  _log.warning(
+    'addon file has another shape',
+    fields: {'addon': id.key, 'file': file.idRow, 'name': file.file},
+  );
+  final saved = await container
+      .read(addonsProvider.notifier)
+      .change(
+        (was) => was.copyWith(
+          refused: {
+            ...was.refused,
+            id: (fileId: file.idRow, appVersion: AppConstants.appVersion),
+          },
+        ),
+      );
+  if (!saved) {
+    _log.warning('refused file not saved', fields: {'addon': id.key});
+  }
+}
+
+/// What is directly in each of [folders], with the folder's name. For a report.
+Future<List<String>> topOfFolders(List<String> folders) async => [
+  for (final folder in folders)
+    await for (final entity in Directory(folder).list(followLinks: false))
+      '${p.basename(folder)}/${p.basename(entity.path)}',
+]..sort();
+
 /// An addon's archive, unpacked and checked. Nothing in the library has changed yet.
 class FetchedAddon {
   const FetchedAddon({
@@ -91,15 +141,15 @@ class AddonFetch {
   /// Fetches the addon's file from its [page], and No Outlines when [settings] has it on.
   Future<FetchedAddon> addon(GbMod page, AddonSettings settings) async {
     final spec = addonCatalog[id]!;
-    final file = _picked(spec.pickFile(page.currentFiles), page);
+    final file = pickedAddonFile(spec.pickFile(page.currentFiles), page);
     final unpacked = await _unpack(file, subject: spec.name);
     final folder = await _only(
       unpacked,
       (folder) => matchesAddonShape(id, folder),
     );
     if (folder == null) {
-      await _remember(file);
-      throw AddonStop(AddonUnsupported(await _topOf(unpacked)));
+      await rememberRefusedFile(_container, id, file);
+      throw AddonStop(AddonUnsupported(await topOfFolders(unpacked.folders)));
     }
     return FetchedAddon(
       page: page,
@@ -113,17 +163,11 @@ class AddonFetch {
   }
 
   /// The addon's page as it is now.
-  Future<GbMod> page() async {
-    try {
-      return await _container.read(addonPagesProvider.notifier).read(id);
-    } catch (e) {
-      throw AddonStop(AddonFailed(AddonFailure.page, e));
-    }
-  }
+  Future<GbMod> page() => readAddonPage(_container, id);
 
   /// Fetches the file of the No Outlines setting, which is on Censor Remover's [page].
   Future<File> noOutlinesIni(GbMod page) async {
-    final file = _picked(
+    final file = pickedAddonFile(
       pickNoOutlinesFile(page.currentFiles),
       page,
       noOutlines: true,
@@ -135,7 +179,10 @@ class AddonFetch {
     );
     if (folder == null) {
       throw AddonStop(
-        AddonUnsupported(await _topOf(unpacked), noOutlines: true),
+        AddonUnsupported(
+          await topOfFolders(unpacked.folders),
+          noOutlines: true,
+        ),
       );
     }
     return (await noOutlinesIniIn(folder))!;
@@ -173,14 +220,6 @@ class AddonFetch {
   }
 
   DownloadQueue get _queue => _container.read(downloadQueueProvider.notifier);
-
-  static GbFile _picked(GbFile? file, GbMod page, {bool noOutlines = false}) =>
-      file ??
-      (throw AddonStop(
-        AddonUnsupported([
-          for (final file in page.currentFiles ?? const <GbFile>[]) ?file.file,
-        ], noOutlines: noOutlines),
-      ));
 
   Future<UpdateUnpacked> _unpack(GbFile file, {required String subject}) async {
     // Two downloads of one file would write to the same partial file.
@@ -232,32 +271,4 @@ class AddonFetch {
       throw AddonStop(AddonFailed(AddonFailure.unpack, e));
     }
   }
-
-  /// Remembers that this version of Zenith doesn't support [file].
-  Future<void> _remember(GbFile file) async {
-    _log.warning(
-      'addon file has another shape',
-      fields: {'addon': id.key, 'file': file.idRow, 'name': file.file},
-    );
-    final saved = await _container
-        .read(addonsProvider.notifier)
-        .change(
-          (was) => was.copyWith(
-            refused: {
-              ...was.refused,
-              id: (fileId: file.idRow, appVersion: AppConstants.appVersion),
-            },
-          ),
-        );
-    if (!saved) {
-      _log.warning('refused file not saved', fields: {'addon': id.key});
-    }
-  }
-
-  /// What is directly in each folder of [unpacked], with the folder's name.
-  static Future<List<String>> _topOf(UpdateUnpacked unpacked) async => [
-    for (final folder in unpacked.folders)
-      await for (final entity in Directory(folder).list(followLinks: false))
-        '${p.basename(folder)}/${p.basename(entity.path)}',
-  ]..sort();
 }

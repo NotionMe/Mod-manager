@@ -12,6 +12,7 @@ import 'package:zenith/models/addon.dart';
 import 'package:zenith/models/app_notification.dart';
 import 'package:zenith/models/loadout.dart';
 import 'package:zenith/screens/addons/addons_screen.dart';
+import 'package:zenith/screens/components/marketplace/gb_thumbnail.dart';
 import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/screens/loadouts/apply_loadout.dart';
 import 'package:zenith/services/addons/reshade/launcher_config.dart';
@@ -39,6 +40,8 @@ const _notInstalledYet =
     'The download failed. Check your internet connection and try again.';
 const _notUpdated =
     'The update didn’t download, so nothing changed. Check your internet connection and try again.';
+const _uiListRefused =
+    'Zenith doesn’t support the newest file for “Keep filters off the UI” yet. After a game update, filters may cover the UI until it does.';
 
 /// The pages of the five mods, as if they were read a moment ago: ReShade's card needs none of them.
 class _CheckedPages extends AddonPagesNotifier {
@@ -262,6 +265,59 @@ void main() {
       expect(cards(container), isEmpty);
     });
 
+    for (final uiKept in [true, false]) {
+      testWidgets(
+        '${uiKept ? 'Update' : 'nothing'} for a newer list of the UI, which is ${uiKept ? '' : 'not '}in use',
+        (tester) async {
+          await tester.runAsync(() => rig.place(uiKept: uiKept));
+          rig.serveListPage(fileId: 1700000);
+          await tester.runAsync(
+            () => container
+                .read(addonPagesProvider.notifier)
+                .read(AddonId.reShade),
+          );
+          await pump(tester);
+          expect(button(_id, 'Update'), uiKept ? findsOneWidget : findsNothing);
+          expectLine(null);
+          expect(
+            inCard(_id, find.byType(GbThumbnail)),
+            findsNothing,
+            reason: 'the page is not that of ReShade',
+          );
+        },
+      );
+    }
+
+    testWidgets('a list that is not supported, which can be reported', (
+      tester,
+    ) async {
+      await tester.runAsync(() => rig.place(uiKept: true));
+      rig.serveListPage(fileName: 'uifix_new.rar');
+      await tester.runAsync(
+        () => container.read(addonPagesProvider.notifier).read(AddonId.reShade),
+      );
+      await pump(tester);
+      expect(button(_id, 'Update'), findsNothing);
+      expectLine(_uiListRefused);
+      await press(tester, button(_id, 'Report on GitHub'));
+      await settleIo(tester);
+      expect(opened.single, contains('uifix_new.rar'));
+    });
+
+    testWidgets('its switch waits while one of its settings downloads', (
+      tester,
+    ) async {
+      await tester.runAsync(() => rig.place());
+      await pump(tester);
+      container.read(addonWorkProvider.notifier).state = {
+        _id: (kind: AddonWorkKind.downloading, progress: 0.4),
+      };
+      await tester.pump();
+      expect(tester.widget<ZenithSwitch>(toggle(_id)).onChanged, isNull);
+      expect(text(_id, 'Saving…'), findsOneWidget);
+      container.read(addonWorkProvider.notifier).state = {};
+    });
+
     testWidgets('that its record can not be read, and offers nothing', (
       tester,
     ) async {
@@ -377,6 +433,84 @@ void main() {
       expect(isOn(tester), isTrue);
       expect(rig.settings, settings, reason: 'the launcher asks nothing');
       expect(rig.file('Presets/Mine.ini').existsSync(), isTrue);
+      await closeCards(tester, container);
+    });
+  });
+
+  group('Update with filters kept off the UI', () {
+    /// The card of a ReShade with a newer list on its page.
+    Future<void> offered(WidgetTester tester) async {
+      await tester.runAsync(() => rig.place(uiKept: true));
+      rig.serveListPage(fileId: 1700000);
+      await tester.runAsync(
+        () => container.read(addonPagesProvider.notifier).read(_id),
+      );
+      await pump(tester);
+    }
+
+    testWidgets('says that the list could not be fetched, and tries again', (
+      tester,
+    ) async {
+      await offered(tester);
+      rig.http.enqueueError(
+        ReShadeRig.listPage,
+        const SocketException('no route'),
+      );
+      rig.serve(keepUi: true);
+      await press(tester, button(_id, 'Update'));
+      await jobEnds(tester);
+      expectLine(_notUpdated);
+      expect(button(_id, 'Update'), findsNothing);
+      expect(cards(container), isEmpty);
+
+      rig
+        ..serveList(fileId: 1700000)
+        ..serve(keepUi: true);
+      await press(tester, button(_id, 'Try again'));
+      await jobEnds(tester);
+      expectLine(null);
+      for (final label in ['Try again', 'Update']) {
+        expect(button(_id, label), findsNothing);
+      }
+      expect(cards(container), isEmpty);
+    });
+
+    testWidgets('says that the list has another shape, for a report', (
+      tester,
+    ) async {
+      await offered(tester);
+      rig
+        ..serveList(fileId: 1700000, shaders: null)
+        ..serve(keepUi: true);
+      await press(tester, button(_id, 'Update'));
+      await jobEnds(tester);
+      expectLine(_uiListRefused);
+      expect(button(_id, 'Report on GitHub'), findsOneWidget);
+      expect(button(_id, 'Update'), findsNothing);
+      expect(cards(container), isEmpty);
+    });
+
+    testWidgets('names the file that a virus scanner took', (tester) async {
+      await tester.runAsync(() => rig.place(uiKept: true));
+      rig
+        ..file(restLibrary).deleteSync()
+        ..scannerLooksAt = restLibrary;
+      container = rig.container([
+        addonPagesProvider.overrideWith(_CheckedPages.new),
+        rig.scanned(),
+      ]);
+      container.read(modsPathProvider.notifier).state = rig.library.mods.path;
+      await pump(tester);
+      expectLine(null);
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await press(tester, button(_id, 'Update'));
+      final card = await theCard(tester);
+      expect(card.title, "Couldn't update ReShade");
+      expect(card.body, contains(restLibrary));
+      expect(card.body, contains('Allow it there'));
+      expect(button(_id, 'Update'), findsOneWidget);
       await closeCards(tester, container);
     });
   });

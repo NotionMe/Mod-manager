@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:zenith/services/addons/reshade/reshade_files.dart';
+import 'package:zenith/services/addons/reshade/ui_list.dart';
 
 import 'support/addon_archives.dart';
 import 'support/reshade_rig.dart' show ReShadeRig;
@@ -45,6 +46,7 @@ void main() {
         Directory(p.join(from.path, 'slim')),
         Directory(p.join(from.path, 'sweetfx')),
       ],
+      rest: null,
     ));
     if (settings) await addReShadeSettings(made);
     return made;
@@ -94,6 +96,23 @@ void main() {
     expect(ReShadeRig.filesIn(made.path), isEmpty);
   });
 
+  test('what keeps filters off the UI goes beside them', () async {
+    final rest = writeAddonFolder(p.join(root, 'rest'), {
+      'README.md': 'not needed',
+      'ReshadeEffectShaderToggler.addon32': 'the 32-bit one',
+      'ReshadeEffectShaderToggler.addon64': 'REST',
+      'Shaders/REST_NOOP.fx': 'NOOP',
+      'docs/faq.md': 'not needed',
+    });
+    final placed = await addUiKeeper(Directory(folder), rest, [12, 3]);
+    expect(files(), {
+      'ReshadeEffectShaderToggler.addon64': 'REST',
+      'ReshadeEffectShaderToggler.ini': restIni([12, 3]),
+      'reshade-shaders/Shaders/REST_NOOP.fx': 'NOOP',
+    });
+    expect(placed, unorderedEquals(files().keys));
+  });
+
   group('a newer version', () {
     /// ReShade as the player has it after a while.
     Future<void> used() async {
@@ -136,6 +155,21 @@ void main() {
         replaced: Directory(p.join(root, 'replaced')),
       );
       expect(files(), isNot(before));
+      await undo();
+      expect(files(), before);
+    });
+
+    test('can take files away with it, and give them back', () async {
+      await used();
+      final before = files();
+      final undo = await placeReShade(
+        await build('next', version: '2', settings: false),
+        Directory(folder),
+        replaced: Directory(p.join(root, 'replaced')),
+        gone: ['reshade-shaders/Shaders/Mine.fx', 'not there.fx'],
+      );
+      expect(files().keys, isNot(contains('reshade-shaders/Shaders/Mine.fx')));
+      expect(files().length, before.length - 1);
       await undo();
       expect(files(), before);
     });

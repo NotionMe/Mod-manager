@@ -40,10 +40,10 @@ final addonStateProvider = Provider.autoDispose.family<AddonState, AddonId>((
     return switch (ref.watch(reShadeProvider).value) {
       null => state(AddonPresence.unknown),
       ReShadeState(installed: false) => state(AddonPresence.notInstalled),
-      ReShadeState(:final hasUpdate, :final fileMissing) => state(
+      ReShadeState(:final fileMissing) => state(
         AddonPresence.installed,
         // With its file missing the page offers Repair instead.
-        hasUpdate: hasUpdate && !fileMissing,
+        hasUpdate: !fileMissing && ref.watch(reShadeHasUpdateProvider),
       ),
     };
   }

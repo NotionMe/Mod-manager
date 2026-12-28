@@ -46,7 +46,7 @@ ModSnapshot? previousVersionOf(
   return newest;
 }
 
-/// The file of an addon that its page offers now.
+/// The file of an addon that its page offers now. For ReShade it is the list of the game's UI.
 ///
 /// [supported] is false when the page has no file that fits, or its archive had another shape than this Zenith knows.
 /// Until the page is read there is no file, and nothing is known against it.
@@ -57,7 +57,7 @@ final newestAddonProvider = Provider.family<NewestAddon, AddonId>((ref, id) {
     addonPagesProvider.select((pages) => pages.of(id).page),
   );
   if (page == null) return (file: null, supported: true);
-  final file = addonCatalog[id]!.pickFile(page.currentFiles);
+  final file = pickAddonFile(id, page.currentFiles);
   final refused = knownAddons(ref.watch(addonsProvider)).refused[id];
   return (
     file: file,
@@ -79,6 +79,16 @@ final addonUpdateProvider = Provider.autoDispose.family<GbFile?, AddonId>((
   if (mod == null || !supported) return null;
   final fits = ref.watch(addonFitsProvider(id)).value ?? true;
   return addonHasUpdate(mod, file) || !fits ? file : null;
+});
+
+/// Whether ReShade's card offers Update: for ReShade's files ([ReShadeState.hasUpdate]), and for a newer list of the game's UI while that is in use.
+final reShadeHasUpdateProvider = Provider.autoDispose<bool>((ref) {
+  final reShade = ref.watch(reShadeProvider).value;
+  if (reShade == null) return false;
+  if (reShade.hasUpdate) return true;
+  if (!reShade.uiKept) return false;
+  final (:file, :supported) = ref.watch(newestAddonProvider(AddonId.reShade));
+  return supported && file != null && file.idRow != reShade.uiListFile;
 });
 
 /// Whether the folder of the installed addon has the shape Zenith knows. Looked at again after every scan.
@@ -114,6 +124,7 @@ final previousAddonProvider = FutureProvider.family<ModSnapshot?, AddonId>((
 });
 
 /// What reading the addons' pages again came to: the installed ones with an update, and every one whose page failed.
+/// ReShade is only among them while its filters are kept off the UI, since nothing is read for it otherwise.
 /// [error] is why the first of those did.
 typedef AddonCheck = ({
   List<AddonId> updates,
@@ -145,12 +156,19 @@ Future<AddonCheck> checkAddons(ProviderContainer container) async {
     if (update.read() != null) updates.add(id);
     update.close();
   }
+  final read = [
+    ...AddonId.mods,
+    if (await readReShadeKeepsUi(container)) AddonId.reShade,
+  ];
+  if (read.contains(AddonId.reShade) &&
+      pages.of(AddonId.reShade).error == null &&
+      container.read(reShadeHasUpdateProvider)) {
+    updates.add(AddonId.reShade);
+  }
+  final errors = {for (final id in read) id: ?pages.of(id).error};
   return (
     updates: updates,
-    notChecked: [
-      for (final id in AddonId.mods)
-        if (pages.of(id).error != null) id,
-    ],
-    error: AddonId.mods.map((id) => pages.of(id).error).nonNulls.firstOrNull,
+    notChecked: errors.keys.toList(),
+    error: errors.values.firstOrNull,
   );
 }

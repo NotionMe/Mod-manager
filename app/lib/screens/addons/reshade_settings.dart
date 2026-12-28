@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/addon.dart';
 import '../../services/addons/reshade/reshade_files.dart';
 import '../../services/addons/reshade/reshade_ini.dart';
 import '../../services/key_combo.dart' show keyCaps;
@@ -21,6 +22,7 @@ import '../components/key_combo_button.dart';
 import '../components/zenith_controls.dart';
 import 'addon_job_press.dart';
 import 'addon_setting_parts.dart';
+import 'reshade_warning_dialog.dart';
 
 /// ReShade's settings, in its settings window.
 class ReShadeSettings extends ConsumerWidget {
@@ -28,6 +30,7 @@ class ReShadeSettings extends ConsumerWidget {
     super.key,
     required this.now,
     required this.canSet,
+    this.urlOpener,
     this.folderOpener,
   });
 
@@ -36,6 +39,9 @@ class ReShadeSettings extends ConsumerWidget {
 
   /// Whether the controls can be used.
   final bool canSet;
+
+  /// Opens Report on GitHub's link. Injected only by tests.
+  final NotificationUrlOpener? urlOpener;
 
   /// Opens a folder in the file manager. Injected only by tests.
   final NotificationFolderOpener? folderOpener;
@@ -46,7 +52,13 @@ class ReShadeSettings extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final running = ref.watch(gameWatchProvider) == GameState.running;
     final folder = reShadeFolder(ref.watch(zzmiPathProvider)).path;
-    final press = AddonJobPress.of(context);
+    final downloading = ref.watch(
+      addonWorkProvider.select(
+        (work) => work[AddonId.reShade]?.kind == AddonWorkKind.downloading,
+      ),
+    );
+    final press = AddonJobPress.of(context, urlOpener: urlOpener);
+    void keepOffUi(bool on) => unawaited(press.keepFiltersOffUi(on: on));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: addonSettingGap,
@@ -54,9 +66,26 @@ class ReShadeSettings extends ConsumerWidget {
         _MenuKeySetting(
           combo: (now ?? const ReShadeState()).menuCombo,
           running: canSet && running,
-          onChanged: canSet && !running
+          onChanged: canSet && !running && !downloading
               ? (combo) => unawaited(press.setMenuKey(combo))
               : null,
+        ),
+        DownloadedSetting(
+          label: loc.t('addons.set.filters_off_ui'),
+          about: SettingAbout([
+            TextSpan(text: loc.t('addons.set.filters_off_ui_about')),
+          ]),
+          value: now?.uiKept ?? false,
+          canSet: canSet && !running,
+          downloading: downloading,
+          note: canSet && running ? loc.t('addons.set.close_game') : null,
+          onChanged: (on) async {
+            if (on && !await askReShadeAddonBuild(context)) return;
+            keepOffUi(on);
+          },
+          // The warning was read before the first try.
+          onRetry: () => keepOffUi(true),
+          onReport: (refused) => unawaited(press.reportUiList(refused)),
         ),
         _FolderSetting(
           label: loc.t('addons.set.filters'),

@@ -8,10 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:zenith/models/addon.dart';
 import 'package:zenith/services/addons/addon_outcome.dart';
+import 'package:zenith/services/addons/addon_versions.dart';
 import 'package:zenith/services/addons/reshade/launcher_config.dart';
 import 'package:zenith/services/addons/reshade/reshade_files.dart';
 import 'package:zenith/services/addons/reshade/reshade_jobs.dart';
 import 'package:zenith/services/addons/reshade/reshade_store.dart';
+import 'package:zenith/services/addons/reshade/ui_list.dart';
 import 'package:zenith/services/mod_manager_service.dart' show DeleteStatus;
 import 'package:zenith/services/platform_service.dart' show TrashResult;
 import 'package:zenith/services/shader_fixes/zzmi_layout.dart';
@@ -119,7 +121,7 @@ void main() {
       final record = (await rig.record())!;
       expect(record.version, reShadeVersion);
       expect(record.original, untouchedLibraries);
-      expect((record.uiKept, record.uiListFile), (false, null));
+      expect(record.ui, isNull);
 
       expect(
         await rig.libraries(),
@@ -696,6 +698,541 @@ void main() {
       rig.serve(version: 'newer');
       expect(await run(updateReShade), failed(AddonFailure.record));
       expect(rig.files(), before);
+    });
+  });
+
+  group('keeping filters off the UI', () {
+    const asi = 'ReShade64.asi';
+    const restSettings = 'ReshadeEffectShaderToggler.ini';
+
+    Future<AddonOutcome> keepOff({required bool on}) =>
+        run((container) => setFiltersOffUi(container, on: on));
+
+    /// ReShade as the player has it after a while, with a filter named as REST's are.
+    Future<void> used() async {
+      await installAndKeep();
+      rig.file('ReShade.ini').writeAsStringSync('[INPUT]\nKeyOverlay=36\n');
+      rig.file('Presets/Mine.ini').writeAsStringSync('Techniques=CAS@CAS.fx');
+      rig
+          .file('reshade-shaders/Shaders/REST_MINE.fx')
+          .writeAsStringSync('mine');
+    }
+
+    /// [used], with the setting turned on.
+    Future<void> keptOff() async {
+      await used();
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      expect(await keepOff(on: true), isA<AddonDone>());
+    }
+
+    test('on puts the add-on build, REST and its list in place', () async {
+      await used();
+      final before = rig.files();
+      final settings = rig.settings;
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      // Its settings don't change, so it may be open.
+      rig.launcherRuns = () => true;
+      expect(await keepOff(on: true), isA<AddonDone>());
+
+      expect(rig.files(), {
+        ...before,
+        asi: ReShadeRig.addonBuild,
+        'ReshadeEffectShaderToggler.addon64': 'REST',
+        restSettings: restIni([1611853475, 2777595903]),
+        'reshade-shaders/Shaders/REST_FLIP.fx': 'FLIP',
+        'reshade-shaders/Shaders/REST_NOOP.fx': 'NOOP',
+      });
+      expect(rig.settings, settings, reason: 'the launcher asks nothing');
+      final ui = (await rig.record())!.ui!;
+      expect(ui.list.file, ReShadeRig.listFile);
+      expect(ui.list.shaders, [1611853475, 2777595903]);
+      expect(ui.files, unorderedEquals(ReShadeRig.uiFiles));
+      final now = await rig.state(container);
+      expect((now.uiKept, now.uiListFile), (true, ReShadeRig.listFile));
+      expect((now.on, now.launcherWillAsk), (true, false));
+      expect(container.read(reShadeHasUpdateProvider), isFalse);
+    });
+
+    test('off leaves exactly what was there before', () async {
+      await used();
+      final before = rig.files();
+      final settings = rig.settings;
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await keepOff(on: true);
+      rig.serve();
+      expect(await keepOff(on: false), isA<AddonDone>());
+      expect(rig.files(), before);
+      expect(rig.settings, settings);
+      expect((await rig.record())!.ui, isNull);
+      expect((await rig.state(container)).uiKept, isFalse);
+    });
+
+    test('off works without the files that are gone already', () async {
+      await keptOff();
+      rig.file(asi).deleteSync();
+      rig.file(ReShadeRig.uiFiles.first).deleteSync();
+      rig.serve();
+      expect(await keepOff(on: false), isA<AddonDone>());
+      expect(rig.files()[asi], 'crosire, new');
+      expect(
+        rig.files().keys.toSet().intersection({...ReShadeRig.uiFiles}),
+        isEmpty,
+      );
+    });
+
+    /// Expects [job] to stop with [failure], and everything to be as it was.
+    Future<void> changesNothing(
+      Future<AddonOutcome> Function() job,
+      Matcher failure,
+    ) async {
+      final files = rig.files();
+      final settings = rig.settings;
+      final record = await rig.record();
+      expect(await job(), failure);
+      expect(rig.files(), files);
+      expect(rig.settings, settings);
+      final now = await rig.record();
+      expect(
+        (now!.version, now.ui?.list.file),
+        (record!.version, record.ui?.list.file),
+      );
+    }
+
+    test('is not changed while the game runs', () async {
+      await used();
+      rig.gameRuns = true;
+      final asked = rig.downloads.transport.requests.length;
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.gameRunning),
+      );
+      expect(rig.http.requests, isEmpty);
+      expect(rig.downloads.transport.requests, hasLength(asked));
+    });
+
+    test('nor by a game that started during the download', () async {
+      await used();
+      container.listen(addonWorkProvider, (_, work) {
+        if (work[AddonId.reShade]?.progress != null) rig.gameRuns = true;
+      });
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.gameRunning),
+      );
+    });
+
+    test('stays off with a list that has another shape', () async {
+      await used();
+      rig.serveList(shaders: null);
+      await changesNothing(
+        () => keepOff(on: true),
+        isA<AddonUnsupported>().having((it) => it.files, 'files', [
+          'zenith-uifix11_ddfaa/ReshadeEffectShaderToggler.addon64',
+          'zenith-uifix11_ddfaa/ReshadeEffectShaderToggler.ini',
+        ]),
+      );
+      expect(
+        rig.downloads.transport.requests,
+        hasLength(4),
+        reason: 'the list comes first, after the three of the install',
+      );
+    });
+
+    test('stays off when no file on the page is the list', () async {
+      await used();
+      rig.serveListPage(fileName: 'uifix_beta.rar');
+      await changesNothing(
+        () => keepOff(on: true),
+        isA<AddonUnsupported>().having((it) => it.files, 'files', [
+          'uifix_beta.rar',
+          'zenless_preset_zero_23.rar',
+        ]),
+      );
+    });
+
+    test('stays as it is when a download fails', () async {
+      await used();
+      rig.http.enqueueError(
+        ReShadeRig.listPage,
+        const SocketException('no route'),
+      );
+      await changesNothing(() => keepOff(on: true), failed(AddonFailure.page));
+      rig.serveList();
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.download),
+      );
+
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await keepOff(on: true);
+      await changesNothing(
+        () => keepOff(on: false),
+        failed(AddonFailure.download),
+      );
+    });
+
+    test('a write that fails halfway is taken back', () async {
+      await used();
+      // A folder that nothing can be put in.
+      final shaders = p.join(rig.folder, 'reshade-shaders', 'Shaders');
+      Process.runSync('chmod', ['555', shaders]);
+      addTearDown(() => Process.runSync('chmod', ['755', shaders]));
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await changesNothing(() => keepOff(on: true), failed(AddonFailure.write));
+    });
+
+    test("so is one whose record can't be written", () async {
+      await used();
+      Directory('${rig.library.reShade.path}.tmp').createSync();
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.record),
+      );
+    });
+
+    test('and one whose ReShade a virus scanner takes right away', () async {
+      await used();
+      rig.scannerTakes = ReShadeRig.addonBuild;
+      container = rig.container([rig.scanned()]);
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.fileGone),
+      );
+      expect(rig.files()[asi], 'crosire, new', reason: 'the game starts');
+    });
+
+    test('and one whose REST it takes', () async {
+      await used();
+      rig.scannerLooksAt = restLibrary;
+      container = rig.container([rig.scanned()]);
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.uiFileGone, error: rig.file(restLibrary).path),
+      );
+    });
+
+    /// Has a virus scanner take [file] out of the new ReShade right before it is moved into place.
+    void takenBeforePlacing(String file) {
+      var looks = 0;
+      container = rig.container([
+        isGameRunningProvider.overrideWithValue(() async {
+          if (++looks == 2) {
+            File(p.join(rig.zzmi, '.zenith-reshade', 'new', file)).deleteSync();
+          }
+          return false;
+        }),
+      ]);
+    }
+
+    for (final (file, why) in [
+      (asi, AddonFailure.fileGone),
+      (restLibrary, AddonFailure.uiFileGone),
+    ]) {
+      test('nothing moves without $file', () async {
+        await used();
+        takenBeforePlacing(file);
+        rig
+          ..serveList()
+          ..serve(keepUi: true);
+        await changesNothing(() => keepOff(on: true), failed(why));
+      });
+    }
+
+    test('nor in an update without ReShade itself', () async {
+      await keptOff();
+      takenBeforePlacing(asi);
+      rig
+        ..serveList(fileId: 1700000)
+        ..serve(keepUi: true);
+      await changesNothing(
+        () => run(updateReShade),
+        failed(AddonFailure.fileGone),
+      );
+    });
+
+    group('REST that is gone', () {
+      /// Expects ReShade to be whole but for REST, with an Update that brings it.
+      Future<void> onlyRestIsGone() async {
+        expect(rig.files()[asi], ReShadeRig.addonBuild);
+        expect(rig.files().keys, isNot(contains(restLibrary)));
+        final now = await rig.state(container);
+        expect((now.fileMissing, now.uiKept), (false, true));
+        expect(container.read(reShadeHasUpdateProvider), isTrue);
+      }
+
+      test('is put back by an update', () async {
+        await keptOff();
+        final before = rig.files();
+        rig.file(restLibrary).deleteSync();
+        container.invalidate(reShadeProvider);
+        await onlyRestIsGone();
+        rig
+          ..serveList()
+          ..serve(keepUi: true);
+        expect(await run(updateReShade), isA<AddonDone>());
+        expect(rig.files(), before);
+        await rig.state(container);
+        expect(container.read(reShadeHasUpdateProvider), isFalse);
+      });
+
+      test('is nothing to update while the setting is off', () async {
+        await used();
+        expect((await rig.state(container)).hasUpdate, isFalse);
+      });
+
+      for (final (moment, take) in [
+        (
+          'from the download',
+          () {
+            rig.takeRestFromDownload();
+            container = rig.container();
+          },
+        ),
+        ('right before the move', () => takenBeforePlacing(restLibrary)),
+        (
+          'right after it',
+          () {
+            rig.scannerLooksAt = restLibrary;
+            container = rig.container([rig.scanned()]);
+          },
+        ),
+      ]) {
+        test('$moment does not keep a repair from the rest', () async {
+          await rig.place(uiKept: true);
+          rig.file(asi).deleteSync();
+          rig.file(restLibrary).deleteSync();
+          take();
+          rig
+            ..serveList()
+            ..serve(keepUi: true);
+          expect(
+            await run((container) => updateReShade(container, repair: true)),
+            failed(AddonFailure.uiFileGone, error: rig.file(restLibrary).path),
+          );
+          expect((await rig.record())!.ui!.files, contains(restLibrary));
+          await onlyRestIsGone();
+        });
+      }
+
+      test('stops an install, which leaves nothing', () async {
+        await keptOff();
+        await switchTo(on: false);
+        Directory(rig.folder).deleteSync(recursive: true);
+        takenBeforePlacing(restLibrary);
+        rig
+          ..serveList()
+          ..serve(keepUi: true);
+        await changesNothing(
+          () => run(installReShade),
+          failed(AddonFailure.uiFileGone),
+        );
+      });
+    });
+
+    test("a file of the player's in the way is left alone", () async {
+      await used();
+      final theirs = rig.file(restSettings)..writeAsStringSync('mine');
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await changesNothing(
+        () => keepOff(on: true),
+        failed(AddonFailure.fileInTheWay, error: theirs.path),
+      );
+    });
+
+    test('a press for what it is already does nothing', () async {
+      expect(await keepOff(on: true), isA<AddonCancelled>());
+      await used();
+      expect(await keepOff(on: false), isA<AddonCancelled>());
+    });
+
+    test('stays through off and on of ReShade, and not an uninstall', () async {
+      await keptOff();
+      final files = rig.files();
+      await switchTo(on: false);
+      expect((await rig.state(container)).uiKept, isTrue);
+      await switchTo(on: true);
+      expect((await rig.state(container)).uiKept, isTrue);
+      expect(rig.files(), files);
+
+      await run(uninstallReShade);
+      await install();
+      expect((await rig.state(container)).uiKept, isFalse);
+      expect(rig.files()[asi], 'crosire, new');
+    });
+
+    test('an update brings the newest list, and forgets old files', () async {
+      await keptOff();
+      final record = (await rig.record())!;
+      rig.file('reshade-shaders/Shaders/REST_OLD.fx').writeAsStringSync('old');
+      await rig.library.reShade.write({
+        await reShadeRecordKey(rig.zzmi): ReShadeRecord(
+          version: '6.8.0',
+          original: record.original,
+          ui: (
+            list: record.ui!.list,
+            files: [...record.ui!.files, 'reshade-shaders/Shaders/REST_OLD.fx'],
+          ),
+        ),
+      });
+      final before = rig.files();
+      rig
+        ..serveList(fileId: 1700000, shaders: [9, 8, 7])
+        ..serve(keepUi: true);
+      expect(await run(updateReShade), isA<AddonDone>());
+
+      expect(
+        rig.files(),
+        {
+          ...before,
+          restSettings: restIni([9, 8, 7]),
+        }..remove('reshade-shaders/Shaders/REST_OLD.fx'),
+      );
+      final ui = (await rig.record())!.ui!;
+      expect(ui.list.file, 1700000);
+      expect(ui.files, unorderedEquals(ReShadeRig.uiFiles));
+    });
+
+    test('a repair puts the add-on build back', () async {
+      await keptOff();
+      final before = rig.files();
+      rig.file(asi).deleteSync();
+      rig.file('ReshadeEffectShaderToggler.addon64').deleteSync();
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      expect(await run(updateReShade), isA<AddonDone>());
+      expect(rig.files(), before);
+    });
+
+    test('an install after the folder was deleted keeps the setting', () async {
+      await keptOff();
+      await switchTo(on: false);
+      Directory(rig.folder).deleteSync(recursive: true);
+      container.invalidate(reShadeProvider);
+      expect((await rig.state(container)).installed, isFalse);
+      rig
+        ..serveList(fileId: 1700000, shaders: [9])
+        ..serve(keepUi: true);
+      expect(await run(installReShade), isA<AddonDone>());
+      expect(rig.files()[asi], ReShadeRig.addonBuild);
+      expect(rig.files()[restSettings], restIni([9]));
+      expect((await rig.state(container)).uiListFile, 1700000);
+    });
+
+    group('a repair goes on with the list it has when the newest', () {
+      /// Repairs a ReShade whose folder is gone, and gives why the list stayed.
+      Future<AddonOutcome?> repaired() async {
+        final before = rig.files();
+        Directory(rig.folder).deleteSync(recursive: true);
+        rig.serve(keepUi: true);
+        final outcome = await run(updateReShade);
+        for (final path in [asi, ...ReShadeRig.uiFiles]) {
+          expect(rig.files()[path], before[path], reason: path);
+        }
+        final ui = (await rig.record())!.ui!;
+        expect(ui.list.file, ReShadeRig.listFile);
+        expect(ui.list.shaders, [1611853475, 2777595903]);
+        return (outcome as AddonDone).uiListKept;
+      }
+
+      test("can't be fetched", () async {
+        await keptOff();
+        rig.http.enqueueError(
+          ReShadeRig.listPage,
+          const SocketException('no route'),
+        );
+        expect(await repaired(), failed(AddonFailure.page));
+      });
+
+      test('has another shape', () async {
+        await keptOff();
+        rig.serveList(fileId: 1700000, shaders: null);
+        expect(await repaired(), isA<AddonUnsupported>());
+
+        // It isn't offered again, and the card can say why.
+        await rig.state(container);
+        expect(container.read(reShadeHasUpdateProvider), isFalse);
+        expect(
+          container.read(newestAddonProvider(AddonId.reShade)).supported,
+          isFalse,
+        );
+      });
+    });
+
+    group('a newer list', () {
+      test('is an update while the setting is on', () async {
+        await keptOff();
+        await container.read(addonsProvider.future);
+        await rig.state(container);
+        expect(container.read(canCheckLibraryProvider), isTrue);
+        rig.serveListPage(fileId: 1700000);
+        final found = await run(checkAddons);
+        expect(container.read(reShadeHasUpdateProvider), isTrue);
+        expect(found.updates, [AddonId.reShade]);
+        expect(found.notChecked, isNot(contains(AddonId.reShade)));
+
+        rig
+          ..serveList(fileId: 1700000)
+          ..serve(keepUi: true);
+        await run(updateReShade);
+        expect(container.read(reShadeHasUpdateProvider), isFalse);
+      });
+
+      test('is nothing when the page has the same file', () async {
+        await keptOff();
+        rig.serveListPage();
+        expect((await run(checkAddons)).updates, isEmpty);
+        expect(container.read(reShadeHasUpdateProvider), isFalse);
+      });
+
+      test("nobody claims one when the page can't be read", () async {
+        await keptOff();
+        rig.http.enqueueError(
+          ReShadeRig.listPage,
+          const SocketException('no route'),
+        );
+        final found = await run(checkAddons);
+        expect(found.updates, isEmpty);
+        expect(found.notChecked, contains(AddonId.reShade));
+        expect(container.read(reShadeHasUpdateProvider), isFalse);
+      });
+
+      test('is not looked for while the setting is off', () async {
+        await installAndKeep();
+        await container.read(addonsProvider.future);
+        expect(container.read(canCheckLibraryProvider), isFalse);
+        final found = await run(checkAddons);
+        expect(rig.http.requests, isNot(contains(ReShadeRig.listPage)));
+        expect(found.notChecked, isNot(contains(AddonId.reShade)));
+
+        await run(uninstallReShade);
+        await run(checkAddons);
+        expect(rig.http.requests, isNot(contains(ReShadeRig.listPage)));
+      });
     });
   });
 

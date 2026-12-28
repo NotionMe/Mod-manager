@@ -53,7 +53,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 - **When a word matches only a tag, the mod's row shows that tag**, and an addon's row the setting.
 - **Addons are found whether they are installed or not**, since a user who looks for one wants to get to its card. The row says so when one isn't installed.
 - **An addon in the library that wasn't moved to Addons is still a mod too**, so it has a row in both groups.
-- **A mod's or addon's row shows only Active and Update** as badges, since those are what the palette's keys act on. Update means that a check in this session found a newer file. For ReShade it means that Zenith has a newer version, or that ReShade's file is gone while it is off.
+- **A mod's or addon's row shows only Active and Update** as badges, since those are what the palette's keys act on. Update means that a check in this session found a newer file. For ReShade it means that Zenith has a newer version, that ReShade's file is gone while it is off, or, while Keep filters off the UI is on, that there is a newer list for it or that its file is gone.
 
 **With nothing typed**, it lists up to three favourite mods (those that are on first, then A to Z), all pages, and the general actions that can run now. It keeps no history. That would be one more thing to store and to clean up, for mods that the favourites and two letters already find.
 
@@ -145,7 +145,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 
 | Action | Listed when | Runs |
 |---|---|---|
-| Check all for updates | No check runs, and some mod can be checked or an addon other than ReShade is installed | The header's check (`LibraryActionsHost.checkForUpdates`) |
+| Check all for updates | No check runs, and some mod can be checked, an addon other than ReShade is installed, or ReShade's filters are kept off the UI | The header's check (`LibraryActionsHost.checkForUpdates`) |
 | Update N mods | Some mod has a newer file to install, and isn't in an update run. A mod can have the Update badge without a file to install | The Update N button's list, where Update starts the run (`openUpdateList`, [`update-runs.md`](update-runs.md) §3) |
 | Launch game | The game is closed and not starting | `launchGame` |
 | Show favorite mods | Some mod is a favourite | All mods on Favorites |
@@ -164,7 +164,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 |---|---|
 | **A write on a mod**, such as an update | Space waits for the write, as the switch does. "Turn off every mod" leaves that mod as it is and names it. "Update N mods" doesn't count mods that are in a run |
 | **A bulk action or a loadout's Apply** | Space on a mod's row reached with an arrow key does nothing, and types nothing. Neither "Turn on" nor "Turn off every mod" is listed |
-| **A job on an addon**, such as its update | Space on that addon does nothing, and types nothing, as its card has no switch then. The footer doesn't offer it. While only a setting changes, Space waits for it |
+| **A job on an addon**, such as its update | Space on that addon does nothing, and types nothing, as its card has no switch then. The footer doesn't offer it. While only a setting changes, Space waits for it, unless ReShade is downloading something for that |
 | **A switch press that hasn't landed** | "Turn off every mod" isn't listed, and is refused if the press came after the list. Another Space waits its turn |
 | **A check for updates** | Check all isn't listed. Update badges appear as results come in |
 | **A launch, or the game** | Launch game isn't listed, and the sidebar's button is off |

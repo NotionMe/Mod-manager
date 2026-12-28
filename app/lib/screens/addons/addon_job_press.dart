@@ -69,7 +69,7 @@ Future<void> reportAddon(
 ///
 /// It holds nothing of the page, since a job goes on after the page is left.
 /// A download that failed or a version that isn't supported goes to [addonTroubleProvider], which the addon's card shows.
-/// For a setting it goes to [noOutlinesTroubleProvider] while the settings window is open.
+/// For a setting it goes to [settingTroubleProvider] while the settings window is open.
 /// The rest is said on a card in the corner.
 class AddonJobPress {
   /// [urlOpener] opens Report on GitHub's link. Injected only by tests.
@@ -245,6 +245,25 @@ class AddonJobPress {
     );
   }
 
+  /// Keeps ReShade's filters off the game's UI, or lets them cover it again. The settings window warns first.
+  ///
+  /// It shows how that goes, as for [setOutlinesGone].
+  Future<void> keepFiltersOffUi({required bool on}) async {
+    const id = AddonId.reShade;
+    if (_busy(id)) return;
+    _container.read(settingTroubleProvider.notifier).state = null;
+    final outcome = await setFiltersOffUi(_container, on: on);
+    await _say(id, AddonWorkKind.downloading, outcome, on: on);
+    if (outcome is! AddonDone || !on || _settingsOpen(id)) return;
+    _notify.done(
+      _loc.t(
+        'notifications.f10.on_title',
+        params: {'name': _loc.t(_downloadedSetting(id))},
+      ),
+      body: _nameOf(id),
+    );
+  }
+
   /// Changes settings of HideUID or Agent Viewer. A press waits for the one before it, as [setConfigSettings] says.
   Future<void> setConfig(
     AddonId id,
@@ -261,9 +280,11 @@ class AddonJobPress {
   Future<void> setOutlinesGone({required bool on}) async {
     const id = AddonId.censorRemover;
     if (_busy(id)) return;
-    _container.read(noOutlinesTroubleProvider.notifier).state = null;
+    _container.read(settingTroubleProvider.notifier).state = null;
     final outcome = await setNoOutlines(_container, on);
-    if (outcome is! AddonDone) return _say(id, AddonWorkKind.saving, outcome);
+    if (outcome is! AddonDone) {
+      return _say(id, AddonWorkKind.downloading, outcome, on: on);
+    }
 
     // An update no longer needs the file that Zenith doesn't know, or has a newer one to take.
     if (_container.read(addonTroubleProvider)[id] case AddonRefused(
@@ -290,6 +311,21 @@ class AddonJobPress {
     noOutlines: true,
     opener: urlOpener,
   );
+
+  /// Report on GitHub, for a list of the game's UI that isn't supported.
+  Future<void> reportUiList(AddonRefused refused) {
+    const id = AddonId.reShade;
+    final page = _container.read(addonPagesProvider).of(id).page;
+    return reportAddon(
+      _loc,
+      _notify,
+      id,
+      version: pickAddonFile(id, page?.currentFiles)?.version ?? page?.version,
+      files: refused.files,
+      noOutlines: false,
+      opener: urlOpener,
+    );
+  }
 
   /// Check now: reads the page of every addon again.
   /// A page that couldn't be read is said, and its card keeps what it had. An update shows on its card.
@@ -336,64 +372,100 @@ class AddonJobPress {
     if (trouble != null) left.state = {...left.state, id: trouble};
   }
 
+  /// [on] is what the job would have turned a setting to.
   Future<void> _say(
     AddonId id,
     AddonWorkKind kind,
-    AddonOutcome outcome,
-  ) async {
+    AddonOutcome outcome, {
+    bool on = true,
+  }) async {
     switch (outcome) {
       case AddonCancelled():
         return;
       case AddonUnsupported(:final files, :final noOutlines):
-        _leaveOrSay(id, kind, AddonRefused(files, noOutlines: noOutlines));
-      case AddonDone(:final turnedOn, :final notTrashed):
+        _leaveOrSay(
+          id,
+          kind,
+          AddonRefused(files, noOutlines: noOutlines),
+          on: on,
+        );
+      case AddonDone(:final turnedOn, :final notTrashed, :final uiListKept):
         if (turnedOn case AddonNotTurnedOn(:final reason)) {
           await _sayNotOn(id, reason);
         }
         if (notTrashed case (:final mod, :final outcome)?) {
           await _sayNotTrashed(mod, outcome);
         }
+        // Nobody pressed an install or a repair for its list, and the card offers a newer one then.
+        if (uiListKept != null && kind == AddonWorkKind.updating) {
+          await _say(id, kind, uiListKept);
+        }
       case AddonFailed(:final why, :final error):
-        _sayFailed(id, kind, why, error);
+        _sayFailed(id, kind, why, error, on: on);
     }
   }
 
   /// Leaves [trouble] where its button is: on the addon's card, or for a setting in the settings window.
-  void _leaveOrSay(AddonId id, AddonWorkKind kind, AddonTrouble trouble) {
-    // The card goes on saying what is broken, and has no second line for this.
-    if (kind == AddonWorkKind.repairing) {
+  void _leaveOrSay(
+    AddonId id,
+    AddonWorkKind kind,
+    AddonTrouble trouble, {
+    required bool on,
+  }) {
+    void again() => _again(id, kind, on: on);
+    // A card that says what is broken goes on saying that, and a setting that is still on has no line for this.
+    if (kind == AddonWorkKind.repairing || !on) {
       return _fail(
         id,
         kind,
         _loc.t('addons.install_not_downloaded'),
-        actions: [retryAction(_loc, () => unawaited(update(id)))],
+        actions: [retryAction(_loc, again)],
       );
     }
     if (!kind.isSetting) return _leave(id, trouble);
     if (_settingsOpen(id)) {
-      _container.read(noOutlinesTroubleProvider.notifier).state = trouble;
+      _container.read(settingTroubleProvider.notifier).state = trouble;
       return;
     }
     _notify.error(
-      _loc.t('addons.set.no_outlines_still_off'),
+      _loc.t(
+        'addons.set.still_off',
+        params: {'name': _loc.t(_downloadedSetting(id))},
+      ),
       body: _loc.t(switch (trouble) {
         AddonNotDownloaded() => 'addons.install_not_downloaded',
-        AddonRefused() => 'addons.set.no_outlines_unsupported',
+        AddonRefused() => 'addons.set.unsupported',
       }),
       actions: [
         switch (trouble) {
-          AddonNotDownloaded() => retryAction(
-            _loc,
-            () => unawaited(setOutlinesGone(on: true)),
-          ),
+          AddonNotDownloaded() => retryAction(_loc, again),
           AddonRefused() => NotificationAction(
             _loc.t('addons.report'),
-            () => unawaited(reportNoOutlines(trouble)),
+            () => unawaited(
+              id == AddonId.reShade
+                  ? reportUiList(trouble)
+                  : reportNoOutlines(trouble),
+            ),
           ),
         },
       ],
     );
   }
+
+  /// Does a job again whose download failed.
+  void _again(AddonId id, AddonWorkKind kind, {required bool on}) =>
+      unawaited(switch (kind) {
+        AddonWorkKind.installing => install(id),
+        AddonWorkKind.downloading when id == AddonId.reShade =>
+          keepFiltersOffUi(on: on),
+        AddonWorkKind.downloading => setOutlinesGone(on: on),
+        _ => update(id),
+      });
+
+  /// The name of the setting of [id] that downloads something.
+  static String _downloadedSetting(AddonId id) => id == AddonId.reShade
+      ? 'addons.set.filters_off_ui'
+      : 'addons.set.no_outlines';
 
   /// Says that No Outlines is on, and to press F10 when the game runs.
   Future<void> _sayOutlinesGone(AddonId id) async {
@@ -454,12 +526,14 @@ class AddonJobPress {
       );
 
   /// Says why the job [kind] of [id] failed, and what to do about it. [title] is for a job that [kind] doesn't name.
+  /// [on] is as [_say] has it.
   void _sayFailed(
     AddonId id,
     AddonWorkKind kind,
     AddonFailure why,
     Object? error, {
     String? title,
+    bool on = true,
   }) {
     void fail(
       String body, {
@@ -492,7 +566,7 @@ class AddonJobPress {
           case GbRateLimitException():
             fail(_loc.t('marketplace.error_rate_limited_hint'));
           default:
-            _leaveOrSay(id, kind, const AddonNotDownloaded());
+            _leaveOrSay(id, kind, const AddonNotDownloaded(), on: on);
         }
       case AddonFailure.record:
         fail(
@@ -549,26 +623,28 @@ class AddonJobPress {
         fail(_loc.t('addons.why.listed_reshade', params: {'found': '$error'}));
       case AddonFailure.otherReShade:
         fail(_loc.t('addons.why.other_reshade', params: {'found': '$error'}));
+      case AddonFailure.fileInTheWay:
+        fail(_loc.t('addons.why.file_in_the_way', params: {'found': '$error'}));
       case AddonFailure.checksum:
         fail(
           _loc.t('addons.why.checksum'),
           error: error,
-          actions: [
-            retryAction(
-              _loc,
-              () => unawaited(
-                kind == AddonWorkKind.installing ? install(id) : update(id),
-              ),
-            ),
-          ],
+          actions: [retryAction(_loc, () => _again(id, kind, on: on))],
         );
       case AddonFailure.fileGone:
         fail(
           _loc.t(
             // A switch has no download to do again, but the card's Update does.
-            kind.isSetting
+            kind == AddonWorkKind.saving
                 ? 'addons.why.file_gone_update'
                 : 'addons.why.file_gone',
+          ),
+        );
+      case AddonFailure.uiFileGone:
+        fail(
+          _loc.t(
+            'addons.why.ui_file_gone',
+            params: {'file': p.basename('$error')},
           ),
         );
       case AddonFailure.write:
@@ -655,7 +731,7 @@ class AddonJobPress {
             AddonWorkKind.moving => 'addons.failed.moving',
             AddonWorkKind.uninstalling => 'addons.failed.uninstalling',
             AddonWorkKind.saving ||
-            AddonWorkKind.turningOn => 'addons.failed.saving',
+            AddonWorkKind.downloading => 'addons.failed.saving',
           },
       params: {'name': _nameOf(id)},
     );

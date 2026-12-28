@@ -110,6 +110,14 @@ AddonId? addonOfPage(int? modId) {
   return null;
 }
 
+/// The page on GameBanana that Zenith reads for [id].
+/// ReShade's is the one with the list of the game's UI shaders, which Keep filters off the UI needs.
+int addonPageId(AddonId id) => addonCatalog[id]?.modId ?? 649933;
+
+/// The file that Zenith takes from the page of [addonPageId], by the same rule as [AddonSpec.pickFile].
+GbFile? pickAddonFile(AddonId id, List<GbFile>? files) =>
+    (addonCatalog[id]?._file ?? _uiListFile).pick(files);
+
 /// The file of Censor Remover's No Outlines setting, by the same rule as [AddonSpec.pickFile].
 GbFile? pickNoOutlinesFile(List<GbFile>? files) => _noOutlinesFile.pick(files);
 
@@ -125,6 +133,9 @@ bool isNoOutlinesFile({required String? name, required String? description}) =>
     _noOutlinesFile.matches(name, description);
 
 final _noOutlinesFile = _FileRule('no_outlines');
+
+/// The page also has a preset, which isn't used.
+final _uiListFile = _FileRule(r'uifix\d+');
 
 /// How a file on a mod page is recognised: by its name, and by its [description] when the rule has one.
 /// Capitals don't matter.

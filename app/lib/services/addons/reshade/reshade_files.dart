@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../../utils/directory_copy.dart';
 import '../../log/logger.dart';
 import 'reshade_ini.dart';
+import 'ui_list.dart';
 
 final Logger _files = Logger('fileops');
 
@@ -23,8 +24,16 @@ const reShadeIni = 'ReShade.ini';
 Directory reShadeFolder(String zzmiPath) =>
     Directory(p.join(zzmiPath, 'ReShade'));
 
+/// The add-on that keeps filters off the UI. Only ReShade's add-on build loads it, from the folder it is in itself.
+const restLibrary = 'ReshadeEffectShaderToggler.addon64';
+
 /// ReShade as it was downloaded: its 64-bit library, and the folder of each collection of filters.
-typedef ReShadeParts = ({File library, List<Directory> filters});
+/// [rest] is the folder of REST, null when the filters may cover the UI.
+typedef ReShadeParts = ({
+  File library,
+  List<Directory> filters,
+  Directory? rest,
+});
 
 /// Makes ReShade's folder in [into] out of [parts], with only what Zenith may replace in one that is in use.
 Future<void> buildReShade(Directory into, ReShadeParts parts) async {
@@ -40,6 +49,36 @@ Future<void> buildReShade(Directory into, ReShadeParts parts) async {
       );
     }
   }
+}
+
+/// Adds to [into] what keeps filters off the UI: [rest], REST as it was downloaded, set up for [shaders].
+/// Gives the path of each file in there, with `/` in it. REST's library is one of them even when a virus scanner took it from [rest].
+Future<List<String>> addUiKeeper(
+  Directory into,
+  Directory rest,
+  List<int> shaders,
+) async {
+  final placed = <String>[];
+  Future<File> place(String path) async {
+    placed.add(path);
+    return await File(p.join(into.path, path)).create(recursive: true);
+  }
+
+  final library = File(p.join(rest.path, restLibrary));
+  if (await library.exists()) {
+    await library.copy((await place(restLibrary)).path);
+  } else {
+    placed.add(restLibrary);
+  }
+  await (await place(restSettings)).writeAsString(restIni(shaders));
+  await for (final filter in Directory(p.join(rest.path, 'Shaders')).list()) {
+    if (filter is! File) continue;
+    final to = await place(
+      'reshade-shaders/Shaders/${p.basename(filter.path)}',
+    );
+    await filter.copy(to.path);
+  }
+  return placed;
 }
 
 /// Adds the settings of a first start to [into], and the empty preset that they name.
@@ -76,15 +115,29 @@ final _settings = [
 typedef UndoPlacing = Future<void> Function();
 
 /// Moves every file of [from] to its place in [folder], and the file that was there to [replaced].
-/// Everything else in [folder] stays. All three have to be on one drive.
+/// The files [gone], by their path in [folder], go to [replaced] too. Everything else in [folder] stays.
+/// All three have to be on one drive.
 ///
 /// Throws a [FileSystemException] when a file can't be moved. [folder] is then left as it was.
 Future<UndoPlacing> placeReShade(
   Directory from,
   Directory folder, {
   required Directory replaced,
+  Iterable<String> gone = const [],
 }) async {
   final done = <({String path, String? old})>[];
+
+  /// Moves what is at [relative] in [folder] to [replaced], and says whether there was a file.
+  Future<bool> putAside(String relative) async {
+    final file = File(p.join(folder.path, relative));
+    if (!await file.exists()) return false;
+    final old = p.join(replaced.path, relative);
+    await Directory(p.dirname(old)).create(recursive: true);
+    await file.rename(old);
+    done.add((path: file.path, old: old));
+    return true;
+  }
+
   Future<void> undo() async {
     for (final (:path, :old) in done.reversed) {
       try {
@@ -113,15 +166,12 @@ Future<UndoPlacing> placeReShade(
         continue;
       }
       await Directory(p.dirname(path)).create(recursive: true);
-      String? old;
-      if (await File(path).exists()) {
-        old = p.join(replaced.path, relative);
-        await Directory(p.dirname(old)).create(recursive: true);
-        await File(path).rename(old);
-        done.add((path: path, old: old));
-      }
+      final replaces = await putAside(relative);
       await entity.rename(path);
-      if (old == null) done.add((path: path, old: null));
+      if (!replaces) done.add((path: path, old: null));
+    }
+    for (final relative in gone) {
+      await putAside(relative);
     }
   } catch (_) {
     await undo();

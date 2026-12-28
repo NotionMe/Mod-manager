@@ -35,8 +35,10 @@ void main() {
             enabled: false,
             mode: 'DIRECT',
           ),
-          uiKept: true,
-          uiListFile: 1234,
+          ui: (
+            list: (file: 1234, shaders: [1611853475, 4133648671]),
+            files: ['REST.addon64', 'reshade-shaders/Shaders/REST_NOOP.fx'],
+          ),
         ),
       }),
       isTrue,
@@ -47,10 +49,27 @@ void main() {
     final first = read['/XXMI/ZZMI']!;
     expect(first.version, '6.9.1');
     expect(first.original, original);
-    expect((first.uiKept, first.uiListFile), (false, null));
+    expect(first.ui, isNull);
     final second = read[r'D:\other\ZZMI']!;
     expect(second.original.mode, 'DIRECT');
-    expect((second.uiKept, second.uiListFile), (true, 1234));
+    final ui = second.ui!;
+    expect(ui.list.file, 1234);
+    expect(ui.list.shaders, [1611853475, 4133648671]);
+    expect(ui.files, ['REST.addon64', 'reshade-shaders/Shaders/REST_NOOP.fx']);
+  });
+
+  test('a record without a word about the UI has filters over it', () async {
+    await store.write(const {
+      '/XXMI/ZZMI': ReShadeRecord(version: '6.9.1', original: original),
+    });
+    final file = File(store.path);
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    final installed = json['installed']! as Map<String, Object?>;
+    (installed['/XXMI/ZZMI']! as Map<String, Object?>)
+      ..remove('ui')
+      ..['ui_kept'] = false;
+    file.writeAsStringSync(jsonEncode(json));
+    expect((await store.read())!.values.single.ui, isNull);
   });
 
   test('without a file, ReShade is installed nowhere', () async {

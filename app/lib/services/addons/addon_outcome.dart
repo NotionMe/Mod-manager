@@ -9,7 +9,7 @@ sealed class AddonOutcome {
 }
 
 class AddonDone extends AddonOutcome {
-  const AddonDone({this.turnedOn, this.notTrashed});
+  const AddonDone({this.turnedOn, this.notTrashed, this.uiListKept});
 
   /// What turning it on after an install came to. Null after a job that doesn't switch.
   final AddonTurnedOn? turnedOn;
@@ -17,6 +17,10 @@ class AddonDone extends AddonOutcome {
   /// After a move: the No Outlines mod whose file Censor Remover has now, when it couldn't go to the trash.
   /// It is still in the library as an ordinary mod, and turned off unless even that failed.
   final ({ModInfo mod, DeleteOutcome outcome})? notTrashed;
+
+  /// After a job that put ReShade in place with filters kept off the UI: why it still has its old list of the UI.
+  /// Null when it has the newest one, and when filters may cover the UI.
+  final AddonOutcome? uiListKept;
 }
 
 /// What turning an addon on after its install came to.
@@ -68,7 +72,8 @@ class AddonUnsupported extends AddonOutcome {
 
 /// It didn't work. Everything is as it was, except:
 /// - with an [error] that is an `UpdateApplyResult` saying that the folder is broken;
-/// - after an update of ReShade that ended as [AddonFailure.fileGone], whose other files are in place.
+/// - after an update of ReShade that ended as [AddonFailure.uiFileGone], or whose [AddonFailure.fileGone] came right after placing:
+///   the other files are in place.
 class AddonFailed extends AddonOutcome {
   const AddonFailed(this.why, [this.error]);
 
@@ -79,7 +84,8 @@ class AddonFailed extends AddonOutcome {
   /// - an `ImportResult` for one that puts a new folder in the library;
   /// - an `ArchiveExtractionResult` for an unpack;
   /// - the line that was found, for [AddonFailure.reShadeListed];
-  /// - the path that was found, for [AddonFailure.otherReShade];
+  /// - the path that was found, for [AddonFailure.otherReShade] and [AddonFailure.fileInTheWay];
+  /// - the path of what is gone, for [AddonFailure.uiFileGone];
   /// - otherwise what was thrown.
   final Object? error;
 }
@@ -132,11 +138,17 @@ enum AddonFailure {
   /// ZZMI's folder or the game's has a ReShade that Zenith didn't install, which it doesn't touch.
   otherReShade,
 
+  /// A file that Zenith didn't place has the name of one that ReShade needs, and Zenith doesn't touch it.
+  fileInTheWay,
+
   /// A download isn't the file that Zenith expects, so it wasn't used.
   checksum,
 
   /// ReShade itself is gone from where it was just put, or was before. A virus scanner does that.
   fileGone,
+
+  /// The same for a file that keeps ReShade's filters off the game's UI. The game starts without it.
+  uiFileGone,
 }
 
 /// Thrown inside a job to end it with [outcome].

@@ -8,10 +8,8 @@ import '../../models/addon.dart';
 import '../../services/addons/addon_settings.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/notification_actions.dart';
-import '../components/zenith_controls.dart';
 import '../shell/keycap.dart' show keycapSentence;
 import 'addon_job_press.dart';
-import 'addon_line.dart';
 import 'addon_setting_parts.dart';
 
 /// Censor Remover's No outlines, in its settings window.
@@ -42,77 +40,23 @@ class CensorRemoverSettings extends ConsumerWidget {
         ref.watch(
           addonWorkProvider.select(
             (work) =>
-                work[AddonId.censorRemover]?.kind == AddonWorkKind.turningOn,
+                work[AddonId.censorRemover]?.kind == AddonWorkKind.downloading,
           ),
         );
-    final trouble = on || downloading
-        ? null
-        : ref.watch(noOutlinesTroubleProvider);
     final press = AddonJobPress.of(context, urlOpener: urlOpener);
     void set(bool on) => unawaited(press.setOutlinesGone(on: on));
-    // Read out by a screen reader, since it changes while the focus is elsewhere.
-    Widget said(Widget child) => Semantics(liveRegion: true, child: child);
-    Widget button(Widget child) =>
-        Padding(padding: const EdgeInsets.only(top: 5), child: child);
-
-    return SwitchSetting(
+    return DownloadedSetting(
       label: loc.t('addons.set.no_outlines'),
+      about: SettingAbout(
+        keycapSentence(context, loc.t('addons.set.no_outlines_about'), '9'),
+      ),
       value: on,
-      onChanged: canSet && !downloading && trouble is! AddonRefused
-          ? set
-          : null,
-      lines: [
-        SettingAbout(
-          keycapSentence(context, loc.t('addons.set.no_outlines_about'), '9'),
-        ),
-        if (downloading)
-          said(
-            SettingAbout([
-              TextSpan(text: loc.t('addons.set.no_outlines_downloading')),
-            ], strong: true),
-          )
-        else
-          ...switch (trouble) {
-            _ when !canSet => const [],
-            null when on => const [],
-            null => [
-              SettingAbout([
-                TextSpan(text: loc.t('addons.set.no_outlines_download')),
-              ], strong: true),
-            ],
-            AddonNotDownloaded() => [
-              said(
-                AddonLine(
-                  AddonLineTone.red,
-                  loc.t('addons.set.no_outlines_not_downloaded'),
-                ),
-              ),
-              button(
-                OutlinedButton.icon(
-                  style: smallButtonStyle(context),
-                  onPressed: () => set(true),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(loc.t('notifications.actions.retry')),
-                ),
-              ),
-            ],
-            AddonRefused() => [
-              said(
-                AddonLine(
-                  AddonLineTone.amber,
-                  loc.t('addons.set.no_outlines_not_supported'),
-                ),
-              ),
-              button(
-                OutlinedButton(
-                  style: smallButtonStyle(context),
-                  onPressed: () => unawaited(press.reportNoOutlines(trouble)),
-                  child: Text(loc.t('addons.report')),
-                ),
-              ),
-            ],
-          },
-      ],
+      canSet: canSet,
+      downloading: downloading,
+      note: canSet && !on ? loc.t('addons.set.no_outlines_download') : null,
+      onChanged: set,
+      onRetry: () => set(true),
+      onReport: (refused) => unawaited(press.reportNoOutlines(refused)),
     );
   }
 }

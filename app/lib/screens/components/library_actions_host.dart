@@ -231,7 +231,11 @@ class _LibraryActionsHostState extends ConsumerState<LibraryActionsHost> impleme
   /// The installed addons whose page [check] couldn't read. One that isn't installed has no update to miss.
   List<AddonId> _installedNotChecked(AddonCheck? check) {
     final installed = ref.read(addonModsProvider);
-    return [for (final id in check?.notChecked ?? const <AddonId>[]) if (installed.containsKey(id)) id];
+    return [
+      for (final id in check?.notChecked ?? const <AddonId>[])
+        // ReShade's is only read while it is installed.
+        if (id == AddonId.reShade || installed.containsKey(id)) id,
+    ];
   }
 
   /// Says what [check] found for the installed addons, and which it couldn't reach.

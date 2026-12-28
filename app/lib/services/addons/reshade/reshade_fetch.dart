@@ -1,16 +1,20 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../models/addon.dart';
 import '../../archive_hash.dart';
 import '../../archive_service.dart';
 import '../../download/download_queue.dart' show downloadServiceProvider;
 import '../../download/download_request.dart';
+import '../addon_catalog.dart';
 import '../addon_fetch.dart';
 import '../addon_outcome.dart';
 import 'reshade_files.dart' show ReShadeParts, reShadeVersion;
+import 'ui_list.dart';
 
 /// One file that ReShade is made of, at a fixed version.
 class ReShadeSource {
@@ -30,11 +34,18 @@ class ReShadeSource {
   /// Its size, for how far the downloads are.
   final int bytes;
 
-  /// Null for an archive that GitHub makes anew on request, whose bytes can change. The commit in [url] fixes that one.
+  /// Null for the UI list, which is checked by its shape,
+  /// and for an archive that GitHub makes anew on request, whose bytes can change. The commit in [url] fixes that one.
   final String? sha256;
 }
 
-typedef ReShadeSources = ({ReShadeSource library, List<ReShadeSource> filters});
+/// [addonLibrary] is the build that loads add-ons, for [rest], the add-on that keeps filters off the UI.
+typedef ReShadeSources = ({
+  ReShadeSource library,
+  ReShadeSource addonLibrary,
+  ReShadeSource rest,
+  List<ReShadeSource> filters,
+});
 
 /// Where ReShade and its filters come from. A provider so a test can put small files in their place.
 final reShadeSourcesProvider = Provider<ReShadeSources>(
@@ -47,6 +58,24 @@ final reShadeSourcesProvider = Provider<ReShadeSources>(
       bytes: 4171000,
       sha256:
           '383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca',
+    ),
+    addonLibrary: ReShadeSource(
+      Uri.parse(
+        'https://reshade.me/downloads/ReShade_Setup_${reShadeVersion}_Addon.exe',
+      ),
+      saveAs: 'zenith-reshade-$reShadeVersion-addon.7z',
+      bytes: 4426008,
+      sha256:
+          'bbc176d567b1c4f68b91f1362fb24f3f607104a494f431d99427c2d819551f5a',
+    ),
+    rest: ReShadeSource(
+      Uri.parse(
+        'https://github.com/Pav-Osmolski/ReshadeEffectShaderToggler/releases/download/v1.7.8.680/REST-Enhanced-Modern-v1.7.8.680.zip',
+      ),
+      saveAs: 'zenith-rest-1.7.8.680.zip',
+      bytes: 834996,
+      sha256:
+          '5afae787ba66e9245c41b2eee3da529d2fba2e42c5d6ff47b38c2bf63dc8da63',
     ),
     filters: [
       ReShadeSource(
@@ -81,15 +110,52 @@ class ReShadeFetch {
   final List<File> _archives = [];
   final List<String> _unpacks = [];
 
-  Future<ReShadeParts> parts() async {
+  /// The newest list of the game's UI shaders, from its page on GameBanana.
+  /// Nothing tells how far this one is, since it is small.
+  Future<UiList> uiList() async {
+    const id = AddonId.reShade;
+    final page = await readAddonPage(_container, id);
+    final file = pickedAddonFile(pickAddonFile(id, page.currentFiles), page);
+    final unpacked = await _fetch(
+      ReShadeSource(
+        Uri.parse('https://gamebanana.com/dl/${file.idRow}'),
+        saveAs: 'zenith-${file.file}',
+        bytes: file.filesize ?? 0,
+      ),
+      onReceived: (_) {},
+    );
+    final folders = unpacked.extractedFolders!;
+    final ini = File(p.join(folders.first, restSettings));
+    final List<int>? shaders;
+    try {
+      shaders = await ini.exists()
+          ? uiShadersIn(await ini.readAsString(encoding: latin1))
+          : null;
+    } on FileSystemException catch (e) {
+      throw AddonStop(AddonFailed(AddonFailure.unpack, e));
+    }
+    if (shaders == null) {
+      await rememberRefusedFile(_container, id, file);
+      throw AddonStop(AddonUnsupported(await topOfFolders(folders)));
+    }
+    return (file: file.idRow, shaders: shaders);
+  }
+
+  /// ReShade and the filters that come with it. With [keepUi] it is the build that loads add-ons, and REST with it.
+  /// A virus scanner can take a library out right after the unpack. Only for ReShade's own that stops the job here.
+  Future<ReShadeParts> parts({required bool keepUi}) async {
     final sources = _container.read(reShadeSourcesProvider);
-    final all = [sources.library, ...sources.filters];
+    final all = [
+      keepUi ? sources.addonLibrary : sources.library,
+      ...sources.filters,
+      if (keepUi) sources.rest,
+    ];
     final total = all.fold(0, (sum, source) => sum + source.bytes);
-    final folders = <Directory>[];
+    final unpacks = <ArchiveExtractionResult>[];
     var before = 0;
     for (final source in all) {
       final from = before;
-      folders.add(
+      unpacks.add(
         await _fetch(
           source,
           onReceived: (bytes) =>
@@ -100,21 +166,30 @@ class ReShadeFetch {
     }
     onProgress(null);
 
-    final library = File(p.join(folders.first.path, 'ReShade64.dll'));
-    // A virus scanner can take it out right after the unpack.
+    Directory folderOf(ArchiveExtractionResult unpacked) =>
+        Directory(unpacked.extractedFolders!.first);
+    final library = File(p.join(folderOf(unpacks.first).path, 'ReShade64.dll'));
+    // Its files are beside two folders, which the unpack takes for two mods.
+    final rest = keepUi ? Directory(unpacks.last.extractionRoot!) : null;
     if (!await library.exists()) {
       throw AddonStop(
         AddonFailed(
           AddonFailure.fileGone,
-          FileSystemException('not in the installer', library.path),
+          FileSystemException('not in the download', library.path),
         ),
       );
     }
-    return (library: library, filters: folders.sublist(1));
+    return (
+      library: library,
+      filters: [
+        for (final unpacked in unpacks.skip(1).take(sources.filters.length))
+          folderOf(unpacked),
+      ],
+      rest: rest,
+    );
   }
 
-  /// The one folder that [source] unpacks to.
-  Future<Directory> _fetch(
+  Future<ArchiveExtractionResult> _fetch(
     ReShadeSource source, {
     required void Function(int bytes) onReceived,
   }) async {
@@ -141,7 +216,7 @@ class ReShadeFetch {
       }
       final unpacked = await unpackAddonDownload(download);
       _unpacks.addAll([?unpacked.extractionRoot]);
-      return Directory(unpacked.extractedFolders!.first);
+      return unpacked;
     } finally {
       await progress.cancel();
     }

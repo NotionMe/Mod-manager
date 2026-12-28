@@ -12,7 +12,9 @@ import 'package:path/path.dart' as p;
 import 'package:zenith/models/addon.dart';
 import 'package:zenith/screens/addons/addon_settings_dialog.dart';
 import 'package:zenith/screens/addons/addons_screen.dart';
+import 'package:zenith/screens/addons/reshade_warning_dialog.dart';
 import 'package:zenith/screens/components/key_combo_button.dart';
+import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/screens/shell/keycap.dart';
 import 'package:zenith/services/addons/addon_outcome.dart';
 import 'package:zenith/services/addons/reshade/reshade_files.dart';
@@ -27,6 +29,11 @@ import 'support/reshade_rig.dart';
 
 const _id = AddonId.reShade;
 const _closeGame = 'Close the game to change this.';
+const _offUi = 'Keep filters off the UI';
+const _notDownloaded =
+    'The download failed, so this is still off. Check your internet connection and try again.';
+const _notSupported =
+    'Zenith doesn’t support the newest file for this yet, so it can’t be turned on.';
 
 /// Settings as ReShade writes them, with text around the key that isn't UTF-8.
 const _ini =
@@ -43,6 +50,7 @@ void main() {
   late ReShadeRig rig;
   late ProviderContainer container;
   late List<String> openedFolders;
+  late List<String> openedUrls;
 
   File ini() => rig.file(reShadeIni);
   String written() => ini().readAsStringSync(encoding: latin1);
@@ -53,6 +61,7 @@ void main() {
     await rig.place();
     write(_ini);
     openedFolders = [];
+    openedUrls = [];
     container = rig.container([
       addonPagesProvider.overrideWith(_CheckedPages.new),
     ]);
@@ -75,7 +84,12 @@ void main() {
     });
     await pumpLocalized(
       tester,
-      const AddonsScreen(),
+      AddonsScreen(
+        urlOpener: (url) async {
+          openedUrls.add(url);
+          return true;
+        },
+      ),
       container: container,
       settle: false,
     );
@@ -151,6 +165,8 @@ void main() {
       'by crosire',
       'Menu key',
       'Opens ReShade’s menu in game, where you pick filters and presets.',
+      _offUi,
+      'Without this, filters cover menus and buttons too. After a game update it may stop working until the card shows Update.',
       'Filters',
       'Some presets need extra filters. Put those here.',
       'Presets',
@@ -248,7 +264,8 @@ void main() {
     await look(tester, gameRuns: true);
     expect(canRecord(tester), isFalse);
     expect(records(tester), isFalse);
-    expect(line(_closeGame), findsOneWidget);
+    // The switch says it too.
+    expect(line(_closeGame), findsNWidgets(2));
     expect(caps(tester), ['F11']);
     await press(tester, keyButton);
     expect(records(tester), isFalse);
@@ -353,6 +370,215 @@ void main() {
     expect(openedFolders, [filters, presets]);
     expect(cards(container).single.body, presets);
     await closeCards(tester, container);
+  });
+
+  group('keeping filters off the UI', () {
+    final toggle = find.descendant(
+      of: find.byType(AddonSettingsDialog),
+      matching: find.byType(ZenithSwitch),
+    );
+    final warning = find.byType(ReShadeWarningDialog);
+    bool isOn(WidgetTester tester) => tester.widget<ZenithSwitch>(toggle).value;
+    bool canPress(WidgetTester tester) =>
+        tester.widget<ZenithSwitch>(toggle).onChanged != null;
+
+    Future<void> ends(WidgetTester tester) async {
+      await until(tester, () => idle(container), 'the job ends');
+      await settleIo(tester);
+    }
+
+    /// Presses the switch, and Use it anyway in the warning.
+    Future<void> turnOn(WidgetTester tester) async {
+      await press(tester, toggle);
+      expect(warning, findsOneWidget);
+      await press(tester, find.text('Use it anyway'));
+      expect(warning, findsNothing);
+    }
+
+    testWidgets('the warning has the words of the design', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      expect(isOn(tester), isFalse);
+      await press(tester, toggle);
+      for (final words in [
+        'Use ReShade’s add-on version?',
+        'Keeping filters off the UI needs a version of ReShade that its author made for singleplayer games only. The author warns that it may cause bans. Nobody can promise that your account is safe.',
+        'Use it anyway',
+        'Cancel',
+      ]) {
+        expect(
+          find.descendant(of: warning, matching: find.text(words)),
+          findsOneWidget,
+          reason: words,
+        );
+      }
+      expect(find.byType(AddonSettingsDialog), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Cancel, Enter and Escape change nothing', (tester) async {
+      await open(tester);
+      final before = rig.files();
+      for (final leave in [
+        () => press(tester, find.text('Cancel')),
+        // Cancel has the focus.
+        () => tester.sendKeyEvent(LogicalKeyboardKey.enter),
+        () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+      ]) {
+        await press(tester, toggle);
+        expect(warning, findsOneWidget);
+        await leave();
+        await settleIo(tester);
+        expect(warning, findsNothing);
+        expect(find.byType(AddonSettingsDialog), findsOneWidget);
+        expect(isOn(tester), isFalse);
+        expect(idle(container), isTrue);
+      }
+      expect(rig.files(), before);
+      expect(rig.http.requests, isEmpty);
+    });
+
+    testWidgets('Use it anyway turns it on, and off asks nothing', (
+      tester,
+    ) async {
+      await open(tester);
+      rig
+        ..serveListPage(fileName: 'uifix11_ddfaa.zip')
+        ..serve(keepUi: true);
+      final list = rig.downloads.controlled(ReShadeRig.listFile);
+      await turnOn(tester);
+      await until(
+        tester,
+        () => rig.downloads.transport.requests.isNotEmpty,
+        'the download starts',
+      );
+      await tester.pump();
+      expect(line('Downloading…'), findsOneWidget);
+      expect(isOn(tester), isFalse);
+      expect(canPress(tester), isFalse);
+      expect(canRecord(tester), isFalse, reason: 'its key would be lost');
+
+      list.add(rig.listArchive());
+      unawaited(list.close());
+      await ends(tester);
+      expect(isOn(tester), isTrue);
+      expect(canPress(tester), isTrue);
+      expect(canRecord(tester), isTrue);
+      expect(line('Downloading…'), findsNothing);
+      expect(rig.files()[reShadeLibrary], ReShadeRig.addonBuild);
+      expect(cards(container), isEmpty, reason: 'the window shows it');
+
+      rig.serve();
+      await press(tester, toggle);
+      expect(warning, findsNothing);
+      await ends(tester);
+      expect(isOn(tester), isFalse);
+      expect(rig.files()[reShadeLibrary], 'crosire, new');
+      expect(cards(container), isEmpty);
+    });
+
+    testWidgets('it can not be changed while the game runs', (tester) async {
+      await open(tester);
+      await look(tester, gameRuns: true);
+      expect(canPress(tester), isFalse);
+      expect(line(_closeGame), findsNWidgets(2));
+      await look(tester, gameRuns: false);
+      expect(canPress(tester), isTrue);
+    });
+
+    testWidgets('a failed download says so, and Try again asks nothing', (
+      tester,
+    ) async {
+      await open(tester);
+      rig.http.enqueueError(
+        ReShadeRig.listPage,
+        const SocketException('no route'),
+      );
+      await turnOn(tester);
+      await ends(tester);
+      expect(line(_notDownloaded), findsOneWidget);
+      expect(isOn(tester), isFalse);
+      expect(canPress(tester), isTrue);
+      expect(cards(container), isEmpty);
+
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await press(tester, inDialog(find.text('Try again')));
+      expect(warning, findsNothing);
+      await ends(tester);
+      expect(isOn(tester), isTrue);
+      expect(line(_notDownloaded), findsNothing);
+    });
+
+    testWidgets('a file with another shape can be reported', (tester) async {
+      await open(tester);
+      rig.serveList(shaders: null);
+      await turnOn(tester);
+      await ends(tester);
+      expect(line(_notSupported), findsOneWidget);
+      expect(isOn(tester), isFalse);
+      expect(canPress(tester), isFalse);
+      await press(tester, inDialog(find.text('Report on GitHub')));
+      await settleIo(tester);
+      expect(openedUrls.single, contains('uifix11_ddfaa'));
+      expect(openedUrls.single, contains('UI+list'));
+      expect(openedUrls.single, contains('v1.1'));
+    });
+
+    testWidgets('turning it off that fails says so in the corner', (
+      tester,
+    ) async {
+      await tester.runAsync(() => rig.place(uiKept: true));
+      write(_ini);
+      await open(tester);
+      expect(isOn(tester), isTrue);
+      await press(tester, toggle);
+      await ends(tester);
+      expect(isOn(tester), isTrue);
+      final card = cards(container).single;
+      expect(card.title, "Couldn't save the settings of ReShade");
+      expect(
+        card.body,
+        'The download failed. Check your internet connection and try again.',
+      );
+      rig.serve();
+      await tester.runAsync(() async => card.actions.single.onPressed());
+      await ends(tester);
+      expect(isOn(tester), isFalse);
+      await closeCards(tester, container);
+    });
+
+    testWidgets('a window closed meanwhile leaves the end to the corner', (
+      tester,
+    ) async {
+      await open(tester);
+      final list = rig.downloads.controlled(ReShadeRig.listFile);
+      rig.serveListPage(fileName: 'uifix11_ddfaa.zip');
+      await turnOn(tester);
+      await until(
+        tester,
+        () => rig.downloads.transport.requests.isNotEmpty,
+        'the download starts',
+      );
+      await press(tester, line('Done'));
+      await settleIo(tester);
+      expect(find.byType(AddonSettingsDialog), findsNothing);
+      list.addError(const SocketException('gone'));
+      unawaited(list.close());
+      await ends(tester);
+      final failed = cards(container).single;
+      expect(failed.title, '“$_offUi” is still off');
+
+      rig
+        ..serveList()
+        ..serve(keepUi: true);
+      await tester.runAsync(() async => failed.actions.single.onPressed());
+      await ends(tester);
+      expect(cards(container).last.title, '$_offUi is on');
+      expect(rig.files()[reShadeLibrary], ReShadeRig.addonBuild);
+      await closeCards(tester, container);
+    });
   });
 
   test('a key ReShade can not have changes nothing', () async {

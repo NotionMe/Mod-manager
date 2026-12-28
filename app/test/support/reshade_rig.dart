@@ -6,10 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:zenith/core/constants.dart';
+import 'package:zenith/models/addon.dart';
+import 'package:zenith/models/gamebanana/gb_page.dart' show parseObject;
+import 'package:zenith/services/addons/addon_catalog.dart';
 import 'package:zenith/services/addons/reshade/launcher_config.dart';
 import 'package:zenith/services/addons/reshade/reshade_fetch.dart';
 import 'package:zenith/services/addons/reshade/reshade_files.dart';
 import 'package:zenith/services/addons/reshade/reshade_store.dart';
+import 'package:zenith/services/addons/reshade/ui_list.dart';
+import 'package:zenith/services/gamebanana/gamebanana_client.dart';
+import 'package:zenith/services/gamebanana/gamebanana_endpoints.dart';
 import 'package:zenith/services/shader_fixes/zzmi_layout.dart';
 import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/read_listened.dart';
@@ -17,6 +24,8 @@ import 'package:zenith/utils/state_providers.dart';
 
 import 'addon_archives.dart';
 import 'download_queue_rig.dart';
+import 'fake_http_transport.dart';
+import 'fixtures.dart';
 import 'launcher_settings.dart';
 import 'temp_library.dart';
 
@@ -45,12 +54,19 @@ class ReShadeRig {
     // Made here, since a store made in a widget test's own zone never finishes a write.
     _scannedStore = WatchedReShadeStore(
       path: library.reShade.path,
-      written: () => file(reShadeLibrary).deleteSync(),
+      written: () {
+        final taken = file(scannerLooksAt);
+        if (taken.existsSync() &&
+            taken.readAsStringSync().contains(scannerTakes)) {
+          taken.deleteSync();
+        }
+      },
     );
   }
 
   final TempLibrary library;
   final DownloadQueueRig downloads = DownloadQueueRig();
+  final FakeHttpTransport http = FakeHttpTransport();
 
   late final String launcher;
   late final String game;
@@ -59,6 +75,10 @@ class ReShadeRig {
 
   String get zzmi => p.join(launcher, 'ZZMI');
   String get folder => p.join(zzmi, 'ReShade');
+
+  /// The file in ReShade's folder that the virus scanner of [scanned] takes, when it has [scannerTakes] in it.
+  String scannerLooksAt = reShadeLibrary;
+  String scannerTakes = '';
 
   bool gameRuns = false;
 
@@ -105,6 +125,9 @@ class ReShadeRig {
       isGameRunningProvider.overrideWithValue(() async => gameRuns),
       isLauncherRunningProvider.overrideWithValue(() async => launcherRuns()),
       reShadeSourcesProvider.overrideWithValue(sources),
+      gameBananaClientProvider.overrideWithValue(
+        GameBananaClient(transport: http, maxRetries: 0),
+      ),
       ...overrides,
     ]);
     addTearDown(made.dispose);
@@ -113,10 +136,12 @@ class ReShadeRig {
     return made;
   }
 
-  /// Has [reShadeLibrary] deleted right after a job placed and recorded it, as a virus scanner does.
+  /// Has [scannerLooksAt] deleted right after a job placed and recorded it, as a virus scanner does.
   Override scanned() => reShadeStoreProvider.overrideWithValue(_scannedStore);
 
   static final _installer = Uri.parse('https://reshade.test/setup.exe');
+  static final _addonInstaller = Uri.parse('https://reshade.test/addon.exe');
+  static final _rest = Uri.parse('https://github.test/rest');
   static final _slim = Uri.parse('https://github.test/slim');
   static final _sweetFx = Uri.parse('https://github.test/sweetfx');
 
@@ -129,6 +154,18 @@ class ReShadeRig {
       saveAs: 'zenith-reshade.7z',
       bytes: 100,
       sha256: sha256Of ?? '${sha256.convert(installer)}',
+    ),
+    addonLibrary: ReShadeSource(
+      _addonInstaller,
+      saveAs: 'zenith-reshade-addon.7z',
+      bytes: 100,
+      sha256: '${sha256.convert(addonInstaller)}',
+    ),
+    rest: ReShadeSource(
+      _rest,
+      saveAs: 'zenith-rest.zip',
+      bytes: 100,
+      sha256: '${sha256.convert(rest)}',
     ),
     filters: [
       ReShadeSource(_slim, saveAs: 'zenith-slim.zip', bytes: 100),
@@ -144,12 +181,95 @@ class ReShadeRig {
     'ReShade64.json': '{}',
   });
 
-  /// Answers one request for each of the three downloads.
+  late final List<int> addonInstaller = _zipped({
+    'ReShade32.dll': 'the 32-bit one',
+    'ReShade64.dll': addonBuild,
+    'ReShade64.json': '{}',
+  });
+
+  /// Has REST missing from its unpacked download, in every [container] made after this.
+  void takeRestFromDownload() => rest = _restZip(whole: false);
+
+  late List<int> rest = _restZip();
+
+  /// Laid out as the real one: its files are beside two folders.
+  List<int> _restZip({bool whole = true}) => _zipped({
+    'README.md': 'not needed',
+    'ReshadeEffectShaderToggler.addon32': 'the 32-bit one',
+    if (whole) 'ReshadeEffectShaderToggler.addon64': 'REST',
+    'Shaders/REST_FLIP.fx': 'FLIP',
+    'Shaders/REST_NOOP.fx': 'NOOP',
+    'docs/faq.md': 'not needed',
+  });
+
+  /// `ReShade64.asi` once the filters are kept off the UI.
+  static const addonBuild = 'crosire, the add-on build';
+
+  /// What is only in ReShade's folder while they are.
+  static const uiFiles = [
+    'ReshadeEffectShaderToggler.addon64',
+    'ReshadeEffectShaderToggler.ini',
+    'reshade-shaders/Shaders/REST_FLIP.fx',
+    'reshade-shaders/Shaders/REST_NOOP.fx',
+  ];
+
+  /// The file of the UI list on the captured page.
+  static const listFile = 1617403;
+
+  static final listPage = GameBananaEndpoints(
+    gameId: AppConstants.gameBananaGameId,
+  ).modProfile(addonPageId(AddonId.reShade));
+
+  /// Answers one request for the page of the UI list, with [fileId] and [fileName] as its file.
+  void serveListPage({
+    int fileId = listFile,
+    String fileName = 'uifix11_ddfaa.rar',
+  }) {
+    final json = parseObject(
+      loadGbFixture('addon_page_${addonPageId(AddonId.reShade)}'),
+    );
+    (json['_aFiles'] as List).cast<Map<String, dynamic>>().singleWhere(
+        (file) => file['_idRow'] == listFile,
+      )
+      ..['_idRow'] = fileId
+      ..['_sFile'] = fileName
+      ..['_sDownloadUrl'] = '${DownloadQueueRig.urlFor(fileId)}';
+    http.enqueue(listPage, body: jsonEncode(json));
+  }
+
+  /// [serveListPage], and one request for the file on it, whose list has [shaders]. Null gives it another shape.
+  void serveList({
+    int fileId = listFile,
+    List<int>? shaders = const [1611853475, 2777595903],
+  }) {
+    serveListPage(fileId: fileId, fileName: 'uifix11_ddfaa.zip');
+    downloads.transport.enqueue(
+      DownloadQueueRig.urlFor(fileId),
+      body: listArchive(shaders),
+      chunkSize: 4096,
+    );
+  }
+
+  List<int> listArchive([
+    List<int>? shaders = const [1611853475, 2777595903],
+  ]) => _zipped({
+    'ReshadeEffectShaderToggler.addon64': 'an older REST',
+    'ReshadeEffectShaderToggler.ini': shaders == null
+        ? '[Shaders]\r\nHash=1\r\n'
+        : restIni(shaders),
+  });
+
+  /// Answers one request for each of the downloads: three, and REST with [keepUi].
   /// [version] is only in the texts of the filters.
-  void serve({String version = 'new'}) {
+  void serve({String version = 'new', bool keepUi = false}) {
     void answer(Uri url, List<int> body) =>
         downloads.transport.enqueue(url, body: body, chunkSize: 4096);
-    answer(_installer, installer);
+    if (keepUi) {
+      answer(_addonInstaller, addonInstaller);
+      answer(_rest, rest);
+    } else {
+      answer(_installer, installer);
+    }
     answer(
       _slim,
       _zipped({
@@ -182,13 +302,17 @@ class ReShadeRig {
   }
 
   /// Puts ReShade in place as an install by the Zenith of [version] left it, and in the launcher with [list].
+  /// With [uiKept] it keeps filters off the UI, by the list that is on the captured page.
   Future<void> place({
     bool on = true,
     String signature = 'signed by the launcher',
     String version = reShadeVersion,
+    bool uiKept = false,
   }) async {
     for (final (path, text) in [
-      (reShadeLibrary, 'crosire, new'),
+      (reShadeLibrary, uiKept ? addonBuild : 'crosire, new'),
+      if (uiKept)
+        for (final path in uiFiles) (path, 'placed by Zenith'),
       (reShadeIni, '[INPUT]\r\nKeyOverlay=122,0,0,0\r\n'),
       (p.join('Presets', 'Mine.ini'), 'Techniques=CAS@CAS.fx'),
     ]) {
@@ -201,6 +325,9 @@ class ReShadeRig {
       await reShadeRecordKey(zzmi): ReShadeRecord(
         version: version,
         original: untouchedLibraries,
+        ui: uiKept
+            ? (list: (file: listFile, shaders: [1, 2]), files: uiFiles)
+            : null,
       ),
     });
   }

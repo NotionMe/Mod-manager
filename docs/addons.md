@@ -192,4 +192,6 @@ After the download, the archive has to hold one folder with what the app needs (
 
 **After that, all five are read again by Check now and by a check of the whole library** ([`update-checks.md`](update-checks.md#5-checking-the-whole-library)). Before every download, the addon's own page is read again.
 
+**ReShade has no page like that, and Zenith itself says which version it installs.** Only Keep filters off the UI needs a page, for its list of the game's UI. So that page is read at the same times, but only while the setting is on.
+
 **A new file is an update unless its bytes are the same as the installed archive's.** An author who uploads the same file again gives nobody an update.

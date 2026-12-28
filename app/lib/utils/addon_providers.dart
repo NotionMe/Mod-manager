@@ -16,6 +16,7 @@ import '../services/addons/reshade/reshade_ini.dart';
 import '../services/addons/reshade/reshade_store.dart';
 import '../services/platform_service_factory.dart';
 import '../services/wine_runners.dart' show compareNatural;
+import 'read_listened.dart';
 import 'serial_queue.dart';
 import 'state_providers.dart';
 
@@ -124,13 +125,13 @@ enum AddonWorkKind {
   uninstalling,
   moving,
 
-  /// Changing a setting, other than [turningOn].
+  /// Changing a setting, other than [downloading].
   saving,
 
-  /// Turning on a setting that has to be downloaded first.
-  turningOn;
+  /// Changing a setting that something has to be downloaded for.
+  downloading;
 
-  bool get isSetting => this == saving || this == turningOn;
+  bool get isSetting => this == saving || this == downloading;
 }
 
 /// [progress] is the share of the download that is in, null while nothing is downloading or its size isn't known.
@@ -144,8 +145,13 @@ final addonWorkProvider = StateProvider<Map<AddonId, AddonWork>>(
 
 /// Whether the switch of [id] can be pressed during [work].
 /// A press during a change of its settings waits for that. During any other job its card has no switch.
+/// Nothing waits for a job on ReShade, so while one of its settings downloads there is nothing to press.
 bool addonSwitchIsLive(Map<AddonId, AddonWork> work, AddonId id) =>
-    work[id]?.kind.isSetting ?? true;
+    switch (work[id]?.kind) {
+      null => true,
+      AddonWorkKind.downloading => id != AddonId.reShade,
+      final kind => kind.isSetting,
+    };
 
 /// Why the last job of an addon came to nothing, for its card or its settings window to say.
 sealed class AddonTrouble {
@@ -159,6 +165,7 @@ class AddonNotDownloaded extends AddonTrouble {
 
 /// Zenith doesn't know this version. [files] are what a report names.
 /// With [noOutlines] it is only the file of the No Outlines setting that it doesn't know.
+/// For ReShade it is always the list of the game's UI.
 class AddonRefused extends AddonTrouble {
   const AddonRefused(this.files, {required this.noOutlines});
 
@@ -177,9 +184,9 @@ final addonTroubleProvider = StateProvider<Map<AddonId, AddonTrouble>>(
 /// The addon whose settings window is open.
 final addonSettingsOpenProvider = StateProvider<AddonId?>((ref) => null);
 
-/// Why the last press on No Outlines in the open settings window didn't turn it on.
-/// Without that window a card in the corner says it.
-final noOutlinesTroubleProvider = StateProvider<AddonTrouble?>((ref) => null);
+/// Why the last press in the open settings window on a setting that downloads something didn't turn it on.
+/// A window has one such setting at most. Without the window a card in the corner says it.
+final settingTroubleProvider = StateProvider<AddonTrouble?>((ref) => null);
 
 /// The addon whose card the Addons page has to scroll to. The page sets it back to null once it did.
 final addonInViewProvider = StateProvider<AddonId?>((ref) => null);
@@ -205,7 +212,8 @@ final canCheckLibraryProvider = Provider<bool>((ref) {
   );
   if (reading) return false;
   return ref.watch(bulkUpdateCheckPlanProvider).hasWork ||
-      ref.watch(addonModsProvider).isNotEmpty;
+      ref.watch(addonModsProvider).isNotEmpty ||
+      ref.watch(reShadeKeepsUiProvider);
 });
 
 /// The addons' pages on GameBanana, as they were last read this session.
@@ -231,12 +239,16 @@ class AddonPagesNotifier extends Notifier<AddonPages> {
   @override
   AddonPages build() => const AddonPages();
 
-  /// Reads every addon's page. Each shows as soon as it is there, and one that fails leaves the others alone.
+  /// Reads every mod's page, and the one with ReShade's list of the UI while that is in use.
+  /// Each shows as soon as it is there, and one that fails leaves the others alone.
   /// [force] asks GameBanana again for a page that was read a moment ago.
   Future<void> refresh({bool force = false}) async {
+    Future<bool> answers(AddonId id) =>
+        _read(id, force: force).then((_) => true, onError: (Object _) => false);
     final answered = await Future.wait([
-      for (final id in AddonId.mods)
-        _read(id, force: force).then((_) => true, onError: (Object _) => false),
+      for (final id in AddonId.mods) answers(id),
+      readReShadeKeepsUi(ref.container)
+          .then((kept) => kept ? answers(AddonId.reShade) : false),
     ]);
     if (!ref.mounted || !answered.contains(true)) return;
     state = AddonPages(byAddon: state._byAddon, checkedAt: DateTime.now());
@@ -249,7 +261,7 @@ class AddonPagesNotifier extends Notifier<AddonPages> {
     try {
       final page = await ref
           .read(gameBananaClientProvider)
-          .modProfile(addonCatalog[id]!.modId, refresh: force);
+          .modProfile(addonPageId(id), refresh: force);
       _show(id, (page: page, error: null));
       return page;
     } catch (e) {
@@ -300,7 +312,7 @@ class ReShadeState {
     this.fileMissing = false,
     this.launcherWillAsk = false,
     this.hasUpdate = false,
-    this.uiKept = false,
+    this.uiListFile,
     this.menuKey,
   });
 
@@ -316,11 +328,16 @@ class ReShadeState {
   /// The list hasn't been signed yet, so the launcher asks at its next start whether to Keep it.
   final bool launcherWillAsk;
 
-  /// This Zenith has a newer version, or the file is gone while ReShade is off. An update puts it back.
+  /// This Zenith has a newer version, or a file is gone that an update puts back:
+  /// ReShade's own while it is off, or REST's while the filters are kept off the UI.
+  /// A newer list of the UI isn't in it, since that comes from a page: `reShadeHasUpdateProvider` has both.
   final bool hasUpdate;
 
+  /// The GameBanana file with the list of the game's UI that is in use. Null while the filters cover the UI too.
+  final int? uiListFile;
+
   /// Whether the filters are kept off the game's UI.
-  final bool uiKept;
+  bool get uiKept => uiListFile != null;
 
   /// The key of ReShade's menu as `ReShade.ini` has it, such as `122,0,0,0`. Null when it has none.
   final String? menuKey;
@@ -329,6 +346,21 @@ class ReShadeState {
   String get menuCombo =>
       shownReShadeKey(installed ? menuKey : reShadeFirstKey);
 }
+
+/// [reShadeKeepsUiProvider] once ReShade's state is read.
+Future<bool> readReShadeKeepsUi(ProviderContainer container) async {
+  try {
+    return (await readListened(container, reShadeProvider.future)).uiKept;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Whether ReShade's filters are kept off the game's UI. False while nobody knows.
+final reShadeKeepsUiProvider = Provider.autoDispose<bool>(
+  (ref) =>
+      ref.watch(reShadeProvider.select((read) => read.value?.uiKept ?? false)),
+);
 
 /// Whether the addon [id] is on. Null while it isn't installed, or nobody knows yet.
 final addonOnProvider = Provider.autoDispose.family<bool?, AddonId>(
@@ -383,8 +415,10 @@ class ReShadeNotifier extends AsyncNotifier<ReShadeState> {
       launcherWillAsk: on && launcher.libraries.signature.isEmpty,
       hasUpdate:
           compareNatural(record.version, reShadeVersion) < 0 ||
-          (!on && missing),
-      uiKept: record.uiKept,
+          (!on && missing) ||
+          (record.ui != null &&
+              !await File(p.join(folder.path, restLibrary)).exists()),
+      uiListFile: record.ui?.list.file,
       menuKey: await ini.exists()
           ? reShadeMenuKey(await ini.readAsString(encoding: latin1))
           : null,

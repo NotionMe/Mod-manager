@@ -137,7 +137,7 @@ void main() {
         expect(opens(more(_censor)), isTrue);
 
         container.read(addonWorkProvider.notifier).state = {
-          _censor: (kind: AddonWorkKind.turningOn, progress: null),
+          _censor: (kind: AddonWorkKind.downloading, progress: null),
         };
         await tester.pump();
         expect(text(_censor, t('work.saving')), findsOneWidget);

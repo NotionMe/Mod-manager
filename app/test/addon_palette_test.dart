@@ -350,6 +350,23 @@ void main() {
       expect(cards(container), isEmpty);
     });
 
+    testWidgets('has no switch while a setting of it downloads', (
+      tester,
+    ) async {
+      await tester.runAsync(rig.place);
+      await open(tester);
+      expect(hint, findsOneWidget);
+      container.read(addonWorkProvider.notifier).state = {
+        id: (kind: AddonWorkKind.downloading, progress: null),
+      };
+      await tester.pump();
+      expect(hint, findsNothing);
+      await key(tester, LogicalKeyboardKey.space);
+      await settleIo(tester);
+      expect(inRow(id, 'Active'), findsOneWidget);
+      container.read(addonWorkProvider.notifier).state = {};
+    });
+
     testWidgets('says why Space did nothing', (tester) async {
       await tester.runAsync(rig.place);
       rig.launcherRuns = () => true;

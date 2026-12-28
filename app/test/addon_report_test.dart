@@ -53,6 +53,24 @@ void main() {
     expect(queryParameters['body'], contains('no_outlines/New.ini'));
   });
 
+  test("names the UI list for ReShade, whose own version is Zenith's", () {
+    final Uri(:queryParameters) = addonReportUrl(
+      AddonId.reShade,
+      version: 'v1.2',
+      files: const ['uifix12.rar'],
+    );
+    expect(queryParameters['title'], "ReShade UI list v1.2 isn't supported");
+    final body = queryParameters['body']!;
+    for (final line in [
+      'Addon: ReShade',
+      'File: UI list',
+      'Version: v1.2',
+      '- uifix12.rar',
+    ]) {
+      expect(body.split('\n'), contains(line));
+    }
+  });
+
   test('stays short enough for a link with a long list of files', () {
     final url = report(
       files: [for (var i = 0; i < 400; i++) '${'long name ' * 20}$i.txt'],

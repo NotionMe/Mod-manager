@@ -1,8 +1,8 @@
-/// The jobs on ReShade: install, turn on or off, update, repair, set its menu key and uninstall. None of them asks anything.
+/// The jobs on ReShade: install, turn on or off, update, repair, change its settings and uninstall. None of them asks anything.
 ///
 /// ReShade isn't a mod. Its files are in `ZZMI/ReShade`, and it is on while the XXMI Launcher's settings list it.
 /// None of them runs while the launcher or the game does: the launcher would write its old settings back,
-/// and ReShade's files are in use. Only the menu key can be set while the launcher is open, which has no part in it.
+/// and ReShade's files are in use. Only its settings can change while the launcher is open, which has no part in them.
 library;
 
 import 'dart:async';
@@ -29,6 +29,7 @@ import 'reshade_fetch.dart';
 import 'reshade_files.dart';
 import 'reshade_ini.dart';
 import 'reshade_store.dart';
+import 'ui_list.dart';
 
 final Logger _log = Logger('addons');
 
@@ -38,6 +39,7 @@ const oldestReShadeLauncher = '2.4.1';
 /// Installs ReShade and turns it on.
 ///
 /// Everything is made in a folder of its own first. When a later step fails, what was done is taken back.
+/// An install after the player deleted the folder keeps the filters off the UI if they were before.
 Future<AddonOutcome> installReShade(ProviderContainer container) =>
     _job(container, AddonWorkKind.installing, (setup, onProgress) async {
       final was = setup.record;
@@ -48,14 +50,15 @@ Future<AddonOutcome> installReShade(ProviderContainer container) =>
       final launcher = await setup.launcher();
       await _requireRoom(launcher, setup);
 
-      return _withParts(container, setup, onProgress, (parts, workshop) async {
-        final made = Directory(p.join(workshop.path, 'new'));
-        await buildReShade(made, parts);
-        await addReShadeSettings(made);
+      return _withFetch(container, setup, onProgress, (fetch, workshop) async {
+        final (:list, :kept) = await _newestList(fetch, was);
+        final (:made, :ui) = await _make(fetch, workshop, list);
         await _requireClosed(container);
+        await _requireFiles(made, ui?.files);
         var record = ReShadeRecord(
           version: reShadeVersion,
           original: was?.original ?? launcher.libraries,
+          ui: ui,
         );
         return WritesInFlight.shared.track(() async {
           await made.rename(setup.folder.path);
@@ -74,7 +77,7 @@ Future<AddonOutcome> installReShade(ProviderContainer container) =>
             await _takeBack(container, setup, record);
             rethrow;
           }
-          return const AddonDone(turnedOn: AddonIsOn());
+          return AddonDone(turnedOn: const AddonIsOn(), uiListKept: kept);
         });
       });
     });
@@ -123,6 +126,7 @@ Future<AddonOutcome> switchReShade(
 
 /// Puts ReShade and the filters that come with it in place again, at the version of this Zenith.
 /// The player's settings, presets and own filters stay. With [repair] it is Repair, for files that are missing.
+/// While the filters are kept off the UI, it also brings the newest list of the UI.
 Future<AddonOutcome> updateReShade(
   ProviderContainer container, {
   bool repair = false,
@@ -134,30 +138,144 @@ Future<AddonOutcome> updateReShade(
     if (record == null) return const AddonCancelled();
     await _requireClosed(container);
 
-    return _withParts(container, setup, onProgress, (parts, workshop) async {
-      final next = Directory(p.join(workshop.path, 'new'));
-      await buildReShade(next, parts);
-      await addReShadeSettings(next, inUse: setup.folder);
+    return _withFetch(container, setup, onProgress, (fetch, workshop) async {
+      final (:list, :kept) = await _newestList(fetch, record);
+      final next = await _make(fetch, workshop, list, inUse: setup.folder);
       await _requireClosed(container);
-      await WritesInFlight.shared.track(() async {
-        final undo = await placeReShade(
-          next,
-          setup.folder,
-          replaced: Directory(p.join(workshop.path, 'old')),
-        );
-        try {
-          await _record(container, setup, record.withVersion(reShadeVersion));
-        } catch (_) {
-          await undo();
-          rethrow;
-        }
-      });
-      // A virus scanner can take it again. The rest stays, and the card offers to put it back.
-      await _requireLibrary(setup);
-      return const AddonDone();
+      await _place(container, setup, record, next, workshop, whole: false);
+      return AddonDone(uiListKept: kept);
     });
   },
 );
+
+/// Keeps the filters off the game's UI, or lets them cover it again, from the next start of the game.
+///
+/// It is an update that leaves out or adds what is only there for this: the build of ReShade that loads add-ons, and REST.
+/// The launcher may be open, since its settings stay as they are.
+/// When a file that it needs is gone before or right after it was placed, everything stays as it was.
+Future<AddonOutcome> setFiltersOffUi(
+  ProviderContainer container, {
+  required bool on,
+}) => _job(container, AddonWorkKind.downloading, (setup, onProgress) async {
+  final record = setup.record;
+  if (record == null || (record.ui != null) == on) {
+    return const AddonCancelled();
+  }
+  await _requireGameClosed(container);
+
+  return _withFetch(container, setup, onProgress, (fetch, workshop) async {
+    final list = on ? await fetch.uiList() : null;
+    final next = await _make(fetch, workshop, list, inUse: setup.folder);
+    await _requireGameClosed(container);
+    await _place(container, setup, record, next, workshop, whole: true);
+    _log.info('filters kept off the UI', fields: {'on': on});
+    return const AddonDone();
+  });
+});
+
+/// The list of the game's UI for a ReShade that goes in place again: null when [record] has filters cover the UI.
+///
+/// When the newest one can't be had, it is the one from before, and `kept` is why.
+/// ReShade has to go in place anyway, since without its file the game doesn't start.
+Future<({UiList? list, AddonOutcome? kept})> _newestList(
+  ReShadeFetch fetch,
+  ReShadeRecord? record,
+) async {
+  final was = record?.ui?.list;
+  if (was == null) return (list: null, kept: null);
+  try {
+    return (list: await fetch.uiList(), kept: null);
+  } on AddonStop catch (stop) {
+    _log.warning(
+      'newest UI list not used',
+      fields: {
+        'kept': was.file,
+        'why': switch (stop.outcome) {
+          AddonFailed(:final why) => why.name,
+          _ => 'unsupported',
+        },
+      },
+    );
+    return (list: was, kept: stop.outcome);
+  }
+}
+
+/// Downloads ReShade and makes its folder in [workshop], with what keeps filters off the UI when there is a [list] of it.
+/// The settings are those of a first start, or what [inUse] lacks of them ([addReShadeSettings]).
+Future<({Directory made, ReShadeUi? ui})> _make(
+  ReShadeFetch fetch,
+  Directory workshop,
+  UiList? list, {
+  Directory? inUse,
+}) async {
+  final parts = await fetch.parts(keepUi: list != null);
+  final made = Directory(p.join(workshop.path, 'new'));
+  await buildReShade(made, parts);
+  await addReShadeSettings(made, inUse: inUse);
+  if (list == null) return (made: made, ui: null);
+  final files = await addUiKeeper(made, parts.rest!, list.shaders);
+  return (made: made, ui: (list: list, files: files));
+}
+
+/// Puts what [_make] made over ReShade's files, and into the record, which is [was] until then.
+/// Files that only kept filters off the UI go when they aren't needed anymore.
+/// When any of it fails, everything is as it was.
+///
+/// A virus scanner can take a file out of [next], or right after it was placed. Without ReShade itself in [next], nothing is placed.
+/// For the rest, [whole] says what then happens:
+/// - true takes everything back, so the setting never says on or off while its files say something else;
+/// - false leaves what did get there. ReShade without REST only has filters over the UI, while without ReShade the game doesn't start.
+///   The job still ends as failed, and the card offers to put back what is gone.
+Future<void> _place(
+  ProviderContainer container,
+  _Setup setup,
+  ReShadeRecord was,
+  ({Directory made, ReShadeUi? ui}) next,
+  Directory workshop, {
+  required bool whole,
+}) async {
+  Future<void> check() =>
+      _requireFiles(setup.folder, [if (next.ui != null) restLibrary]);
+
+  await _requireFiles(next.made, whole ? next.ui?.files : null);
+  final old = was.ui?.files ?? const [];
+  final files = next.ui?.files ?? const [];
+  for (final path in files) {
+    final file = File(p.join(setup.folder.path, path));
+    if (old.contains(path) || !await file.exists()) continue;
+    throw AddonStop(AddonFailed(AddonFailure.fileInTheWay, file.path));
+  }
+  await WritesInFlight.shared.track(() async {
+    final undo = await placeReShade(
+      next.made,
+      setup.folder,
+      replaced: Directory(p.join(workshop.path, 'old')),
+      gone: [
+        for (final path in old)
+          if (!files.contains(path)) path,
+      ],
+    );
+    var recorded = false;
+    try {
+      await _record(
+        container,
+        setup,
+        ReShadeRecord(
+          version: reShadeVersion,
+          original: was.original,
+          ui: next.ui,
+        ),
+      );
+      recorded = true;
+      if (whole) await check();
+    } catch (_) {
+      await undo();
+      if (recorded) await _record(container, setup, was);
+      rethrow;
+    }
+  });
+  if (!whole) await check();
+}
 
 /// Has ReShade open its menu with [combo], a combination of `key_combo.dart`, from the next start of the game.
 /// Nothing is done for one that ReShade can't have ([reShadeKeyOf]).
@@ -171,9 +289,7 @@ Future<AddonOutcome> setReShadeKey(
   final key = reShadeKeyOf(combo);
   if (setup.record == null || key == null) return const AddonCancelled();
   // Asked before the read: a game that closes in between has written newer settings by then.
-  if (await container.read(isGameRunningProvider)()) {
-    throw const AddonStop(AddonFailed(AddonFailure.gameRunning));
-  }
+  await _requireGameClosed(container);
   // A file that ReShade makes itself doesn't name the folders with the filters.
   await WritesInFlight.shared.track(
     () => addReShadeSettings(setup.folder, inUse: setup.folder),
@@ -348,23 +464,22 @@ Future<T?> _working<T extends Object>(
   }
 }, readAfter: [reShadeProvider.future]);
 
-/// Runs [body] with ReShade downloaded and checked, and with a folder for it to make things in.
-/// That is beside ReShade's own, so what is made there only has to be renamed. It is deleted afterwards.
-Future<T> _withParts<T>(
+/// Runs [body] with the downloads of the job, and with a folder for it to make things in.
+/// That is beside ReShade's own, so what is made there only has to be renamed. Both are deleted afterwards.
+Future<T> _withFetch<T>(
   ProviderContainer container,
   _Setup setup,
   void Function(double? progress) onProgress,
-  Future<T> Function(ReShadeParts parts, Directory workshop) body,
+  Future<T> Function(ReShadeFetch fetch, Directory workshop) body,
 ) async {
   final fetch = ReShadeFetch(container, onProgress: onProgress);
   final workshop = Directory(
     p.join(p.dirname(setup.folder.path), '.zenith-reshade'),
   );
   try {
-    final parts = await fetch.parts();
     // Zenith may have been closed during the job before this one.
     await _clear(workshop);
-    return await body(parts, workshop);
+    return await body(fetch, workshop);
   } finally {
     await fetch.end();
     await _clear(workshop);
@@ -393,6 +508,13 @@ Future<void> _record(
     setup.key: record,
   });
   if (!recorded) throw const AddonStop(AddonFailed(AddonFailure.record));
+}
+
+/// Stops a change of ReShade's settings while the game runs.
+Future<void> _requireGameClosed(ProviderContainer container) async {
+  if (await container.read(isGameRunningProvider)()) {
+    throw const AddonStop(AddonFailed(AddonFailure.gameRunning));
+  }
 }
 
 /// Stops the job while the launcher or the game runs, and when nobody can tell whether the launcher does.
@@ -428,7 +550,7 @@ Future<void> _changeLauncher(
 /// A virus scanner can take the file right after an install put it there.
 Future<LauncherLibraries> Function(LauncherConfig now) _listed(_Setup setup) =>
     (now) async {
-      await _requireLibrary(setup);
+      await _requireFiles(setup.folder);
       return withReShade(
         now.libraries,
         importerFolder: now.importerFolder,
@@ -436,16 +558,22 @@ Future<LauncherLibraries> Function(LauncherConfig now) _listed(_Setup setup) =>
       );
     };
 
-/// Stops the job when ReShade's own file isn't in place.
-Future<void> _requireLibrary(_Setup setup) async {
-  final library = File(p.join(setup.folder.path, reShadeLibrary));
-  if (await library.exists()) return;
-  throw AddonStop(
-    AddonFailed(
-      AddonFailure.fileGone,
-      FileSystemException('ReShade is missing', library.path),
-    ),
-  );
+/// Stops the job when ReShade's own file isn't in [folder], or one of [uiFiles], which keep the filters off the UI.
+Future<void> _requireFiles(Directory folder, [List<String>? uiFiles]) async {
+  final library = File(p.join(folder.path, reShadeLibrary));
+  if (!await library.exists()) {
+    throw AddonStop(
+      AddonFailed(
+        AddonFailure.fileGone,
+        FileSystemException('ReShade is missing', library.path),
+      ),
+    );
+  }
+  for (final path in uiFiles ?? const <String>[]) {
+    final file = File(p.join(folder.path, path));
+    if (await file.exists()) continue;
+    throw AddonStop(AddonFailed(AddonFailure.uiFileGone, file.path));
+  }
 }
 
 LauncherLibraries Function(LauncherConfig now) _unlisted(

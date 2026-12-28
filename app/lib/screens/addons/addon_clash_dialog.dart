@@ -32,7 +32,7 @@ ElementGround addonGround(ZenithPalette palette, AddonId id) {
   );
 }
 
-/// The question of [askAddonClash], the only one an addon ever asks.
+/// The question of [askAddonClash].
 class AddonClashDialog extends StatelessWidget {
   const AddonClashDialog({super.key, required this.turningOn});
 

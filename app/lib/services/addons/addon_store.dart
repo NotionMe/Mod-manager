@@ -74,25 +74,33 @@ class AddonStore extends GuardedJsonStore<AddonsData> {
         fileId: file['file_id'] as int,
         appVersion: file['app_version'] as String,
       ),
+      known: _all,
     ),
-    laterInstalled: _unknown(json['installed']),
-    laterRefused: _unknown(json['refused']),
+    laterInstalled: _unknown(json['installed'], _mods),
+    laterRefused: _unknown(json['refused'], _all),
   );
 
-  static final _byKey = {for (final id in AddonId.mods) id.key: id};
+  static final _mods = {for (final id in AddonId.mods) id.key: id};
+
+  /// ReShade's list of the game's UI can be refused too.
+  static final _all = {for (final id in AddonId.values) id.key: id};
 
   static Map<AddonId, V> _byAddon<V>(
     Object? json,
-    V Function(Map<String, Object?> value) read,
-  ) => {
+    V Function(Map<String, Object?> value) read, {
+    Map<String, AddonId>? known,
+  }) => {
     for (final MapEntry(:key, :value) in (json as Map<String, Object?>).entries)
-      ?_byKey[key]: read(value as Map<String, Object?>),
+      ?(known ?? _mods)[key]: read(value as Map<String, Object?>),
   };
 
   /// The entries of an addon this version doesn't know.
-  static Map<String, Object?> _unknown(Object? json) => {
+  static Map<String, Object?> _unknown(
+    Object? json,
+    Map<String, AddonId> known,
+  ) => {
     for (final MapEntry(:key, :value) in (json as Map<String, Object?>).entries)
-      if (!_byKey.containsKey(key)) key: value,
+      if (!known.containsKey(key)) key: value,
   };
 
   static Map<String, Object?> _settingsJson(AddonSettings settings) => {

@@ -63,7 +63,7 @@ Future<void> showAddonSettings(
   } finally {
     settings.close();
     open.state = null;
-    container.read(noOutlinesTroubleProvider.notifier).state = null;
+    container.read(settingTroubleProvider.notifier).state = null;
   }
 }
 
@@ -148,6 +148,7 @@ class AddonSettingsDialog extends ConsumerWidget {
               ReShadeSettings(
                 now: reShade,
                 canSet: canSet,
+                urlOpener: urlOpener,
                 folderOpener: folderOpener,
               ),
             ],

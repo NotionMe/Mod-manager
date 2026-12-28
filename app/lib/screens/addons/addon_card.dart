@@ -9,6 +9,7 @@ import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/addon.dart';
 import '../../models/gamebanana/gb_file.dart';
+import '../../models/gamebanana/gb_mod.dart';
 import '../../services/addons/addon_catalog.dart';
 import '../../services/addons/addon_copies.dart';
 import '../../services/addons/addon_versions.dart';
@@ -174,14 +175,16 @@ class AddonCard extends ConsumerWidget {
 
     return switch (state) {
       _Unread() || _Unreadable() || _Working() => null,
-      _Installed(on: final isOn) => ZenithSwitch(
+      _Installed(on: final isOn, :final downloading) => ZenithSwitch(
         value: isOn,
         semanticLabel: loc.t(
           isOn ? 'addons.turn_off' : 'addons.turn_on',
           params: {'name': name},
         ),
-        onChanged: (on) =>
-            unawaited(press().turn(id, on: on, askOver: context)),
+        // A press on ReShade's doesn't wait for the download, as `addonSwitchIsLive` says.
+        onChanged: downloading != null && id == AddonId.reShade
+            ? null
+            : (on) => unawaited(press().turn(id, on: on, askOver: context)),
       ),
       _Copied(:final copy, :final foldersSet) => OutlinedButton(
         style: smallButtonStyle(context),
@@ -220,6 +223,8 @@ class AddonCard extends ConsumerWidget {
           AddonLineTone.amber,
           loc.t(
             switch ((refused.noOutlines, installed)) {
+              (false, true) when id == AddonId.reShade =>
+                'addons.unsupported_ui_list',
               (false, true) => 'addons.unsupported',
               (false, false) => 'addons.unsupported_install',
               (true, true) => 'addons.unsupported_outlines',
@@ -367,7 +372,7 @@ class AddonCard extends ConsumerWidget {
         :final notDownloaded,
         :final refused,
         :final previous,
-        :final turningOn,
+        :final downloading,
       ):
         final icon = smallButtonStyle(context, iconOnly: true).copyWith(
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -381,8 +386,8 @@ class AddonCard extends ConsumerWidget {
           child: Row(
             spacing: 8,
             children: [
-              if (turningOn != null)
-                _WorkRow(work: turningOn)
+              if (downloading != null)
+                _WorkRow(work: downloading)
               else if (fileMissing)
                 OutlinedButton(
                   style: smallButtonStyle(context),
@@ -416,7 +421,7 @@ class AddonCard extends ConsumerWidget {
                     style: icon,
                     tooltip: loc.t('addons.more'),
                     // Most of the menu starts a job, and there is one at a time.
-                    onPressed: turningOn == null
+                    onPressed: downloading == null
                         ? () => _openMenu(button, folder, canGoBack: previous)
                         : null,
                     icon: const Icon(Icons.more_horiz_rounded, size: 16),
@@ -519,7 +524,7 @@ sealed class _CardState {
   static _CardState watch(WidgetRef ref, AddonId id) {
     final work = ref.watch(addonWorkProvider.select((work) => work[id]));
     if (work != null && !work.kind.isSetting) return _Working(work);
-    if (id == AddonId.reShade) return _watchReShade(ref);
+    if (id == AddonId.reShade) return _watchReShade(ref, work);
     if (!ref.watch(libraryProvider.select((library) => library.hasValue)) ||
         !ref.watch(addonsProvider.select((read) => read.hasValue))) {
       return const _Unread();
@@ -545,10 +550,7 @@ sealed class _CardState {
             files:
                 refusedFiles != null && refusedFiles.noOutlines == outlinesOnly
                 ? refusedFiles.files
-                : [
-                    for (final file in page?.currentFiles ?? const <GbFile>[])
-                      ?file.file,
-                  ],
+                : _filesOn(page),
             noOutlines: outlinesOnly,
           );
     final notDownloaded = trouble is AddonNotDownloaded;
@@ -581,8 +583,7 @@ sealed class _CardState {
         refused: refused,
         offBecause: !mod.isActive && otherIsOn ? other : null,
         previous: ref.watch(previousAddonProvider(id)).value != null,
-        // A setting without a download only takes a moment, and showing that would flicker.
-        turningOn: work?.kind == AddonWorkKind.turningOn ? work : null,
+        downloading: _downloading(work),
       );
     }
 
@@ -599,8 +600,9 @@ sealed class _CardState {
     );
   }
 
-  /// ReShade's, which has no page, no copies and nothing it clashes with.
-  static _CardState _watchReShade(WidgetRef ref) {
+  /// ReShade's, which has no copies and nothing it clashes with.
+  /// Its page only has the list of the game's UI, so it only counts while Keep filters off the UI is on.
+  static _CardState _watchReShade(WidgetRef ref, AddonWork? work) {
     final read = ref.watch(reShadeProvider);
     if (read.hasError) {
       final record = read.error is ReShadeUnreadable
@@ -614,26 +616,48 @@ sealed class _CardState {
     }
     final now = read.value;
     if (now == null) return const _Unread();
-    final notDownloaded = ref.watch(
-      addonTroubleProvider.select(
-        (trouble) => trouble[AddonId.reShade] is AddonNotDownloaded,
-      ),
+    const id = AddonId.reShade;
+    final trouble = ref.watch(
+      addonTroubleProvider.select((trouble) => trouble[id]),
     );
+    final notDownloaded = trouble is AddonNotDownloaded;
     if (!now.installed) {
       return _NotInstalled(
         foldersSet: ref.watch(addonFoldersSetProvider),
         notDownloaded: notDownloaded,
       );
     }
+    final newest = ref.watch(newestAddonProvider(id));
+    final page = ref.watch(
+      addonPagesProvider.select((pages) => pages.of(id).page),
+    );
+    final hasUpdate = ref.watch(reShadeHasUpdateProvider);
     return _Installed(
       on: now.on,
       folder: reShadeFolder(ref.watch(zzmiPathProvider)).path,
       fileMissing: now.fileMissing,
-      hasUpdate: now.hasUpdate,
-      notDownloaded: notDownloaded && now.hasUpdate,
+      hasUpdate: hasUpdate,
+      notDownloaded: notDownloaded && hasUpdate,
+      refused: !now.uiKept || newest.supported
+          ? null
+          : (
+              version: newest.file?.version ?? page?.version,
+              files: trouble is AddonRefused ? trouble.files : _filesOn(page),
+              noOutlines: false,
+            ),
       launcherWillAsk: now.launcherWillAsk,
+      downloading: _downloading(work),
     );
   }
+
+  /// [work] when it downloads something for a setting.
+  /// A setting without a download only takes a moment, and showing that would flicker.
+  static AddonWork? _downloading(AddonWork? work) =>
+      work?.kind == AddonWorkKind.downloading ? work : null;
+
+  static List<String> _filesOn(GbMod? page) => [
+    for (final file in page?.currentFiles ?? const <GbFile>[]) ?file.file,
+  ];
 }
 
 /// Nobody knows yet whether the addon is in the library, so no button is offered that may be the wrong one.
@@ -664,7 +688,7 @@ class _Installed extends _CardState {
     this.refused,
     this.offBecause,
     this.previous = false,
-    this.turningOn,
+    this.downloading,
     this.fileMissing = false,
     this.launcherWillAsk = false,
   });
@@ -689,8 +713,8 @@ class _Installed extends _CardState {
   /// Whether there is a version to go back to.
   final bool previous;
 
-  /// The job that downloads and turns on one of its settings.
-  final AddonWork? turningOn;
+  /// The job that downloads something for one of its settings.
+  final AddonWork? downloading;
 
   /// ReShade's file is gone while it is on, which keeps the game from starting.
   final bool fileMissing;
@@ -719,7 +743,7 @@ class _NotInstalled extends _CardState {
   final _Refusal? refused;
 }
 
-/// The picture of the addon's page, or its letters on its own ground until there is one.
+/// The picture of the addon's page, or its letters on its own ground until there is one. ReShade always has its letters.
 class _Banner extends ConsumerWidget {
   const _Banner({required this.id});
 
@@ -731,9 +755,10 @@ class _Banner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = ZenithPalette.of(context);
     final ground = addonGround(palette, id);
-    final page = ref.watch(
-      addonPagesProvider.select((pages) => pages.of(id).page),
-    );
+    // ReShade's is the page of its list of the UI, whose picture says nothing about ReShade.
+    final page = id == AddonId.reShade
+        ? null
+        : ref.watch(addonPagesProvider.select((pages) => pages.of(id).page));
     final treatment = page == null
         ? ContentTreatment.omit
         : contentTreatment(
@@ -817,7 +842,7 @@ class _WorkRow extends StatelessWidget {
             AddonWorkKind.uninstalling => 'addons.work.uninstalling',
             AddonWorkKind.moving => 'addons.work.moving',
             AddonWorkKind.saving ||
-            AddonWorkKind.turningOn => 'addons.work.saving',
+            AddonWorkKind.downloading => 'addons.work.saving',
           }, params: percent),
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: palette.text2),

@@ -737,7 +737,7 @@ void main() {
       await until(tester, () => cards(container).isNotEmpty, 'it fails');
       await settleIo(tester);
       expect(find.byType(AddonSettingsDialog), findsNothing);
-      expect(find.text('No outlines is still off'), findsOneWidget);
+      expect(find.text('“No outlines” is still off'), findsOneWidget);
 
       serveOutlines();
       await press(tester, find.text('Try again'));

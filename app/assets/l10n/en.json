@@ -583,10 +583,17 @@
     "unsupported_install": "Zenith doesn’t support the newest version yet, so it can’t be installed.",
     "unsupported_outlines": "Zenith doesn’t support the newest No Outlines yet, so {name} wasn’t updated. The one you have keeps working.",
     "unsupported_outlines_install": "Zenith doesn’t support the newest No Outlines yet, so {name} can’t be installed.",
+    "unsupported_ui_list": "Zenith doesn’t support the newest file for “Keep filters off the UI” yet. After a game update, filters may cover the UI until it does.",
     "off_because": "Off while {other} is on. The two can’t run together.",
     "reshade_file_gone": "ReShade’s file is gone, so the game won’t start. A virus scanner may have removed it.",
     "reshade_asks": "The XXMI Launcher asks about a changed setting the next time it starts. Press Keep.",
     "reshade_risk": "No tool that loads into the game is free of ban risk.",
+    "reshade_warning": {
+      "title": "Use ReShade’s add-on version?",
+      "body": "Keeping filters off the UI needs a version of ReShade that its author made for singleplayer games only. The author warns that it may cause bans. Nobody can promise that your account is safe.",
+      "use": "Use it anyway",
+      "cancel": "Cancel"
+    },
     "work": {
       "installing": "Installing…",
       "installing_percent": "Installing · {percent}%",
@@ -619,11 +626,11 @@
       "no_outlines": "No outlines",
       "no_outlines_about": "Removes the black outlines from playable characters. In game, {key} turns them back on and off.",
       "no_outlines_download": "Turning it on downloads a small extra file from the mod’s page.",
-      "no_outlines_downloading": "Downloading…",
-      "no_outlines_not_downloaded": "The download failed, so this is still off. Check your internet connection and try again.",
-      "no_outlines_not_supported": "Zenith doesn’t support the newest file for this yet, so it can’t be turned on.",
-      "no_outlines_still_off": "No outlines is still off",
-      "no_outlines_unsupported": "Zenith doesn’t support its newest file yet.",
+      "downloading": "Downloading…",
+      "not_downloaded": "The download failed, so this is still off. Check your internet connection and try again.",
+      "not_supported": "Zenith doesn’t support the newest file for this yet, so it can’t be turned on.",
+      "still_off": "“{name}” is still off",
+      "unsupported": "Zenith doesn’t support its newest file yet.",
       "hide": "Hide",
       "hide_corner": "UID in the corner",
       "hide_profile": "UID on your profile",
@@ -653,6 +660,8 @@
       "menu_key_label": "Menu key: {keys}",
       "menu_key_recording": "Recording the menu key",
       "close_game": "Close the game to change this.",
+      "filters_off_ui": "Keep filters off the UI",
+      "filters_off_ui_about": "Without this, filters cover menus and buttons too. After a game update it may stop working until the card shows Update.",
       "filters": "Filters",
       "filters_about": "Some presets need extra filters. Put those here.",
       "filters_open": "Open the filters folder",
@@ -711,9 +720,11 @@
       "launcher_too_old": "ReShade needs XXMI Launcher {version} or newer. Update the launcher, then try again.",
       "listed_reshade": "The XXMI Launcher already has another ReShade: {found}. Zenith doesn't touch it. Remove that line from Inject Libraries under Advanced Settings, then try again.",
       "other_reshade": "There is already a ReShade that Zenith didn't install: {found}. Zenith doesn't touch it. Move it away, then try again.",
+      "file_in_the_way": "There is already a file that Zenith didn't place: {found}. Zenith doesn't touch it. Move it away, then try again.",
       "checksum": "The download isn't the file that Zenith expects, so it wasn't used.",
       "file_gone": "ReShade's file is gone. A virus scanner may have removed it. Allow ReShade there, then try again.",
-      "file_gone_update": "ReShade's file is gone. A virus scanner may have removed it. Press Update to put it back."
+      "file_gone_update": "ReShade's file is gone. A virus scanner may have removed it. Press Update to put it back.",
+      "ui_file_gone": "The file that keeps filters off the UI is gone: {file}. A virus scanner may have removed it. Allow it there, then try again."
     }
   },
   "palette": {

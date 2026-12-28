@@ -6,17 +6,17 @@ import 'package:path/path.dart' as p;
 import '../../guarded_json_store.dart';
 import '../../log/logger.dart';
 import 'launcher_config.dart';
+import 'ui_list.dart';
 
 final _log = Logger('addons');
 
+/// What keeps the filters off the game's UI: the list of the UI's shaders, and the files that are only there for this.
+/// Each file is a path in ReShade's folder with `/` in it. Zenith deletes these again, and no other.
+typedef ReShadeUi = ({UiList list, List<String> files});
+
 /// The ReShade that Zenith installed in one ZZMI folder.
 class ReShadeRecord {
-  const ReShadeRecord({
-    required this.version,
-    required this.original,
-    this.uiKept = false,
-    this.uiListFile,
-  });
+  const ReShadeRecord({required this.version, required this.original, this.ui});
 
   /// The version of ReShade, such as `6.9.1`.
   final String version;
@@ -24,24 +24,11 @@ class ReShadeRecord {
   /// What the launcher's settings had before Zenith changed them for the first time.
   final LauncherLibraries original;
 
-  /// Whether the filters are kept off the game's UI.
-  final bool uiKept;
-
-  /// The GameBanana file with the list of the UI's shaders, null without one.
-  final int? uiListFile;
-
-  ReShadeRecord withVersion(String version) => _with(version: version);
+  /// Null while the filters also cover the game's UI.
+  final ReShadeUi? ui;
 
   ReShadeRecord withOriginal(LauncherLibraries original) =>
-      _with(original: original);
-
-  ReShadeRecord _with({String? version, LauncherLibraries? original}) =>
-      ReShadeRecord(
-        version: version ?? this.version,
-        original: original ?? this.original,
-        uiKept: uiKept,
-        uiListFile: uiListFile,
-      );
+      ReShadeRecord(version: version, original: original, ui: ui);
 }
 
 /// The records of all ZZMI folders, by [reShadeRecordKey].
@@ -97,8 +84,14 @@ class ReShadeStore extends GuardedJsonStore<ReShadeRecords> {
             'enabled': record.original.enabled,
             'mode': record.original.mode,
           },
-          'ui_kept': record.uiKept,
-          'ui_list_file': record.uiListFile,
+          'ui': switch (record.ui) {
+            null => null,
+            (:final list, :final files) => {
+              'list_file': list.file,
+              'shaders': list.shaders,
+              'files': files,
+            },
+          },
         },
     },
   };
@@ -120,8 +113,16 @@ class ReShadeStore extends GuardedJsonStore<ReShadeRecords> {
         enabled: original['enabled'] as bool,
         mode: original['mode'] as String,
       ),
-      uiKept: json['ui_kept'] as bool,
-      uiListFile: json['ui_list_file'] as int?,
+      ui: switch (json['ui'] as Map<String, Object?>?) {
+        null => null,
+        final ui => (
+          list: (
+            file: ui['list_file'] as int,
+            shaders: [...(ui['shaders'] as List<Object?>).cast<int>()],
+          ),
+          files: [...(ui['files'] as List<Object?>).cast<String>()],
+        ),
+      },
     );
   }
 }

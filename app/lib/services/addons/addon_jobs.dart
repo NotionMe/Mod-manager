@@ -326,7 +326,7 @@ Future<AddonOutcome> setRemoveCensoring(ProviderContainer container, bool on) {
 Future<AddonOutcome> setNoOutlines(ProviderContainer container, bool on) {
   const id = AddonId.censorRemover;
   final settings = AddonSettings(noOutlines: on);
-  final kind = on ? AddonWorkKind.turningOn : AddonWorkKind.saving;
+  final kind = on ? AddonWorkKind.downloading : AddonWorkKind.saving;
   return _job(container, id, kind, (setup, fetch) async {
     final ini = on ? await fetch.noOutlinesIni(await fetch.page()) : null;
     return _save(
