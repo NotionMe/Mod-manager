@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show setEquals;
 
 import '../../models/addon.dart';
+import '../../utils/short_number.dart';
 import 'ini_lines.dart';
 
 /// The settings HideUID and Agent Viewer keep in their own `Config.ini`.
@@ -95,9 +96,7 @@ double? _numberOf(String config, String variable) {
   return number != null && number.isFinite ? number : null;
 }
 
-/// At most three decimals, with no zeros at the end.
-String _written(double number) =>
-    number.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
+String _written(double number) => shortNumber(number, decimals: 3);
 
 /// Works out the whole numbers that HideUID's flags are made of.
 /// It knows numbers, names of `[Constants]`, brackets, and `~`, `<<`, `&` and `|`, which bind in that order.

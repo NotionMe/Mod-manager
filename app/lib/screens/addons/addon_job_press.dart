@@ -140,6 +140,16 @@ class AddonJobPress {
     await _say(id, AddonWorkKind.saving, await set(_container, on));
   }
 
+  /// Changes settings of HideUID or Agent Viewer. A press waits for the one before it, as [setConfigSettings] says.
+  Future<void> setConfig(
+    AddonId id,
+    AddonSettings Function(AddonSettings now) change,
+  ) async => _say(
+    id,
+    AddonWorkKind.saving,
+    await setConfigSettings(_container, id, change),
+  );
+
   /// Turns Censor Remover's No Outlines on or off.
   ///
   /// The settings window shows how that goes. When it is closed meanwhile, a card in the corner says how it ended.

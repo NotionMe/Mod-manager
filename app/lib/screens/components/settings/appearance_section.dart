@@ -7,6 +7,7 @@ import '../../../services/api_service.dart';
 import '../../../utils/notification_actions.dart';
 import '../../../utils/notifications.dart';
 import '../../../utils/state_providers.dart';
+import '../swatch_button.dart';
 import '../zenith_controls.dart';
 import 'settings_widgets.dart';
 
@@ -111,10 +112,9 @@ class _AccentPicker extends StatelessWidget {
       spacing: 8,
       children: [
         for (final accent in AccentChoice.values)
-          _Swatch(
+          SwatchButton(
             label: context.loc.t('settings.appearance.accent_${accent.name}'),
             color: _swatchColor(ZenithPalette.forBrightness(palette.brightness, accent), accent),
-            ring: palette.text,
             selected: accent == selected,
             onTap: () => onPicked(accent),
           ),
@@ -124,46 +124,4 @@ class _AccentPicker extends StatelessWidget {
 
   static Color _swatchColor(ZenithPalette palette, AccentChoice accent) =>
       accent == AccentChoice.paper ? palette.primary : palette.accent;
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.label,
-    required this.color,
-    required this.ring,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color color;
-  final Color ring;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        excludeSemantics: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: selected ? ring : Colors.transparent, width: 2),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'button_feedback.dart';
@@ -336,6 +338,22 @@ ThemeData buildAppTheme({required Brightness brightness, required AccentChoice a
       linearMinHeight: 6,
       borderRadius: BorderRadius.circular(99),
     ),
+    // No halo and no bubble over the thumb. A [KeyboardFocusRing] draws the focus, and the value stands beside it.
+    // Disabled is every part at 40% on a card, mixed rather than see-through, so the track doesn't show in the thumb.
+    sliderTheme: SliderThemeData(
+      trackHeight: 4,
+      trackShape: const _SliderTrack(),
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7, elevation: 0, pressedElevation: 0),
+      overlayShape: SliderComponentShape.noOverlay,
+      tickMarkShape: SliderTickMarkShape.noTickMark,
+      showValueIndicator: ShowValueIndicator.never,
+      activeTrackColor: p.accent,
+      thumbColor: p.accent,
+      inactiveTrackColor: p.control,
+      disabledActiveTrackColor: Color.lerp(p.card, p.accent, 0.4),
+      disabledThumbColor: Color.lerp(p.card, p.accent, 0.4),
+      disabledInactiveTrackColor: Color.lerp(p.card, p.control, 0.4),
+    ),
     badgeTheme: BadgeThemeData(
       backgroundColor: p.badgeUpdate.background,
       textColor: p.badgeUpdate.foreground,
@@ -344,4 +362,51 @@ ThemeData buildAppTheme({required Brightness brightness, required AccentChoice a
   );
 
   return withAppTypeScale(base);
+}
+
+/// A slider's track, as thick on both sides of the thumb and as wide as the slider.
+/// Material's own ends at the thumb's furthest centre, so the thumb sticks out past it.
+class _SliderTrack extends SliderTrackShape with BaseSliderTrackShape {
+  const _SliderTrack();
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required Offset thumbCenter,
+    Offset? secondaryOffset,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+    required TextDirection textDirection,
+  }) {
+    final thumb = getPreferredRect(parentBox: parentBox, offset: offset, sliderTheme: sliderTheme);
+    final track = RRect.fromLTRBR(
+      offset.dx,
+      thumb.top,
+      offset.dx + parentBox.size.width,
+      thumb.bottom,
+      Radius.circular(thumb.height / 2),
+    );
+    void fill(double from, double to, Color? disabled, Color? enabled) => context.canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(from, thumb.top, to, thumb.bottom))
+      ..drawRRect(track, Paint()..color = Color.lerp(disabled, enabled, enableAnimation.value)!)
+      ..restore();
+    final (start, end) = textDirection == TextDirection.ltr ? (track.left, track.right) : (track.right, track.left);
+    fill(
+      math.min(start, thumbCenter.dx),
+      math.max(start, thumbCenter.dx),
+      sliderTheme.disabledActiveTrackColor,
+      sliderTheme.activeTrackColor,
+    );
+    fill(
+      math.min(end, thumbCenter.dx),
+      math.max(end, thumbCenter.dx),
+      sliderTheme.disabledInactiveTrackColor,
+      sliderTheme.inactiveTrackColor,
+    );
+  }
 }

@@ -15,6 +15,7 @@ import 'package:zenith/models/origin_enums.dart';
 import 'package:zenith/services/addons/addon_catalog.dart';
 import 'package:zenith/services/addons/addon_copies.dart';
 import 'package:zenith/services/addons/addon_jobs.dart';
+import 'package:zenith/services/addons/addon_settings.dart';
 import 'package:zenith/services/addons/addon_switch.dart';
 import 'package:zenith/services/addons/addon_versions.dart';
 import 'package:zenith/services/api_service.dart';
@@ -1320,6 +1321,155 @@ void main() {
       );
     },
   );
+
+  group('a setting in Config.ini', () {
+    const id = AddonId.hideUid;
+    const settings = AddonSettings();
+
+    Future<void> installed(AddonId id) async {
+      pageWith(id, addonFiles[id]!);
+      serve(addonFiles[id]!, zipped(filesOf(id)));
+      expect(await install(id), isA<AddonDone>());
+    }
+
+    String config(AddonId id) =>
+        library.read(addonCatalog[id]!.folderName, 'Config.ini')!;
+
+    Future<AddonOutcome> hide(HideUidPart part) => setConfigSettings(
+      container,
+      id,
+      (now) => now.copyWith(hides: {...now.hides, part}),
+    );
+    Future<AddonOutcome> show(HideUidPart part) => setConfigSettings(
+      container,
+      id,
+      (now) => now.copyWith(hides: now.hides.difference({part})),
+    );
+
+    test('is written and recorded, also while the game runs', () async {
+      await installed(id);
+      await installed(AddonId.agentViewer);
+      gameRuns = true;
+
+      expect(await show(HideUidPart.corner), isA<AddonDone>());
+      expect(
+        config(id),
+        hideUidFiles(hides: r'$all & ~($cornerUid | $photoName)')['Config.ini'],
+      );
+      expect(
+        await setConfigSettings(
+          container,
+          AddonId.agentViewer,
+          (now) => now.copyWith(greenScreen: 0x0000FF, moveSpeed: 0.3 * 3),
+        ),
+        isA<AddonDone>(),
+      );
+      expect(
+        config(AddonId.agentViewer),
+        agentViewerFiles(colour: (0, 0, 255), moveSpeed: '0.9')['Config.ini'],
+      );
+
+      expect(
+        (await stored()).installed[id]!.settings.hides,
+        settings.hides.difference({HideUidPart.corner}),
+      );
+      final viewer = (await stored()).installed[AddonId.agentViewer]!.settings;
+      expect(viewer.greenScreen, 0x0000FF);
+      expect(viewer.moveSpeed, closeTo(0.9, 1e-9));
+      expect(viewer.turnSpeed, 1);
+      expect(userIni().existsSync(), isFalse);
+    });
+
+    test('waits for the one before it, however that ends', () async {
+      await installed(id);
+      final outcomes = await Future.wait([
+        show(HideUidPart.corner),
+        setConfigSettings(container, id, (_) => throw StateError('made up')),
+        hide(HideUidPart.photoName),
+        show(HideUidPart.profile),
+      ]);
+      expect(outcomes[1], isA<AddonFailed>());
+      expect([
+        outcomes[0],
+        outcomes[2],
+        outcomes[3],
+      ], everyElement(isA<AddonDone>()));
+      expect(
+        (await stored()).installed[id]!.settings.hides,
+        HideUidPart.values.toSet().difference({
+          HideUidPart.corner,
+          HideUidPart.profile,
+        }),
+      );
+      expect(config(id), contains(r'= $all & ~($profile | $cornerUid)'));
+    });
+
+    test('starts from what the file has, not from the record', () async {
+      await installed(id);
+      final file = File(
+        p.join(
+          library.modFolder(addonCatalog[id]!.folderName).path,
+          'Config.ini',
+        ),
+      )..writeAsStringSync(hideUidFiles(hides: r'$ping')['Config.ini']!);
+
+      expect(await hide(HideUidPart.photo), isA<AddonDone>());
+      const hides = {HideUidPart.network, HideUidPart.photo};
+      expect(
+        file.readAsStringSync(),
+        endsWith(
+          r'= $all & ~($profile | $cornerUid | $photoName | $interknot | $ignoreGlobalDisable)',
+        ),
+      );
+      expect((await stored()).installed[id]!.settings.hides, hides);
+    });
+
+    test('does not scan the library, and shows what changed', () async {
+      await installed(id);
+      final scans = container.read(libraryScansProvider);
+      final libraryReads = <Object?>[];
+      container.listen(libraryProvider, (_, now) => libraryReads.add(now));
+      final shown = container.listen(addonSettingsProvider(id), (_, _) {});
+      await container.read(addonSettingsProvider(id).future);
+
+      await show(HideUidPart.corner);
+      expect(
+        shown.read().value!.settings.hides,
+        isNot(contains(HideUidPart.corner)),
+      );
+      await pumpEventQueue();
+      expect(container.read(libraryScansProvider), scans);
+      expect(libraryReads, isEmpty);
+    });
+
+    for (final (what, blocked) in [
+      ('file', () => p.join(library.mods.path, 'HideUID', 'Config.ini')),
+      ('record', () => p.join(library.root.path, 'addons.json')),
+    ]) {
+      test('is changed nowhere when the $what can not be written', () async {
+        await installed(id);
+        final before = config(id);
+        final inTheWay = Directory('${blocked()}.tmp')..createSync();
+
+        expect(await show(HideUidPart.corner), isA<AddonFailed>());
+        expect(config(id), before);
+        expect((await stored()).installed[id]!.settings, settings);
+
+        inTheWay.deleteSync();
+        expect(await show(HideUidPart.corner), isA<AddonDone>());
+      });
+    }
+
+    test('is not changed while another job of the addon runs', () async {
+      await installed(id);
+      final before = config(id);
+      container.read(addonWorkProvider.notifier).state = {
+        id: (kind: AddonWorkKind.updating, progress: null),
+      };
+      expect(await show(HideUidPart.corner), isA<AddonCancelled>());
+      expect(config(id), before);
+    });
+  });
 
   group('an update', () {
     ModInfo installed({int? fileId, String? md5}) => ModInfo(

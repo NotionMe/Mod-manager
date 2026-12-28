@@ -7,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:zenith/models/addon.dart';
 import 'package:zenith/screens/addons/addon_card.dart';
+import 'package:zenith/screens/addons/addon_setting_parts.dart';
 import 'package:zenith/screens/addons/addon_settings_dialog.dart';
+import 'package:zenith/screens/components/swatch_button.dart';
 import 'package:zenith/screens/components/zenith_switch.dart';
+import 'package:zenith/services/addons/addon_catalog.dart';
 import 'package:zenith/services/addons/addon_jobs.dart';
 import 'package:zenith/services/download/download_job.dart';
 import 'package:zenith/services/download/download_queue.dart';
@@ -24,6 +27,8 @@ import 'support/temp_library.dart';
 
 const _rabbit = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
+const _hideUid = AddonId.hideUid;
+const _viewer = AddonId.agentViewer;
 
 const _cacheFile = 'ShaderCacheSettings.ini';
 const _outlinesIni = 'no-outlines.ini';
@@ -39,7 +44,7 @@ const _notSupported =
     'Zenith doesn’t support the newest file for this yet, so it can’t be turned on.';
 const _running = 'The game is running. Press';
 
-/// The settings of RabbitFX and Censor Remover, behind the gear on their cards.
+/// The settings of the addons, behind the gear on their cards.
 void main() {
   late AddonsPageRig addons;
   late TempLibrary library;
@@ -57,10 +62,8 @@ void main() {
     return inTheWay.deleteSync;
   }
 
-  String inFolder(AddonId id, String file) => p.join(
-    library.modFolder(id == _rabbit ? 'RabbitFX' : 'Censor Remover').path,
-    file,
-  );
+  String inFolder(AddonId id, String file) =>
+      p.join(library.modFolder(addonCatalog[id]!.folderName).path, file);
 
   Future<void> windowOpens(WidgetTester tester) async {
     await until(
@@ -851,6 +854,567 @@ void main() {
       );
       expect(canPress(tester, label), isFalse);
       expect(line('Turning it on downloads'), findsNothing);
+    });
+  });
+
+  String config(AddonId id) =>
+      library.read(addonCatalog[id]!.folderName, 'Config.ini')!;
+
+  /// Runs [action], which starts a write, and waits until everything it started is saved.
+  Future<void> saves(
+    WidgetTester tester,
+    ProviderContainer container,
+    Future<void> Function() action, {
+    void Function()? each,
+  }) async {
+    await tester.runAsync(() async {
+      await action();
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    });
+    await until(
+      tester,
+      () => idle(container),
+      'the setting is saved',
+      each: each,
+    );
+    await tester.pump();
+  }
+
+  group('HideUID', () {
+    const switches = {
+      HideUidPart.corner: 'UID in the corner',
+      HideUidPart.profile: 'UID on your profile',
+      HideUidPart.photo: 'UID on photos',
+      HideUidPart.photoName: 'Name on photos',
+      HideUidPart.interKnot: 'UID in the Inter-Knot',
+      HideUidPart.network: 'Network status bars',
+      HideUidPart.afterF6: 'Keep hiding after F6',
+    };
+    Set<HideUidPart> shown(WidgetTester tester) => {
+      for (final MapEntry(key: part, value: label) in switches.entries)
+        if (isOn(tester, label)) part,
+    };
+
+    testWidgets('has the words of the design, and shows what the file has', (
+      tester,
+    ) async {
+      addons.folderOf(
+        _hideUid,
+        files: hideUidFiles(hides: r'$profile | $photoName'),
+      );
+      await show(tester, _hideUid);
+
+      for (final words in [
+        'HideUID settings',
+        'by Satan1c',
+        'HIDE',
+        'F6 turns your mods off in game. With this on, HideUID keeps working.',
+        'Changes apply when you start the game, or when you press F10 in game.',
+      ]) {
+        expect(line(words), findsOneWidget, reason: words);
+      }
+      expect([
+        for (final toggle in tester.widgetList<ZenithSwitch>(
+          inDialog(find.byType(ZenithSwitch)),
+        ))
+          toggle.semanticLabel,
+      ], switches.values);
+      expect(shown(tester), {HideUidPart.profile, HideUidPart.photoName});
+    });
+
+    for (final running in [false, true]) {
+      testWidgets(
+        'changes each part ${running ? 'while the game runs' : 'with the game closed'}',
+        (tester) async {
+          addons.gameRuns = running;
+          final container = await show(tester, _hideUid);
+          await tester.runAsync(
+            container.read(gameWatchProvider.notifier).look,
+          );
+          await settleIo(tester);
+          final scans = container.read(libraryScansProvider);
+          var hides = const AddonSettings().hides;
+          expect(shown(tester), hides);
+
+          for (final MapEntry(key: part, value: label) in switches.entries) {
+            hides = hides.contains(part)
+                ? hides.difference({part})
+                : {...hides, part};
+            await flip(tester, container, label);
+            expect(shown(tester), hides, reason: label);
+            expect((await recorded(tester, _hideUid)).hides, hides);
+          }
+          expect(
+            config(_hideUid),
+            hideUidFiles(
+              hides: r'$all & ~($profile | $ping | $cornerUid | $photo | $interknot | $ignoreGlobalDisable)',
+              version: '7.10',
+            )['Config.ini'],
+          );
+          expect(container.read(libraryScansProvider), scans);
+          expect(cards(container), isEmpty);
+        },
+      );
+    }
+
+    testWidgets('saves switches that are pressed right after each other', (
+      tester,
+    ) async {
+      final container = await show(tester, _hideUid);
+      await saves(
+        tester,
+        container,
+        () async {
+          await tester.tap(setting('UID in the corner'));
+          await tester.tap(setting('Name on photos'));
+          await tester.tap(setting('Keep hiding after F6'));
+          await tester.tap(inDialog(find.text('Done')));
+        },
+        each: () {
+          if (find.byType(AddonSettingsDialog).evaluate().isEmpty) return;
+          for (final label in switches.values) {
+            expect(canPress(tester, label), isTrue, reason: 'it flickered');
+          }
+          expect(toggle(_hideUid), findsOneWidget);
+          expect(gear(_hideUid), findsOneWidget);
+        },
+      );
+      await settleIo(tester);
+      expect(find.byType(AddonSettingsDialog), findsNothing);
+      const hides = {
+        HideUidPart.profile,
+        HideUidPart.network,
+        HideUidPart.photo,
+        HideUidPart.photoName,
+        HideUidPart.interKnot,
+      };
+      expect((await recorded(tester, _hideUid)).hides, hides);
+      expect(
+        config(_hideUid),
+        contains(r'= $all & ~($cornerUid | $ignoreGlobalDisable)'),
+      );
+      await openWindow(tester, _hideUid);
+      expect(shown(tester), hides);
+    });
+
+    testWidgets('keeps its files and the record when a write fails', (
+      tester,
+    ) async {
+      final container = await show(tester, _hideUid);
+      final before = config(_hideUid);
+      block(inFolder(_hideUid, 'Config.ini'));
+
+      await flip(tester, container, 'UID in the corner');
+      expect(config(_hideUid), before);
+      expect(
+        (await recorded(tester, _hideUid)).hides,
+        const AddonSettings().hides,
+      );
+      expect(isOn(tester, 'UID in the corner'), isTrue);
+      expect(
+        cards(container).single.title,
+        "Couldn't save the settings of HideUID",
+      );
+      await closeCards(tester, container);
+    });
+
+    testWidgets('of an older version can not be set up', (tester) async {
+      addons.folderOf(_hideUid, files: oldHideUidFiles());
+      await show(tester, _hideUid);
+      expect(
+        line(
+          'This copy of HideUID is too old for these settings. Update it to change them.',
+        ),
+        findsOneWidget,
+      );
+      expect(shown(tester), isEmpty);
+      for (final label in switches.values) {
+        expect(canPress(tester, label), isFalse, reason: label);
+      }
+      expect(line('Changes apply'), findsNothing);
+    });
+
+    testWidgets('can not be set up while it is updated', (tester) async {
+      final container = await show(tester, _hideUid);
+      container.read(addonWorkProvider.notifier).state = {
+        _hideUid: (kind: AddonWorkKind.updating, progress: null),
+      };
+      await tester.pump();
+      for (final label in switches.values) {
+        expect(canPress(tester, label), isFalse, reason: label);
+      }
+      expect(shown(tester), const AddonSettings().hides);
+    });
+  });
+
+  group('Agent Viewer', () {
+    const move = 'Movement speed';
+    const turn = 'Rotation speed';
+    const colours = {
+      'Green': 0x22FF00,
+      'Blue': 0x0000FF,
+      'Magenta': 0xFF00FF,
+      'Black': 0x000000,
+      'White': 0xFFFFFF,
+    };
+
+    Finder swatch(String name) => inDialog(
+      find.byWidgetPredicate((w) => w is SwatchButton && w.label == name),
+    );
+    Finder field() => inDialog(find.byType(TextField));
+    Finder slider(String label) => inDialog(
+      find.byWidgetPredicate((w) => w is Slider && w.label == label),
+    );
+    Finder inRow(String label, Finder what) => find.descendant(
+      of: find.ancestor(of: slider(label), matching: find.byType(SettingCard)),
+      matching: what,
+    );
+    Finder reset(String label) =>
+        inRow(label, find.widgetWithText(TextButton, 'Reset')).hitTestable();
+
+    String code(WidgetTester tester) =>
+        tester.widget<TextField>(field()).controller!.text;
+    double at(WidgetTester tester, String label) =>
+        tester.widget<Slider>(slider(label)).value;
+    List<String> picked(WidgetTester tester) => [
+      for (final swatch in tester.widgetList<SwatchButton>(
+        inDialog(find.byType(SwatchButton)),
+      ))
+        if (swatch.selected) swatch.label,
+    ];
+
+    /// The middle of a step of the slider.
+    Offset stepOf(WidgetTester tester, String label, int step) {
+      final box = tester.getRect(slider(label));
+      return Offset(box.left + 7 + (box.width - 14) * step / 7, box.center.dy);
+    }
+
+    Map<String, String> files({
+      (int, int, int) colour = (34, 255, 0),
+      String moveSpeed = '0.3',
+      String turnSpeed = '1.0',
+    }) => agentViewerFiles(
+      version: '7.10',
+      colour: colour,
+      moveSpeed: moveSpeed,
+      turnSpeed: turnSpeed,
+    );
+
+    testWidgets('has the words of the design', (tester) async {
+      await show(tester, _viewer);
+      for (final words in [
+        'Agent Viewer settings',
+        'by HelpMeHelpYou',
+        'Green screen colour',
+        ' turns the green screen on and off.',
+        move,
+        'How fast an agent moves.',
+        turn,
+        'How fast an agent turns.',
+        'Changes apply when you start the game, or when you press F10 in game.',
+      ]) {
+        expect(line(words), findsOneWidget, reason: words);
+      }
+      expect(inDialog(find.text('Ctrl G')), findsOneWidget);
+      final typed = find.descendant(
+        of: field(),
+        matching: find.byType(EditableText),
+      );
+      expect(
+        tester.getCenter(typed).dy,
+        closeTo(tester.getCenter(swatch('Green')).dy, 0.5),
+      );
+      expect(inDialog(find.text('1×')), findsNWidgets(2));
+      expect(picked(tester), ['Green']);
+      expect(code(tester), '#22FF00');
+      expect((at(tester, move), at(tester, turn)), (3, 3));
+      expect(reset(move), findsNothing);
+      expect(reset(turn), findsNothing);
+    });
+
+    testWidgets('writes the colour of a swatch, also while the game runs', (
+      tester,
+    ) async {
+      addons.gameRuns = true;
+      final container = await show(tester, _viewer);
+      final scans = container.read(libraryScansProvider);
+      for (final MapEntry(key: name, value: colour)
+          in colours.entries.toList().reversed) {
+        await saves(tester, container, () => tester.tap(swatch(name)));
+        expect(picked(tester), [name]);
+        expect(
+          code(tester),
+          '#${colour.toRadixString(16).padLeft(6, '0').toUpperCase()}',
+        );
+        expect(
+          config(_viewer),
+          files(
+            colour: (colour >> 16, colour >> 8 & 0xFF, colour & 0xFF),
+          )['Config.ini'],
+        );
+        expect((await recorded(tester, _viewer)).greenScreen, colour);
+      }
+      expect(container.read(libraryScansProvider), scans);
+      expect(cards(container), isEmpty);
+    });
+
+    for (final leaves in [false, true]) {
+      testWidgets(
+        'reads a typed colour ${leaves ? 'when the field is left' : 'on Enter'}',
+        (tester) async {
+          final container = await show(tester, _viewer);
+          final writes = <Object?>[];
+          container.listen(
+            modWritesStartedProvider,
+            (_, now) => writes.add(now),
+          );
+          Future<void> type(String typed) async {
+            await tester.enterText(field(), typed);
+            await tester.pump();
+            await saves(
+              tester,
+              container,
+              () => leaves
+                  ? tester.sendKeyEvent(LogicalKeyboardKey.tab)
+                  : tester.testTextInput.receiveAction(TextInputAction.done),
+            );
+            expect(
+              tester.widget<TextField>(field()).focusNode!.hasFocus,
+              !leaves,
+            );
+          }
+
+          for (final typed in ['#0a', 'green', '', '#22ff00', '2F0']) {
+            await type(typed);
+            expect(code(tester), '#22FF00', reason: typed);
+            expect(picked(tester), ['Green']);
+          }
+          expect(writes, isEmpty);
+
+          for (final (typed, colour, shown, name) in [
+            ('#0af', (0, 170, 255), '#00AAFF', null),
+            ('#0000ff', (0, 0, 255), '#0000FF', 'Blue'),
+            (' 00aaFF', (0, 170, 255), '#00AAFF', null),
+          ]) {
+            await type(typed);
+            expect(code(tester), shown, reason: typed);
+            expect(picked(tester), [?name]);
+            expect(config(_viewer), files(colour: colour)['Config.ini']);
+            final (_, green, blue) = colour;
+            expect(
+              (await recorded(tester, _viewer)).greenScreen,
+              green << 8 | blue,
+            );
+          }
+          expect(writes, hasLength(3));
+        },
+      );
+    }
+
+    testWidgets('saves a typed colour when Done is pressed', (tester) async {
+      final container = await show(tester, _viewer);
+      await tester.enterText(field(), '#0af');
+      await tester.pump();
+      await saves(
+        tester,
+        container,
+        () => tester.tap(inDialog(find.text('Done'))),
+      );
+      await settleIo(tester);
+      expect(find.byType(AddonSettingsDialog), findsNothing);
+      expect((await recorded(tester, _viewer)).greenScreen, 0x00AAFF);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+    testWidgets('puts the colour back when it can not be written', (
+      tester,
+    ) async {
+      final container = await show(tester, _viewer);
+      block(inFolder(_viewer, 'Config.ini'));
+      await tester.enterText(field(), '#0af');
+      await tester.pump();
+      await saves(
+        tester,
+        container,
+        () => tester.testTextInput.receiveAction(TextInputAction.done),
+      );
+      expect(code(tester), '#22FF00');
+      expect(config(_viewer), files()['Config.ini']);
+      expect((await recorded(tester, _viewer)).greenScreen, 0x22FF00);
+      expect(
+        cards(container).single.title,
+        "Couldn't save the settings of Agent Viewer",
+      );
+      await closeCards(tester, container);
+    });
+
+    for (final (label, author, written) in [
+      (move, 0.3, '0.9'),
+      (turn, 1.0, '3'),
+    ]) {
+      testWidgets('writes $label once, when the slider is let go', (
+        tester,
+      ) async {
+        final container = await show(tester, _viewer);
+        final file = File(inFolder(_viewer, 'Config.ini'));
+        final before = file.readAsStringSync();
+        final writes = <int>[];
+        container.listen(
+          modWritesStartedProvider,
+          (_, now) => writes.add(now[addonCatalog[_viewer]!.folderName]!),
+        );
+
+        final finger = await tester.startGesture(stepOf(tester, label, 3));
+        for (final step in [4, 5, 7, 6]) {
+          await finger.moveTo(stepOf(tester, label, step));
+          await tester.pump();
+        }
+        expect(at(tester, label), 6);
+        expect(inRow(label, find.text('3×')), findsOneWidget);
+        await settleIo(tester);
+        expect(writes, isEmpty);
+        expect(file.readAsStringSync(), before);
+
+        // Looked at before the save can end. The finger lifts in runAsync, so the save runs on the real clock.
+        await tester.runAsync(finger.up);
+        await tester.pump();
+        expect(at(tester, label), 6, reason: 'the slider jumped back');
+        await saves(tester, container, () async {});
+        expect(writes, hasLength(1));
+        expect(at(tester, label), 6);
+        expect(inRow(label, find.text('3×')), findsOneWidget);
+        expect(
+          file.readAsStringSync(),
+          files(
+            moveSpeed: label == move ? written : '0.3',
+            turnSpeed: label == turn ? written : '1.0',
+          )['Config.ini'],
+        );
+        final settings = await recorded(tester, _viewer);
+        expect(
+          label == move ? settings.moveSpeed : settings.turnSpeed,
+          closeTo(author * 3, 1e-9),
+        );
+
+        // The author's value goes back, and the focus goes to the slider.
+        tester.widget<Slider>(slider(label)).focusNode!.unfocus();
+        await tester.pump();
+        await saves(tester, container, () => tester.tap(reset(label)));
+        expect(at(tester, label), 3);
+        expect(reset(label), findsNothing);
+        expect(
+          tester.widget<Slider>(slider(label)).focusNode!.hasFocus,
+          isTrue,
+        );
+        expect(
+          file.readAsStringSync(),
+          files(turnSpeed: label == turn ? '1' : '1.0')['Config.ini'],
+        );
+      });
+    }
+
+    testWidgets('shows a speed between two steps, and any other colour', (
+      tester,
+    ) async {
+      addons.folderOf(
+        _viewer,
+        files: files(colour: (255, 138, 0), moveSpeed: '0.5', turnSpeed: '9'),
+      );
+      final container = await show(tester, _viewer);
+      expect(inRow(move, find.text('1.67×')), findsOneWidget);
+      expect(at(tester, move), 4);
+      expect(inRow(turn, find.text('9×')), findsOneWidget);
+      expect(at(tester, turn), 7);
+      expect(picked(tester), isEmpty);
+      expect(code(tester), '#FF8A00');
+
+      // A press on the thumb that moves nothing leaves the value alone.
+      await saves(
+        tester,
+        container,
+        () => tester.tapAt(stepOf(tester, move, 4)),
+      );
+      expect(inRow(move, find.text('1.67×')), findsOneWidget);
+      expect(config(_viewer), contains(r'$stepSizePos = 0.5'));
+
+      // The text beside it keeps its room when Reset goes.
+      final text = tester.getRect(inRow(move, find.byType(SettingText)));
+      await saves(tester, container, () => tester.tap(reset(move)));
+      expect(config(_viewer), contains(r'$stepSizePos = 0.3'));
+      expect(reset(move), findsNothing);
+      expect(tester.getRect(inRow(move, find.byType(SettingText))), text);
+    });
+
+    testWidgets('works with the keyboard and a screen reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final container = await show(tester, _viewer);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Magenta')),
+        isSemantics(
+          label: 'Magenta',
+          isButton: true,
+          isEnabled: true,
+          isSelected: false,
+          isFocusable: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Green')),
+        isSemantics(label: 'Green', isSelected: true),
+      );
+      expect(
+        find.bySemanticsLabel('Green screen colour as a code'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(move).last),
+        isSemantics(
+          label: move,
+          isSlider: true,
+          value: '1×',
+          increasedValue: '1.5×',
+          decreasedValue: '0.75×',
+        ),
+      );
+      expect(find.bySemanticsLabel('Reset movement speed'), findsNothing);
+
+      tester.widget<Slider>(slider(move)).focusNode!.requestFocus();
+      await tester.pump();
+      for (final (key, speed) in [
+        (LogicalKeyboardKey.arrowRight, '0.45'),
+        (LogicalKeyboardKey.arrowRight, '0.6'),
+        (LogicalKeyboardKey.arrowLeft, '0.45'),
+      ]) {
+        await saves(tester, container, () => tester.sendKeyEvent(key));
+        expect(config(_viewer), files(moveSpeed: speed)['Config.ini']);
+      }
+      expect(find.bySemanticsLabel('Reset movement speed'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('of another version can not be set up', (tester) async {
+      addons.folderOf(
+        _viewer,
+        files: files(moveSpeed: '0.6')..remove('KeyBindings.ini'),
+      );
+      await show(tester, _viewer);
+      expect(
+        line(
+          'This copy of Agent Viewer is too old for these settings. Update it to change them.',
+        ),
+        findsOneWidget,
+      );
+      expect(line('Changes apply'), findsNothing);
+      expect(picked(tester), ['Green']);
+      expect(inDialog(find.text('1×')), findsNWidgets(2));
+      expect(reset(move), findsNothing);
+      expect(tester.widget<TextField>(field()).enabled, isFalse);
+      for (final name in colours.keys) {
+        expect(tester.widget<SwatchButton>(swatch(name)).onTap, isNull);
+      }
+      for (final label in [move, turn]) {
+        expect(tester.widget<Slider>(slider(label)).onChanged, isNull);
+      }
     });
   });
 

@@ -123,7 +123,8 @@ enum AddonWorkKind {
 /// [progress] is the share of the download that is in, null while nothing is downloading or its size isn't known.
 typedef AddonWork = ({AddonWorkKind kind, double? progress});
 
-/// The job running on each addon. There is one at a time: a press while it runs does nothing.
+/// The job running on each addon. There is one at a time, and a press while it runs does nothing.
+/// Only a change of the settings in `Config.ini` waits for the one before it.
 final addonWorkProvider = StateProvider<Map<AddonId, AddonWork>>(
   (ref) => const {},
 );

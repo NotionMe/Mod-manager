@@ -20,6 +20,7 @@ import '../../utils/addon_providers.dart';
 import '../../utils/gamebanana_url.dart' show gameBananaSource;
 import '../../utils/numbered_name.dart';
 import '../../utils/read_listened.dart';
+import '../../utils/serial_queue.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart' show unknownCharacterId;
 import '../api_service.dart';
@@ -350,16 +351,54 @@ Future<AddonOutcome> setNoOutlines(ProviderContainer container, bool on) {
   });
 }
 
+/// Changes settings of HideUID or Agent Viewer that are lines in its `Config.ini`. [change] gets what the folder has now.
+///
+/// It waits for the change before it, so of several switches pressed quickly none is lost.
+/// The library isn't scanned again: that can take long, and nothing it reads has changed.
+Future<AddonOutcome> setConfigSettings(
+  ProviderContainer container,
+  AddonId id,
+  AddonSettings Function(AddonSettings now) change,
+) => container
+    .read(_configChanges(id))
+    .run(
+      () => _job(container, id, AddonWorkKind.saving, settingsOnly: true, (
+        setup,
+        _,
+      ) {
+        late AddonSettings settings;
+        return _save(
+          container,
+          id,
+          setup,
+          rescans: false,
+          put: (folder) async {
+            settings = change(await settingsInFolder(id, folder));
+            return applyAddonSettings(id, folder, settings);
+          },
+          finish: (_) => _recordSettings(container, id, settings),
+        );
+      }),
+    );
+
+final _configChanges = Provider.family<SerialQueue, AddonId>(
+  (ref, _) => SerialQueue(),
+);
+
 typedef _Setup = ({AddonsData addons, String modsPath, String zzmiPath});
 
 /// Runs [body] as the job of [id], with what it needs read first, and ends its downloads however it ends.
+/// [settingsOnly] is for one that changes nothing the addon's card shows ([_settled]).
 Future<AddonOutcome> _job(
   ProviderContainer container,
   AddonId id,
   AddonWorkKind kind,
-  Future<AddonOutcome> Function(_Setup setup, AddonFetch fetch) body,
-) async =>
-    await _working(container, id, kind, (onProgress) async {
+  Future<AddonOutcome> Function(_Setup setup, AddonFetch fetch) body, {
+  bool settingsOnly = false,
+}) async =>
+    await _working(container, id, kind, settingsOnly: settingsOnly, (
+      onProgress,
+    ) async {
       final fetch = AddonFetch(container, id, onProgress: onProgress);
       try {
         return await body(await _setUp(container), fetch);
@@ -391,8 +430,9 @@ Future<T?> _working<T extends Object>(
   ProviderContainer container,
   AddonId id,
   AddonWorkKind kind,
-  Future<T> Function(void Function(double? progress) onProgress) body,
-) async {
+  Future<T> Function(void Function(double? progress) onProgress) body, {
+  bool settingsOnly = false,
+}) async {
   final work = container.read(addonWorkProvider.notifier);
   if (work.state.containsKey(id)) return null;
   void show(double? progress) =>
@@ -401,18 +441,26 @@ Future<T?> _working<T extends Object>(
   try {
     return await body(show);
   } finally {
-    await _settled(container, id);
+    await _settled(container, id, settingsOnly: settingsOnly);
     work.state = {...work.state}..remove(id);
   }
 }
 
 /// Waits until everything the addon's card reads has followed the job.
 /// Until then the card would offer an Install or an Update that no longer applies.
-Future<void> _settled(ProviderContainer container, AddonId id) async {
+///
+/// With [settingsOnly] it waits for the settings alone, since the copies can take long to read in a big library.
+Future<void> _settled(
+  ProviderContainer container,
+  AddonId id, {
+  required bool settingsOnly,
+}) async {
   for (final read in [
-    addonCopiesProvider.future,
-    addonFitsProvider(id).future,
-    previousAddonProvider(id).future,
+    if (!settingsOnly) ...[
+      addonCopiesProvider.future,
+      addonFitsProvider(id).future,
+      previousAddonProvider(id).future,
+    ],
     addonSettingsProvider(id).future,
   ]) {
     try {
@@ -453,12 +501,14 @@ Future<_Setup> _setUp(ProviderContainer container) async {
 
 /// Changes a setting of the addon [id]: [put] changes its folder, and [finish] what is kept elsewhere.
 /// When [finish] throws the folder is put back, so a setting is changed everywhere or nowhere.
+/// [rescans] is whether the library is read again afterwards.
 Future<AddonOutcome> _save(
   ProviderContainer container,
   AddonId id,
   _Setup setup, {
   required Future<UndoSettings> Function(Directory folder) put,
   required Future<void> Function(ModInfo mod) finish,
+  bool rescans = true,
 }) async {
   final mod = container.read(addonModsProvider)[id];
   if (mod == null) return const AddonCancelled();
@@ -475,7 +525,7 @@ Future<AddonOutcome> _save(
   } finally {
     // Read again before the library is, which takes longer.
     container.invalidate(addonSettingsProvider(id));
-    await container.read(libraryProvider.notifier).rescan();
+    if (rescans) await container.read(libraryProvider.notifier).rescan();
   }
   return const AddonDone();
 }
