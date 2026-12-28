@@ -2475,6 +2475,7 @@
     "reinstalled": "Перевстановлено файл від {date}",
     "reinstalled_undated": "Перевстановлено",
     "base_installed": "Встановлено мод, який він виправляє",
+    "addon_installed": "Доповнення встановлено",
     "saving": "Збереження файлу",
     "saved": "Збережено в теку «{folder}»",
     "save_failed_title": "Не вдалося зберегти в теку «{folder}»",

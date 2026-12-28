@@ -72,8 +72,9 @@ class ShaderFixesService {
   /// on, so a placement undone because its link failed is never announced.
   static void announce(String mod) => _changes.add(mod);
 
-  /// Refusals that happened with nobody pressing anything: a mod that was on
-  /// before an update and could not be switched back on after it.
+  /// Refusals that happened with nobody pressing a switch:
+  /// - a mod that was on before an update and could not be switched back on after it;
+  /// - an addon that could not be switched on after its install.
   static Stream<ShaderPlacementRefused> get unattendedRefusals => _unattendedRefusals.stream;
   static final StreamController<ShaderPlacementRefused> _unattendedRefusals = StreamController.broadcast();
 

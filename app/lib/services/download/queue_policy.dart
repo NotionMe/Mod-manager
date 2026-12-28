@@ -431,7 +431,7 @@ List<DownloadRowAction> rowActions(
 
 /// Whether [job] failed in its transfer: the bytes never arrived.
 /// Not an install's failure or an update's past its download, where the bytes arrived,
-/// and not a named base's download, whose flow words its own failure.
+/// and not a named base's or an addon's download, whose flow words its own failure.
 bool failedInTransfer(DownloadJob job) =>
     job.state == DownloadJobState.failed &&
     job.error is! InstallFailure &&
@@ -486,6 +486,7 @@ List<DownloadRowAction> _finishedActions(
     case JobOutcome.updated:
     case JobOutcome.reinstalled:
     case JobOutcome.baseInstalled:
+    case JobOutcome.addonInstalled:
     case JobOutcome.patchAdded:
     case JobOutcome.saved:
       return const [DownloadRowAction.show];

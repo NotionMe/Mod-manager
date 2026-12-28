@@ -2310,6 +2310,7 @@
     "reinstalled": "Reinstalled the file from {date}",
     "reinstalled_undated": "Reinstalled",
     "base_installed": "Installed the mod it patches",
+    "addon_installed": "Addon installed",
     "saving": "Saving the file",
     "saved": "Saved to the {folder} folder",
     "save_failed_title": "Couldn't save to the {folder} folder",

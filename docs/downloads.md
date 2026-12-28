@@ -157,9 +157,9 @@ What helps is that other downloads go on beside a slow one (§7).
 |---|---|
 | Installs and saved files | 2 at once (`kDownloadConcurrency`) |
 | Update runs | 3 at once, in a pool of their own, and only while few enough are ahead ([`update-runs.md`](update-runs.md) §4.1) |
-| A named base | Starts at once, even over the limit, and then counts towards the 2 |
+| A named base, an addon | Starts at once, even over the limit, and then counts towards the 2 |
 
-So at most six connections. A named base skips the line because the user is waiting for it in a window, and shouldn't wait for downloads it has nothing to do with.
+So at most six connections, or eight while both addons are downloaded as well. A named base skips the line because the user is waiting for it in a window, and shouldn't wait for downloads it has nothing to do with. An addon's file is only a few hundred kilobytes.
 
 **The same file is never downloaded twice at once** (`activeJobForFile`, by GameBanana file id). Two transfers would write to one `.part` and break it. `retry` checks this too, since a failed row stays in the list and the user may have pressed Download again meanwhile. Ended downloads don't count, so a new press after a failure works.
 
@@ -175,7 +175,7 @@ Not verified: two large archives arriving during browsing, an install during ano
 |---|---|
 | `install` | The host, through `dialogs/install_archive_flow.dart` (§10) |
 | `keepArchive` | The host, which moves the file to the user's Downloads folder ([below](#a-file-the-user-asked-to-keep-goes-to-their-downloads-folder)) |
-| `callerHandles` | The flow that waits for a named base, `fetchNamedBase` (§13) |
+| `callerHandles` | The flow that waits for it: a named base's, `fetchNamedBase` (§13), or an addon's, `AddonFetch` |
 | `update` | The host, through the update run's lanes ([`update-runs.md`](update-runs.md) §11) |
 
 **Everything the install needs is stored with the job at that press**, since the page may be closed by the time the file is in: the file, the mod's page, the character and member to file it under, and Turn on after installing. Pressing Install or Save again on a paused file replaces the choices, and whether it installs or saves, since the last press is what the user wants (`pressedAgain`).
@@ -241,7 +241,7 @@ An install has no such window. It runs in the background, and a window opening m
 - **A card turns into its result as soon as that download ends**, without waiting for the others.
 - **A failure, a warning and a question leave the deck** as cards of their own, since they have to be read.
 - **A failed transfer offers Try again only while that works** (`offersTryAgain`), and always Open Downloads. The card with Try again goes when the row stops offering it.
-- **Only a download that had a card gets a failure card.** A link that can't be read is reported by the button, and a named base's failure by its own flow.
+- **Only a download that had a card gets a failure card.** A link that can't be read is reported by the button, and the failure of a named base or an addon by its own flow.
 - **A cancelled or paused download takes its card away.**
 - **No speed or time left on the card.** The panel has the speed.
 - **Hiding a card hides the progress and never the result.** A hidden card isn't raised again by the next update.
@@ -329,7 +329,7 @@ This works in the running app on Linux and hasn't been tried on Windows.
 
 **Pause stops the transfer and keeps the partial file. Resume goes on from there**, through the resume rules of §4.
 
-- **Only installs and saved files can be paused.** A named base has a window with Cancel, and an update has Cancel only ([`update-runs.md`](update-runs.md) §2).
+- **Only installs and saved files can be paused.** A named base has a window with Cancel, and an update and an addon have Cancel only ([`update-runs.md`](update-runs.md) §2).
 - **The slot is freed**, and Resume puts the download first in line.
 - **A download whose last byte comes in as Pause is pressed just finishes.**
 - **Resume waits until the stop is done**, or two transfers would write to one `.part`. The queue also listens only to the job's current transfer, so the last reports of the old one can't overwrite the new.
@@ -421,14 +421,14 @@ Not measured: rar, passwords outside ASCII, and anything on Windows, where argum
 | State | Controls |
 |---|---|
 | `queued` | Remove from queue |
-| `running` | Pause and Cancel, or only Cancel for an update or a named base |
+| `running` | Pause and Cancel, or only Cancel for an update, a named base or an addon |
 | `paused` | Resume, Cancel |
 | `downloaded`, waiting for the install slot | Cancel |
 | `waiting` | The answer, and Don't install or Skip update (§10) |
 | `installing`, `updating` | None, as it can't be stopped safely. An update that is unpacked and waits to be written has Cancel |
 | `done`, one mod installed | Turn on, or Show once it is on |
 | `done`, several mods installed | None, since both are about one mod |
-| `done`, a named base | Show |
+| `done`, a named base or an addon | Show |
 | `done`, a saved file | Show in folder |
 | `failed` | Try again when that can work (`offersTryAgain`), else Remove from the list. An update has both when it can be tried again, and can also have Restore and How to fix it |
 

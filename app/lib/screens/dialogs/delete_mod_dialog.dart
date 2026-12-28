@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,36 +55,19 @@ Future<void> showDeleteModDialog(
   // The most destructive thing in the app, and the one a user is most likely to ask about afterwards.
   logConfirmation('mod.delete', accepted: true, subject: mod.id);
 
-  Future<void> report(DeleteOutcome outcome) async {
-    switch (outcome.status) {
-      case DeleteStatus.deleted:
-        if (context.mounted) {
-          onDeleted();
-        } else {
-          forgetDeletedMod(container, mod.id);
-          await container.read(libraryProvider.notifier).rescan();
-        }
-      case DeleteStatus.missing || DeleteStatus.failed:
-        notify.error(loc.t('mods.snackbar.delete_failed_title'), body: mod.name, characterId: mod.characterId);
-      case DeleteStatus.notTrashed:
-        final title = loc.t('mods.delete.trash_failed_title');
-        final body = loc.t('mods.delete.trash_failed_body', params: {'mod': mod.name});
-        notify.error(
-          title,
-          body: body,
-          characterId: mod.characterId,
-          actions: [
-            copyDetailsAction(loc, notify, title: title, body: body),
-            if (outcome.trash == TrashResult.unavailable)
-              NotificationAction(loc.t('mods.delete.for_good'), () async {
-                if (!await askDeleteForGood(navigator.context, mod)) return;
-                logConfirmation('mod.delete_for_good', accepted: true, subject: mod.id);
-                await report(await ApiService.deleteMod(mod.id, deleteSnapshots: choice.deleteSnapshots, forGood: true));
-              }),
-          ],
-        );
-    }
-  }
+  Future<void> report(DeleteOutcome outcome) => reportModDelete(
+    outcome,
+    mod: mod,
+    loc: loc,
+    notify: notify,
+    navigator: navigator,
+    onDeleted: () async {
+      if (context.mounted) return onDeleted();
+      forgetDeletedMod(container, mod.id);
+      await container.read(libraryProvider.notifier).rescan();
+    },
+    deleteForGood: () => ApiService.deleteMod(mod.id, deleteSnapshots: choice.deleteSnapshots, forGood: true),
+  );
 
   try {
     // [work] shows the wait on the button that asked, after the question.
@@ -95,6 +80,54 @@ Future<void> showDeleteModDialog(
       characterId: mod.characterId,
       actions: [copyDetailsAction(loc, notify, title: title, body: '$e')],
     );
+  }
+}
+
+/// Says what deleting [mod] came to: an error card when it is still there, and [onDeleted] when it has gone.
+///
+/// When the platform has no trash for it, the card offers "Delete for good…". That asks over [navigator], runs [deleteForGood] and says what that came to in the same way.
+/// A null from [deleteForGood] means that it did nothing, and nothing is said.
+Future<void> reportModDelete(
+  DeleteOutcome outcome, {
+  required ModInfo mod,
+  required AppLocalizations loc,
+  required NotificationCenter notify,
+  required NavigatorState navigator,
+  required FutureOr<void> Function() onDeleted,
+  required Future<DeleteOutcome?> Function() deleteForGood,
+}) async {
+  switch (outcome.status) {
+    case DeleteStatus.deleted:
+      await onDeleted();
+    case DeleteStatus.missing || DeleteStatus.failed:
+      notify.error(loc.t('mods.snackbar.delete_failed_title'), body: mod.name, characterId: mod.characterId);
+    case DeleteStatus.notTrashed:
+      final title = loc.t('mods.delete.trash_failed_title');
+      final body = loc.t('mods.delete.trash_failed_body', params: {'mod': mod.name});
+      notify.error(
+        title,
+        body: body,
+        characterId: mod.characterId,
+        actions: [
+          copyDetailsAction(loc, notify, title: title, body: body),
+          if (outcome.trash == TrashResult.unavailable)
+            NotificationAction(loc.t('mods.delete.for_good'), () async {
+              if (!await askDeleteForGood(navigator.context, mod)) return;
+              logConfirmation('mod.delete_for_good', accepted: true, subject: mod.id);
+              final forGood = await deleteForGood();
+              if (forGood == null) return;
+              await reportModDelete(
+                forGood,
+                mod: mod,
+                loc: loc,
+                notify: notify,
+                navigator: navigator,
+                onDeleted: onDeleted,
+                deleteForGood: deleteForGood,
+              );
+            }),
+        ],
+      );
   }
 }
 

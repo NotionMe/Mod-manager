@@ -298,6 +298,22 @@ void main() {
       expect(find.textContaining('all three'), findsNothing);
     });
 
+    testWidgets('names no character for an addon, and offers Show', (t) async {
+      final container = seeded([
+        job(
+          subject: 'RabbitFX',
+          state: DownloadJobState.done,
+          outcome: JobOutcome.addonInstalled,
+          installed: const ['RabbitFX'],
+          finishedAt: now.subtract(const Duration(minutes: 2)),
+        ),
+      ], library: [ModInfo(id: 'RabbitFX', name: 'RabbitFX', characterId: 'unknown', isActive: true)]);
+      await pumpPanel(t, container);
+
+      expect(find.text('Addon installed · 2 minutes ago'), findsOneWidget);
+      expect(find.text('Show'), findsOneWidget);
+    });
+
     testWidgets("names a skipped update's mod's own member, though it wrote nothing", (t) async {
       final maid = ModInfo(
         id: 'Battle Maid',

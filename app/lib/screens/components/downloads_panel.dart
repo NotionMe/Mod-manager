@@ -1286,6 +1286,7 @@ String _finishedLine(AppLocalizations loc, DownloadJob job, _RowCallbacks action
     JobOutcome.updated => dated('downloads.updated', 'downloads.updated_undated'),
     JobOutcome.reinstalled => dated('downloads.reinstalled', 'downloads.reinstalled_undated'),
     JobOutcome.baseInstalled => loc.t('downloads.base_installed'),
+    JobOutcome.addonInstalled => loc.t('downloads.addon_installed'),
     JobOutcome.saved => switch (job.archive) {
       final archive? => loc.t('downloads.saved', params: {'folder': savedFolderName(archive.parent.path)}),
       null => loc.t('downloads.done'),
@@ -1303,8 +1304,11 @@ String _finishedLine(AppLocalizations loc, DownloadJob job, _RowCallbacks action
   };
   if (job.outcome == JobOutcome.nothingInstalled) return head;
 
-  // Where the install filed it, Unknown included, since that is where to look for it. A saved archive is in no character.
-  final character = job.outcome == JobOutcome.saved ? null : actions.characterNameOf(job, loc);
+  // Where the install filed it, Unknown included, since that is where to look for it. A saved archive and an addon are in no character.
+  final character = switch (job.outcome) {
+    JobOutcome.saved || JobOutcome.addonInstalled => null,
+    _ => actions.characterNameOf(job, loc),
+  };
   final finishedAt = job.finishedAt;
   return [
     head,

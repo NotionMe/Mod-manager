@@ -124,7 +124,7 @@ Timeouts
 ## State
 
 `utils/state_providers.dart` is the central registry — add global state there, not ad-hoc.
-Two exceptions: `utils/marketplace_providers.dart` holds the marketplace's browsing session, which is one screen's state rather than the app's, and `utils/addon_providers.dart` holds which mods are addons.
+Two exceptions: `utils/marketplace_providers.dart` holds the marketplace's browsing session, which is one screen's state rather than the app's, and `utils/addon_providers.dart` holds which mods are addons, the job running on each and their pages.
 `modsProvider` is the whole library, addons included. A screen that shows, counts, switches or updates mods reads `ordinaryModsProvider`, which leaves them out.
 
 Widgets and dialogs reach `ModManagerService` through `modManagerServiceProvider`, never `ApiService.getModManagerService` — the provider is the one seam a test overrides.

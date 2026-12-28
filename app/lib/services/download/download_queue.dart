@@ -59,7 +59,8 @@ final updateJobOfModProvider = Provider.family<ModUpdateState?, String>(
   (ref, modId) => updateJobOfMod(ref.watch(downloadQueueProvider), modId),
 );
 
-/// How the download of a named base (`fetchNamedBase`) ended, told to [DownloadQueue.endUpdate].
+/// How a [DownloadIntent.callerHandles] download ended, told to [DownloadQueue.endUpdate]:
+/// that of a named base (`fetchNamedBase`), or of an addon (`AddonFetch`).
 sealed class UpdateEnd {
   const UpdateEnd();
 }
@@ -72,7 +73,14 @@ class UpdateWritten extends UpdateEnd {
   final List<String> mods;
 }
 
-/// The user declined or cancelled: the row leaves the list.
+/// An addon's file is in the mod folder [folder]: the row is Finished as [JobOutcome.addonInstalled].
+final class AddonWritten extends UpdateEnd {
+  const AddonWritten(this.folder);
+
+  final String folder;
+}
+
+/// Nothing was written, because the user declined or the flow reports why itself: the row leaves the list.
 class UpdateDeclined extends UpdateEnd {
   const UpdateDeclined();
 }
@@ -870,22 +878,24 @@ class DownloadQueue extends Notifier<List<DownloadJob>> {
             .withHalt(null),
       );
 
-  // ── The named base's half ──────────────────────────────────────────────────
+  // ── The caller's half ──────────────────────────────────────────────────────
 
-  /// The step a named base's download is on, while `fetchNamedBase` unpacks and asks and `writeFetchedBase` writes.
+  /// The step a [DownloadIntent.callerHandles] download is on once its bytes are handed over.
   void updateStep(int seq, UpdateStep step) {
     final job = _jobOf(seq);
     if (job == null || job.state != DownloadJobState.updating) return;
     _replace(seq, (j) => j.copyWith(updateStep: step));
   }
 
-  /// Ends a named base's download, which its fetch, its write or `FetchedBase.end` does on every path once its bytes are handed over.
+  /// Ends a [DownloadIntent.callerHandles] download, which its caller does on every path once its bytes are handed over.
   void endUpdate(int seq, UpdateEnd end) {
     final job = _jobOf(seq);
     if (job == null || job.state != DownloadJobState.updating) return;
     switch (end) {
       case UpdateWritten(:final mods):
         markDone(seq, outcome: JobOutcome.baseInstalled, installed: mods, filedUnder: job.characterId);
+      case AddonWritten(:final folder):
+        markDone(seq, outcome: JobOutcome.addonInstalled, installed: [folder]);
       case UpdateDeclined():
         _drop(seq);
       case UpdateFailed(:final headline):
@@ -937,7 +947,7 @@ class DownloadQueue extends Notifier<List<DownloadJob>> {
     final job = _jobOf(seq);
     if (job == null) return;
     _timeStage(job, 'download');
-    // `callerHandles` is handed to `fetchNamedBase` the moment the bytes land,
+    // `callerHandles` is handed to its caller the moment the bytes land,
     // and stays on the panel until that flow ends it.
     final next = job.intent == DownloadIntent.callerHandles
         ? DownloadJobState.updating

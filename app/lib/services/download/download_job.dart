@@ -19,7 +19,8 @@ enum DownloadIntent {
   keepArchive,
 
   /// A caller is awaiting [DownloadQueue.completionOf] and owns everything from the bytes onwards —
-  /// the base a dropped patch names (`fetchNamedBase`), written into that patch's folder rather than imported as a new one.
+  /// the base a dropped patch names (`fetchNamedBase`), written into that patch's folder rather than imported as a new one,
+  /// or an addon's file (`AddonFetch`), which is checked and set up before it goes into the library.
   callerHandles,
 
   /// A job of an update run ([DownloadJob.update]): downloaded in a pool of its own,
@@ -72,6 +73,7 @@ enum DownloadJobState {
 
   /// An update past its download ([DownloadJob.updateStep] says where).
   /// For a named base's download (`fetchNamedBase`, `writeFetchedBase`), the flow is unpacking, asking or writing, and ends it.
+  /// For an addon's file (`AddonFetch`), its job is unpacking, checking or writing it, and ends it.
   /// For an update run's job, the host is unpacking it, it is unpacked and waits for the install lane, or the host is writing it.
   updating,
 
@@ -145,6 +147,9 @@ enum JobOutcome {
 
   /// The mod a patch patches was written as the bottom of a new folder with the patch over it (`ModManagerService.importPatchOverBase`), or under a folder that exists (`writeFetchedBase`).
   baseInstalled,
+
+  /// An addon's file was installed or written over the installed version, or is in its folder as one of its settings.
+  addonInstalled,
 
   /// The archive is in the user's Downloads folder ([DownloadJob.archive]).
   saved,
@@ -391,10 +396,11 @@ class DownloadJob {
   ///
   /// A [DownloadIntent.callerHandles] job is the one the user is watching a wait window for, the base a dropped patch names, asked for a moment ago.
   /// Parked behind two background transfers, that window would say "waiting for a slot" until a download it has nothing to do with ended.
+  /// An addon's file, asked for by a press on its card, is only a few hundred kilobytes, so it doesn't wait either.
   /// It still *counts* against the cap, so the next background job waits for it.
   bool get bypassesCap => intent == DownloadIntent.callerHandles;
 
-  /// Whether the user can pause it: a background transfer. A named base's download runs behind its own window, which has Cancel, and an update run has Cancel and no Pause.
+  /// Whether the user can pause it: a background transfer. A named base's download runs behind its own window, which has Cancel, and an update run and an addon have Cancel and no Pause.
   bool get pausable =>
       state == DownloadJobState.running &&
       intent != DownloadIntent.callerHandles &&

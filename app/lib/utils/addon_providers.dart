@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../models/addon.dart';
 import '../models/character_info.dart';
+import '../models/gamebanana/gb_mod.dart';
+import '../services/addons/addon_catalog.dart';
 import '../services/addons/addon_store.dart';
 import 'serial_queue.dart';
 import 'state_providers.dart';
@@ -98,4 +101,81 @@ ModInfo? _modOf(AddonRecord record, List<ModInfo> library) {
   final copies = library.where((mod) => mod.uid == record.uid);
   return copies.where((mod) => mod.id == record.folder).firstOrNull ??
       copies.firstOrNull;
+}
+
+/// What a job on an addon is doing.
+enum AddonWorkKind {
+  installing,
+  updating,
+  restoring,
+  uninstalling,
+  moving,
+  saving,
+}
+
+/// [progress] is the share of the download that is in, null while nothing is downloading or its size isn't known.
+typedef AddonWork = ({AddonWorkKind kind, double? progress});
+
+/// The job running on each addon. There is one at a time: a press while it runs does nothing.
+final addonWorkProvider = StateProvider<Map<AddonId, AddonWork>>(
+  (ref) => const {},
+);
+
+/// The addons' pages on GameBanana, as they were last read this session.
+final addonPagesProvider = NotifierProvider<AddonPagesNotifier, AddonPages>(
+  AddonPagesNotifier.new,
+);
+
+/// One addon's page and why the last try to read it failed. After a failure the page from before stays.
+typedef AddonPage = ({GbMod? page, Object? error});
+
+class AddonPages {
+  const AddonPages({this._byAddon = const {}, this.checkedAt});
+
+  final Map<AddonId, AddonPage> _byAddon;
+
+  /// When a refresh last got an answer, null before one has.
+  final DateTime? checkedAt;
+
+  AddonPage of(AddonId id) => _byAddon[id] ?? (page: null, error: null);
+}
+
+class AddonPagesNotifier extends Notifier<AddonPages> {
+  @override
+  AddonPages build() => const AddonPages();
+
+  /// Reads every addon's page. Each shows as soon as it is there, and one that fails leaves the others alone.
+  /// [force] asks GameBanana again for a page that was read a moment ago.
+  Future<void> refresh({bool force = false}) async {
+    final answered = await Future.wait([
+      for (final id in AddonId.values)
+        _read(id, force: force).then((_) => true, onError: (Object _) => false),
+    ]);
+    if (!ref.mounted || !answered.contains(true)) return;
+    state = AddonPages(byAddon: state._byAddon, checkedAt: DateTime.now());
+  }
+
+  /// The page of [id] as it is now, for a job that is about to download from it. Throws when it can't be read.
+  Future<GbMod> read(AddonId id) => _read(id, force: true);
+
+  Future<GbMod> _read(AddonId id, {required bool force}) async {
+    try {
+      final page = await ref
+          .read(gameBananaClientProvider)
+          .modProfile(addonCatalog[id]!.modId, refresh: force);
+      _show(id, (page: page, error: null));
+      return page;
+    } catch (e) {
+      _show(id, (page: state.of(id).page, error: e));
+      rethrow;
+    }
+  }
+
+  void _show(AddonId id, AddonPage page) {
+    if (!ref.mounted) return;
+    state = AddonPages(
+      byAddon: {...state._byAddon, id: page},
+      checkedAt: state.checkedAt,
+    );
+  }
 }
