@@ -294,9 +294,9 @@ String normalizeCombo(String raw) {
 /// Whether [a] and [b] are the same combination, however they are spelled.
 bool sameCombo(String a, String b) => normalizeCombo(a) == normalizeCombo(b);
 
-/// The keycaps for a combination: `VK_` dropped, the first letter upper-cased, a controller button by its pad name,
-/// and the `no_` tokens left out, since they name a key that must not be held (a modifier or a controller button) and
-/// so are nothing to press.
+/// The keycaps for a combination: a key by what is printed on it, a controller button by its pad name, and any other
+/// token without `VK_` and with a capital.
+/// The `no_` tokens are left out, since they name a key that must not be held (a modifier or a controller button).
 List<String> keyCaps(String raw) => [
   for (final token in raw.split(RegExp(r'\s+')))
     if (token.isNotEmpty && !token.toLowerCase().startsWith('no_')) _keycap(token),
@@ -323,13 +323,71 @@ const _padButtons = {
   'guide': 'Guide',
 };
 
+/// Keys whose 3DMigoto name isn't what the keyboard says, without `VK_`. Punctuation is that of a US keyboard.
+const _printedKeys = {
+  'up': 'Up',
+  'down': 'Down',
+  'left': 'Left',
+  'right': 'Right',
+  'home': 'Home',
+  'end': 'End',
+  'prior': 'Page Up',
+  'next': 'Page Down',
+  'insert': 'Insert',
+  'delete': 'Delete',
+  'back': 'Backspace',
+  'return': 'Enter',
+  'escape': 'Esc',
+  'space': 'Space',
+  'tab': 'Tab',
+  'capital': 'Caps Lock',
+  'numlock': 'Num Lock',
+  'scroll': 'Scroll Lock',
+  'pause': 'Pause',
+  'snapshot': 'Print Screen',
+  'control': 'Ctrl',
+  'menu': 'Alt',
+  'shift': 'Shift',
+  'multiply': 'Num *',
+  'add': 'Num +',
+  'subtract': 'Num -',
+  // As characters these are the numpad's too, and the other punctuation is the main keys'.
+  '*': 'Num *',
+  '+': 'Num +',
+  '-': 'Num -',
+  'decimal': 'Num .',
+  'divide': 'Num /',
+  'oem_1': ';',
+  'oem_plus': '=',
+  'oem_comma': ',',
+  'oem_minus': '-',
+  'oem_period': '.',
+  'oem_2': '/',
+  'oem_3': '`',
+  'oem_4': '[',
+  'oem_5': r'\',
+  'oem_6': ']',
+  'oem_7': "'",
+  'lbutton': 'Left mouse',
+  'rbutton': 'Right mouse',
+  'mbutton': 'Middle mouse',
+  'xbutton1': 'Mouse 4',
+  'xbutton2': 'Mouse 5',
+};
+
+final _numpadToken = RegExp(r'^numpad(\d)$');
+
 final _padToken = RegExp(r'^xb[1-4]?_(.+)$');
 
 String _keycap(String token) {
   final lower = token.toLowerCase();
   final button = _padButtons[_padToken.firstMatch(lower)?.group(1)];
   if (button != null) return button;
-  return _cap(lower.startsWith('vk_') ? token.substring(3) : token);
+  final bare = lower.startsWith('vk_') ? token.substring(3) : token;
+  final name = bare.toLowerCase();
+  final digit = _numpadToken.firstMatch(name)?.group(1);
+  if (digit != null) return 'Num $digit';
+  return _printedKeys[name] ?? _cap(bare);
 }
 
 String _cap(String token) => token.length == 1 ? token.toUpperCase() : '${token[0].toUpperCase()}${token.substring(1)}';

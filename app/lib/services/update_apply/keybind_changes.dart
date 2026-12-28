@@ -43,7 +43,7 @@ class KeybindChange {
   /// The friendly form the keybinds view already uses, e.g. `Skin`.
   final String displayName;
 
-  /// The key as the user had it, formatted for display.
+  /// The key as the user had it, without `VK_`.
   final String before;
 
   /// The key the new version ships, or null when the section is gone.
@@ -114,7 +114,7 @@ List<KeybindChange> keybindChanges({
       );
       continue;
     }
-    // Compared on the *display* form, so `VK_F7` and `F7` are not reported as a
+    // Compared without `VK_`, so `VK_F7` and `F7` are not reported as a
     // change the user could act on — they are the same key written two ways.
     if (_key(becomes) == _key(was)) continue;
 

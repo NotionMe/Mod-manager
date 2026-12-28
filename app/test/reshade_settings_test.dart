@@ -153,7 +153,7 @@ void main() {
     write(_ini.replaceFirst('122,0,0,0', '36,1,0,1'));
     await press(tester, gear(_id));
     await windowOpens(tester);
-    expect(caps(tester), ['Ctrl', 'Alt', 'HOME']);
+    expect(caps(tester), ['Ctrl', 'Alt', 'Home']);
   });
 
   testWidgets('shows a key without a name as its number, until it is changed', (
@@ -165,7 +165,7 @@ void main() {
     expect(written(), contains('KeyOverlay=255,0,1,0'));
 
     await record(tester, LogicalKeyboardKey.home);
-    expect(caps(tester), ['HOME']);
+    expect(caps(tester), ['Home']);
     expect(written(), _ini.replaceFirst('122,0,0,0', '36,0,0,0'));
   });
 
@@ -239,7 +239,7 @@ void main() {
     expect(canRecord(tester), isTrue);
     expect(records(tester), isFalse);
     expect(line(_closeGame), findsNothing);
-    expect(caps(tester), ['HOME']);
+    expect(caps(tester), ['Home']);
   });
 
   testWidgets('a game that started a moment ago keeps the file as it is', (

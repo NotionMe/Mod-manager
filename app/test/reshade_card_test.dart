@@ -190,7 +190,7 @@ void main() {
       );
       await setTo('[INPUT]\r\n');
       expect(
-        text(_id, 'Press HOME in game to pick them.'),
+        text(_id, 'Press Home in game to pick them.'),
         findsOneWidget,
         reason: 'the key ReShade itself starts with',
       );

@@ -131,11 +131,38 @@ void main() {
     });
 
     test('the keycaps drop VK_ and the no_ tokens and capitalise', () {
-      expect(keyCaps('ctrl no_shift VK_UP'), ['Ctrl', 'UP']);
+      expect(keyCaps('ctrl no_shift VK_UP'), ['Ctrl', 'Up']);
       expect(keyCaps('alt 1'), ['Alt', '1']);
       expect(keyCaps('h'), ['H']);
       expect(keyCaps('VK_F1'), ['F1']);
       expect(keyCaps(''), isEmpty);
+    });
+
+    test('a key reads as what is printed on it, with or without VK_ and in any case', () {
+      expect(keyCaps('VK_PRIOR'), ['Page Up']);
+      expect(keyCaps('next'), ['Page Down']);
+      expect(keyCaps('ctrl vk_snapshot'), ['Ctrl', 'Print Screen']);
+      expect(keyCaps('VK_CAPITAL VK_BACK VK_RETURN VK_ESCAPE'), ['Caps Lock', 'Backspace', 'Enter', 'Esc']);
+      expect(keyCaps('VK_OEM_1 VK_OEM_PLUS VK_OEM_5 vk_oem_comma'), [';', '=', r'\', ',']);
+      expect(keyCaps('VK_NUMPAD5 VK_ADD numpad0'), ['Num 5', 'Num +', 'Num 0']);
+      // Written as the character, 3DMigoto takes these three as the numpad's.
+      expect(keyCaps('- + *'), ['Num -', 'Num +', 'Num *']);
+      expect(keyCaps('VK_CONTROL VK_MENU VK_SHIFT VK_UP'), ['Ctrl', 'Alt', 'Shift', 'Up']);
+      expect(keyCaps('VK_LBUTTON RBUTTON VK_XBUTTON1'), ['Left mouse', 'Right mouse', 'Mouse 4']);
+    });
+
+    test('every key that can be recorded has a readable name', () {
+      for (var code = 0; code < 256; code++) {
+        final name = keyOfVirtualKey(code);
+        if (name == null) continue;
+        final cap = keyCaps(name).single;
+        expect(cap, isNot(contains('_')), reason: name);
+        expect(cap, matches(RegExp(r'^(.|F\d+|[A-Z][a-z]+( .+)?)$')), reason: name);
+      }
+    });
+
+    test('a key with no name of its own keeps its token', () {
+      expect(keyCaps('VK_OEM_102'), ['OEM_102']);
     });
 
     test('controller keys read as the pad\'s buttons, in any case and for any controller number', () {
@@ -155,7 +182,7 @@ void main() {
     test('what is recorded reads back as the same keycaps', () {
       final combo = record(LogicalKeyboardKey.arrowDown, ctrl: true, alt: true)!;
 
-      expect(keyCaps(combo), ['Ctrl', 'Alt', 'DOWN']);
+      expect(keyCaps(combo), ['Ctrl', 'Alt', 'Down']);
       expect(sameCombo(combo, 'alt ctrl VK_DOWN'), isTrue);
     });
   });

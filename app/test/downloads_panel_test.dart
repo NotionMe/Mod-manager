@@ -332,8 +332,16 @@ void main() {
             KeybindChange(
               section: 'KeyToggleMod',
               displayName: 'Toggle Mod',
-              before: 'Ctrl + H',
-              after: 'Ctrl + F5',
+              before: 'ctrl no_shift PRIOR',
+              after: 'ctrl OEM_1',
+              kind: KeybindChangeKind.rebound,
+            ),
+            // Only what must not be held changed, so the names of the keys alone would read the same twice.
+            KeybindChange(
+              section: 'KeySwap',
+              displayName: 'Swap',
+              before: 'no_shift UP',
+              after: 'no_ctrl UP',
               kind: KeybindChangeKind.rebound,
             ),
           ],
@@ -342,11 +350,13 @@ void main() {
       await pumpPanel(t, container);
 
       expect(find.text('Addon installed · 2 minutes ago'), findsOneWidget);
-      await t.tap(find.text('1 hotkey changed'));
+      await t.tap(find.text('2 hotkeys changed'));
       await t.pumpAndSettle();
       expect(find.text('Agent Viewer'), findsWidgets);
-      expect(find.text('Ctrl + H'), findsOneWidget);
-      expect(find.text('Ctrl + F5'), findsOneWidget);
+      expect(find.text('Ctrl Page Up'), findsOneWidget);
+      expect(find.text('Ctrl ;'), findsOneWidget);
+      expect(find.text('no_shift UP'), findsOneWidget);
+      expect(find.text('no_ctrl UP'), findsOneWidget);
     });
 
     testWidgets("names a skipped update's mod's own member, though it wrote nothing", (t) async {

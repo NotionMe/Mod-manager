@@ -450,7 +450,8 @@ The folder names mean nothing to a person, so each manifest has the mod's name f
 **The list shows only what changed** (`keybind_changes.dart`), comparing the snapshot with the folder. A list of every hotkey can't be read without remembering the old ones, and it would show up after every update, so people would learn to skip it.
 
 - Hotkeys are matched by section name, without case, since the key itself is what changed.
-- Keys are compared as shown and in any order, so `VK_F7` and `F7`, or `ctrl F7` and `F7 ctrl`, are the same.
+- Keys are compared without `VK_` and in any order, so `VK_F7` and `F7`, or `ctrl F7` and `F7 ctrl`, are the same.
+- Keys are shown by what is printed on them ([`key-editing.md`](key-editing.md)). When only `no_` tokens changed, both sides are shown as the `.ini` has them, since they would read the same otherwise.
 - Hotkeys the new version added aren't listed, since the user didn't lose them.
 
 ---

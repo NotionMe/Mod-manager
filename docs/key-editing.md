@@ -22,9 +22,11 @@ Not here: the rest of Edit info ([`library-screen.md`](library-screen.md) §13),
 
 **A section is known by its file, its name, and which one of that name it is** (`KeybindInfo.file` and `.occurrence`). So two files that both have a `[KeySwap]` give two rows, and an edit goes to the right one.
 
-**A key is shown as keycaps** (`keyCaps`), the same in all three places:
+**A key is shown as keycaps** (`keyCaps`), the same in all three places and in the list of keys that an update changed:
 
-- `VK_` is left out, and so are `no_` tokens such as `no_shift`: they name what must *not* be held.
+- **A key shows what is printed on it**: `VK_PRIOR` is Page Up, `VK_OEM_1` is `;`, `VK_NUMPAD5` is Num 5. Only the shown name changes, and the `.ini` keeps its own spelling. Punctuation follows a US keyboard, as recording does.
+- A key without such a name is shown as it is, without `VK_`.
+- `no_` tokens such as `no_shift` are left out: they name what must *not* be held.
 - **A controller button shows what is on the pad**: `XB_A` is A, `XB_LEFT_THUMB` is LS. `XB1_` to `XB4_` are the same for one controller. The names come from ZZMI's `d3dx.ini`, and one that isn't known is shown as it is. Controller buttons can't be recorded.
 
 ## 2. Labels

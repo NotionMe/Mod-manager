@@ -9,6 +9,7 @@ import '../../core/palette.dart';
 import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/download/download_job.dart';
+import '../../services/key_combo.dart';
 import '../../services/update_apply/keybind_changes.dart';
 import '../../services/update_apply/update_write.dart' show UpdateReportOf;
 import 'zenith_controls.dart';
@@ -106,6 +107,13 @@ class UpdateFinishedDetail extends StatelessWidget {
   }
 }
 
+/// The keys of [change] as they are shown ([keyCaps]), or as the `.ini` has them when only its `no_` tokens changed.
+({String before, String? after}) _shownKeys(KeybindChange change) {
+  final before = keyCaps(change.before).join(' ');
+  final after = change.after == null ? null : keyCaps(change.after!).join(' ');
+  return before == after ? (before: change.before, after: change.after) : (before: before, after: after);
+}
+
 /// The hotkeys an update of [modName] changed, each as it was and as it is now: the one place a rebound key the author's `.ini` replaced shows before the game.
 Future<void> showHotkeyChanges(
   BuildContext context, {
@@ -137,7 +145,7 @@ Future<void> showHotkeyChanges(
                   ),
                 ),
             ]),
-            for (final change in changes)
+            for (final (change, keys) in changes.map((c) => (c, _shownKeys(c))))
               TableRow(children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -145,13 +153,13 @@ Future<void> showHotkeyChanges(
                 ),
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
-                  child: Text(change.before, style: keyStyle.copyWith(color: palette.text2)),
+                  child: Text(keys.before, style: keyStyle.copyWith(color: palette.text2)),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: Icon(Icons.arrow_forward_rounded, size: 16, color: palette.text3),
                 ),
-                switch (change.after) {
+                switch (keys.after) {
                   final after? => Text(after, style: keyStyle),
                   null => Text(loc.t('downloads.update.hotkeys_removed'), style: text.bodySmall?.copyWith(color: palette.amber)),
                 },

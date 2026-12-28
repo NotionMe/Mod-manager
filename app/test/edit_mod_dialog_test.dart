@@ -1380,15 +1380,15 @@ void main() {
       await openWithKeys(tester);
 
       await record(tester, keysButton('KeyCoat'), LogicalKeyboardKey.tab);
-      expect(find.bySemanticsLabel('Keys for action 1: TAB, changed from Alt 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Keys for action 1: Tab, changed from Alt 1'), findsOneWidget);
       expect(closed, isFalse);
 
       await record(tester, keysButton('KeyHair'), LogicalKeyboardKey.enter);
-      expect(find.bySemanticsLabel('Keys for action 2: RETURN, changed from Ctrl 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Keys for action 2: Enter, changed from Ctrl 2'), findsOneWidget);
       expect(closed, isFalse, reason: 'Enter while recording never saves the dialog');
 
       await record(tester, keysButton('KeyHair'), LogicalKeyboardKey.space);
-      expect(find.bySemanticsLabel('Keys for action 2: SPACE, changed from Ctrl 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Keys for action 2: Space, changed from Ctrl 2'), findsOneWidget);
     });
 
     testEdit('Escape cancels the recording and keeps the old value, and does not close the dialog', (tester) async {
@@ -1426,7 +1426,7 @@ void main() {
       await openWithKeys(tester, ini: '[KeyMenu]\nkey = VK_CONTROL VK_SHIFT VK_MENU XB_LEFT_THUMB XB_DPAD_RIGHT\n');
 
       expect(tester.takeException(), isNull);
-      expect(find.bySemanticsLabel('Keys for action 1: CONTROL SHIFT MENU LS D-pad →'), findsOneWidget);
+      expect(find.bySemanticsLabel('Keys for action 1: Ctrl Shift Alt LS D-pad →'), findsOneWidget);
       expect(fadeOf(tester, 'KeyMenu').fades, isTrue);
       expect(tester.layers.whereType<ShaderMaskLayer>(), isNotEmpty, reason: 'the fade is painted');
     });
@@ -1439,7 +1439,7 @@ void main() {
       await record(tester, keysButton('KeyMenu'), LogicalKeyboardKey.numpad7, ctrl: true, alt: true);
 
       expect(tester.takeException(), isNull);
-      final was = find.text('was CONTROL SHIFT MENU LS D-pad →');
+      final was = find.text('was Ctrl Shift Alt LS D-pad →');
       expect(was, findsOneWidget);
       expect(tester.getSize(was).width, lessThanOrEqualTo((210 - 20) / 2));
       expect(fadeOf(tester, 'KeyMenu').fades, isTrue);
