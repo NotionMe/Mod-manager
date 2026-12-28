@@ -291,13 +291,19 @@ class ModManagerService {
       final modsDir = Directory(modsPath!);
       if (!await modsDir.exists()) return [];
 
+      final fenced = DevSandbox.isActive;
+      final libraryInside = fenced && await DevSandbox.contains(modsDir.path);
+
       final mods = <String>[];
       await for (final entity in modsDir.list()) {
         if (entity is Directory) {
           final name = path.basename(entity.path);
           if (isHiddenModName(name)) continue;
-          // A link out of the sandbox would let an update or a delete reach a folder outside it.
-          if (DevSandbox.isActive && !await DevSandbox.contains(entity.path)) {
+          // A link out of the sandbox would let an update or a delete reach a folder outside it. A folder that isn't a
+          // link is inside whenever the library is, so only links are asked about: each ask takes about 9 ms.
+          if (fenced &&
+              (!libraryInside || FileSystemEntity.isLinkSync(entity.path)) &&
+              !await DevSandbox.contains(entity.path)) {
             _log.warning('mod folder outside the development sandbox skipped',
                 fields: {'folder': entity.path, 'sandbox': DevSandbox.rootPath});
             continue;

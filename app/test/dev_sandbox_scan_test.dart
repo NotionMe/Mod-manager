@@ -36,6 +36,21 @@ void main() {
     expect(skipped.single.level, LogLevel.warning);
   });
 
+  test('a development build keeps a mod folder linked to elsewhere in the sandbox', () async {
+    DevSandbox.overrideForTests(active: true, root: library.root.path);
+    final elsewhere = Directory(p.join(library.root.path, 'Nicole'))..createSync();
+    Link(p.join(library.mods.path, 'Nicole')).createSync(elsewhere.path);
+
+    expect(await library.service.scanMods(), unorderedEquals(['Ellen Maid', 'Nicole']));
+  });
+
+  test('a development build skips every mod of a library outside the sandbox', () async {
+    DevSandbox.overrideForTests(active: true, root: outside.path);
+
+    // Miyabi Kimono is the link that leads into this sandbox.
+    expect(await library.service.scanMods(), ['Miyabi Kimono']);
+  });
+
   test('a release build scans both', () async {
     DevSandbox.overrideForTests(active: false);
 
