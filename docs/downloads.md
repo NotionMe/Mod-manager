@@ -159,7 +159,7 @@ What helps is that other downloads go on beside a slow one (§7).
 | Update runs | 3 at once, in a pool of their own, and only while few enough are ahead ([`update-runs.md`](update-runs.md) §4.1) |
 | A named base, an addon | Starts at once, even over the limit, and then counts towards the 2 |
 
-So at most six connections, or eight while both addons are downloaded as well. A named base skips the line because the user is waiting for it in a window, and shouldn't wait for downloads it has nothing to do with. An addon's file ([`addons.md`](addons.md)) is only a few hundred kilobytes.
+So at most six connections, or eleven while all five addons are downloaded as well. A named base skips the line because the user is waiting for it in a window, and shouldn't wait for downloads it has nothing to do with. An addon's file ([`addons.md`](addons.md)) is at most a few hundred kilobytes.
 
 **The same file is never downloaded twice at once** (`activeJobForFile`, by GameBanana file id). Two transfers would write to one `.part` and break it. `retry` checks this too, since a failed row stays in the list and the user may have pressed Download again meanwhile. Ended downloads don't count, so a new press after a failure works.
 

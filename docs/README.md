@@ -25,7 +25,7 @@ For people working *on* Zenith. How to use the app is in the root [`README.md`](
 | [`library-screen.md`](library-screen.md) | The character view, All mods, Updates, a mod's page, and the dialogs of a mod |
 | [`agent-members.md`](agent-members.md) | Agents made of several characters, such as Sunbringer |
 | [`loadouts.md`](loadouts.md) | Saved sets of the mods that are on |
-| [`addons.md`](addons.md) | RabbitFX and Censor Remover, which the app installs, updates and sets up itself |
+| [`addons.md`](addons.md) | RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI, which the app installs, updates and sets up itself |
 | [`key-editing.md`](key-editing.md) | Changing a mod's keys in Edit info |
 | [`shader-fixes.md`](shader-fixes.md) | Mods that replace the game's shaders |
 | [`deleting-mods.md`](deleting-mods.md) | Deleting a mod to the system's trash |

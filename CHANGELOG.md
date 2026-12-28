@@ -130,7 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - "Mark all as current…" settles every mod that asks "Which file?" at once, and Undo, there until the app closes, puts them back.
   - The mods that can't be checked fold away with Hide until the app closes.
 - **Loadouts** save which mods are on as a named set and apply it with one press, turning its mods on and every other mod off; a loadout's page shows what that changes for each character first, and Vanilla turns every mod off. A loadout can be saved into again with Undo, renamed, duplicated, deleted, or have a character taken out with Undo.
-- **Addons**: Zenith now supports RabbitFX and Censor Remover directly. It installs, sets up and updates them for you, and keeps them from clashing.
+- **Addons**: Zenith now supports RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI directly. It installs, sets up and updates them for you, and keeps them from clashing.
 - **Add to loadout** in All mods adds the ticked mods to a saved loadout without turning anything on or off.
 - The Library lists every agent with their portrait on their element's colour, and how many mods they have and how many are on. Rows with no mods yet are dimmed, and the UI, Texture, Audio and Misc categories and unassigned mods sit above the agents. A filter field and chips narrow the list, and "Hide empty" hides the rows with no mods, remembered between runs.
 - A character's page opens with their portrait, element, faction and role, and how many mods they have, how many are on and how much space they take.

@@ -1,6 +1,6 @@
 # Addons
 
-An addon is a mod that the app knows by name, and installs, updates and sets up itself. There are two: RabbitFX and Censor Remover.
+An addon is a mod that the app knows by name, and installs, updates and sets up itself. There are five: RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI.
 
 | To read about | Go to |
 |---|---|
@@ -8,14 +8,14 @@ An addon is a mod that the app knows by name, and installs, updates and sets up 
 | Which file is the right one, and when no file is | [§2](#2-the-right-file) |
 | Install, update, going back and uninstall | [§3](#3-the-jobs) |
 | Addons that are already in the library as ordinary mods | [§4](#4-copies-already-in-the-library) |
-| What happens when both would be on | [§5](#5-the-clash) |
+| RabbitFX and Censor Remover, which can't both be on | [§5](#5-the-clash) |
 | A second RabbitFX | [§6](#6-a-second-rabbitfx) |
 | The settings, where each is kept, and `d3dx_user.ini` | [§7](#7-the-settings) |
 | When the addons' pages are read | [§8](#8-checking-for-updates) |
 
 Not here: an addon in Browse ([`marketplace.md`](marketplace.md#an-addon-is-never-installed-from-here)), in an import ([`importing-mods.md`](importing-mods.md)) and in the palette ([`command-palette.md`](command-palette.md)). The look is the `Addons` board in [`design/v3/`](../design/v3/).
 
-The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dart`. RabbitFX, its settings and the switch between the two were tried in the real app on Linux, and RabbitFX in the game. Censor Remover and No outlines haven't been tried in the game, and nothing has on Windows.
+The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dart`. RabbitFX, its settings and the switch between it and Censor Remover were tried in the real app on Linux, and RabbitFX in the game. Censor Remover and No outlines haven't been tried in the game. HideUID, Agent Viewer and Universal Hide UI haven't been tried in the real app or the game. Nothing has been tried on Windows.
 
 ---
 
@@ -27,8 +27,11 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 |---|---|---|
 | RabbitFX | Other mods need it for glow and effects. It can also remove the censoring | 531649 |
 | Censor Remover | Removes the censoring, and with a setting the outlines too | 527935 |
+| HideUID | Hides the player's UID, on the screen and in photos | 553291 |
+| Agent Viewer | Moves, turns and zooms agents in the menu, with a green screen for screenshots | 600543 |
+| Universal Hide UI | Hides the game's whole interface with a key. It has no settings | 565870 |
 
-**The app sets addons up itself because a mistake is costly.** Two copies of RabbitFX crash the game, the two addons don't work together, and their pages also have files that aren't the addon. RabbitFX also ships with its shader cache off. Without the cache the game stutters at every new shader, in every session, and turning it on by hand means copying a file out of `DISABLED`.
+**The app sets addons up itself because a mistake is costly.** Two copies of RabbitFX crash the game, RabbitFX and Censor Remover don't work together, and some pages also have files that aren't the addon. RabbitFX also ships with its shader cache off. Without the cache the game stutters at every new shader, in every session, and turning it on by hand means copying a file out of `DISABLED`. The settings of HideUID and Agent Viewer are lines in a file, which an update by hand would lose.
 
 - **An addon is known by its mod's `uid`**, so its folder can have any name. A folder copied in a file manager has the same `uid`. Then the one with the folder name on record is the addon.
 - **Addons aren't in the Library's views and counts, the Updates page, loadouts or One at a time.** Code that shows, counts, switches or updates mods reads `ordinaryModsProvider` ([`app-architecture.md`](app-architecture.md)).
@@ -51,12 +54,20 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 | RabbitFX | `v` and digits | The description is "Main file" |
 | Censor Remover | `censor_remover_v`, then digits and `_` | |
 | No Outlines, a setting of Censor Remover | `no_outlines` | |
+| HideUID | Starts with `hideuid`, without `cnrel` | The newest that fits |
+| Agent Viewer | `agentviewer_v` or `agent_viewer_v`, then digits and `_` | The newest that fits |
+| Universal Hide UI | `universal_hide_ui_v`, then digits and `_` | |
 
-**Exactly one current file has to fit.** After the download, the archive has to hold one folder with what the settings need (`matchesAddonShape`):
+**Exactly one current file has to fit, except for HideUID and Agent Viewer.** Their pages may offer several versions at once, and the other files they have had are named differently: HideUID for the game's Chinese release, and a preview of Agent Viewer that turns agents in another way and resets the saved rotations. So the newest file that fits is the addon. For the others a second file that fits could be anything.
+
+After the download, the archive has to hold one folder with what the app needs (`matchesAddonShape`):
 
 - **RabbitFX:** a `RabbitFX.ini` with its namespace and a `$censor` that the game saves, and `DISABLED/ShaderCacheSettings.ini`.
 - **Censor Remover:** a folder with shader files.
 - **No Outlines:** a `no-outlines.ini`.
+- **HideUID:** a `Config.ini` with its namespace, a line for each of its settings, and the `$config_flags` that joins them. Version 2.5 doesn't have that one.
+- **Agent Viewer:** a `Config.ini` with its namespace, the colour and the two speeds, and a `KeyBindings.ini`.
+- **Universal Hide UI:** a `universal_hide_ui.ini` with its namespace.
 
 **Without these, the app doesn't support the version.** The same check on a folder in the library says whether its settings can be changed.
 
@@ -73,25 +84,25 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 **One press does a whole job, and none of the jobs asks anything.** The rule for the file has already answered what an update or install would ask.
 
 - **Everything is downloaded, unpacked, checked and given its settings before the library changes.** So a file that can't be used never gets there.
-- **Each addon has one job at a time**, and a press during it does nothing. A job goes on when the page is left.
+- **Each addon has one job at a time**, and a press during it does nothing. Only the settings of HideUID and Agent Viewer wait for the one before them, so several can be pressed quickly and none is lost. A job goes on when the page is left.
 - **Install and Move here are off until the library and the ZZMI folder are chosen.** The other jobs, except Uninstall, stop with a message when one of the two is missing.
 
 **Install** gives the folder a name of its own, such as `RabbitFX (2)` when the first is taken.
 
 - **A folder that can't be recorded as an addon is removed again.** Otherwise it would be an ordinary RabbitFX that the app doesn't know about.
-- **What the game saved for an earlier install is dropped** (§7), so Remove censoring and the `9` key start as the author ships them.
-- **It is turned on, unless the other addon is on** (§5). When it can't be turned on, it stays installed and off, and a notification says why.
+- **What the game saved for an earlier install is dropped** (§7), so Remove censoring and the `9` key start as the author ships them. Only what Agent Viewer saved stays. Its poses take work to make, and may come from a copy that the player installed by hand.
+- **It is turned on, unless the addon it clashes with is on** (§5). When it can't be turned on, it stays installed and off, and a notification says why.
 - **Nothing is installed while the library has a copy** (§4).
 
-**Update** saves the current version, writes the new one over it and leaves the addon on or off as it was ([`applying-updates.md`](applying-updates.md)). The settings are put into the new version first. It is also offered when the installed version is too old for the settings.
+**Update** saves the current version, writes the new one over it and leaves the addon on or off as it was ([`applying-updates.md`](applying-updates.md)). The settings are put into the new version first. It is also offered when the installed copy fails the check in §2, because it is an older version or was unpacked one folder too deep. Keys that the player changed in the addon's files aren't kept, and the row in Downloads lists them, as for any mod.
 
 **Go back** restores the newest saved version that is older than the installed one. Going back saves the version it replaces, so without that rule a second press would go forward again. The settings stay as they are now. If they can't be put in, the restore is undone. An unsupported version comes back as it was saved.
 
-**Uninstall** moves the folder to the trash, and forgets the saved versions, the settings and what the game saved. When the trash refuses, nothing changes, and Delete for good is offered as for any mod ([`deleting-mods.md`](deleting-mods.md#3-when-the-trash-cant-take-it)).
+**Uninstall** moves the folder to the trash, and forgets the saved versions, the settings and what the game saved, Agent Viewer's poses included, so that nothing of it is left. When the trash refuses, nothing changes, and Delete for good is offered as for any mod ([`deleting-mods.md`](deleting-mods.md#3-when-the-trash-cant-take-it)).
 
 ## 4. Copies already in the library
 
-**A RabbitFX or Censor Remover that was installed as an ordinary mod can be moved to the addons.** Move here then takes the place of Install.
+**An addon that was installed as an ordinary mod can be moved to the addons.** Move here then takes the place of Install.
 
 ### What counts as a copy
 
@@ -101,10 +112,12 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 2. **The addon's page and a confirmed file** go by the rule in §2. So a demo from RabbitFX's page isn't a copy.
 3. **The archive's MD5.** When a file on the addon's page has the same one, that file goes by the rule in §2.
 4. **The folder:**
-   - RabbitFX is one with an `.ini` that ZZMI loads and that has RabbitFX's namespace. The mod must have nothing else in it: no `.ini` outside RabbitFX's own folder, and no models or textures.
    - Censor Remover is one with shader files, and only when its own page is on record. Many mods have shader files.
+   - Any other addon is one with an `.ini` that ZZMI loads and that has the addon's namespace. The mod must have nothing else in it: no `.ini` outside the addon's own folder, no other addon, and no models or textures. Otherwise moving it would turn that whole mod into the addon. Universal Hide UI is a single file, so there it must be the only `.ini`.
 
-**A mod with RabbitFX inside it, beside its own files, isn't a copy.** Moving it would turn that whole mod into the addon.
+**The Chinese release's HideUID and the preview of Agent Viewer stay ordinary mods**, since their files don't fit the rule. Their namespaces are the addon's own, so one whose record doesn't say which file it is counts as a copy.
+
+**A folder is read once for all the addons**, and again only when its files change.
 
 **Of several copies, the one that is on is moved, or else the newest.** The others stay ordinary mods. Not now hides the banner until the library has a copy that wasn't there yet, and the card keeps offering the move.
 
@@ -112,21 +125,22 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 
 **The folder stays where it is, with its name, and on or off as it was.** A version is saved first, and a failure before the record is written puts everything back.
 
-- **The shader cache is turned on.** RabbitFX ships with it off, so off doesn't show that the user chose it. Other settings stay as they are.
+- **The shader cache is turned on.** RabbitFX ships with it off, so off doesn't show that the user chose it.
+- **Every other setting stays as it is in the copy**, such as a colour that the player wrote in Agent Viewer's `Config.ini`. An older HideUID, such as 2.5, keeps its settings in another way, so it gets the defaults.
 - **A `ShaderCacheSettings.ini` that was dragged out of `DISABLED` gets a copy put back there.** That is how it is turned on by hand, and without the file in `DISABLED` the version would count as unsupported.
 - **A copy of an unsupported version is moved with its files unchanged.** Update then puts the settings in.
 - **A separate No Outlines mod becomes the setting of Censor Remover**, on when it was on. Its folder goes to the trash and its saved versions stay. When the trash refuses, it stays as an ordinary mod that is off, since the game would load the file twice otherwise.
-- **When both addons would be on, Censor Remover goes off** (§5).
+- **When RabbitFX and Censor Remover would both be on, Censor Remover goes off** (§5).
 
 ## 5. The clash
 
-**RabbitFX and Censor Remover don't work together**, since each has its own way to remove the censoring. So turning on an addon while the other one is on asks which stays on.
+**RabbitFX and Censor Remover don't work together**, since each has its own way to remove the censoring. So turning on one of them while the other is on asks which stays on. The other three addons clash with nothing.
 
 - **The user chooses, since each choice costs something.** Without RabbitFX, other mods lose their glow and effects. With it, the censoring is removed only while Remove censoring is on.
 - **The other one can also be a copy that wasn't moved** (§4). It also counts as on while an update has turned it off for a moment.
-- **Only turning on an addon asks.** A copy that wasn't moved is an ordinary mod. The Library, a loadout or an import can turn it on beside the other addon, and nothing is asked.
+- **Only turning on an addon asks.** A copy that wasn't moved is an ordinary mod. The Library, a loadout or an import can turn it on beside the addon it clashes with, and nothing is asked.
 - **An install and a move don't ask.** An install leaves the new addon off. A move keeps RabbitFX on, since other mods need it.
-- **All switches of addons go through one queue.** Two at the same time could each find the other one off.
+- **All switches of addons go through one queue.** Otherwise RabbitFX and Censor Remover, turned on at the same time, could each find the other one off.
 - **Before it asks, the app looks for a real folder with the addon's name in ZZMI's `Mods`.** With one there the addon can't be turned on, and the answer would turn the other one off for nothing.
 
 ## 6. A second RabbitFX
@@ -147,13 +161,18 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 | RabbitFX: Remove censoring | As it ships | 1. The value that `$censor` starts with, in `RabbitFX.ini`. 2. The saved value in `d3dx_user.ini` | At the next start. In the game, `\` switches it |
 | Censor Remover: No outlines, turned on | Off | 1. A downloaded `no-outlines.ini` in Censor Remover's folder. 2. The saved value in `d3dx_user.ini`, when the game is closed. 3. `addons.json` | With F10, or at the next start. In the game, `9` switches it |
 | Censor Remover: No outlines, turned off | | 1. The file is removed. 2. `addons.json` | With F10, or at the next start |
+| HideUID: what it hides, and whether it goes on after F6 | All on but the name on photos | 1. `$config_flags` in `Config.ini`. 2. `addons.json` | With F10, or at the next start |
+| Agent Viewer: green screen colour, movement speed, rotation speed | As it ships | 1. `$red`, `$green`, `$blue`, `$stepSizePos` and `$stepSizeRot` in `Config.ini`. 2. `addons.json` | With F10, or at the next start |
 
 **When a step fails, the addon's folder is put back as it was.** The setting then stays as it was.
 
 - **Remove censoring isn't in `addons.json`**, since the game keeps it. An update keeps the value that the game uses now.
-- **A change in an `.ini` touches one value**, and every other byte stays.
+- **A change in an `.ini` touches only the values that differ**, and every other byte stays.
+- **What HideUID hides is worked out from its line**, and not compared with the ways the app writes it. HideUID's page tells players to write that line themselves.
+- **HideUID's and Agent Viewer's settings can be changed while the game runs**, since the game doesn't save them.
+- **A setting changed by hand in `Config.ini` after a move is overwritten by the next update**, which puts in the settings from `addons.json`. A change in the settings window before that records everything the file has.
 - **The settings of an unsupported version can't be changed** until it is updated.
-- **Turning Censor Remover itself on or off needs a restart of the game**, because it is made of shader files ([`shader-fixes.md`](shader-fixes.md) §1). For RabbitFX, F10 is enough.
+- **Turning Censor Remover itself on or off needs a restart of the game**, because it is made of shader files ([`shader-fixes.md`](shader-fixes.md) §1). For the others, F10 is enough.
 
 ### `d3dx_user.ini`
 
@@ -161,16 +180,16 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 
 **The app writes it only while the game is closed.** While the game runs, ZZMI writes the whole file itself, so a change made then would be lost.
 
-**A key pressed in the game is only saved once the player presses F10.** After `\` and then Alt+F4, the file was unchanged and the next start had the old value. After `\`, F10 and Alt+F4 it had the new one (tried on 2026-12-28).
+**A key pressed in the game is only saved once the player presses F10.** After `\` and then Alt+F4, the file was unchanged and the next start had the old value. After `\`, F10 and Alt+F4 it had the new one (tried with RabbitFX on 2026-12-28). Agent Viewer's keys save their poses in the same file, so the same should hold for them, but that hasn't been tried.
 
 - **Remove censoring can't be changed while the game runs**, and the window names the key that does it in the game. If the game starts just before the write, `RabbitFX.ini` is put back.
 - **No outlines can be changed while the game runs**, since F10 loads or drops its file. When the player had switched it off with `9` before, that saved value stays, and `9` switches it back on.
-- **An install or uninstall during the game leaves the saved values.** The next install with the game closed drops them.
+- **An install or uninstall during the game leaves the saved values.** The next install with the game closed drops them (§3).
 
 ## 8. Checking for updates
 
-**Opening Addons for the first time in a session reads the addons' two GameBanana pages, without a press.** This changes nothing. Without it the page couldn't say whether a version is supported, or recognise every copy (§4). A failure isn't reported, since nobody asked. When neither page could be read, the next visit tries again.
+**Opening Addons for the first time in a session reads the GameBanana pages of all five addons, installed or not, without a press.** This changes nothing. Without it the page couldn't say whether a version is supported, or recognise every copy (§4). A failure isn't reported, since nobody asked. When none of them could be read, the next visit tries again.
 
-**After that, they are read again by Check now, by a check of the whole library, and before every download** ([`update-checks.md`](update-checks.md#5-checking-the-whole-library)).
+**After that, all five are read again by Check now and by a check of the whole library** ([`update-checks.md`](update-checks.md#5-checking-the-whole-library)). Before every download, the addon's own page is read again.
 
 **A new file is an update unless its bytes are the same as the installed archive's.** An author who uploads the same file again gives nobody an update.

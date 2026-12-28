@@ -12,7 +12,7 @@ This file is rules and pointers only. Every subject below has a doc in [`../docs
 | [`marketplace.md`](../docs/marketplace.md) | The native browser screens — grid, mod page, creator page, the page stack, what an install does |
 | [`library-screen.md`](../docs/library-screen.md) | The Library's character view, All mods table and Updates page — character list, card, status badge, the table and its bulk actions, the coverage strip and newer files, One at a time, notes, details panel, a mod's page and its History tab, its dialogs |
 | [`loadouts.md`](../docs/loadouts.md) | Saved setups of which mods are on — stored by `uid` in `loadouts.json`, never written over when unreadable; save with Undo, Apply as the whole setup, taking a character out, Add to loadout |
-| [`addons.md`](../docs/addons.md) | RabbitFX and Censor Remover — how the right file is known, copies already in the library, the clash, where each setting is kept, `d3dx_user.ini` |
+| [`addons.md`](../docs/addons.md) | RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI — how the right file is known, copies already in the library, which two clash, where each setting is kept, `d3dx_user.ini` |
 | [`command-palette.md`](../docs/command-palette.md) | The Ctrl K palette and the title bar's search field — what it searches and in what order, why Space toggles only after an arrow key, the actions it runs and the code they share, the tag filter |
 | [`notifications.md`](../docs/notifications.md) | What the app tells the user — whether to speak at all, the two levels, the kinds, the card and the stack |
 | [`metadata-schema.md`](../docs/metadata-schema.md) | The sidecar file format |

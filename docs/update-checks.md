@@ -147,11 +147,11 @@ The third question prevents a false "up to date". On the page whose labels are v
 
 #### An addon's own file is only an update for the addon
 
-**On the pages of RabbitFX and Censor Remover, the addon's own file is never a candidate for another file of that page.** A RabbitFX demo is only offered another demo, and a separate No Outlines reads as up to date. Written over the demo, the addon's file would be a second RabbitFX, which crashes the game.
+**On an addon's page, the addon's own file is never a candidate for another file of that page.** A RabbitFX demo is only offered another demo, and a separate No Outlines reads as up to date. Written over the demo, the addon's file would be a second RabbitFX, which crashes the game.
 
 - **It applies when the installed file is known**, by its id or its checksum. A file that is gone from the page is known by its name on record.
 - **When it isn't known, nothing is left out.** A record with an id and no name, whose file is gone from the page, counts as not known.
-- **RabbitFX or Censor Remover as an ordinary mod gets its updates as usual**, also when it is a patch in another mod. Each download in a folder is judged by its own file.
+- **An addon that is still an ordinary mod gets its updates as usual**, also when it is a patch in another mod. Each download in a folder is judged by its own file.
 
 Which file is the addon's own is decided by the rule in [`addons.md`](addons.md#2-the-right-file) (`isAddonFile`).
 
@@ -171,7 +171,7 @@ baseline = max(stored baseline, the page's own creation date)
 
 ### Where this stops, and why it stops there
 
-**A rule may take a flag away only when the author stated the fact.** The one exception is [an addon's own file](#an-addons-own-file-is-only-an-update-for-the-addon), on two pages whose files the app knows. What is left, the user settles with one press on Ignore ([§4](#4-dismissing-an-update)). Read this before proposing another rule.
+**A rule may take a flag away only when the author stated the fact.** The one exception is [an addon's own file](#an-addons-own-file-is-only-an-update-for-the-addon), on the five pages whose files the app knows. What is left, the user settles with one press on Ignore ([§4](#4-dismissing-an-update)). Read this before proposing another rule.
 
 On a real library of 17 mods, two "possibly outdated" flags are left:
 

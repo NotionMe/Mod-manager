@@ -104,7 +104,7 @@ The key is the same in both places. A mod is named by its folder in the keys abo
 | `update_check_on_launch` | `false` | Whether every mod is checked for updates at the start ([`update-checks.md` §5.1](update-checks.md#51-checking-at-startup)) |
 | `file_logging` | `true` | Whether each run writes a log ([`logging.md` §9](logging.md#9-settings)) |
 
-- **`update_check_on_launch` is off because the library is checked only when the user asks for it**, and this setting is the one way to ask in advance. It allows checking only, and never applying an update. The Addons page reads its own two pages without a press ([`addons.md`](addons.md#8-checking-for-updates)).
+- **`update_check_on_launch` is off because the library is checked only when the user asks for it**, and this setting is the one way to ask in advance. It allows checking only, and never applying an update. The Addons page reads the pages of the addons without a press ([`addons.md`](addons.md#8-checking-for-updates)).
 - **`file_logging` is on because a log is worthless when it was off on the run that broke.** It costs little and goes nowhere. It is also the one key read outside `ConfigService`: `log_setup.dart` takes it straight from the file, since the first lines are written before SharedPreferences exists. When that fails, logging is on.
 
 ### Browse

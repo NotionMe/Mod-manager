@@ -42,7 +42,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 |---|---|---|---|
 | Characters | 5 | The name in the list, the agent's own names and aliases, and those of its members. Every row of the character list counts, also one that Hide empty or a chip hides | The Library on that character |
 | Mods | 8 | The mod's name, its character as the Library names it ("Sunbringer · Eldreda"), and its tags | The mod's page |
-| Addons | 2 | The addon's name, and what its settings are called, such as No outlines | The Addons page, on its card |
+| Addons | 5 | The addon's name, and what its settings are called, such as No outlines | The Addons page, on its card |
 | Tags | 3 | The tag. Each is there once, whatever its case | All mods, narrowed to the tag (§8) |
 | Pages | 8 | The sidebar's pages, and Settings' sections | That page |
 | Actions | 8 | The action's sentence (§6) | Runs it |
@@ -107,7 +107,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 
 **Space acts only after an arrow key**, since a query such as "winter maid" needs its space. Typing, deleting or pasting gives Space back to the field. The footer shows the hint only while Space would act, and holding it acts once.
 
-**It is a press of the mod's own switch**, with everything that comes with that: One at a time, waiting for a write, the F10 reminder, and the member clash popup, which opens over the palette ([`agent-members.md`](agent-members.md) §6.1). For an addon it is the switch on its card, with the question when the other addon is on.
+**It is a press of the mod's own switch**, with everything that comes with that: One at a time, waiting for a write, the F10 reminder, and the member clash popup, which opens over the palette ([`agent-members.md`](agent-members.md) §6.1). For an addon it is the switch on its card, with the question when RabbitFX and Censor Remover would both be on.
 
 Rejected: Space that always toggles, as the board's footer reads, since two words could then not be typed. Also another key for it, such as Ctrl+Enter: that would be a second way to do something and stay, which nothing on the board shows.
 
