@@ -108,7 +108,7 @@ enum AddonFailure {
   /// The folder or its settings can't be written.
   write,
 
-  /// The game runs, and would write its own value over the new one when it closes.
+  /// The game runs, and would write its own value over the new one.
   gameRunning,
 }
 

@@ -177,7 +177,7 @@ Two parts next to them do touch the disk: `update_apply/` and `backup/` write an
 
 **`libraryProvider` reads the library and holds it: every mod, once.** Everything else about the library is worked out from it, so a change made on one page shows on all of them. `modsProvider` is the plain list for code that can't wait, and `installedModsIndexProvider` knows what is installed.
 
-**`ordinaryModsProvider` is that list without the addons**, and what shows, counts, switches or updates mods reads it: the character list, All mods, Updates, the loadouts. Code that is about folders reads `modsProvider`, such as finding one mod by its id or checking whether a name is taken.
+**`ordinaryModsProvider` is that list without the addons ([addons](addons.md))**, and what shows, counts, switches or updates mods reads it: the character list, All mods, Updates, the loadouts. Code that is about folders reads `modsProvider`, such as finding one mod by its id or checking whether a name is taken.
 
 **Three rules. Breaking one gives a wrong answer and no error:**
 

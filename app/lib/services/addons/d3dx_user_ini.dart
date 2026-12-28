@@ -19,7 +19,7 @@ File d3dxUserIni(String zzmiPath) => File(p.join(zzmiPath, 'd3dx_user.ini'));
 
 /// Writes what [edit] makes of ZZMI's saved values, as text decoded from latin1, so every other byte stays.
 ///
-/// Does nothing and answers false while the game runs, since it writes the file itself when it closes.
+/// Does nothing and answers false while the game runs, since ZZMI then writes the file itself, such as at F10.
 /// Without the file there is nothing to edit, and the answer is true.
 /// Throws a [FileSystemException] when the file can't be read or written.
 Future<bool> editD3dxUserIni(

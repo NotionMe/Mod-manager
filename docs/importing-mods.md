@@ -115,7 +115,7 @@ For an agent with members ([`agent-members.md`](agent-members.md) §5), the firs
 
 The user decided that. A name is only a guess, and a guess shouldn't lead to a write. But the user is there and dropped the files, a mod with the same name is most likely a new version, and the snapshot is the way back.
 
-**A row with the name of an addon is left out of the import.** It offers neither Update it nor Keep both, and says that the addon is updated on the Addons page. A second RabbitFX would crash the game, and Update it would lose the addon's settings.
+**A row with the name of an addon ([`addons.md`](addons.md)) is left out of the import.** It offers neither Update it nor Keep both, and says that the addon is updated on the Addons page. A second RabbitFX would crash the game, and Update it would lose the addon's settings.
 
 - **The other rows are imported as usual**, and the counts are without it. It needs no character. When it is the only row, there is nothing to import and Import can't be pressed.
 - **The dropped file stays on the disk**, also an archive with other mods in it that were imported.

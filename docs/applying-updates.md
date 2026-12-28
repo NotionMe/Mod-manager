@@ -434,7 +434,7 @@ The folder names mean nothing to a person, so each manifest has the mod's name f
 - **A file whose name differs only in letter case counts as added since.** On Linux `Ellen.ini` and `ellen.ini` are two files, and the game loads both. On a disk that ignores case they are one file, the restored one, and it stays.
 - **The sidecar comes back too**, so the record matches the files.
 - **The stores become the ones in the snapshot.** Anything else under `layers/` is deleted, a leftover journal included.
-- **A mod that is an addon now isn't restored**, also not from an older card's Undo or Restore. Only the Addons page puts its settings back too.
+- **A mod that is an addon now isn't restored**, also not from an older card's Undo or Restore. Only the Addons page puts its settings back too ([`addons.md`](addons.md#3-the-jobs)).
 - **A snapshot without its manifest is refused**, before the safety copy. A half-deleted snapshot would otherwise delete stores the folder needs.
 
 **The list is read again whenever a snapshot was taken, also when the write failed.** A failed write sends the user to History, and for a mod updated for the first time the cached list would be empty at just that moment.
@@ -457,7 +457,7 @@ The folder names mean nothing to a person, so each manifest has the mod's name f
 
 ## 6. The order, and why it is the safety argument
 
-**Every step can still be refused without harm until the write itself, and the write begins with a snapshot.** Every update is a job of an update run ([`update-runs.md`](update-runs.md)), one mod's Update and Reinstall included:
+**Every step can still be refused without harm until the write itself, and the write begins with a snapshot.** Every update is a job of an update run ([`update-runs.md`](update-runs.md)), one mod's Update and Reinstall included, except an addon's ([`addons.md`](addons.md#3-the-jobs)):
 
 1. **Download** to `<appData>/downloads`. Nothing in the library changes.
 2. **Unpack** to a temp folder, and check that it has folders. When that fails, the archive is kept and the message says where.
@@ -681,6 +681,8 @@ The folder keeps its name, description, pictures and place, and stays on or off.
 **An update is applied only by a run the user started, from a press that names the mods and the files.** Updating with no press is refused. That is a rule and not a gap.
 
 **An update writes over a mod in use, and ZZZ modding has no standard.** Folders are often two downloads deep, `.ini` files are written by hand, and authors change their layout between releases. When it goes wrong, someone has to look at the folder and work out what happened. That person has to have asked for this update of this mod, and not find out days later that a mod they had since edited was replaced.
+
+**An addon's Update is the exception: it isn't part of a run, and the user picks no file.** The app has a fixed rule for which file is the addon's, and checks what is in the archive before it writes ([`addons.md`](addons.md#2-the-right-file)). That stands in for the files the user picked. It still takes a press on that addon, and a snapshot is saved first.
 
 **A run that goes on in the background isn't automatic in this sense** ([`update-runs.md`](update-runs.md) §3). The user pressed the button, every case that can hurt a folder unnoticed still stops and asks, and the rows say what happened to each mod.
 

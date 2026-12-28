@@ -12,6 +12,7 @@ This file is rules and pointers only. Every subject below has a doc in [`../docs
 | [`marketplace.md`](../docs/marketplace.md) | The native browser screens — grid, mod page, creator page, the page stack, what an install does |
 | [`library-screen.md`](../docs/library-screen.md) | The Library's character view, All mods table and Updates page — character list, card, status badge, the table and its bulk actions, the coverage strip and newer files, One at a time, notes, details panel, a mod's page and its History tab, its dialogs |
 | [`loadouts.md`](../docs/loadouts.md) | Saved setups of which mods are on — stored by `uid` in `loadouts.json`, never written over when unreadable; save with Undo, Apply as the whole setup, taking a character out, Add to loadout |
+| [`addons.md`](../docs/addons.md) | RabbitFX and Censor Remover — how the right file is known, copies already in the library, the clash, where each setting is kept, `d3dx_user.ini` |
 | [`command-palette.md`](../docs/command-palette.md) | The Ctrl K palette and the title bar's search field — what it searches and in what order, why Space toggles only after an arrow key, the actions it runs and the code they share, the tag filter |
 | [`notifications.md`](../docs/notifications.md) | What the app tells the user — whether to speak at all, the two levels, the kinds, the card and the stack |
 | [`metadata-schema.md`](../docs/metadata-schema.md) | The sidecar file format |
@@ -20,7 +21,7 @@ This file is rules and pointers only. Every subject below has a doc in [`../docs
 | [`metadata-autofill.md`](../docs/metadata-autofill.md) | What an install copies from a mod page |
 | [`update-checks.md`](../docs/update-checks.md) | Whether a mod has a newer version |
 | [`applying-updates.md`](../docs/applying-updates.md) | How an update is written over an installed mod |
-| [`update-runs.md`](../docs/update-runs.md) | Every update and reinstall as a job of a run in the background, one mod's included — the jobs, the download, unpack and install lanes and their limits, the measurement behind those limits, the questions, Undo, the halt, Cancel all |
+| [`update-runs.md`](../docs/update-runs.md) | Every update and reinstall as a job of a run in the background, one mod's included, an addon's excepted — the jobs, the download, unpack and install lanes and their limits, the measurement behind those limits, the questions, Undo, the halt, Cancel all |
 | [`importing-mods.md`](../docs/importing-mods.md) | Dropping and pasting mods — the order of the questions, the review step, Keep both, Update it (a local update and the record it leaves), Turn on after import |
 | [`key-editing.md`](../docs/key-editing.md) | Edit info's in-game keys — the rows, labels in `config.json`, recording a combination, the `.ini` editor's guarantees, the `;zenith:` marker behind "Restore the author's keys", why there is no Add a key |
 | [`shader-fixes.md`](../docs/shader-fixes.md) | Mods that replace the game's shaders — how their `ShaderFixes/` is copied into ZZMI's shader folder while on, and taken back out |
@@ -88,6 +89,10 @@ Shader fixes — full reasoning in [`shader-fixes.md`](../docs/shader-fixes.md)
 - Never overwrite or delete a file in ZZMI's shader folder that the app did not place. An enable whose target is taken is refused whole.
 - What the app placed is recorded in `<appData>/shader_fixes.json`, never in the sidecar.
 
+Addons — full reasoning in [`addons.md`](../docs/addons.md)
+- Only the jobs in `services/addons/` change an addon's own files, since only they put its settings back. A write of a mod's files that waited in a queue or for an answer checks `addonOfMod` right before it. The sidecar is written as for any mod.
+- Never write `d3dx_user.ini` except through `editD3dxUserIni`: while the game runs ZZMI writes the whole file itself, and a change made then is lost.
+
 Sidecars — full reasoning in [`metadata-schema.md`](../docs/metadata-schema.md) §2
 - Every read-then-write of a sidecar runs inside `lockSidecar`, and a locked section never takes the lock again: it is not re-entrant, so a nested call hangs with no error.
 
@@ -102,7 +107,7 @@ Claims the UI may make
 - A mod folder is a stack of downloads (`origin.downloads`, bottom-most first); position is the role, never a separate stored flag ([`origin-tracking.md`](../docs/origin-tracking.md)).
 - An `InstalledFileRole` we do not recognise resolves to `replaced`, never `added`.
 - A layer's kept version of a file is renamed, never stored under its real name — files kept in `.zenith/layers/` take a `.orig` suffix ([`applying-updates.md`](../docs/applying-updates.md) §5).
-- An update is applied only by a run the user started, from a press that names the mods and the files they picked. Automatic updating, with no press, is refused rather than unbuilt; checking is automatable and opt-in ([`applying-updates.md`](../docs/applying-updates.md) §7, [`update-runs.md`](../docs/update-runs.md) §3, [`update-checks.md`](../docs/update-checks.md) §5.1).
+- An update is applied only by a run the user started, from a press that names the mods and the files they picked. An addon's Update is a press of its own and picks its file by a fixed rule ([`addons.md`](../docs/addons.md) §2). Automatic updating, with no press, is refused rather than unbuilt; checking is automatable and opt-in ([`applying-updates.md`](../docs/applying-updates.md) §7, [`update-runs.md`](../docs/update-runs.md) §3, [`update-checks.md`](../docs/update-checks.md) §5.1).
 - Guesses may inform, never drive. A suggestion is never preselected, and nothing but a checksum match ever reaches `exact`.
 - The app never presses F10 for the user — built, measured, removed ([`mod-reload.md`](../docs/mod-reload.md)).
 

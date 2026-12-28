@@ -20,6 +20,8 @@ Not here: what each tracking state means and what each answer may write ([`origi
 
 **The Library is one page with three views**: Characters, All mods and Updates, picked in the sidebar. Moving between them keeps the page, and a mod's page (§15) can open over any of them.
 
+**Addons are in none of the three, nor in their counts** ([`addons.md`](addons.md#1-what-an-addon-is)). They have a page of their own.
+
 The character view has the character list, the character on screen with their mods, and the details panel for the selected mod. The panel sits beside the mods while that leaves them at least 420px, room for one column of cards, and over them otherwise.
 
 - **The header and the filters scroll away with the mods**, so a window at the minimum size still shows mods. Only the tiles of an agent with members stay (§18).
@@ -182,6 +184,7 @@ For an agent with members, "the other mods" are only the ones that clash: a mod 
 
 - **The default** for agents is Settings' **One active mod per character** (`one_at_a_time_default`, on until changed). For the four built-in categories it is always off.
 - **Unassigned has no switch**: its mods can be for anyone, so there are no "others".
+- **One at a time never turns an addon off, and turning an addon on doesn't use it.** Addons have a rule of their own ([`addons.md`](addons.md#5-the-clash)).
 - **Stored in `config.json` as `one_at_a_time`**, a map from the character's or category's id to a bool, only for the ones the user has switched. It holds the user's explicit choice and not "differs from the default", so a default changed later leaves it meaning what it meant.
 - **Flipping the switch changes nothing on disk.** It counts the next time a mod is turned on. Turning all but one off at once would mean the app picking which one to keep.
 - **A choice that can't be saved is reported**, and the switch stays where it was.
@@ -374,14 +377,15 @@ One mod with more room than the panel has (`mod_page/mod_page.dart`, `mod_page_h
 
 ## 16. The All mods table
 
-**Every mod in the library in one table**, for the questions about the whole library: what is on, what has an update, what can't be checked, what to clear out.
+**Every mod in the library in one table, except the addons**, for the questions about the whole library: what is on, what has an update, what can't be checked, what to clear out.
 
 `all_mods/all_mods_view.dart` is the view. `all_mods_rows.dart` decides which rows there are and in what order, with no widgets, so it can be tested alone. `all_mods_bulk.dart` holds the bulk actions. The filter, search, sort, grouping and ticks are providers, since the page is disposed on every switch.
 
 ### The sidebar's rows
 
-- **All mods** counts the mods in the library, with no number until the first scan returns.
+- **All mods** counts the mods in the library without the addons, with no number until the first scan returns.
 - **Updates** opens the Updates page (§17) and counts the mods the last check flagged, with no number at zero.
+- **Addons** counts the addons that are on, also one that is off only while it is updated. It has no number until the first scan returns, or while `addons.json` can't be read.
 
 ### The header
 

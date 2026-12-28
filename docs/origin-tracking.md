@@ -39,7 +39,7 @@ Provenance is `downloaded`, `imported_archive` or `imported_folder`.
 
 - **Which mod and which file are separate questions**, each with its own confidence (`mod_id_confidence`, `version_confidence`). The page can often be read from an old link. The file almost never can, since the archive is deleted after unpacking.
 - **A verdict speaks plainly only when both are `exact` or `user`.** Anything weaker may badge, suggest and ask, but an update found on it is only "possibly outdated" ([`update-checks.md`](update-checks.md#the-cap-that-confidence-imposes)).
-- **`exact` is no licence to overwrite.** It says which file this is, and nothing about what else is in the folder. Updates are applied only by a run the user started ([`applying-updates.md` §7](applying-updates.md#automatic-updating--considered-and-refused)).
+- **`exact` is no licence to overwrite.** It says which file this is, and nothing about what else is in the folder. Updates are applied only when the user presses for it ([`applying-updates.md` §7](applying-updates.md#automatic-updating--considered-and-refused)).
 - **Not knowing is a permanent state, and not a migration to finish.** Old libraries, dropped folders and mods from other sites are rightly untracked. So the state has its own badge, and settling it is always available instead of a one-time wizard.
 - **The guessing can stay careful, since one update settles it.** A mod whose page is known becomes `exact` on both the first time it updates through the app.
 
@@ -50,13 +50,14 @@ Provenance is `downloaded`, `imported_archive` or `imported_folder`.
 | Route | Writes | Confidence |
 |---|---|---|
 | **Download from Browse** | The page, the file, its version, label, name and upload date, `provenance: downloaded`, `archive_md5`, and `updates_dismissed_until` for a file below the newest its page offers | **`exact`** on both |
+| **Install of an addon** ([`addons.md`](addons.md#3-the-jobs)) | The page, the file, its version, label, name and upload date, `provenance: downloaded` and `archive_md5` | **`exact`** on both |
 | **Imported archive** | `provenance: imported_archive`, `ingest`, `installed_at`, `archive_md5` | `unknown` on both |
 | **Imported folder** | `provenance: imported_folder`, `ingest`, `installed_at` | `unknown` on both |
 | **Offline backfill** ([§3](#3-the-offline-backfill)) | `source`, `mod_id`, `installed_at` | `inferred` page, no file |
 | **Tracking dialog** ([§5](#5-the-resolve-dialog)) | The page, the file or a date, or `tracking: "off"` | `user`, or `exact` on a hash match |
 | **Applied update** | What a download writes, for the layer that was written ([`applying-updates.md`](applying-updates.md#after-a-successful-update)) | **`exact`** on both |
 
-**A download is `exact` because nothing is guessed**: the user picked this file of this mod, and the app fetched that file id.
+**A download is `exact` because nothing is guessed**: the user picked this file of this mod, and the app fetched that file id. An addon's file is picked by a fixed rule, and is just as certain.
 
 **A manual import carries no remote identity.** It can still become `exact` later, when its `archive_md5` matches a file on the page the user names.
 
@@ -485,6 +486,7 @@ A × never clears `patch_shaped`: that the folder was installed as a patch stays
 **A patch is never installed without its base.** Such a folder does nothing in the game, and what the app takes for a patch is one ([`applying-updates.md` §2](applying-updates.md#2-patch-detection)).
 
 - **Install waits until the mod and one of its files are picked.** The only file of a page is picked with the mod.
+- **An addon's own file can't be picked as the base** (`BaseChoice.refusalOf`). The base is copied into the patch's folder, which would make a second RabbitFX beside the addon ([`addons.md`](addons.md#6-a-second-rabbitfx)). Other files of an addon's page can.
 - **A base that is cancelled, fails or is declined installs nothing of the patch.** A failure is said once, on the card of the step that failed, and the user's own cancel isn't mentioned. Other mods from the archive still install. A Browse download that held only the patch ends without Try again, since its own download didn't fail.
 - **A base the patch can't be placed on is a refusal**: the question comes back with the reason.
 - **A folder name already in use is found before the download**, and its card says so.
@@ -536,5 +538,7 @@ A patch from the same page that is already there stays, and the new one goes on 
 |---|---|
 | Put it into a mod you already have | A layer on top of that mod, with the mod's own page, file, hash, confidences and dismissal, the files it placed, and a new `uid`. A Local mod, or one with no page, becomes a layer with no page, named as the mod was |
 | Install the mod it patches from GameBanana | That mod's file at the bottom at `exact`, with the files written and its layout. The mod's own layer is above it with the files put back, `patch_shaped` is set, and there is no `sibling_group` |
+
+The second answer refuses an addon's own file, as [an install does](#the-install-asks-too-at-the-moment-it-finds-a-patch).
 
 Every layer has a `uid` and a list of its files, so the patch can be taken out again. A Local mod stays Local after the second answer, so nothing in it is checked until the user turns tracking on. The window says so before the press. Both folders lose their check results.

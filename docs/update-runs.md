@@ -15,7 +15,7 @@ How updates are downloaded and written in the background, for many mods at once 
 | What the user decided, and what isn't confirmed | §14 |
 | What has never been checked | §15 |
 
-Not here: what an update does to a folder ([`applying-updates.md`](applying-updates.md)), how a file is fetched and queued ([`downloads.md`](downloads.md)), and the notification stack ([`notifications.md`](notifications.md)). The board is `design/v3/boards/UpdateRunToasts.dc.html`. Where it and this doc differ, this doc wins and says why.
+Not here: what an update does to a folder ([`applying-updates.md`](applying-updates.md)), the update of an addon, which isn't part of a run ([`addons.md`](addons.md#3-the-jobs)), how a file is fetched and queued ([`downloads.md`](downloads.md)), and the notification stack ([`notifications.md`](notifications.md)). The board is `design/v3/boards/UpdateRunToasts.dc.html`. Where it and this doc differ, this doc wins and says why.
 
 ## 1. What a run is
 
@@ -465,7 +465,7 @@ After an Undo, a patch that went into another mod says it came out of that mod, 
 - **A reinstall dismisses nothing.** Its job has no list of published files, and its write keeps the dismissal the layer has (`keepDismissal`). Otherwise, reinstalling a mod with an update waiting would ignore that update, or clear an Ignore the user made.
 - **A reinstall whose layer now names another file is skipped.** Writing the pressed file would undo a restore or an update that landed while it waited.
 
-**The named base is the one download that isn't a job of a run** (`fetchNamedBase`): the base that a patch being installed names, or that Make this a patch for… installs. The user is waiting for it, so it has its own window and downloads in the foreground, past the download cap.
+**The named base isn't a job of a run** (`fetchNamedBase`): the base that a patch being installed names, or that Make this a patch for… installs. The user is waiting for it, so it has its own window and downloads in the foreground, past the download cap.
 
 ## 10. States the board does not draw
 

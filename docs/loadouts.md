@@ -27,10 +27,10 @@ Checked in widget tests and renders, not yet in the running app or on Windows.
 
 **A loadout is a name and a set of mods: the ones that were on when it was saved. Applying it makes that set the whole setup.** Its mods go on and all others go off, except addons. A character without a mod in the set gets the default look.
 
-- **Vanilla is built in.** It has no mods, so applying it turns every mod off. To make it yourself you would first have to do just that. It isn't in the file, is always last in the list, and can't be renamed, copied, saved into, deleted or added to.
+- **Vanilla is built in.** It has no mods, so applying it turns every mod off, except addons. To make it yourself you would first have to do just that. It isn't in the file, is always last in the list, and can't be renamed, copied, saved into, deleted or added to.
 - **Characters aren't stored as such.** Where a mod is shown comes from the library, so a mod that was moved to another character shows there.
 - **An agent with members** has one mod per member in it where One at a time is on ([`agent-members.md`](agent-members.md) §6).
-- **Addons and loadouts are separate.** A loadout never switches an addon, a save leaves addons out, and a mod that became an addon after a save is ignored in that loadout. Other mods need their addon to work, whatever the outfit. Which mods are addons is in `<appData>/addons.json`.
+- **Addons and loadouts are separate.** A loadout never switches an addon, a save leaves addons out, and a mod that became an addon after a save is ignored in that loadout. Other mods need their addon to work, whatever the outfit. Which mods are addons is in [`addons.md`](addons.md#1-what-an-addon-is).
 
 ### 2.1 Rejected
 

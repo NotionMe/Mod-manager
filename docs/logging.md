@@ -80,11 +80,11 @@ _log.error('extraction failed', error: e, stack: s, fields: {'archive': name});
 | `storage` | Measuring and cleaning up, for Settings' Storage |
 | `mods` | What is done with mods in the library |
 | `loadouts` | `loadouts.json`, also when it can't be read or written, every change to a loadout, and what Apply and Add to loadout did |
-| `addons` | `addons.json`, when it can't be read or written, and what went wrong in an install, update, restore, uninstall or move of an addon, and a folder that can't be searched for an addon |
+| `addons` | `addons.json`, when it can't be read or written, what went wrong in an install, update, restore, uninstall, move or change of a setting of an addon, and a folder that can't be searched for an addon |
 | `ini` | Reading `.ini` files, and one that the key editor refuses |
 | `config` | The settings, and an older `config.json` |
 | `platform` | Starting the game and the checks before it, opening the browser and folders, the trash, and what is found on the system (Wine, Proton, ZZMI) |
-| `fileops` | **Changes to the user's folders, whoever makes them**: links, renames, deletes, mods brought in, shader files, keys written, patch files |
+| `fileops` | **Changes to the user's folders, whoever makes them**: links, renames, deletes, mods brought in, shader files, keys written, patch files, addon settings. Also a change in ZZMI's `d3dx_user.ini` |
 | `ui.notify`, `ui.confirm` | Every notification, and the answers to questions (§6) |
 | `flutter`, `isolate`, `zone` | Errors that nobody caught, by where they came out |
 | `launch` | The game seen running and closed, and a launch whose game closed at once or never came |

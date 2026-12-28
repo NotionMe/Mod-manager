@@ -118,7 +118,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 - **A character** opens in the Library like a click on its row (`characterPickedByUserProvider`), so files that are dropped next go to that character. An open mod's page closes, and the list's chips stay. An agent with members opens on the tab used last, also when a member's name found it.
 - **A mod** opens on its page's Overview (`showModPage`), over the Library view that is on screen, or over Characters from another page. Back lands on the mod, selected. For an agent with members, the mod's own tab opens when the one on screen doesn't show it.
 - **Space on a mod** is `pressModSwitch`, as for a card, and on an addon `pressAddonSwitch`.
-- **An addon** opens the Addons page with its card in view (`openAddon`).
+- **An addon** opens the Addons page ([`addons.md`](addons.md)) with its card in view (`openAddon`).
 - **A tag** opens All mods with only that tag set: no search, no other chip, no folded group (`openAllModsFiltered`).
 - **A page** follows the sidebar's rule (`goToLibraryView`). Picking a Library view while on the Library closes a mod's page. From another page it returns to what the Library showed. A Settings section opens Settings there (`openSettings`), and Downloads opens its panel.
 - **Search GameBanana** opens Browse's grid with the text in its search box (`marketplaceQueryProvider`, `toGrid`).

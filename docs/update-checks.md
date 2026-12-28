@@ -153,7 +153,7 @@ The third question prevents a false "up to date". On the page whose labels are v
 - **When it isn't known, nothing is left out.** A record with an id and no name, whose file is gone from the page, counts as not known.
 - **RabbitFX or Censor Remover as an ordinary mod gets its updates as usual**, also when it is a patch in another mod. Each download in a folder is judged by its own file.
 
-Which file is the addon's own is decided by its name, and for RabbitFX its description too (`isAddonFile`).
+Which file is the addon's own is decided by the rule in [`addons.md`](addons.md#2-the-right-file) (`isAddonFile`).
 
 ### When only a date is known
 
@@ -235,8 +235,7 @@ It isn't Local. That says the mod isn't from GameBanana and silences it for good
 
 **Check all for updates runs only when pressed**, except for the opt-in check at startup ([§5.1](#51-checking-at-startup)). The code is `services/bulk_update_check.dart`.
 
-**It reads the addons' pages too**, side by side with the mods, and runs for an addon alone when no mod can be checked.
-Updates and unreachable pages of addons get a notification of their own, whose Review opens the Addons page. The Updates page doesn't list addons.
+**It reads the addons' pages too**, side by side with the mods, and runs for an addon alone when no mod can be checked. Addons get notifications of their own, since the Updates page doesn't list them: one for updates, whose Review opens the Addons page, and one for installed addons whose page couldn't be read. The check at startup has only the first. When else these pages are read is in [`addons.md`](addons.md#8-checking-for-updates).
 
 **For the mods it has two phases:**
 
@@ -274,7 +273,7 @@ Updates and unreachable pages of addons get a notification of their own, whose R
 
 ### 5.1 Checking at startup
 
-**`update_check_on_launch` runs the same check once per session, after the library has been read. It is off by default**, because a check runs only when the user asks for it.
+**`update_check_on_launch` runs the same check once per session, after the library has been read. It is off by default**, because the library is checked only when the user asks for it.
 
 **It checks and never installs**, and the setting only ever says *check*. Updating by itself is refused ([`applying-updates.md` §7](applying-updates.md#automatic-updating--considered-and-refused)).
 
@@ -320,8 +319,10 @@ They are kept by folder name, so renaming a mod drops its verdict until the next
 
 | The check found | It shows |
 |---|---|
-| No questions about tracking | A notification, and one more when there is something to say about an addon |
+| No questions about tracking | A notification |
 | Mods whose tracking can be sorted out | The tracking screen, which has the summary itself |
+
+Addons have notifications of their own ([§5](#5-checking-the-whole-library)), also after the tracking screen is closed. When there is only something to say about addons, the one about the mods is left out.
 
 A window would only be in the way when there is nothing to ask, and a notification behind a window would report one press twice. The notification has Review when there are updates, is a warning when there are none and some mods couldn't be reached, and a plain note otherwise.
 

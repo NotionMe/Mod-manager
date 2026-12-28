@@ -31,6 +31,8 @@
 
 **Putting a mod into another as a patch deletes its folder with the same steps**, without a question of its own, and keeps its saved versions. The mod is turned off first and stays off when the trash refuses, since its files are in the other mod by then. One that can't be turned off isn't deleted ([`applying-updates.md`](applying-updates.md#making-an-installed-mod-a-patch)).
 
+**Uninstalling an addon uses the same steps too**, without a question, and its saved versions go ([`addons.md`](addons.md#3-the-jobs)).
+
 ## 2. The trash on each platform
 
 **`PlatformService.moveToTrash` never throws, and gives one of three answers:**

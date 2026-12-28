@@ -159,7 +159,7 @@ A name taken by anything else is skipped, as in any install. An install that add
 
 ### An addon is never installed from here
 
-**Install on the page of RabbitFX or Censor Remover opens the Addons page and downloads nothing.** `enqueueMarketplaceFile` is the one place that every install from a mod's page goes through, and it refuses. The buttons only word it. So a new button can't put a second RabbitFX in the library.
+**Install on the page of RabbitFX or Censor Remover opens the Addons page ([`addons.md`](addons.md)) and downloads nothing.** `enqueueMarketplaceFile` is the one place that every install from a mod's page goes through, and it refuses. The buttons only word it. So a new button can't put a second RabbitFX in the library.
 
 - **It goes by the page**, so the other files on it, such as demos, can't be installed either.
 - **Save to Downloads folder works for every file**, since it installs nothing.

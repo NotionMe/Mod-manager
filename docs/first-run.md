@@ -55,7 +55,7 @@ The code is in `screens/first_run/`, and in `services/zzmi_search.dart`, `wine_p
 
 - **The fan of agents is decoration**: no pointer, no focus, and nothing for a screen reader. It is dealt once per run of the app.
 - **The example of turning a mod on and off** in step 1 touches no files.
-- **One of the features it names isn't there yet**: RabbitFX and ReShade ("Addons, handled"). The command palette ([`command-palette.md`](command-palette.md)) and loadouts ([`loadouts.md`](loadouts.md)) are.
+- **One of the features it names isn't there yet**: ReShade, under "Addons, handled". RabbitFX, named beside it, is there ([`addons.md`](addons.md)).
 
 ## 3. Find ZZMI
 

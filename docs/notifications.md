@@ -52,7 +52,7 @@ The code is in `utils/notifications.dart` (the queue), `utils/notification_actio
 | Saving changed hotkeys in Edit info | No |
 | Turning on Censor Remover's No outlines, when its window was closed before the download ended | No |
 
-**A press that switches the addon Censor Remover doesn't raise it**, also when it goes off because RabbitFX goes on. Its shader files need a restart of the game ([`shader-fixes.md`](shader-fixes.md) §1), and the notice about that covers the whole press.
+**A press that switches the addon Censor Remover ([`addons.md`](addons.md)) doesn't raise it**, also when it goes off because RabbitFX goes on. Its shader files need a restart of the game ([`shader-fixes.md`](shader-fixes.md) §1), and the notice about that covers the whole press.
 
 A bulk action or an install doesn't raise it, since it has a report of its own. **Remind me to press F10** in Settings turns it off. `PlatformService.isGameRunning` says whether the game runs ([`launch-game.md`](launch-game.md)).
 
@@ -240,7 +240,7 @@ Buttons that several cards have are made in one place, `utils/notification_actio
 Some cards have a button of their own, made elsewhere. These three have rules to know:
 
 - **Restore** (`restoreAction`) puts a saved version back, after a write that left the mod broken or that couldn't be recorded. When it fails, its own card has the button again, unless the saved version or the mod's folder is gone. Repeating it is safe: it asks nothing first.
-- **Review**, when a check found newer files, opens the Updates page.
+- **Review**, when a check found newer files, opens the Updates page, or for addons the Addons page.
 - **Open**, on the card of an install of one mod, shows that mod in the Characters view with its details open. A mod that has been removed or renamed since gets a Note saying so. When the library couldn't be read, the view shows that error, and doesn't call the mod gone.
 
 **An installed mod's card has no Turn on.** That is decided where the install starts, with Turn on after installing on the mod's page. When that switch couldn't turn the mod on, a warning next to the card says so. When it held back because it would turn off a mod that another member wears, a Note names that mod and does offer Turn on ([`marketplace.md`](marketplace.md) §5): the user asked for it, and the press can ask the question.

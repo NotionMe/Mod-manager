@@ -254,7 +254,7 @@ The runner's process id and the `wineserver` are given to the script as argument
 - **Never look for `zzz`**, which is also in the app's own name.
 - **Linux** reads `/proc/<pid>/cmdline` and wants a path that ends in that name as the first or second argument. `less ZenlessZoneZero.exe.log` doesn't count. Tried with the real game through umu-run, and not yet under Wine or a direct Proton.
 - **Windows** asks `tasklist`.
-- **When it can't look, the answer is no.** The button can then be pressed, and no reminder comes.
+- **When it can't look, the answer is no.** The button can then be pressed, and no reminder comes. An addon's settings may then be written to `d3dx_user.ini` while the game runs, and the game writes its own values over them ([`addons.md`](addons.md#d3dx_userini)).
 
 ### When a launch goes wrong
 

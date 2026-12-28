@@ -25,6 +25,7 @@ For people working *on* Zenith. How to use the app is in the root [`README.md`](
 | [`library-screen.md`](library-screen.md) | The character view, All mods, Updates, a mod's page, and the dialogs of a mod |
 | [`agent-members.md`](agent-members.md) | Agents made of several characters, such as Sunbringer |
 | [`loadouts.md`](loadouts.md) | Saved sets of the mods that are on |
+| [`addons.md`](addons.md) | RabbitFX and Censor Remover, which the app installs, updates and sets up itself |
 | [`key-editing.md`](key-editing.md) | Changing a mod's keys in Edit info |
 | [`shader-fixes.md`](shader-fixes.md) | Mods that replace the game's shaders |
 | [`deleting-mods.md`](deleting-mods.md) | Deleting a mod to the system's trash |
@@ -59,7 +60,7 @@ For people working *on* Zenith. How to use the app is in the root [`README.md`](
 | [`metadata-schema.md`](metadata-schema.md) | The `metadata.json` in each mod: every field, and the rules for saving it |
 | [`migrations.md`](migrations.md) | How the app reads what an older version wrote |
 
-`config.json` is in [`configuration.md`](configuration.md), `loadouts.json` in [`loadouts.md`](loadouts.md), and `shader_fixes.json` in [`shader-fixes.md`](shader-fixes.md).
+`config.json` is in [`configuration.md`](configuration.md), `loadouts.json` in [`loadouts.md`](loadouts.md), `addons.json` in [`addons.md`](addons.md), and `shader_fixes.json` in [`shader-fixes.md`](shader-fixes.md).
 
 ## Outside this folder
 

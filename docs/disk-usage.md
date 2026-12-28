@@ -146,4 +146,4 @@ Such a link changes only when the user turns on a mod of that name, gives that n
 - **The two are joined by the `uid`**, so a mod without one has no saved versions.
 - **A linked folder** shows "Linked elsewhere" and counts only its saved versions.
 - **A mod that takes nothing isn't listed**, and without a measured library there is no list.
-- **Pressing one opens its page** in the Library.
+- **Pressing one opens its page** in the Library, or the Addons page for an addon ([`addons.md`](addons.md)).
