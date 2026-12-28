@@ -96,15 +96,23 @@ void main() {
       ('shader cache', _rabbit),
       ('remove censoring', _rabbit),
       ('remover', _censor),
+      ('hideuid', AddonId.hideUid),
+      ('photos', AddonId.hideUid),
+      ('network status', AddonId.hideUid),
+      ('agent viewer', AddonId.agentViewer),
+      ('green screen', AddonId.agentViewer),
+      ('rotation speed', AddonId.agentViewer),
+      ('universal', AddonId.universalHideUi),
       ('outlines', _censor),
     ]) {
       await type(tester, query);
-      expect(rowOf(id), findsOneWidget, reason: query);
-      expect(
-        rowOf(id == _rabbit ? _censor : _rabbit),
-        findsNothing,
-        reason: query,
-      );
+      for (final other in AddonId.values) {
+        expect(
+          rowOf(other),
+          other == id ? findsOneWidget : findsNothing,
+          reason: '$query, ${other.name}',
+        );
+      }
     }
     expect(
       inRow(_censor, 'No outlines'),
@@ -125,6 +133,19 @@ void main() {
     expect(inRow(_rabbit, 'Remove censoring'), findsOneWidget);
   });
 
+  testWidgets('a word they share finds every one of them', (tester) async {
+    final container = await addons.open(tester);
+    await pump(tester, container);
+    // RabbitFX, Censor Remover and the Rotation speed of Agent Viewer.
+    await type(tester, 'r');
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is PaletteEntryRow && w.entry is AddonEntry,
+      ),
+      findsNWidgets(3),
+    );
+  });
+
   testWidgets('is found by the English name of its setting in Ukrainian', (
     tester,
   ) async {
@@ -137,6 +158,10 @@ void main() {
       ('кеш', _rabbit),
       ('remove censoring', _rabbit),
       ('цензуру', _rabbit),
+      ('network status', AddonId.hideUid),
+      ('кутку', AddonId.hideUid),
+      ('green screen', AddonId.agentViewer),
+      ('обертання', AddonId.agentViewer),
     ]) {
       await type(tester, query);
       expect(rowOf(id), findsOneWidget, reason: query);

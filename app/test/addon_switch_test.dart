@@ -22,6 +22,7 @@ import 'package:zenith/utils/notifications.dart';
 import 'package:zenith/utils/state_providers.dart';
 
 import 'support/addon_archives.dart';
+import 'support/addons_page_rig.dart' show filesOf;
 import 'support/all_mods_harness.dart' show loadTableFonts;
 import 'support/held_write.dart';
 import 'support/localized_harness.dart';
@@ -31,7 +32,7 @@ import 'support/test_container.dart';
 const _rabbit = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
 
-/// The switch of an addon, over a real library that holds both of them.
+/// The switch of an addon, over a real library that holds all of them.
 void main() {
   late TempLibrary temp;
   late AppLocalizations loc;
@@ -45,11 +46,12 @@ void main() {
     temp = await TempLibrary.create(prefix: 'zenith_addon_switch_');
     File(p.join(temp.root.path, 'd3dx.ini'))
         .writeAsStringSync('[Rendering]\noverride_directory=ShaderFixes\n');
-    writeAddonFolder(temp.modFolder('RabbitFX').path, rabbitFxFiles());
-    writeAddonFolder(
-      temp.modFolder('Censor Remover').path,
-      censorRemoverFiles(),
-    );
+    for (final id in AddonId.values) {
+      writeAddonFolder(
+        temp.modFolder(addonCatalog[id]!.folderName).path,
+        filesOf(id),
+      );
+    }
     // Gives each folder its uid.
     await temp.service.getModsInfo();
     await temp.addons.write(
@@ -161,7 +163,7 @@ void main() {
     await settleIo(tester);
   }
 
-  group('with the other addon on', () {
+  group('with the addon it clashes with on', () {
     for (final (turningOn, other, texts) in [
       (
         _censor,
@@ -285,51 +287,58 @@ void main() {
     });
   });
 
-  group('with a copy of the other addon on, an ordinary mod still', () {
-    for (final (turningOn, copy) in [(_censor, _rabbit), (_rabbit, _censor)]) {
-      testWidgets('turning on ${turningOn.key} asks, and Switch turns it off', (
-        tester,
-      ) async {
-        final spec = addonCatalog[copy]!;
-        await tester.runAsync(() async {
-          final was = (await temp.addons.read())!;
-          await temp.addons.write(
-            was.copyWith(installed: {...was.installed}..remove(copy)),
-          );
-          await temp.writeOrigin(
-            spec.folderName,
-            ModOrigin(
-              provenance: OriginProvenance.downloaded,
-              downloads: [
-                ModDownload(
-                  modId: spec.modId,
-                  modIdConfidence: OriginConfidence.exact,
-                  fileId: 1,
-                  fileName: copy == _rabbit
-                      ? 'v710.zip'
-                      : 'censor_remover_v340.zip',
-                  versionLabel: 'Main file',
-                  versionConfidence: OriginConfidence.exact,
+  group(
+    'with a copy of the addon it clashes with on, an ordinary mod still',
+    () {
+      for (final (turningOn, copy) in [
+        (_censor, _rabbit),
+        (_rabbit, _censor),
+      ]) {
+        testWidgets(
+          'turning on ${turningOn.key} asks, and Switch turns it off',
+          (tester) async {
+            final spec = addonCatalog[copy]!;
+            await tester.runAsync(() async {
+              final was = (await temp.addons.read())!;
+              await temp.addons.write(
+                was.copyWith(installed: {...was.installed}..remove(copy)),
+              );
+              await temp.writeOrigin(
+                spec.folderName,
+                ModOrigin(
+                  provenance: OriginProvenance.downloaded,
+                  downloads: [
+                    ModDownload(
+                      modId: spec.modId,
+                      modIdConfidence: OriginConfidence.exact,
+                      fileId: 1,
+                      fileName: copy == _rabbit
+                          ? 'v710.zip'
+                          : 'censor_remover_v340.zip',
+                      versionLabel: 'Main file',
+                      versionConfidence: OriginConfidence.exact,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        });
-        final container = await pumpPage(tester, on: {copy});
+              );
+            });
+            final container = await pumpPage(tester, on: {copy});
 
-        await tapAndSettle(tester, button(turningOn));
-        expectBuilt(AddonClashDialog);
-        await tapAndSettle(
-          tester,
-          find.text('Switch to ${addonCatalog[turningOn]!.name}'),
+            await tapAndSettle(tester, button(turningOn));
+            expectBuilt(AddonClashDialog);
+            await tapAndSettle(
+              tester,
+              find.text('Switch to ${addonCatalog[turningOn]!.name}'),
+            );
+
+            expect(linked(copy), isFalse);
+            expect(areOn(container), {turningOn});
+            expect(container.read(notificationsProvider), isEmpty);
+          },
         );
-
-        expect(linked(copy), isFalse);
-        expect(areOn(container), {turningOn});
-        expect(container.read(notificationsProvider), isEmpty);
-      });
-    }
-  });
+      }
+    },
+  );
 
   testWidgets('with nothing clashing, nothing is asked', (tester) async {
     final container = await pumpPage(tester);
@@ -339,6 +348,24 @@ void main() {
     expect(find.byType(AddonClashDialog), findsNothing);
     expect(areOn(container), {_rabbit});
   });
+
+  for (final id in [
+    AddonId.hideUid,
+    AddonId.agentViewer,
+    AddonId.universalHideUi,
+  ]) {
+    testWidgets('turning on ${id.key} asks nothing, whatever is on', (
+      tester,
+    ) async {
+      final others = {...AddonId.values}..removeAll({id, _censor});
+      final container = await pumpPage(tester, on: others);
+
+      await tapAndSettle(tester, button(id));
+
+      expect(find.byType(AddonClashDialog), findsNothing);
+      expect(areOn(container), {...others, id});
+    });
+  }
 
   test('turning one off asks nothing', () async {
     final container = await opened(on: {_rabbit});
@@ -424,6 +451,19 @@ void main() {
     for (final (what, on, id, turnOn, answer, expected) in [
       ('RabbitFX on', <AddonId>{}, _rabbit, true, null, 'RabbitFX is on'),
       ('RabbitFX off', {_rabbit}, _rabbit, false, null, 'RabbitFX is off'),
+      for (final id in [
+        AddonId.hideUid,
+        AddonId.agentViewer,
+        AddonId.universalHideUi,
+      ])
+        (
+          '${addonCatalog[id]!.name} on',
+          {_rabbit},
+          id,
+          true,
+          null,
+          '${addonCatalog[id]!.name} is on',
+        ),
       ('Censor Remover on', <AddonId>{}, _censor, true, null, restart),
       ('Censor Remover off', {_censor}, _censor, false, null, restart),
       (

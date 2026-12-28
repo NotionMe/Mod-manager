@@ -115,6 +115,11 @@ class AddonCard extends ConsumerWidget {
                           AddonId.rabbitFx => 'addons.rabbitfx_description',
                           AddonId.censorRemover =>
                             'addons.censor_remover_description',
+                          AddonId.hideUid => 'addons.hideuid_description',
+                          AddonId.agentViewer =>
+                            'addons.agent_viewer_description',
+                          AddonId.universalHideUi =>
+                            'addons.universal_hide_ui_description',
                         }),
                         style: text.bodySmall?.copyWith(
                           color: palette.text2,
@@ -360,18 +365,19 @@ class AddonCard extends ConsumerWidget {
               else if (refused != null && secondRabbitFx == null)
                 report(refused),
               const Spacer(),
-              Semantics(
-                label: loc.t('addons.settings_label', params: {'name': name}),
-                child: IconButton(
-                  key: gearKey,
-                  style: icon,
-                  tooltip: loc.t('addons.settings'),
-                  onPressed: () => unawaited(
-                    showAddonSettings(context, id, urlOpener: urlOpener),
+              if (addonHasSettings(id))
+                Semantics(
+                  label: loc.t('addons.settings_label', params: {'name': name}),
+                  child: IconButton(
+                    key: gearKey,
+                    style: icon,
+                    tooltip: loc.t('addons.settings'),
+                    onPressed: () => unawaited(
+                      showAddonSettings(context, id, urlOpener: urlOpener),
+                    ),
+                    icon: const Icon(Icons.settings_outlined, size: 16),
                   ),
-                  icon: const Icon(Icons.settings_outlined, size: 16),
                 ),
-              ),
               Semantics(
                 label: loc.t('addons.more_label', params: {'name': name}),
                 child: Builder(
@@ -646,6 +652,9 @@ class _Banner extends ConsumerWidget {
               switch (id) {
                 AddonId.rabbitFx => 'RFX',
                 AddonId.censorRemover => 'CR',
+                AddonId.hideUid => 'UID',
+                AddonId.agentViewer => 'AV',
+                AddonId.universalHideUi => 'HUI',
               },
               style: ZenithType.of(context).watermarkBanner,
               color: ground.stroke,

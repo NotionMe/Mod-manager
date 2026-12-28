@@ -16,7 +16,7 @@ import 'addon_clash_dialog.dart';
 
 /// Turns the addon [id] on or off, and does nothing when it already is, or isn't in the library.
 ///
-/// Turning one on while the other is on asks which of the two stays on, over [askOver].
+/// Turning one on while the one it clashes with is on asks which of the two stays on, over [askOver].
 /// With no [askOver], or one that is gone, nothing happens then.
 ///
 /// It takes its turn among the presses of the mods' switches, and waits for a write of the addon's folder as they do.
@@ -65,7 +65,7 @@ Future<void> pressAddonSwitch(
       turnOn: turnOn,
       switchOff: switchOff,
       // Censor Remover's shader files need a restart of the game, which has a notice of its own.
-      // It is one of the two in every clash, so a press that turns another addon off always switches it.
+      // It is in every clash, so a press that turns another addon off always switches it.
       remindsF10: id != AddonId.censorRemover && switchOff.isEmpty,
       undo: () => unawaited(
         pressAddonSwitch(

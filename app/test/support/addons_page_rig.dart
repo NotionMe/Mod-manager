@@ -33,10 +33,28 @@ import 'temp_library.dart';
 
 const _rabbitFx = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
+const _hideUid = AddonId.hideUid;
+const _viewer = AddonId.agentViewer;
+const _hideUi = AddonId.universalHideUi;
 
 /// The files the captured pages list.
-const addonFiles = {_rabbitFx: 1864930, _censor: 1916144};
+const addonFiles = {
+  _rabbitFx: 1864930,
+  _censor: 1916144,
+  _hideUid: 1864527,
+  _viewer: 1939872,
+  _hideUi: 1916089,
+};
 const noOutlinesFile = 1656629;
+
+/// What the archive of [id] holds. [version] is only in a text of it.
+Map<String, String> filesOf(AddonId id, {String version = '1'}) => switch (id) {
+  _rabbitFx => rabbitFxFiles(version: version),
+  _censor => censorRemoverFiles(version: version),
+  _hideUid => hideUidFiles(version: version),
+  _viewer => agentViewerFiles(version: version),
+  _hideUi => universalHideUiFiles(version: version),
+};
 
 /// The Addons page over a real library, with GameBanana and the downloads scripted.
 class AddonsPageRig {
@@ -84,6 +102,16 @@ class AddonsPageRig {
     http.enqueue(pageUrl(id), body: jsonEncode(json));
   }
 
+  /// Answers one request for each addon's page. Those in [fileIds] have another file of the addon, and those in [offline] fail.
+  void everyPage({
+    Map<AddonId, int> fileIds = const {},
+    Set<AddonId> offline = const {},
+  }) {
+    for (final id in AddonId.values) {
+      offline.contains(id) ? this.offline(id) : page(id, fileId: fileIds[id]);
+    }
+  }
+
   void offline(AddonId id) =>
       http.enqueueError(pageUrl(id), const SocketException('no route'));
 
@@ -100,16 +128,11 @@ class AddonsPageRig {
     chunkSize: 4096,
   );
 
-  Map<String, String> filesOf(AddonId id) => switch (id) {
-    _rabbitFx => rabbitFxFiles(),
-    _censor => censorRemoverFiles(),
-  };
-
   /// A mod folder with the files of [id], recorded as downloaded from its page.
   void folderOf(AddonId id, {String? name, Map<String, String>? files}) =>
       writeAddonFolder(
         library.modFolder(name ?? addonCatalog[id]!.folderName).path,
-        files ?? filesOf(id),
+        files ?? filesOf(id, version: '7.10'),
       );
 
   ModOrigin originOf(AddonId id, {int? fileId}) => ModOrigin(
@@ -120,8 +143,14 @@ class AddonsPageRig {
         modId: addonCatalog[id]!.modId,
         modIdConfidence: OriginConfidence.exact,
         fileId: fileId ?? addonFiles[id],
-        fileName: id == _rabbitFx ? 'v710.zip' : 'censor_remover_v340.zip',
-        versionLabel: id == _rabbitFx ? 'Main file' : 'Censor Remover.',
+        fileName: switch (id) {
+          _rabbitFx => 'v710.zip',
+          _censor => 'censor_remover_v340.zip',
+          _hideUid => 'hideuid_eb98e.7z',
+          _viewer => 'agentviewer_v3_4_1.zip',
+          _hideUi => 'universal_hide_ui_v340.zip',
+        },
+        versionLabel: id == _rabbitFx ? 'Main file' : 'Any other',
         versionConfidence: OriginConfidence.exact,
       ),
     ],
@@ -132,7 +161,7 @@ class AddonsPageRig {
   /// [installed] are addons and [copies] ordinary mods, both with their real files unless their folder is there already.
   /// [on] are turned on. Their recorded file is [fileIds]'s, else the one on their page.
   /// [settings] are only recorded, and put into no folder.
-  /// With [pages], both pages are read, from what the test queued or as captured.
+  /// With [pages], every page is read, from what the test queued or as captured.
   Future<ProviderContainer> open(
     WidgetTester tester, {
     Set<AddonId> installed = const {},
@@ -196,9 +225,7 @@ class AddonsPageRig {
       await container.read(libraryProvider.future);
       await container.read(addonsProvider.future);
       if (pages) {
-        for (final id in AddonId.values) {
-          page(id);
-        }
+        everyPage();
         await container.read(addonPagesProvider.notifier).refresh();
       }
     });

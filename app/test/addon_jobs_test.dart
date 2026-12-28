@@ -32,6 +32,7 @@ import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 
 import 'support/addon_archives.dart';
+import 'support/addons_page_rig.dart' show addonFiles, filesOf;
 import 'support/breaking_snapshots.dart';
 import 'support/download_queue_rig.dart';
 import 'support/fake_http_transport.dart';
@@ -139,10 +140,11 @@ void main() {
   void pageWith(AddonId id, int fileId) => page(
     id,
     change: (files) {
-      final own = id == _rabbit ? _rabbitFile : _censorFile;
-      files.singleWhere((file) => file['_idRow'] == own)
+      files.singleWhere((file) => file['_idRow'] == addonFiles[id])
         ..['_idRow'] = fileId
         ..['_sMd5Checksum'] = 'md5 of $fileId'
+        // HideUID's is a .7z, and the archives here are zips.
+        ..update('_sFile', (name) => '$name'.replaceFirst('.7z', '.zip'))
         ..['_sDownloadUrl'] = '${DownloadQueueRig.urlFor(fileId)}';
     },
   );
@@ -340,6 +342,38 @@ void main() {
         ),
       );
     });
+
+    test(
+      'all five at the same time leaves none off without a reason',
+      () async {
+        // Enough mods that the scans after the installs overlap.
+        for (var i = 0; i < 60; i++) {
+          library.write(
+            'Mod $i',
+            'mod.ini',
+            '[KeySwap]\nkey = a\n${'; x\n' * 2000}',
+          );
+        }
+        await container.read(libraryProvider.future);
+        for (final id in AddonId.values) {
+          pageWith(id, addonFiles[id]!);
+          serve(addonFiles[id]!, zipped(filesOf(id, version: '1')));
+        }
+
+        final ended = await run(
+          () => Future.wait([
+            for (final id in AddonId.values) installAddon(container, id),
+          ]),
+        );
+
+        final on = [
+          for (final outcome in ended) (outcome as AddonDone).turnedOn,
+        ];
+        expect(on.whereType<AddonNotTurnedOn>(), isEmpty);
+        expect(on.whereType<AddonIsOn>(), hasLength(4));
+        expect([isOn(_rabbit), isOn(_censor)], unorderedEquals([true, false]));
+      },
+    );
 
     test('takes the first free name', () async {
       library.write('rabbitfx', 'mine.ini', 'mine');
@@ -1097,10 +1131,10 @@ void main() {
     });
   });
 
-  group('uninstalling', () {
-    Future<DeleteOutcome?> uninstall(AddonId id) =>
-        run(() => uninstallAddon(container, id));
+  Future<DeleteOutcome?> uninstall(AddonId id) =>
+      run(() => uninstallAddon(container, id));
 
+  group('uninstalling', () {
     test('leaves nothing of it', () async {
       await installRabbit();
       await updateRabbit(2000000, '8.0');
@@ -1179,6 +1213,114 @@ void main() {
     });
   });
 
+  for (final (id, chosen, files) in [
+    (
+      AddonId.hideUid,
+      const AddonSettings(hides: {HideUidPart.corner}),
+      (String version) => hideUidFiles(
+        version: version,
+        hides: r'$all & ~($profile | $ping | $photo | $photoName | $interknot | $ignoreGlobalDisable)',
+      ),
+    ),
+    (
+      AddonId.agentViewer,
+      const AddonSettings(greenScreen: 0x0000FF, moveSpeed: 0.6),
+      (String version) => agentViewerFiles(
+        version: version,
+        colour: (0, 0, 255),
+        moveSpeed: '0.6',
+      ),
+    ),
+    (
+      AddonId.universalHideUi,
+      const AddonSettings(),
+      (String version) => universalHideUiFiles(version: version),
+    ),
+  ]) {
+    group('${addonCatalog[id]!.name}:', () {
+      final folder = addonCatalog[id]!.folderName;
+
+      Future<void> installed() async {
+        pageWith(id, addonFiles[id]!);
+        serve(addonFiles[id]!, zipped(filesOf(id, version: '1')));
+        final outcome = await install(id);
+        expect((outcome as AddonDone).turnedOn, isA<AddonIsOn>());
+      }
+
+      Future<void> updated() async {
+        pageWith(id, 2000000);
+        serve(2000000, zipped(filesOf(id, version: '2')));
+        expect(await update(id), isA<AddonDone>());
+      }
+
+      void expectFiles(Map<String, String> files) {
+        for (final MapEntry(key: file, value: text) in files.entries) {
+          expect(library.read(folder, file), text, reason: file);
+        }
+      }
+
+      test('an install turns it on, with the files as they are', () async {
+        await installRabbit();
+        await installed();
+
+        expect(isOn(id), isTrue);
+        expect(isOn(_rabbit), isTrue);
+        expectFiles(filesOf(id, version: '1'));
+        final record = (await stored()).installed[id]!;
+        expect(record.uid, library.uidOf(folder));
+        expect(record.settings, const AddonSettings());
+      });
+
+      test('an update and a step back keep the settings', () async {
+        await installed();
+        await choose(id, chosen);
+
+        await updated();
+        expectFiles(files('2'));
+        expect((await stored()).installed[id]!.settings, chosen);
+        expect(isOn(id), isTrue);
+
+        expect(await goBack(id), isA<AddonDone>());
+        expectFiles(files('1'));
+        expect((await stored()).installed[id]!.settings, chosen);
+      });
+
+      test('an uninstall forgets it', () async {
+        await installed();
+
+        expect((await uninstall(id))!.deleted, isTrue);
+
+        expect(library.trash.names, [folder]);
+        expect((await stored()).installed, isEmpty);
+        expect(linked(folder), isFalse);
+      });
+    });
+  }
+
+  test(
+    'the poses saved in Agent Viewer stay until it is uninstalled',
+    () async {
+      const saved = [
+        '[Constants]',
+        r'$\agentviewer\pos1x = 1.5',
+        r'$\AgentViewer\rot1y = 2',
+        r'$\some_mod\swap = 2',
+        '',
+      ];
+      writeUserIni(saved);
+      page(AddonId.agentViewer);
+      serve(addonFiles[AddonId.agentViewer]!, zipped(agentViewerFiles()));
+      expect(await install(AddonId.agentViewer), isA<AddonDone>());
+      expect(userIni().readAsStringSync(), saved.join('\r\n'));
+
+      expect((await uninstall(AddonId.agentViewer))!.deleted, isTrue);
+      expect(
+        userIni().readAsStringSync(),
+        ['[Constants]', r'$\some_mod\swap = 2', ''].join('\r\n'),
+      );
+    },
+  );
+
   group('an update', () {
     ModInfo installed({int? fileId, String? md5}) => ModInfo(
       id: 'RabbitFX',
@@ -1215,8 +1357,10 @@ void main() {
   });
 
   group('the pages', () {
-    test('are read for both addons, and one can fail alone', () async {
-      page(_rabbit);
+    test('are read for every addon, and one can fail alone', () async {
+      for (final id in AddonId.values) {
+        if (id != _censor) page(id);
+      }
       http.enqueueError(
         GameBananaEndpoints(gameId: AppConstants.gameBananaGameId)
             .modProfile(527935),
@@ -1227,8 +1371,11 @@ void main() {
       await container.read(addonPagesProvider.notifier).refresh();
 
       final state = container.read(addonPagesProvider);
-      expect(state.of(_rabbit).page!.idRow, 531649);
-      expect(state.of(_rabbit).error, isNull);
+      for (final MapEntry(key: id, value: spec) in addonCatalog.entries) {
+        if (id == _censor) continue;
+        expect(state.of(id).page!.idRow, spec.modId);
+        expect(state.of(id).error, isNull);
+      }
       expect(state.of(_censor).page, isNull);
       expect(state.of(_censor).error, isNotNull);
       expect(state.checkedAt, isNotNull);
@@ -1237,14 +1384,15 @@ void main() {
     test(
       'are asked for again only when forced, and a failure keeps the page',
       () async {
-        page(_rabbit);
-        page(_censor);
+        AddonId.values.forEach(page);
         final pages = container.read(addonPagesProvider.notifier);
         await pages.refresh();
         await pages.refresh();
-        expect(http.callCount, 2);
+        expect(http.callCount, 5);
 
-        page(_rabbit);
+        for (final id in AddonId.values) {
+          if (id != _censor) page(id);
+        }
         http.enqueueError(
           GameBananaEndpoints(gameId: AppConstants.gameBananaGameId)
               .modProfile(527935),
@@ -1252,7 +1400,7 @@ void main() {
         );
         await pages.refresh(force: true);
 
-        expect(http.callCount, 4);
+        expect(http.callCount, 10);
         final censor = container.read(addonPagesProvider).of(_censor);
         expect(censor.page, isNotNull);
         expect(censor.error, isNotNull);

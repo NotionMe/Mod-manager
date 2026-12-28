@@ -35,8 +35,9 @@ import 'package:zenith/services/gamebanana/character_skins_tree.dart';
 /// `mod_updates_<id>` for 594083, 638693, 641286, 750357 and 753718, each at `_nPerpage=50`, which holds each feed
 /// whole; `file_<id>`, the `File/<id>` records of six deleted files; and `mod_multi_594083_638693`, those two mods'
 /// records out of a `Mod/Multi` batch, unchanged.
-/// The addons' pages on 2026-12-28, each a `Mod/<id>/ProfilePage`: `addon_page_531649` (RabbitFX) and
-/// `addon_page_527935` (Censor Remover).
+/// The addons' pages on 2026-12-28, each a `Mod/<id>/ProfilePage`: `addon_page_531649` (RabbitFX),
+/// `addon_page_527935` (Censor Remover), `addon_page_553291` (HideUID), `addon_page_600543` (Agent Viewer) and
+/// `addon_page_565870` (Universal Hide UI).
 ///
 /// Two things to know before re-capturing:
 ///

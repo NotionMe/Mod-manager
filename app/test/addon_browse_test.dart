@@ -66,7 +66,7 @@ void main() {
     files: [GbFile(idRow: addonFiles[id]!, file: 'one.zip')],
   );
 
-  /// Browse on two addons and an ordinary mod, each with one current file.
+  /// Browse on RabbitFX, Censor Remover and an ordinary mod, each with one current file.
   List<Override> browse({
     List<MarketplaceRoute> routes = const [],
     List<GbMod> extra = const [],
@@ -178,6 +178,12 @@ void main() {
         for (final (id, body) in [
           (_rabbit, 'marketplace.addon.install_rabbitfx'),
           (_censor, 'marketplace.addon.install_censor_remover'),
+          (AddonId.hideUid, 'marketplace.addon.install_hideuid'),
+          (AddonId.agentViewer, 'marketplace.addon.install_agent_viewer'),
+          (
+            AddonId.universalHideUi,
+            'marketplace.addon.install_universal_hide_ui',
+          ),
         ]) {
           final container = await addons.open(
             tester,
@@ -240,6 +246,28 @@ void main() {
         expect(find.textContaining('Install it from Addons'), findsNothing);
       },
     );
+
+    testWidgets('names the settings only of an addon that has them', (
+      tester,
+    ) async {
+      for (final id in [AddonId.hideUid, AddonId.universalHideUi]) {
+        final container = await addons.open(
+          tester,
+          installed: {id},
+          overrides: browse(routes: [modRoute(id)]),
+        );
+        await pump(tester, container);
+        expect(
+          find.text(
+            id == AddonId.hideUid
+                ? "It's installed. Turn it on or off and change its settings in Addons."
+                : "It's installed. Turn it on or off in Addons.",
+          ),
+          findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
 
     testWidgets('says that the addon has an update', (tester) async {
       final container = await addons.open(

@@ -55,9 +55,9 @@ void main() {
     final container = testContainer(
       overrides: [
         ...temp.overrides,
-        rabbitFxFinderProvider.overrideWithValue((folders) {
+        addonFinderProvider.overrideWithValue((folders) {
           scans.add([for (final folder in folders) p.basename(folder)]);
-          return lookForRabbitFx(folders);
+          return lookForAddons(folders);
         }),
       ],
     );
@@ -142,6 +142,14 @@ void main() {
       ]);
     },
   );
+
+  test('the other addons that are on are none', () async {
+    writeAddonFolder(temp.modFolder('HideUID').path, hideUidFiles());
+    writeAddonFolder(temp.modFolder('AgentViewer').path, agentViewerFiles());
+    final container = await opened(on: ['RabbitFX', 'HideUID', 'AgentViewer']);
+
+    expect(await found(container), isEmpty);
+  });
 
   test('nothing is read while RabbitFX is off', () async {
     jacket('namespace = RabbitFX\n');

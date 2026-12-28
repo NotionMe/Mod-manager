@@ -86,29 +86,35 @@ final _allCopiesProvider = FutureProvider<_AllCopies>((ref) async {
   final mods = ref.watch(ordinaryModsProvider);
   final pages = ref.watch(addonPagesProvider);
 
-  final copies = <AddonId, List<ModInfo>>{};
-  for (final spec in addonCatalog.values) {
-    if (installed.containsKey(spec.id)) continue;
-    bool? recorded(ModInfo mod) => _isFileOf(
-      mod,
-      spec.modId,
-      pages.of(spec.id).page,
-      ({required name, required description}) =>
-          isAddonFile(spec.id, name: name, description: description),
-    );
-    // Many mods have shader fixes, so without a page Censor Remover's shape says nothing.
-    final byFolder = await _byTheirFolders(ref, spec.id, [
-      for (final mod in mods)
-        if (recorded(mod) == null &&
-            (spec.namespace != null || mod.origin?.base?.modId == spec.modId))
-          mod,
-    ]);
-    final found = [
-      for (final mod in mods)
-        if (recorded(mod) ?? byFolder.contains(mod.id)) mod,
-    ];
-    if (found.isNotEmpty) copies[spec.id] = found;
-  }
+  final missing = [
+    for (final spec in addonCatalog.values)
+      if (!installed.containsKey(spec.id)) spec,
+  ];
+  bool? recorded(AddonSpec spec, ModInfo mod) => _isFileOf(
+    mod,
+    spec.modId,
+    pages.of(spec.id).page,
+    ({required name, required description}) =>
+        isAddonFile(spec.id, name: name, description: description),
+  );
+  // Many mods have shader fixes, so without a page Censor Remover's shape says nothing.
+  bool folderTells(AddonSpec spec, ModInfo mod) =>
+      recorded(spec, mod) == null &&
+      (spec.namespace != null || mod.origin?.base?.modId == spec.modId);
+  final byFolder = await _byTheirFolders(ref, [
+    for (final mod in mods)
+      if (missing.any((spec) => folderTells(spec, mod))) mod,
+  ]);
+  final copies = {
+    for (final spec in missing)
+      spec.id: [
+        for (final mod in mods)
+          if (recorded(spec, mod) ??
+              folderTells(spec, mod) &&
+                  (byFolder[mod.id]?.contains(spec.id) ?? false))
+            mod,
+      ],
+  }..removeWhere((_, found) => found.isEmpty);
   final censorRemover = addonCatalog[AddonId.censorRemover]!;
   return (
     copies: copies,
@@ -170,19 +176,15 @@ bool? _isFileOf(
   return null;
 }
 
-/// The ids of those of [mods] whose folder is the addon [id] itself.
+/// The addons that the folder of each of [mods] is itself, by the mod's id.
 /// A folder isn't read again until its files change.
-Future<Set<String>> _byTheirFolders(
+Future<Map<String, Set<AddonId>>> _byTheirFolders(
   Ref ref,
-  AddonId id,
   List<ModInfo> mods,
 ) async {
   if (mods.isEmpty) return const {};
   final search = ref.watch(_searchProvider);
-  final find = switch (id) {
-    AddonId.rabbitFx => ref.watch(rabbitFxFinderProvider),
-    AddonId.censorRemover => lookForCensorRemover,
-  };
+  final find = ref.watch(addonFinderProvider);
   final service = await ref.watch(modManagerServiceProvider.future);
 
   return search.queue.run(() async {
@@ -191,26 +193,25 @@ Future<Set<String>> _byTheirFolders(
     if (!ref.mounted || library == null) return const {};
 
     final folders = {for (final mod in mods) p.join(library, mod.id): mod};
-    final alone = search.alone[id] ??= {};
-    alone.removeWhere(
+    search.known.removeWhere(
       (folder, known) =>
           folders[folder] == null ||
           _contentsOf(folders[folder]!) != known.contents,
     );
     final looks = await search.look(find, [
       for (final folder in folders.keys)
-        if (!alone.containsKey(folder)) folder,
+        if (!search.known.containsKey(folder)) folder,
     ]);
     for (final MapEntry(key: folder, value: look) in looks.entries) {
       if (look.error != null) continue;
-      alone[folder] = (
+      search.known[folder] = (
         contents: _contentsOf(folders[folder]!),
         alone: look.alone,
       );
     }
     return {
       for (final MapEntry(key: folder, value: mod) in folders.entries)
-        if (alone[folder]?.alone ?? false) mod.id,
+        mod.id: search.known[folder]?.alone ?? looks[folder]!.alone,
     };
   });
 }
@@ -246,7 +247,7 @@ final otherRabbitFxProvider = FutureProvider<List<OtherRabbitFx>>((ref) async {
       if (mod.isActive && mod.id != addon && !isSkippedByZzmi(mod.id)) mod,
   ];
   final search = ref.watch(_searchProvider);
-  final find = ref.watch(rabbitFxFinderProvider);
+  final find = ref.watch(addonFinderProvider);
   final service = await ref.watch(modManagerServiceProvider.future);
 
   return search.queue.run(() async {
@@ -270,7 +271,7 @@ final otherRabbitFxProvider = FutureProvider<List<OtherRabbitFx>>((ref) async {
     for (final folder in folders) {
       final mod = mods[folder];
       final look = looks[folder]!;
-      if (look.found) {
+      if (look.found.contains(AddonId.rabbitFx)) {
         found.add((
           name: mod?.name ?? p.basename(folder),
           folder: folder,
@@ -286,65 +287,61 @@ final otherRabbitFxProvider = FutureProvider<List<OtherRabbitFx>>((ref) async {
 
 /// What a search found in one folder.
 ///
-/// [found] is whether the addon is in it, and [alone] whether the folder is the addon itself, not another mod that has it inside.
+/// [found] is every addon in it, and [alone] each that the folder is itself, not another mod that has it inside.
 /// [error] is why the folder, or a file in it, can't be read.
-typedef AddonLook = ({bool found, bool alone, String? error});
+typedef AddonLook = ({Set<AddonId> found, Set<AddonId> alone, String? error});
 
 /// Looks in each of the folders it is given, and answers in their order.
 typedef AddonFinder = Future<List<AddonLook>> Function(List<String> folders);
 
-/// [lookForRabbitFx], which a test can put another in place of.
-final rabbitFxFinderProvider = Provider<AddonFinder>((ref) => lookForRabbitFx);
+/// [lookForAddons], which a test can put another in place of.
+final addonFinderProvider = Provider<AddonFinder>((ref) => lookForAddons);
 
-/// Looks in each of [folders] for an `.ini` that ZZMI loads and that declares RabbitFX's namespace.
+/// Looks in each of [folders] for the namespaces of the addons, in every `.ini` that ZZMI loads, and for the shape of Censor Remover.
 /// Runs off the UI thread, one folder at a time, so a slow drive isn't kept busy.
-Future<List<AddonLook>> lookForRabbitFx(List<String> folders) => Isolate.run(
-  () async => [for (final folder in folders) await _lookForRabbitFx(folder)],
+Future<List<AddonLook>> lookForAddons(List<String> folders) => Isolate.run(
+  () async => [for (final folder in folders) await _lookForAddons(folder)],
 );
 
-/// Looks whether each of [folders] has the shape of Censor Remover, off the UI thread too.
-Future<List<AddonLook>> lookForCensorRemover(List<String> folders) =>
-    Isolate.run(
-      () async => [
-        for (final folder in folders) await _lookForCensorRemover(folder),
-      ],
-    );
+final _byNamespace = {
+  for (final spec in addonCatalog.values)
+    if (spec.namespace case final namespace?) namespace.toLowerCase(): spec.id,
+};
 
-Future<AddonLook> _lookForCensorRemover(String folder) async {
-  try {
-    final fits = await matchesAddonShape(
-      AddonId.censorRemover,
-      Directory(folder),
-    );
-    return (found: fits, alone: fits, error: null);
-  } on FileSystemException catch (e) {
-    return (found: false, alone: false, error: '$e');
-  }
-}
-
-Future<AddonLook> _lookForRabbitFx(String folder) async {
-  final namespace = addonCatalog[AddonId.rabbitFx]!.namespace!.toLowerCase();
+Future<AddonLook> _lookForAddons(String folder) async {
+  // The folder that holds each addon.
+  final homes = <AddonId, String>{};
+  final alone = <AddonId>{};
   String? error;
   try {
+    if (await matchesAddonShape(AddonId.censorRemover, Directory(folder))) {
+      alone.add(AddonId.censorRemover);
+    }
     final inis = await IniParserService.listLoadedIniFiles(folder);
     for (final ini in inis) {
       try {
-        if ((await iniNamespace(File(ini)))?.toLowerCase() == namespace) {
-          final home = p.dirname(ini);
-          // Another mod has its own `.ini` beside RabbitFX's folder, or its own models and textures.
-          final alone =
-              inis.every((other) => p.isWithin(home, other)) &&
-              !await _hasGameAssets(folder);
-          return (found: true, alone: alone, error: null);
+        final namespace = (await iniNamespace(File(ini)))?.toLowerCase();
+        if (_byNamespace[namespace] case final id?) {
+          homes.putIfAbsent(id, () => p.dirname(ini));
         }
       } on FileSystemException catch (e) {
         error ??= '$e';
       }
     }
+    // Two addons in one folder make it neither of them, since an update of one would delete the other.
+    if (homes.entries.singleOrNull
+        case MapEntry(key: final id, value: final home)
+        // Another mod has its own `.ini` beside the addon's folder, or its own models and textures.
+        when inis.every((other) => p.isWithin(home, other)) &&
+            // Universal Hide UI is one loose file, so any other `.ini` is another mod's.
+            (id != AddonId.universalHideUi || inis.length == 1) &&
+            !await _hasGameAssets(folder)) {
+      alone.add(id);
+    }
   } on FileSystemException catch (e) {
-    error = '$e';
+    error ??= '$e';
   }
-  return (found: false, alone: false, error: error);
+  return (found: {...homes.keys, ...alone}, alone: alone, error: error);
 }
 
 Future<bool> _hasGameAssets(String folder) => Directory(folder)
@@ -360,9 +357,9 @@ class _Search {
   /// The folders of mods that are on and have no RabbitFX, each with its [_contentsOf] at the time.
   final without = <String, int>{};
 
-  /// For each addon, the folders whose record doesn't say what they are, and whether they are the addon itself.
+  /// The folders whose record doesn't say what they are, and the addons that each is itself.
   /// Each has its [_contentsOf] at the time.
-  final alone = <AddonId, Map<String, ({int contents, bool alone})>>{};
+  final known = <String, ({int contents, Set<AddonId> alone})>{};
 
   /// The folders already logged as unreadable.
   final _logged = <String>{};

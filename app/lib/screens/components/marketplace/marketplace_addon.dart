@@ -79,12 +79,18 @@ class GbAddonBox extends ConsumerWidget {
       AddonPresence.unknown || AddonPresence.notInstalled => switch (id) {
         AddonId.rabbitFx => 'marketplace.addon.install_rabbitfx',
         AddonId.censorRemover => 'marketplace.addon.install_censor_remover',
+        AddonId.hideUid => 'marketplace.addon.install_hideuid',
+        AddonId.agentViewer => 'marketplace.addon.install_agent_viewer',
+        AddonId.universalHideUi =>
+          'marketplace.addon.install_universal_hide_ui',
       },
       AddonPresence.ordinaryMod => 'marketplace.addon.ordinary_mod',
       AddonPresence.installed =>
         state.hasUpdate
             ? 'marketplace.addon.installed_update'
-            : 'marketplace.addon.installed',
+            : addonHasSettings(id)
+            ? 'marketplace.addon.installed'
+            : 'marketplace.addon.installed_no_settings',
     });
     return Container(
       padding: const EdgeInsets.all(16),

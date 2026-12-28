@@ -7,6 +7,7 @@ import '../../models/addon.dart';
 import '../../services/addons/addon_catalog.dart';
 import '../../services/addons/addon_copies.dart';
 import '../../utils/addon_providers.dart';
+import '../../utils/member_names.dart' show namesList;
 import '../components/zenith_controls.dart';
 import 'addon_job_press.dart';
 
@@ -22,7 +23,7 @@ class AddonAdoptBanner extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
     final tile = palette.badgeInfo;
-    final two = copies.length > 1;
+    final several = copies.length > 1;
     final names = [for (final copy in copies) addonCatalog[copy.id]!.name];
 
     return Semantics(
@@ -70,10 +71,10 @@ class AddonAdoptBanner extends ConsumerWidget {
                   ),
                   Text(
                     [
-                      two
+                      several
                           ? loc.t(
-                              'addons.adopt.two',
-                              params: {'first': names[0], 'second': names[1]},
+                              'addons.adopt.several',
+                              params: {'names': namesList(loc, names)},
                             )
                           : loc.t(
                               'addons.adopt.one',
@@ -83,8 +84,8 @@ class AddonAdoptBanner extends ConsumerWidget {
                         loc.t('addons.adopt.censor_remover_off')
                       else
                         loc.t(
-                          two
-                              ? 'addons.adopt.two_as_is'
+                          several
+                              ? 'addons.adopt.several_as_is'
                               : 'addons.adopt.one_as_is',
                         ),
                     ].join(' '),
@@ -102,7 +103,11 @@ class AddonAdoptBanner extends ConsumerWidget {
               style: smallButtonStyle(context),
               onPressed: () => AddonJobPress.of(context).move(copies),
               child: Text(
-                loc.t(two ? 'addons.adopt.move_two' : 'addons.adopt.move_one'),
+                loc.t(
+                  several
+                      ? 'addons.adopt.move_several'
+                      : 'addons.adopt.move_one',
+                ),
               ),
             ),
           ],
@@ -111,10 +116,10 @@ class AddonAdoptBanner extends ConsumerWidget {
     );
   }
 
-  /// Whether both addons would be on after the move, counting one that is installed already.
+  /// Whether RabbitFX and Censor Remover would both be on after the move, counting one that is installed already.
   bool _censorRemoverGoesOff(WidgetRef ref) {
     final installed = ref.watch(addonModsProvider);
-    return AddonId.values.every((id) {
+    return const [AddonId.rabbitFx, AddonId.censorRemover].every((id) {
       final mod =
           installed[id] ??
           copies.where((copy) => copy.id == id).firstOrNull?.mod;

@@ -19,6 +19,7 @@ import 'package:zenith/services/addons/addon_folder.dart';
 import 'package:zenith/services/addons/addon_jobs.dart';
 import 'package:zenith/services/addons/addon_store.dart';
 import 'package:zenith/services/addons/addon_switch.dart';
+import 'package:zenith/services/addons/addon_versions.dart';
 import 'package:zenith/services/backup/snapshot_service.dart';
 import 'package:zenith/services/gamebanana/gamebanana_client.dart';
 import 'package:zenith/services/gamebanana/gamebanana_endpoints.dart';
@@ -39,6 +40,9 @@ import 'support/test_container.dart';
 
 const _rabbit = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
+const _hideUid = AddonId.hideUid;
+const _viewer = AddonId.agentViewer;
+const _hideUi = AddonId.universalHideUi;
 
 const _rabbitPage = 531649;
 const _censorPage = 527935;
@@ -47,7 +51,7 @@ const _cacheFile = 'ShaderCacheSettings.ini';
 const _shippedCache = 'DISABLED/ShaderCacheSettings.ini';
 const _outlinesIni = 'no-outlines.ini';
 
-/// A RabbitFX or Censor Remover that is in the library as an ordinary mod: recognising it, and moving it to the addons.
+/// An addon that is in the library as an ordinary mod: recognising it, and moving it to the addons.
 void main() {
   late TempLibrary temp;
   late FakeHttpTransport http;
@@ -78,6 +82,12 @@ void main() {
       writeAddonFolder(temp.modFolder(name).path, censorRemoverFiles());
   void outlines([String name = 'No Outlines']) =>
       writeAddonFolder(temp.modFolder(name).path, noOutlinesFiles());
+  void hideUid([String name = 'HideUID', Map<String, String>? files]) =>
+      writeAddonFolder(temp.modFolder(name).path, files ?? hideUidFiles());
+  void viewer([String name = 'AgentViewer', Map<String, String>? files]) =>
+      writeAddonFolder(temp.modFolder(name).path, files ?? agentViewerFiles());
+  void hideUi([String name = 'Universal Hide UI']) =>
+      writeAddonFolder(temp.modFolder(name).path, universalHideUiFiles());
 
   /// Records [file] of the page [modId] as what the mod [name] was installed from.
   /// With [named] false only its id is kept, as in an older record. [page] is how sure the page is, when the file isn't as sure.
@@ -155,10 +165,10 @@ void main() {
         gameBananaClientProvider.overrideWithValue(
           GameBananaClient(transport: http, maxRetries: 0),
         ),
-        rabbitFxFinderProvider.overrideWithValue((folders) async {
+        addonFinderProvider.overrideWithValue((folders) async {
           searches.add([for (final folder in folders) p.basename(folder)]);
           await holdSearch?.future;
-          return lookForRabbitFx(folders);
+          return lookForAddons(folders);
         }),
         if (snapshots != null)
           snapshotServiceProvider.overrideWithValue(snapshots),
@@ -479,6 +489,100 @@ void main() {
       expect(await found(await opened()), isEmpty);
     });
 
+    test('one of each addon, with one search', () async {
+      rabbit();
+      await censorFromPage();
+      hideUid();
+      viewer();
+      hideUi();
+      temp.write('HUD', 'mod.ini', 'namespace = HUD\n[Constants]\n');
+
+      expect(await found(await opened()), {
+        _rabbit: 'RabbitFX',
+        _censor: 'Censor Remover',
+        _hideUid: 'HideUID',
+        _viewer: 'AgentViewer',
+        _hideUi: 'Universal Hide UI',
+      });
+      expect(searches, [
+        unorderedEquals([
+          'RabbitFX',
+          'HideUID',
+          'AgentViewer',
+          'Universal Hide UI',
+          'HUD',
+        ]),
+      ]);
+    });
+
+    for (final (id, page, file) in [
+      (_hideUid, 553291, 'hideuid_019ea_-LsQfXr.7z'),
+      (_viewer, 600543, 'agentviewer_v3_2.zip'),
+      (_hideUi, 565870, 'universal_hide_ui_v340.zip'),
+    ]) {
+      test('$file of its page', () async {
+        temp.write('Some name', 'mod.ini', '[Constants]\n');
+        await from('Some name', page, fileOn(page, file));
+
+        expect(await found(await opened()), {id: 'Some name'});
+        expect(searches, isEmpty);
+      });
+    }
+
+    for (final (what, page, file) in [
+      (
+        'a preview of Agent Viewer',
+        600543,
+        'agentviewer_v3_x_trackball_rotation.zip',
+      ),
+      (
+        "HideUID for the game's Chinese release",
+        553291,
+        'hideuid_cnrel_-X16aPE.zip',
+      ),
+    ]) {
+      test('$what is none', () async {
+        page == 553291 ? hideUid() : viewer();
+        await from(
+          page == 553291 ? 'HideUID' : 'AgentViewer',
+          page,
+          fileOn(page, file),
+        );
+
+        expect(await found(await opened()), isEmpty);
+      });
+    }
+
+    test('a skin with an Agent Viewer beside its own .ini is none', () async {
+      writeAddonFolder(
+        p.join(temp.modFolder('Skin').path, 'AgentViewer'),
+        agentViewerFiles(),
+      );
+      temp.write('Skin', 'Skin.ini', '[TextureOverrideBody]\n');
+
+      expect(await found(await opened()), isEmpty);
+    });
+
+    test('nor is a mod that holds more than one addon', () async {
+      viewer('Viewer');
+      hideUi('Viewer');
+      for (final (name, files) in [
+        ('HideUID', hideUidFiles()),
+        ('AgentViewer', agentViewerFiles()),
+      ]) {
+        writeAddonFolder(p.join(temp.modFolder('Tools').path, name), files);
+      }
+
+      expect(await found(await opened()), isEmpty);
+    });
+
+    test('Universal Hide UI among other loose files is none', () async {
+      hideUi('Loose');
+      temp.write('Loose', 'other.ini', '[Constants]\n');
+
+      expect(await found(await opened()), isEmpty);
+    });
+
     test('an addon that is installed has none', () async {
       rabbit();
       rabbit('RabbitFX (2)');
@@ -496,7 +600,6 @@ void main() {
       final container = await opened();
 
       expect(await found(container), isEmpty);
-      expect(searches, isEmpty);
     });
 
     test('with addons.json unreadable nothing is one', () async {
@@ -642,6 +745,61 @@ void main() {
       expect((await record(_rabbit))!.settings.shaderCache, isTrue);
     });
 
+    for (final (id, name, files, settings) in [
+      (
+        _viewer,
+        'AgentViewer',
+        agentViewerFiles(
+          colour: (0, 0, 255),
+          moveSpeed: '0.60',
+          turnSpeed: '.5',
+        ),
+        const AddonSettings(
+          greenScreen: 0x0000FF,
+          moveSpeed: 0.6,
+          turnSpeed: 0.5,
+        ),
+      ),
+      (
+        _hideUid,
+        'HideUID',
+        hideUidFiles(hides: r'$profile | $ping'),
+        const AddonSettings(hides: {HideUidPart.profile, HideUidPart.network}),
+      ),
+      (_hideUi, 'Hide UI', universalHideUiFiles(), const AddonSettings()),
+      // Its files stay as they are until it is updated.
+      (_hideUid, 'Old HideUID', oldHideUidFiles(), const AddonSettings()),
+    ]) {
+      test('$name records what its files say, and leaves them', () async {
+        writeAddonFolder(temp.modFolder(name).path, files);
+        final container = await opened(on: [name]);
+
+        expect(await move(container, id), isA<AddonDone>());
+
+        expect((await record(id))!.settings, settings);
+        for (final MapEntry(key: file, value: text) in files.entries) {
+          expect(temp.read(name, file), text, reason: file);
+        }
+        expect(container.read(addonModsProvider)[id]!.isActive, isTrue);
+        expect(
+          await container.read(addonFitsProvider(id).future),
+          name != 'Old HideUID',
+        );
+      });
+    }
+
+    test('keeps the settings of one that sits one folder deeper', () async {
+      writeAddonFolder(
+        p.join(temp.modFolder('agentviewer_v3_2').path, 'AgentViewer'),
+        agentViewerFiles(colour: (0, 0, 255)),
+      );
+      final container = await opened();
+
+      expect(await move(container, _viewer), isA<AddonDone>());
+
+      expect((await record(_viewer))!.settings.greenScreen, 0x0000FF);
+    });
+
     test('closes its page, and leaves another open', () async {
       rabbit();
       temp.write('HUD', 'mod.ini', '[Constants]\n');
@@ -714,7 +872,10 @@ void main() {
           ],
           ['RabbitFX'],
         );
-        expect((await temp.addons.read())!.installed.keys, ids);
+        expect(
+          (await temp.addons.read())!.installed.keys,
+          unorderedEquals(ids),
+        );
         expect(
           Directory(p.join(temp.root.path, 'ShaderFixes')).listSync(),
           isEmpty,
@@ -731,6 +892,21 @@ void main() {
 
       expect(linked('RabbitFX'), isFalse);
       expect(linked('Censor Remover'), isTrue);
+    });
+
+    test('moving another addon turns neither off', () async {
+      rabbit();
+      await censorFromPage();
+      hideUid();
+      final container = await opened(
+        on: ['RabbitFX', 'Censor Remover', 'HideUID'],
+      );
+
+      expect(await move(container, _hideUid), isA<AddonDone>());
+
+      expect(linked('RabbitFX'), isTrue);
+      expect(linked('Censor Remover'), isTrue);
+      expect(linked('HideUID'), isTrue);
     });
 
     test('one of them installed and the other a copy, too', () async {
@@ -948,6 +1124,18 @@ void main() {
         expect(shown(container), [_rabbit, _censor]);
       },
     );
+
+    test('has all of them in the order of the page', () async {
+      hideUi();
+      viewer();
+      hideUid();
+      await censorFromPage();
+      rabbit();
+      final container = await opened();
+      await copies(container);
+
+      expect(shown(container), AddonId.values);
+    });
 
     test('stays hidden when another of the copies there is picked', () async {
       rabbit();

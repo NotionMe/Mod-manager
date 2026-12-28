@@ -107,6 +107,9 @@ class AddonSettingsDialog extends ConsumerWidget {
             AddonId.censorRemover => [
               _noOutlines(context, ref, now, canSet: canSet),
             ],
+            AddonId.hideUid ||
+            AddonId.agentViewer ||
+            AddonId.universalHideUi => const <Widget>[],
           },
         ],
       ),
@@ -115,10 +118,11 @@ class AddonSettingsDialog extends ConsumerWidget {
           ? ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Text(
-                loc.t(switch (id) {
-                  AddonId.rabbitFx => 'addons.set.rabbitfx_applies',
-                  AddonId.censorRemover => 'addons.set.censor_remover_applies',
-                }),
+                loc.t(
+                  id == AddonId.censorRemover
+                      ? 'addons.set.censor_remover_applies'
+                      : 'addons.set.applies',
+                ),
                 style: text.bodySmall?.copyWith(color: palette.text3),
               ),
             )

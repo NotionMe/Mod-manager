@@ -7,7 +7,7 @@ import '../../services/addons/addon_catalog.dart';
 import '../components/character_tile.dart';
 import '../components/zenith_dialog.dart';
 
-/// Asks whether [turningOn] may go on in place of the addon it can't run together with. False on Keep and Escape.
+/// Asks whether [turningOn] may go on in place of the addon it can't run together with, which it must have. False on Keep and Escape.
 Future<bool> askAddonClash(BuildContext context, AddonId turningOn) async =>
     await showDialog<bool>(
       context: context,
@@ -20,6 +20,9 @@ ElementGround addonGround(ZenithPalette palette, AddonId id) {
   final ground = switch (id) {
     AddonId.rabbitFx => palette.rabbitFxGround,
     AddonId.censorRemover => palette.groundFor(ElementTone.ice),
+    AddonId.hideUid => palette.groundFor(ElementTone.fire),
+    AddonId.agentViewer => palette.groundFor(ElementTone.electric),
+    AddonId.universalHideUi => palette.groundFor(ElementTone.physical),
   };
   return ElementGround(
     ground.background,
@@ -42,7 +45,7 @@ class AddonClashDialog extends StatelessWidget {
     final spec = addonCatalog[turningOn]!;
     final names = {
       'name': spec.name,
-      'other': addonCatalog[spec.clashesWith]!.name,
+      'other': addonCatalog[spec.clashesWith!]!.name,
     };
 
     return IgnoreHeldSpace(
@@ -69,10 +72,11 @@ class AddonClashDialog extends StatelessWidget {
               ),
             ),
             Text(
-              loc.t(switch (turningOn) {
-                AddonId.rabbitFx => 'addons.clash.note_rabbitfx_on',
-                AddonId.censorRemover => 'addons.clash.note_rabbitfx_off',
-              }),
+              loc.t(
+                turningOn == AddonId.rabbitFx
+                    ? 'addons.clash.note_rabbitfx_on'
+                    : 'addons.clash.note_rabbitfx_off',
+              ),
               style: text.bodySmall?.copyWith(color: palette.text3),
             ),
           ],

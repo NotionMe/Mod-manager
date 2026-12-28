@@ -10,6 +10,7 @@ import '../log/logger.dart';
 import '../shader_fixes/shader_fixes_service.dart';
 import '../shader_fixes/zzmi_layout.dart' show isShaderReplacementName;
 import 'addon_catalog.dart';
+import 'addon_config_ini.dart';
 import 'ini_lines.dart';
 
 final Logger _files = Logger('fileops');
@@ -17,6 +18,9 @@ final Logger _files = Logger('fileops');
 const _rabbitFxIni = 'RabbitFX.ini';
 const _shaderCacheIni = 'ShaderCacheSettings.ini';
 const _noOutlinesIni = 'no-outlines.ini';
+
+/// Where both HideUID and Agent Viewer keep their settings.
+const _configIni = 'Config.ini';
 
 /// The variable that removes the censoring, in `RabbitFX.ini`.
 const _censor = r'$censor';
@@ -35,16 +39,10 @@ final _savedCensor = RegExp(
 Future<bool> matchesAddonShape(AddonId id, Directory folder) async {
   switch (id) {
     case AddonId.rabbitFx:
-      final ini = await _fileIn(folder, _rabbitFxIni);
-      if (ini == null || await _shippedShaderCache(folder) == null) {
+      final text = await _ownIni(id, folder, _rabbitFxIni);
+      if (text == null || await _shippedShaderCache(folder) == null) {
         return false;
       }
-      final namespace = await iniNamespace(ini);
-      if (namespace?.toLowerCase() !=
-          addonCatalog[id]!.namespace!.toLowerCase()) {
-        return false;
-      }
-      final text = await ini.readAsString(encoding: latin1);
       return _savedCensor.hasMatch(text) && iniValue(text, _censor) != null;
     case AddonId.censorRemover:
       final shaders = await ShaderFixesService.shaderPartOf(folder.path);
@@ -56,7 +54,30 @@ Future<bool> matchesAddonShape(AddonId id, Directory folder) async {
                 entity is File &&
                 isShaderReplacementName(p.basename(entity.path)),
           );
+    case AddonId.hideUid:
+      final text = await _ownIni(id, folder, _configIni);
+      return text != null &&
+          hiddenParts(text) != null &&
+          withHiddenParts(text, {...HideUidPart.values}) != null &&
+          withHiddenParts(text, {}) != null;
+    case AddonId.agentViewer:
+      final text = await _ownIni(id, folder, _configIni);
+      return text != null &&
+          viewerSettings(text) != null &&
+          await _fileIn(folder, 'KeyBindings.ini') != null;
+    case AddonId.universalHideUi:
+      return await _ownIni(id, folder, 'universal_hide_ui.ini') != null;
   }
+}
+
+/// The text of [name] in [folder], when it declares the namespace of the addon [id].
+Future<String?> _ownIni(AddonId id, Directory folder, String name) async {
+  final ini = await _fileIn(folder, name);
+  if (ini == null) return null;
+  final namespace = await iniNamespace(ini);
+  return namespace?.toLowerCase() == addonCatalog[id]!.namespace!.toLowerCase()
+      ? ini.readAsString(encoding: latin1)
+      : null;
 }
 
 /// Puts a copy of RabbitFX's shader cache file back in the `DISABLED` folder it ships in,
@@ -114,6 +135,26 @@ Future<UndoSettings> applyAddonSettings(
         from: noOutlinesIni,
       ),
     ],
+    AddonId.hideUid => [
+      await _iniChange(
+        folder,
+        _configIni,
+        (text) => withHiddenParts(text, settings.hides),
+      ),
+    ],
+    AddonId.agentViewer => [
+      await _iniChange(
+        folder,
+        _configIni,
+        (text) => withViewerSettings(
+          text,
+          greenScreen: settings.greenScreen,
+          moveSpeed: settings.moveSpeed,
+          turnSpeed: settings.turnSpeed,
+        ),
+      ),
+    ],
+    AddonId.universalHideUi => <_Change>[],
   };
   return _write(changes);
 }
@@ -125,6 +166,7 @@ Future<UndoSettings> setCensorDefault(Directory folder, String value) async =>
     _write([await _censorChange(folder, value)]);
 
 /// The settings [folder], the folder of addon [id], has now.
+/// Of a version that keeps them in another way, they are the defaults.
 Future<AddonSettings> settingsInFolder(AddonId id, Directory folder) async =>
     switch (id) {
       AddonId.rabbitFx => AddonSettings(
@@ -133,7 +175,37 @@ Future<AddonSettings> settingsInFolder(AddonId id, Directory folder) async =>
       AddonId.censorRemover => AddonSettings(
         noOutlines: await noOutlinesIniIn(folder) != null,
       ),
+      AddonId.hideUid => switch (hiddenParts(await _configOf(folder))) {
+        final hides? => AddonSettings(hides: hides),
+        null => const AddonSettings(),
+      },
+      AddonId.agentViewer => switch (viewerSettings(await _configOf(folder))) {
+        (:final greenScreen, :final moveSpeed, :final turnSpeed) =>
+          AddonSettings(
+            greenScreen: greenScreen,
+            moveSpeed: moveSpeed,
+            turnSpeed: turnSpeed,
+          ),
+        null => const AddonSettings(),
+      },
+      AddonId.universalHideUi => const AddonSettings(),
     };
+
+/// The text of `Config.ini` in [folder], or one folder deeper, as an archive unpacked by hand leaves it.
+/// Empty when it isn't there.
+Future<String> _configOf(Directory folder) async {
+  final inside = [
+    folder,
+    await for (final entity in folder.list(followLinks: false))
+      if (entity is Directory) entity,
+  ];
+  for (final directory in inside) {
+    if (await _fileIn(directory, _configIni) case final ini?) {
+      return ini.readAsString(encoding: latin1);
+    }
+  }
+  return '';
+}
 
 /// RabbitFX's `$censor` as the game will use it: what it saved in [d3dxUserIni], else the default in [rabbitFx].
 /// Null when neither has it.
@@ -173,14 +245,23 @@ Future<_Change> _noOutlinesChange(
   return _changeOf(folder, _noOutlinesIni, await source?.readAsBytes());
 }
 
-Future<_Change> _censorChange(Directory folder, String value) async {
-  final ini = await _fileIn(folder, _rabbitFxIni);
+Future<_Change> _censorChange(Directory folder, String value) => _iniChange(
+  folder,
+  _rabbitFxIni,
+  (text) => withIniValue(text, _censor, value),
+);
+
+/// What [edit] makes of the file [name] in [folder]. It answers null when a line it needs isn't there.
+Future<_Change> _iniChange(
+  Directory folder,
+  String name,
+  String? Function(String text) edit,
+) async {
+  final ini = await _fileIn(folder, name);
   final before = await ini?.readAsBytes();
-  final text = before == null
-      ? null
-      : withIniValue(latin1.decode(before), _censor, value);
+  final text = before == null ? null : edit(latin1.decode(before));
   if (ini == null || text == null) {
-    throw FileSystemException('no $_censor in $_rabbitFxIni', folder.path);
+    throw FileSystemException('$name has no line for a setting', folder.path);
   }
   return (file: ini, before: before, after: latin1.encode(text));
 }

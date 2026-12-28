@@ -69,9 +69,9 @@ void main() {
     await store.write(
       const AddonsData(
         installed: {
-          AddonId.rabbitFx: AddonRecord(
+          AddonId.agentViewer: AddonRecord(
             uid: 'a1',
-            folder: 'RabbitFX',
+            folder: 'AgentViewer',
             settings: settings,
           ),
         },
@@ -79,9 +79,9 @@ void main() {
     );
 
     final read = (await AddonStore(path: store.path).read())!;
-    expect(read.installed[AddonId.rabbitFx]!.settings, settings);
+    expect(read.installed[AddonId.agentViewer]!.settings, settings);
     final written = jsonDecode(File(store.path).readAsStringSync()) as Map;
-    expect(written['installed']['rabbitfx']['settings'], {
+    expect(written['installed']['agent_viewer']['settings'], {
       'shader_cache': true,
       'no_outlines': false,
       'hides': ['corner', 'afterF6'],

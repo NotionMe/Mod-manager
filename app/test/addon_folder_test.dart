@@ -45,11 +45,85 @@ void main() {
     Future<bool> censor(Map<String, String> files) =>
         matchesAddonShape(AddonId.censorRemover, folder(files));
 
-    test('of both addons passes, and neither passes as the other', () async {
-      expect(await rabbit(rabbitFxFiles()), isTrue);
-      expect(await censor(censorRemoverFiles()), isTrue);
-      expect(await rabbit(censorRemoverFiles()), isFalse);
-      expect(await censor(rabbitFxFiles()), isFalse);
+    test('of each addon passes, and passes as no other', () async {
+      final folders = {
+        AddonId.rabbitFx: folder(rabbitFxFiles()),
+        AddonId.censorRemover: folder(censorRemoverFiles()),
+        AddonId.hideUid: folder(hideUidFiles()),
+        AddonId.agentViewer: folder(agentViewerFiles()),
+        AddonId.universalHideUi: folder(universalHideUiFiles()),
+      };
+      for (final id in AddonId.values) {
+        for (final MapEntry(key: whose, value: files) in folders.entries) {
+          expect(
+            await matchesAddonShape(id, files),
+            id == whose,
+            reason: '${whose.name} as ${id.name}',
+          );
+        }
+      }
+    });
+
+    /// [files] with [from] in [file] replaced.
+    Map<String, String> changed(
+      Map<String, String> files,
+      String file,
+      String from,
+      String to,
+    ) {
+      final text = files[file]!.replaceFirst(from, to);
+      expect(text, isNot(files[file]));
+      return {...files, file: text};
+    }
+
+    test('of HideUID needs its flags and the line that joins them', () async {
+      Future<bool> fits(Map<String, String> files) =>
+          matchesAddonShape(AddonId.hideUid, folder(files));
+      Map<String, String> config(String from, String to) =>
+          changed(hideUidFiles(), 'Config.ini', from, to);
+
+      expect(await fits(oldHideUidFiles()), isFalse);
+      expect(await fits(hideUidFiles()..remove('Config.ini')), isFalse);
+      expect(await fits(config(r'HideUID\Config', 'Other')), isFalse);
+      expect(await fits(config('1 << 3', 'photo')), isFalse);
+      expect(await fits(config(r'$config_flags', r'$flags')), isFalse);
+      // It can't hide everything then, which a switch would ask for.
+      expect(await fits(config(r'$profile | ', '')), isFalse);
+      expect(await fits(hideUidFiles(hides: r'$profile | $ping')), isTrue);
+    });
+
+    test('of Agent Viewer needs its colour, speeds and keys', () async {
+      Future<bool> fits(Map<String, String> files) =>
+          matchesAddonShape(AddonId.agentViewer, folder(files));
+      Map<String, String> config(String from, String to) =>
+          changed(agentViewerFiles(), 'Config.ini', from, to);
+
+      expect(
+        await fits(agentViewerFiles()..remove('KeyBindings.ini')),
+        isFalse,
+      );
+      expect(await fits(agentViewerFiles()..remove('Config.ini')), isFalse);
+      expect(await fits(config('AgentViewer', 'Other')), isFalse);
+      expect(await fits(config(r'$green', r'$lime')), isFalse);
+      expect(await fits(config(r'$stepSizeRot', r'$rot')), isFalse);
+    });
+
+    test('of Universal Hide UI needs its one file', () async {
+      Future<bool> fits(Map<String, String> files) =>
+          matchesAddonShape(AddonId.universalHideUi, folder(files));
+
+      expect(await fits({'README.txt': 'x'}), isFalse);
+      expect(
+        await fits(
+          changed(
+            universalHideUiFiles(),
+            'universal_hide_ui.ini',
+            'universal-hide-ui',
+            'other',
+          ),
+        ),
+        isFalse,
+      );
     });
 
     test('passes as an archive comes out of the unpacker', () async {
@@ -89,6 +163,19 @@ void main() {
         isTrue,
       );
       expect(await noOutlinesIniIn(await unpacked(outlinesZip)), isNotNull);
+
+      for (final (id, files, inside) in [
+        (AddonId.hideUid, hideUidFiles(), 'HideUID'),
+        (AddonId.agentViewer, agentViewerFiles(), 'AgentViewer'),
+        (AddonId.universalHideUi, universalHideUiFiles(), null),
+      ]) {
+        final zip = writeAddonZip(
+          p.join(temp.path, '${id.key}.zip'),
+          files,
+          inside: inside,
+        );
+        expect(await matchesAddonShape(id, await unpacked(zip)), isTrue);
+      }
     });
 
     test('is found whatever the capitals of the file names', () async {
@@ -299,6 +386,99 @@ void main() {
           noOutlinesOn,
         ),
         throwsA(isA<FileSystemException>()),
+      );
+    });
+  });
+
+  group('the settings in Config.ini', () {
+    const everything = AddonSettings(
+      hides: {HideUidPart.corner},
+      greenScreen: 0x0000FF,
+      moveSpeed: 0.6,
+      turnSpeed: 0.5,
+    );
+    for (final (id, shipped, config) in [
+      (
+        AddonId.hideUid,
+        hideUidFiles(),
+        hideUidFiles(
+          hides: r'$all & ~($profile | $ping | $photo | $photoName | $interknot | $ignoreGlobalDisable)',
+        ),
+      ),
+      (
+        AddonId.agentViewer,
+        agentViewerFiles(),
+        agentViewerFiles(
+          colour: (0, 0, 255),
+          moveSpeed: '0.6',
+          turnSpeed: '0.5',
+        ),
+      ),
+    ]) {
+      test('of ${id.name} are read and written, and nothing else', () async {
+        final addon = folder(shipped);
+        final before = contentsOf(addon);
+        expect(await settingsInFolder(id, addon), const AddonSettings());
+        await applyAddonSettings(id, addon, const AddonSettings());
+        expect(contentsOf(addon), before);
+
+        final undo = await applyAddonSettings(id, addon, everything);
+
+        expect(contentsOf(addon), {
+          ...before,
+          'Config.ini': config['Config.ini'],
+        });
+        final now = await settingsInFolder(id, addon);
+        expect(
+          now,
+          id == AddonId.hideUid
+              ? AddonSettings(hides: everything.hides)
+              : everything.copyWith(hides: const AddonSettings().hides),
+        );
+        await undo();
+        expect(contentsOf(addon), before);
+      });
+    }
+
+    test('are read one folder deeper too, as in an unpacked zip', () async {
+      final viewer = folder({
+        for (final MapEntry(:key, :value) in agentViewerFiles(
+          colour: (0, 0, 255),
+        ).entries)
+          'AgentViewer/$key': value,
+      });
+
+      expect(
+        (await settingsInFolder(AddonId.agentViewer, viewer)).greenScreen,
+        0x0000FF,
+      );
+    });
+
+    test('of an older HideUID are the defaults, and not written', () async {
+      final old = folder(oldHideUidFiles());
+      final before = contentsOf(old);
+
+      expect(
+        await settingsInFolder(AddonId.hideUid, old),
+        const AddonSettings(),
+      );
+      await expectLater(
+        applyAddonSettings(AddonId.hideUid, old, everything),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(contentsOf(old), before);
+    });
+
+    test('there are none for Universal Hide UI', () async {
+      final hideUi = folder(universalHideUiFiles());
+      final before = contentsOf(hideUi);
+
+      await applyAddonSettings(AddonId.universalHideUi, hideUi, everything);
+
+      expect(contentsOf(hideUi), before);
+      expect(
+        await settingsInFolder(AddonId.universalHideUi, hideUi),
+        const AddonSettings(),
       );
     });
   });

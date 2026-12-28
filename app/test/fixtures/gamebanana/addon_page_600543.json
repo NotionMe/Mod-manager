@@ -1,0 +1,413 @@
+{
+  "_idRow": 600543,
+  "_nStatus": "0",
+  "_bIsPrivate": false,
+  "_bAccessorIsSubmitter": false,
+  "_bIsTrashed": false,
+  "_bIsWithheld": false,
+  "_sName": "Agent Viewer",
+  "_sCommentsMode": "open",
+  "_tsDateModified": 1797979623,
+  "_tsDateAdded": 1749971878,
+  "_sProfileUrl": "https://gamebanana.com/mods/600543",
+  "_aPreviewContent": {
+    "screenshots": [
+      {
+        "_sFile220": "sgi_common_thumbs_684dadce18810_220.webp",
+        "_hFile220": 177,
+        "_sFile530": "sgi_common_thumbs_684dadce18810_530.webp",
+        "_hFile530": 427,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "684dadce18810.jpg",
+        "_sCaption": "Move, rotate and zoom agents"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_684dadce04034_100.webp",
+        "_hFile100": 38,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "684dadce04034.jpg",
+        "_sCaption": "Agent spesific save slots in all tabs that stores the position/rotation changes"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_684dae3f61a4d_100.webp",
+        "_hFile100": 32,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "684dae3f61a4d.jpg",
+        "_sCaption": "Stores each agents changes separately"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_6873896a88f08_100.webp",
+        "_hFile100": 57,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "6873896a88f08.jpg",
+        "_sCaption": "Green screen toggle"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_68c3f7fe19cf5_100.webp",
+        "_hFile100": 83,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "68c3f7fe19cf5.jpg",
+        "_sCaption": "Visual toggle interface with UIModMenu"
+      }
+    ]
+  },
+  "_nUpdatesCount": 16,
+  "_bHasUpdates": true,
+  "_tsDateUpdated": 1797499469,
+  "_nAllTodosCount": 0,
+  "_bHasTodos": false,
+  "_nPostCount": 300,
+  "_aTags": [],
+  "_bCreatedBySubmitter": true,
+  "_bIsPorted": false,
+  "_nThanksCount": 64,
+  "_sInitialVisibility": "show",
+  "_aMetadata": {
+    "_aConfig": {
+      "_aAiUsage": {
+        "_aAreas": {
+          "art": "Art/Visuals",
+          "code": "Code/Logic",
+          "audio": "Audio",
+          "concept": "Concept/Planning/Design",
+          "profile": "Submission Elements"
+        },
+        "_aLevels": {
+          "na": "N/A",
+          "no": "None",
+          "mi": "Minor",
+          "mo": "Moderate",
+          "ma": "Major"
+        }
+      }
+    }
+  },
+  "_aAiUsage": {
+    "art": "no",
+    "code": "mi",
+    "audio": "no",
+    "concept": "no",
+    "profile": "no"
+  },
+  "_sDownloadUrl": "https://gamebanana.com/mods/download/600543",
+  "_nDownloadCount": 29902,
+  "_sPayType": "free",
+  "_aArchivedFiles": [
+    {
+      "_idRow": 1939849,
+      "_sFile": "agentviewer_v3_4.zip",
+      "_nFilesize": 57787,
+      "_tsDateAdded": 1797497267,
+      "_nDownloadCount": 27,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1939849",
+      "_sMd5Checksum": "6ef9e7fa8ab98a9fb2cd279d7b1182f6",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "3.4",
+      "_sDescription": "Latest | Updated for Game V3.4 | Added Robin, Sunbringer & Severian"
+    },
+    {
+      "_idRow": 1860481,
+      "_sFile": "agentviewer_v3_3.zip",
+      "_nFilesize": 55272,
+      "_tsDateAdded": 1792749401,
+      "_nDownloadCount": 2609,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1860481",
+      "_sMd5Checksum": "8718849e81c9ae519c307a878a7c5cee",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "3.3",
+      "_sDescription": "Latest | Updated for Game V3.3 | Added Roxy & Phoenix"
+    },
+    {
+      "_idRow": 1811982,
+      "_sFile": "agentviewer_v3_2.zip",
+      "_nFilesize": 54148,
+      "_tsDateAdded": 1788974616,
+      "_nDownloadCount": 2277,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1811982",
+      "_sMd5Checksum": "40099de5846b759b8d231fea9566e0a7",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "3.2",
+      "_sDescription": "Updated for Game V3.2 | Added Sigrid & Claret"
+    }
+  ],
+  "_aFiles": [
+    {
+      "_idRow": 1939872,
+      "_sFile": "agentviewer_v3_4_1.zip",
+      "_nFilesize": 57682,
+      "_tsDateAdded": 1797498858,
+      "_nDownloadCount": 991,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1939872",
+      "_sMd5Checksum": "c66e22e0a1b5db4eac7a556c11a76898",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sVersion": "3.4.1",
+      "_sDescription": "Latest | Updated for Game V3.4 | Added Robin, Sunbringer & Severian | Hotfixed viewport issues"
+    },
+    {
+      "_idRow": 1948963,
+      "_sFile": "agentviewer_v3_x_trackball_rotation.zip",
+      "_nFilesize": 62740,
+      "_tsDateAdded": 1797979580,
+      "_nDownloadCount": 102,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1948963",
+      "_sMd5Checksum": "b30ca4dae4da1c209c5c11ce8ac09d0e",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sVersion": "3.x",
+      "_sDescription": "Game V3.X preview | Switched to trackball rotation -> Previously saved rotations will reset"
+    }
+  ],
+  "_nSubscriberCount": 305,
+  "_aContributingStudios": [],
+  "_sLicense": "<a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\"><img alt=\"Creative Commons License\" style=\"border-width:0\" src=\"https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png\" /></a><br />This work is licensed under a <a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\">Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License</a>.",
+  "_aLicenseChecklist": {
+    "yes": [
+      "Download and install this Mod"
+    ],
+    "ask": [
+      "Redistribute this Mod on other sites",
+      "Modify this Mod and distribute the modified Mod on GameBanana",
+      "Modify this Mod and distribute the modified Mod on another site",
+      "Use parts of this Mod in another Mod and distribute the Mod on GameBanana",
+      "Use parts of this Mod in another Mod and distribute the Mod on another site",
+      "Use this Mod or components of this Mod in adult/NSFW content"
+    ],
+    "no": [
+      "Use this Mod or components of this Mod commercially"
+    ]
+  },
+  "_sDescription": "Epix",
+  "_bGenerateTableOfContents": false,
+  "_sText": "Move, Rotate and Zoom agents in menu.<br><br><h1>Features</h1><ul><li>Move, Rotate and Zoom</li><li>Stores each agent's changes separately in each view</li><li>Green screen</li></ul><br><br><h1>Keybindings</h1><h2>Keyboard</h2><table>\r\n<thead>\r\n<tr>\r\n<th>Key(s)</th>\r\n<th>Action</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n<tr>\r\n<td>←, →, ↑, ↓, +, -</td>\r\n<td>Move agent</td>\r\n</tr>\r\n<tr>\r\n<td><strong>R + ←, →, ↑, ↓, + , -</strong></td>\r\n<td>Rotate agent</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Ctrl + <span class=\"GreenColor\">+</span>,<span class=\"GreenColor\">-</span></strong></td>\r\n<td>View-port zoom</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Ctrl + Alt + R</strong></td>\r\n<td>Reset current view</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Ctrl + F5</strong></td>\r\n<td>Mod on/off</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Ctrl + E</strong></td>\r\n<td>Edit on/off</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Ctrl + S</strong></td>\r\n<td>Ground Shadow on/off</td>\r\n</tr>\r\n\r\n<tr>\r\n<td><strong>Ctrl + G</strong></td>\r\n<td>Green screen on/off</td>\r\n</tr>\r\n\r\n\r\n<tr>\r\n<td><strong>Ctrl + T</strong></td>\r\n<td>Rotate normal maps with rotation on/off</td>\r\n</tr>\r\n\r\n<tr>\r\n<td><strong>Ctrl + F</strong></td>\r\n<td>Face shadow on/off</td>\r\n</tr>\r\n\r\n<tr>\r\n<td><strong>L + 1,2,3,4</strong></td>\r\n<td>Lock position X,Y,Z, view-port zoom</td>\r\n</tr>\r\n\r\n<tr>\r\n<td><strong>L + R + 1,2,3</strong></td>\r\n<td>Lock rotation X,Y,Z</td>\r\n</tr>\r\n\r\n<tr>\r\n<td><strong>CTRL + 1</strong></td>\r\n<td>Move eyes on/off (base view only)</td>\r\n</tr>\r\n\r\n</tbody>\r\n</table><br><h2>Mouse Drag</h2>\r\n\r\n<table>\r\n<thead>\r\n<tr>\r\n<th>Key(s)</th>\r\n<th>Action</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n<tr>\r\n<td><b>T + Mouse Lef</b>t</td>\r\n<td>Move agent X & Y axes</td>\r\n</tr>\r\n<tr>\r\n<td><strong>T + Mouse Right</strong></td>\r\n<td>Move agent Z axis</td>\r\n</tr>\r\n<tr>\r\n<td><strong>R + Mouse Left</strong></td>\r\n<td>Rotate agent X & Y axes</td>\r\n</tr>\r\n<tr>\r\n<td><strong>R + Mouse Right</strong></td>\r\n<td>Rotate agent Z axis</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Y + Mouse Left</strong></td>\r\n<td>View-port zoom</td>\r\n</tr>\r\n</tbody>\r\n</table>\r\n\r\n<br><br>Keybindings can be changed by editing the <code data-start=\"665\" data-end=\"682\">KeyBindings.ini</code> file.<br><br>Green screen color can be changed by editing <b>$red</b>, <b>$green</b> and <b>$blue</b> values in the <code>Config.ini</code> file.<br><br><h1>Viewport zooming</h1>If you want to get closer view without clipping the textures move the agent closer with <span class=\"GreenColor\">+</span> and then use the viewport zooming <span class=\"GreenColor\">CTRL</span> + <span class=\"GreenColor\">+</span> to apply a small zoom. Note that too much zoom will make the model blurry, so bring the model as close as possible with <span class=\"GreenColor\">+</span> first.<br><br><img src=\"https://i.ibb.co/qM9yJvBL/viewport-zoom-comparison.png\"><br><br><h1>Agent Skin Preview Menu</h1>To avoid overlap with the game controls, the mouse drag controls only require <key>+ Mouse movement to work. <br><br><img src=\"https://i.ibb.co/xK8GvTCs/agent-preview-menu.png\" width=\"45%\"><br><br><h1>Controls</h1>\r\n\r\n<h3>Keyboard</h3>Same as before<br><br><h3>Mouse Drag</h3><table>\r\n<thead>\r\n<tr>\r\n<th>Key(s)</th>\r\n<th>Action</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n<tr>\r\n<td><b>T + Mouse</b></td>\r\n<td>Move agent X & Y axes</td>\r\n</tr>\r\n<tr>\r\n<td><strong>Y + Mouse</strong></td>\r\n<td>Move agent Z axis</td>\r\n</tr>\r\n<tr>\r\n<td><strong>U + Mouse</strong></td>\r\n<td>Rotate agent X & Y axes</td>\r\n</tr>\r\n<tr>\r\n<td><strong>I + Mouse</strong></td>\r\n<td>Rotate agent Z axis</td>\r\n</tr>\r\n<tr>\r\n<td><strong>O + Mouse</strong></td>\r\n<td>View-port zoom</td>\r\n</tr>\r\n</tbody>\r\n</table><br><br><h1>Visual toggle interface with <a href=\"https://gamebanana.com/mods/619552\">UIModMenu</a> mod</h1><img src=\"https://files.gamebanana.com/img/ss/mods/68c3f7fe19cf5.jpg\" width=\"50%\"><br></key><br><key><hr><h1>Mod skins used in images</h1>- <a href=\"https://gamebanana.com/mods/557468\">Lucy Sports</a> by <a href=\"https://gamebanana.com/members/2527534\">ArcDestiny</a><br><br><hr><br>Use  <a href=\"https://gamebanana.com/mods/565870\">Universal Hide UI</a> to hide all the UI!<br><br>The original <a href=\"https://gamebanana.com/mods/597945\">mod</a> was created by <a href=\"https://gamebanana.com/members/3427484\">UnknownSeaOtter</a><br><br></key>",
+  "_sLang": "en",
+  "_bIsObsolete": false,
+  "_nLikeCount": 957,
+  "_nViewCount": 156322,
+  "_sVersion": "3.4.1",
+  "_bAcceptsDonations": false,
+  "_bShowRipePromo": true,
+  "_aEmbeddables": {
+    "_sEmbeddableImageBaseUrl": "https://gamebanana.com/mods/embeddables/600543",
+    "_aVariants": [
+      "small",
+      "small_square",
+      "medium",
+      "medium_square",
+      "medium_square_minimal",
+      "large",
+      "large_minimal",
+      "large_square",
+      "large_minimal_square",
+      "thumbnail"
+    ]
+  },
+  "_aSubmitter": {
+    "_idRow": 4372809,
+    "_sName": "HelpMeHelpYou",
+    "_sUserTitle": "Bananite",
+    "_sHonoraryTitle": "",
+    "_tsJoinDate": 1743689203,
+    "_sAvatarUrl": "https://images.gamebanana.com/static/img/defaults/avatar.gif",
+    "_sSigUrl": "",
+    "_sProfileUrl": "https://gamebanana.com/members/4372809",
+    "_sPointsUrl": "https://gamebanana.com/members/logs/pointslog/4372809",
+    "_sMedalsUrl": "https://gamebanana.com/members/stats/medals/4372809",
+    "_bIsOnline": false,
+    "_sLocation": "<a href=\"https://gamebanana.com\">Home</a> > <a href=\"https://gamebanana.com/games/19567\"><img src=\"https://images.gamebanana.com/img/ico/games/657d72ea51567.png\"/><span>Zenless Zone Zero</span></a> > <a href=\"https://gamebanana.com/mods/games/19567\">Mods</a> > <a href=\"https://gamebanana.com/mods/cats/29874\">Other/Misc</a> > <a href=\"https://gamebanana.com/mods/600543\">Agent Viewer</a>",
+    "_sOnlineTitle": "",
+    "_sOfflineTitle": "",
+    "_nPoints": 13664,
+    "_nPointsRank": 2687,
+    "_aNormalMedals": [
+      [
+        "thanks_recvd_1.png",
+        "Received thanks 5 times",
+        "normal",
+        3082571
+      ],
+      [
+        "m_pr_1.png",
+        "Reached 1,000 Points",
+        "normal",
+        3093583
+      ],
+      [
+        "m_age_1.png",
+        "One month a member",
+        "normal",
+        3132487
+      ],
+      [
+        "subscribers_1.png",
+        "Reached 10 subscribers",
+        "normal",
+        3230375
+      ],
+      [
+        "m_pr_2.png",
+        "Reached 2,500 Points",
+        "normal",
+        3267077
+      ],
+      [
+        "m_pr_3.png",
+        "Reached 7,500 Points",
+        "normal",
+        3447554
+      ],
+      [
+        "mods1.png",
+        "Submitted 5 Mods",
+        "normal",
+        3694554
+      ],
+      [
+        "m_age_2.png",
+        "6 months a member",
+        "normal",
+        3782614
+      ],
+      [
+        "m_age_3.png",
+        "1 year a member",
+        "normal",
+        4620311
+      ]
+    ],
+    "_aRareMedals": [
+      [
+        "subscribers_2.png",
+        "Reached 50 subscribers",
+        "rare",
+        3532947
+      ],
+      [
+        "thanks_recvd_2.png",
+        "Received thanks 50 times",
+        "rare",
+        3741735
+      ]
+    ],
+    "_aLegendaryMedals": [
+      [
+        "subscribers_3.png",
+        "Reached 100 subscribers",
+        "legendary",
+        4216989
+      ]
+    ],
+    "_bHasRipe": false,
+    "_nBuddyCount": 1,
+    "_nSubscriberCount": 137,
+    "_aDonationMethods": [],
+    "_bAccessorIsBuddy": false,
+    "_bBuddyRequestExistsWithAccessor": false,
+    "_bAccessorIsSubscribed": false,
+    "_aDefaultLicenseChecklist": [
+      "yes",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "no",
+      "ask"
+    ],
+    "_sDefaultLicense": ""
+  },
+  "_bFollowLinks": true,
+  "_aGame": {
+    "_idRow": 19567,
+    "_sName": "Zenless Zone Zero",
+    "_sAbbreviation": "ZZZ",
+    "_sProfileUrl": "https://gamebanana.com/games/19567",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_sBannerUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_nSubscriberCount": 111296,
+    "_bHasSubmissionQueue": false,
+    "_bAccessorIsSubscribed": false
+  },
+  "_aCategory": {
+    "_idRow": 29874,
+    "_sName": "Other/Misc",
+    "_sModelName": "ModCategory",
+    "_sProfileUrl": "https://gamebanana.com/mods/cats/29874",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6688c2aba07b5.png",
+    "_bIsObsolete": false
+  },
+  "_aCredits": [
+    {
+      "_sGroupName": "Key Authors",
+      "_aAuthors": [
+        {
+          "_idRow": 4372809,
+          "_sName": "HelpMeHelpYou",
+          "_sProfileUrl": "https://gamebanana.com/members/4372809",
+          "_sAvatarUrl": "https://images.gamebanana.com/static/img/defaults/avatar.gif",
+          "_bIsOnline": false
+        }
+      ]
+    },
+    {
+      "_sGroupName": "Original Authors",
+      "_aAuthors": [
+        {
+          "_idRow": 3427484,
+          "_sName": "UnknownSeaOtter",
+          "_sProfileUrl": "https://gamebanana.com/members/3427484",
+          "_sAvatarUrl": "https://images.gamebanana.com/img/av/683be7739a588.png",
+          "_bIsOnline": false
+        }
+      ]
+    },
+    {
+      "_sGroupName": "Special Thanks",
+      "_aAuthors": [
+        {
+          "_sRole": "Testing",
+          "_idRow": 3552703,
+          "_sName": "mob159",
+          "_sProfileUrl": "https://gamebanana.com/members/3552703",
+          "_sAvatarUrl": "https://images.gamebanana.com/img/av/67e094c3b4ad1.png",
+          "_bIsOnline": false
+        }
+      ]
+    }
+  ],
+  "_bAdvancedRequirementsExist": false,
+  "_aRequirements": [
+    [
+      "XXMI, ZZMI",
+      "https://github.com/SpectrumQT/XXMI-Launcher"
+    ]
+  ]
+}

@@ -83,9 +83,7 @@ void main() {
           pages: false,
           folders: false,
         );
-        for (final id in AddonId.values) {
-          addons.page(id);
-        }
+        addons.everyPage();
         await addons.pump(tester, container, locale: locale);
 
         expect(enabled(tester, button(_rabbit, t('install'))), isFalse);
@@ -113,7 +111,7 @@ void main() {
           findsOneWidget,
         );
         expect(text(_censor, t('work.updating')), findsOneWidget);
-        for (final id in AddonId.values) {
+        for (final id in [_rabbit, _censor]) {
           expect(
             inCard(id, find.byWidgetPredicate((w) => w is ButtonStyleButton)),
             findsNothing,
@@ -178,6 +176,45 @@ void main() {
           container.read(marketplaceOpenModProvider),
           addonCatalog[_rabbit]!.modId,
         );
+      });
+
+      testWidgets('of Universal Hide UI has no settings to open', (
+        tester,
+      ) async {
+        final container = await addons.open(
+          tester,
+          installed: {...AddonId.values},
+        );
+        await addons.pump(tester, container, locale: locale);
+
+        for (final id in AddonId.values) {
+          expect(toggle(id), findsOneWidget);
+          expect(
+            gear(id),
+            id == AddonId.universalHideUi ? findsNothing : findsOneWidget,
+          );
+        }
+        await press(tester, more(AddonId.universalHideUi));
+        await settleIo(tester);
+        expect(find.text(t('menu.uninstall')), findsOneWidget);
+        expect(find.text(t('settings')), findsNothing);
+      });
+
+      testWidgets('of a HideUID too old for its settings offers Update', (
+        tester,
+      ) async {
+        addons.folderOf(AddonId.hideUid, files: oldHideUidFiles());
+        final container = await addons.open(
+          tester,
+          installed: {AddonId.hideUid},
+        );
+        await addons.pump(tester, container, locale: locale);
+        await until(
+          tester,
+          () => button(AddonId.hideUid, t('update')).evaluate().isNotEmpty,
+          'its shape is read',
+        );
+        expect(enabled(tester, button(AddonId.hideUid, t('update'))), isTrue);
       });
 
       testWidgets('offers a newer version', (tester) async {
@@ -331,7 +368,77 @@ void main() {
   group('the banner', () {
     Finder banner() => find.bySemanticsLabel('Addons already in your library');
 
-    testWidgets('offers both copies, and moves them', (tester) async {
+    for (final (code, names, stays, goesOff) in [
+      (
+        'en',
+        'RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI were installed as ordinary mods.',
+        'They stay on or off as they are.',
+        'Censor Remover goes off',
+      ),
+      (
+        'uk',
+        'RabbitFX, Censor Remover, HideUID, Agent Viewer і Universal Hide UI встановлено як звичайні моди.',
+        'Вони залишаться увімкненими або вимкненими, як є.',
+        'Censor Remover вимкнеться',
+      ),
+    ]) {
+      for (final both in [true, false]) {
+        testWidgets(
+          'names all five in $code, ${both ? 'RabbitFX and Censor Remover on' : 'only one of those on'}',
+          (tester) async {
+            final container = await addons.open(
+              tester,
+              copies: {...AddonId.values},
+              on: {...AddonId.values}..removeAll({if (!both) _rabbit}),
+            );
+            await addons.pump(tester, container, locale: Locale(code));
+
+            expect(find.textContaining(names), findsOneWidget);
+            expect(
+              find.textContaining(goesOff),
+              both ? findsOneWidget : findsNothing,
+            );
+            expect(
+              find.textContaining(stays),
+              both ? findsNothing : findsOneWidget,
+            );
+          },
+        );
+      }
+    }
+
+    testWidgets('moves all five with one press', (tester) async {
+      final container = await addons.open(
+        tester,
+        copies: {...AddonId.values},
+        on: {...AddonId.values},
+      );
+      await addons.pump(tester, container);
+      expect(
+        find.text('5 of these are already in your library'),
+        findsOneWidget,
+      );
+
+      await press(tester, find.text('Move them here'));
+      await until(
+        tester,
+        () => idle(container) && container.read(addonModsProvider).length == 5,
+        'all are moved',
+      );
+      await tester.pump();
+
+      expect(banner(), findsNothing);
+      for (final id in AddonId.values) {
+        expect(
+          tester.widget<ZenithSwitch>(toggle(id)).value,
+          id != _censor,
+          reason: id.name,
+        );
+      }
+      await closeCards(tester, container);
+    });
+
+    testWidgets('offers two copies, and moves them', (tester) async {
       final container = await addons.open(
         tester,
         copies: {_rabbit, _censor},
@@ -358,7 +465,7 @@ void main() {
         () => idle(container) && container.read(addonModsProvider).length == 2,
         'both are moved',
         each: () {
-          for (final id in AddonId.values) {
+          for (final id in [_rabbit, _censor]) {
             expect(button(id, 'Install'), findsNothing);
           }
           // Never a banner that counts only the one still to move.
@@ -774,8 +881,7 @@ void main() {
       );
 
       // A newer version is offered as any other, not as the download that failed.
-      addons.page(_rabbit, fileId: _newerFile);
-      addons.page(_censor);
+      addons.everyPage(fileIds: {_rabbit: _newerFile});
       await press(tester, find.text('Check now'));
       await until(
         tester,
@@ -850,24 +956,21 @@ void main() {
         installed: {_rabbit},
         pages: false,
       );
-      for (final id in AddonId.values) {
-        addons.page(id);
-      }
+      addons.everyPage();
       await addons.pump(tester, container);
-      expect(http.requests, hasLength(2));
+      expect(http.requests, hasLength(5));
       expect(find.text('Checked for updates just now'), findsOneWidget);
       expect(button(_rabbit, 'Update'), findsNothing);
 
-      addons.page(_rabbit, fileId: _newerFile);
-      addons.page(_censor);
+      addons.everyPage(fileIds: {_rabbit: _newerFile});
       await press(tester, find.text('Check now'));
       await settleIo(tester);
-      expect(http.requests, hasLength(4));
+      expect(http.requests, hasLength(10));
       expect(button(_rabbit, 'Update'), findsOneWidget);
       expect(cards(container), isEmpty);
     });
 
-    testWidgets('leaves the other card right when one page fails', (
+    testWidgets('leaves the other cards right when one page fails', (
       tester,
     ) async {
       final container = await addons.open(
@@ -875,8 +978,7 @@ void main() {
         installed: {_rabbit, _censor},
       );
       await addons.pump(tester, container);
-      addons.offline(_rabbit);
-      addons.page(_censor, fileId: _newerFile);
+      addons.everyPage(fileIds: {_censor: _newerFile}, offline: {_rabbit});
       await press(tester, find.text('Check now'));
       await settleIo(tester);
       expect(button(_rabbit, 'Update'), findsNothing);
@@ -904,7 +1006,7 @@ void main() {
       expect(find.text('Not checked since Zenith started'), findsOneWidget);
       await press(tester, find.text('Check now'));
       await settleIo(tester);
-      expect(find.text("2 addons couldn't be checked"), findsOneWidget);
+      expect(find.text("5 addons couldn't be checked"), findsOneWidget);
 
       await press(tester, toggle(_rabbit));
       await until(
@@ -951,18 +1053,16 @@ void main() {
           child: child,
         ),
       );
-      addons.page(_rabbit, fileId: _newerFile);
-      addons.page(_censor);
+      addons.everyPage(fileIds: {_rabbit: _newerFile});
       await press(tester, find.text('check'));
       await settleIo(tester);
-      expect(http.requests, hasLength(4));
+      expect(http.requests, hasLength(10));
       expect(find.text('1 addon has an update'), findsOneWidget);
       expect(find.text('No updates found'), findsNothing);
       await press(tester, find.text('Review'));
       expect(container.read(destinationProvider), AppDestination.addons);
 
-      addons.page(_rabbit);
-      addons.page(_censor);
+      addons.everyPage();
       await closeCards(tester, container);
       await press(tester, find.text('check'));
       await settleIo(tester);
@@ -977,8 +1077,7 @@ void main() {
         pages: false,
       );
       container.read(updateCheckOnLaunchProvider.notifier).state = true;
-      addons.page(_rabbit, fileId: _newerFile);
-      addons.page(_censor);
+      addons.everyPage(fileIds: {_rabbit: _newerFile});
       await pumpHost(
         tester,
         container,
@@ -988,7 +1087,7 @@ void main() {
           child: LibraryActionsHost(child: child),
         ),
       );
-      expect(http.requests, hasLength(2));
+      expect(http.requests, hasLength(5));
       await until(
         tester,
         () => find.text('1 addon has an update').evaluate().isNotEmpty,
@@ -998,7 +1097,7 @@ void main() {
         () => container.read(libraryProvider.notifier).rescan(),
       );
       await settleIo(tester);
-      expect(http.requests, hasLength(2));
+      expect(http.requests, hasLength(5));
       await closeCards(tester, container);
     });
   });
@@ -1008,8 +1107,8 @@ void main() {
   ) async {
     final container = await addons.open(
       tester,
-      installed: {_rabbit, _censor},
-      on: {_rabbit},
+      installed: {...AddonId.values},
+      on: {...AddonId.values}..remove(_censor),
     );
     container.read(destinationProvider.notifier).state =
         AppDestination.loadouts;
@@ -1024,7 +1123,7 @@ void main() {
       matching: find.byType(Row),
     );
     expect(
-      find.descendant(of: row.first, matching: find.text('1')),
+      find.descendant(of: row.first, matching: find.text('4')),
       findsOneWidget,
     );
     expect(

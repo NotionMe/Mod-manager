@@ -23,7 +23,7 @@ final Logger _log = Logger('addons');
 /// Two at the same time could otherwise both find the other one off, and leave both on.
 final addonSwitchQueue = Provider<SerialQueue>((ref) => SerialQueue());
 
-/// The mods that have to go off before the addon [turningOn] goes on: the other addon when it is on.
+/// The mods that have to go off before the addon [turningOn] goes on: the one it clashes with, when that is on.
 /// A copy of it that is still an ordinary mod counts too.
 /// One that is being written counts as on when it will be on again afterwards.
 Future<List<ModInfo>> addonClash(
@@ -31,6 +31,7 @@ Future<List<ModInfo>> addonClash(
   AddonId turningOn,
 ) async {
   final id = addonCatalog[turningOn]!.clashesWith;
+  if (id == null) return const [];
   // The copies first: one that is moved meanwhile is an addon by the time those are read.
   final copies = await readListened(container, addonCopiesProvider.future);
   final other = container.read(addonModsProvider)[id] ?? copies[id]?.mod;
@@ -54,7 +55,10 @@ Future<void> keepRabbitFxOn(ProviderContainer container, AddonId moved) =>
         off,
         whileWritten: (mod) => turnOffDuringWrite(container, mod),
       )) {
-        _log.warning('both addons left on', fields: {'mods': off});
+        _log.warning(
+          'RabbitFX and Censor Remover both left on',
+          fields: {'mods': off},
+        );
         return;
       }
       container
@@ -62,7 +66,7 @@ Future<void> keepRabbitFxOn(ProviderContainer container, AddonId moved) =>
           .put(withModsSwitched(container.read(modsProvider), off: off));
     });
 
-/// Turns the addon [id] on after its install, unless the other one is on. Then nothing changes.
+/// Turns the addon [id] on after its install, unless the one it clashes with is on. Then nothing changes.
 ///
 /// One that can't be turned on stays off. A refusal over its shader files gets its own card, as after an update.
 Future<AddonTurnedOn> turnOnInstalled(
@@ -76,7 +80,7 @@ Future<AddonTurnedOn> turnOnInstalled(
   }
   if (mod.isActive) return const AddonIsOn();
   if ((await addonClash(container, id)).isNotEmpty) {
-    return AddonOffBecauseOf(addonCatalog[id]!.clashesWith);
+    return AddonOffBecauseOf(addonCatalog[id]!.clashesWith!);
   }
   try {
     if (!await ApiService.enableMod(mod.id)) {

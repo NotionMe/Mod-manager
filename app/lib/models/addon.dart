@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart' show setEquals;
 /// A mod Zenith installs and sets up itself.
 enum AddonId {
   rabbitFx('rabbitfx'),
-  censorRemover('censor_remover');
+  censorRemover('censor_remover'),
+  hideUid('hideuid'),
+  agentViewer('agent_viewer'),
+  universalHideUi('universal_hide_ui');
 
   const AddonId(this.key);
 

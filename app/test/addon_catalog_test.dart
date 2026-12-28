@@ -17,6 +17,9 @@ void main() {
 
   final pickRabbit = addonCatalog[AddonId.rabbitFx]!.pickFile;
   final pickCensor = addonCatalog[AddonId.censorRemover]!.pickFile;
+  final pickHideUid = addonCatalog[AddonId.hideUid]!.pickFile;
+  final pickViewer = addonCatalog[AddonId.agentViewer]!.pickFile;
+  final pickHideUi = addonCatalog[AddonId.universalHideUi]!.pickFile;
 
   GbFile file(
     int id,
@@ -41,6 +44,30 @@ void main() {
         pickNoOutlinesFile(censorPage.files)!.idRow,
         1656629,
       ); // no_outlines_0ef81.zip
+      for (final (modId, pick, name) in [
+        (553291, pickHideUid, 'hideuid_eb98e.7z'),
+        (600543, pickViewer, 'agentviewer_v3_4_1.zip'),
+        (565870, pickHideUi, 'universal_hide_ui_v340.zip'),
+      ]) {
+        expect(pick(page(modId).allFiles)!.file, name);
+      }
+    });
+
+    test('which files of HideUID and Agent Viewer are the addon', () {
+      List<String?> others(AddonId id) => [
+        for (final file in page(addonCatalog[id]!.modId).allFiles!)
+          if (!isAddonFile(id, name: file.file, description: file.description))
+            file.file,
+      ];
+      expect(page(553291).archivedFiles, hasLength(12));
+      expect(others(AddonId.hideUid), [
+        'hideuid_cnrel_-X16aPE.zip',
+        'hideuid_cnrel_fixed_-7Du4qt.zip',
+      ]);
+      expect(page(600543).archivedFiles, hasLength(3));
+      expect(others(AddonId.agentViewer), [
+        'agentviewer_v3_x_trackball_rotation.zip',
+      ]);
     });
 
     test(
@@ -126,6 +153,11 @@ void main() {
             (id, {archived = false}) =>
                 file(id, 'no_outlines.zip', archived: archived),
           ),
+          'Universal Hide UI': (
+            pickHideUi,
+            (id, {archived = false}) =>
+                file(id, 'universal_hide_ui_v$id.zip', archived: archived),
+          ),
         };
 
     for (final MapEntry(key: name, value: (pick, matching)) in rules.entries) {
@@ -139,6 +171,26 @@ void main() {
         expect(pick([matching(1)])!.idRow, 1);
         expect(pick([matching(1), matching(2)]), isNull);
         expect(pick([matching(1, archived: true), matching(2)])!.idRow, 2);
+      });
+    }
+
+    for (final (name, pick, stem) in [
+      ('HideUID', pickHideUid, 'hideuid'),
+      ('Agent Viewer', pickViewer, 'agentviewer_v3'),
+    ]) {
+      test('$name picks the newest current file that fits', () {
+        expect(pick(null), isNull);
+        expect(pick([file(1, 'something_else.zip')]), isNull);
+        expect(
+          pick([
+            file(2, '$stem.zip'),
+            file(3, '${stem}_0ef81.zip'),
+            file(1, '$stem.7z'),
+            file(4, '$stem.zip', archived: true),
+            file(5, 'something_else.zip'),
+          ])!.idRow,
+          3,
+        );
       });
     }
 
@@ -222,6 +274,55 @@ void main() {
         expect(censor(name), isFalse, reason: '$name');
       }
     });
+
+    for (final (id, fits, others) in [
+      (
+        AddonId.hideUid,
+        ['hideuid.zip', 'HideUID_019ea_-LsQfXr.7z', 'hideuid_v3_3.rar'],
+        [
+          'hideuid_cnrel_-X16aPE.zip',
+          'HideUID_CNREL.zip',
+          'hideuid_v4_cnrel.zip',
+          'my_hideuid.zip',
+          'hideuid.exe',
+        ],
+      ),
+      (
+        AddonId.agentViewer,
+        [
+          'agentviewer_v3_2.zip',
+          'agent_viewer_v3_5_0ef81.zip',
+          'AgentViewer_V4.7z',
+        ],
+        [
+          'agentviewer.zip',
+          'agentviewer_v3_x_trackball_rotation.zip',
+          'agentviewer_v3_beta.zip',
+          'my_agentviewer_v3.zip',
+        ],
+      ),
+      (
+        AddonId.universalHideUi,
+        ['universal_hide_ui_v340.zip', 'universal_hide_ui_v3_4_0ef81.7z'],
+        [
+          'universal_hide_ui.zip',
+          'universal_hide_ui_v340_beta.zip',
+          'hide_ui_v340.zip',
+        ],
+      ),
+    ]) {
+      test('goes by the name of ${addonCatalog[id]!.name}', () {
+        for (final (names, isIt) in [(fits, true), (others, false)]) {
+          for (final name in names) {
+            expect(
+              isAddonFile(id, name: name, description: null),
+              isIt,
+              reason: name,
+            );
+          }
+        }
+      });
+    }
   });
 
   group('the catalog', () {
@@ -235,16 +336,28 @@ void main() {
         }
         expect(addonOfPage(531649), AddonId.rabbitFx);
         expect(addonOfPage(527935), AddonId.censorRemover);
+        expect(addonOfPage(553291), AddonId.hideUid);
+        expect(addonOfPage(600543), AddonId.agentViewer);
+        expect(addonOfPage(565870), AddonId.universalHideUi);
         expect(addonOfPage(1), isNull);
         expect(addonOfPage(null), isNull);
       },
     );
 
-    test('a clash goes both ways', () {
-      for (final spec in addonCatalog.values) {
-        expect(spec.clashesWith, isNot(spec.id));
-        expect(addonCatalog[spec.clashesWith]!.clashesWith, spec.id);
-      }
+    test('only RabbitFX and Censor Remover clash, with each other', () {
+      expect(
+        {for (final spec in addonCatalog.values) spec.id: ?spec.clashesWith},
+        {
+          AddonId.rabbitFx: AddonId.censorRemover,
+          AddonId.censorRemover: AddonId.rabbitFx,
+        },
+      );
+    });
+
+    test('only Universal Hide UI has no settings', () {
+      expect(AddonId.values.where((id) => !addonHasSettings(id)), [
+        AddonId.universalHideUi,
+      ]);
     });
   });
 }

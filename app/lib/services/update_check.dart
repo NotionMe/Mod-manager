@@ -33,7 +33,7 @@
 /// thresholds, and neither groups files the author did not: a file attached to
 /// a post later stays grouped only within a day of the installed file, and
 /// only while that file is offered. The one rule that isn't the author's is
-/// about two pages whose files the app knows, see [_addonFileForAnother].
+/// about the addons' pages, whose files the app knows, see [_addonFileForAnother].
 ///
 /// That line is deliberate and two better-performing rules were rejected to
 /// hold it. Recorded because both are the obvious next idea:
@@ -640,11 +640,11 @@ bool Function(GbFile) _heldElsewhere({
   };
 }
 
-/// The addon's own file on the page of RabbitFX or Censor Remover, when
-/// [download] is known to be another file of that page, such as a demo.
+/// The addon's own file on an addon's page, when [download] is known to be
+/// another file of that page, such as a demo.
 ///
-/// It is never an update to that one: written over a demo, it would be a second
-/// RabbitFX, which crashes the game.
+/// It is never an update to that one: written over a RabbitFX demo, it would be
+/// a second RabbitFX, which crashes the game.
 ///
 /// What is installed is known by its entry on the page, [installed], or by the
 /// name on record once the page no longer lists it. Either one can say that it

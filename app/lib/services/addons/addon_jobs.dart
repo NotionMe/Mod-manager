@@ -49,7 +49,7 @@ export 'addon_outcome.dart' hide AddonStop;
 
 final Logger _log = Logger('addons');
 
-/// Installs the addon [id] and turns it on, unless the other addon is on.
+/// Installs the addon [id] and turns it on, unless the addon it clashes with is on.
 /// One whose folder is gone gets the settings it had.
 /// While the library has a copy of it nothing is installed, since that copy is to be moved with [moveCopy].
 Future<AddonOutcome> installAddon(ProviderContainer container, AddonId id) =>
@@ -77,12 +77,15 @@ Future<AddonOutcome> installAddon(ProviderContainer container, AddonId id) =>
       );
       fetch.written(folder);
       await container.read(libraryProvider.notifier).rescan();
-      await _dropSavedValues(container, id, setup.zzmiPath);
+      // Agent Viewer's are the poses the player saved, which an install doesn't undo.
+      if (id != AddonId.agentViewer) {
+        await _dropSavedValues(container, id, setup.zzmiPath);
+      }
       return AddonDone(turnedOn: await turnOnInstalled(container, id));
     });
 
 /// Makes [copy] the addon, with its settings put in. Its folder stays where it is, and on or off as it was.
-/// When that leaves both addons on, Censor Remover goes off ([keepRabbitFxOn]).
+/// When that leaves RabbitFX and Censor Remover both on, Censor Remover goes off ([keepRabbitFxOn]).
 ///
 /// A failure before it is recorded leaves the ordinary mod as it was. Nothing that is left to do after that can undo the move.
 Future<AddonOutcome> moveCopy(
@@ -637,8 +640,10 @@ Future<bool> _recordCopy(
     final turnedOn = noOutlinesTaken && noOutlines!.isActive;
 
     // The shader cache isn't read off the folder: RabbitFX ships with it off, so off is no sign of a choice.
-    final settings = AddonSettings(
-      noOutlines: turnedOn || (await settingsInFolder(id, folder)).noOutlines,
+    final there = await settingsInFolder(id, folder);
+    final settings = there.copyWith(
+      shaderCache: true,
+      noOutlines: turnedOn || there.noOutlines,
     );
     if (known) {
       await applyAddonSettings(
@@ -719,17 +724,19 @@ const _noOutlinesNamespace = 'no-outlines';
 const _savedOutlines = '\$\\$_noOutlinesNamespace\\enable';
 
 /// Drops what the game saved for the addon [id], so that an install starts as the author ships it.
-/// While the game runs, or when it fails, the lines stay until the next install.
+/// While the game runs, or when it fails, the lines stay until the next install or uninstall.
 Future<void> _dropSavedValues(
   ProviderContainer container,
   AddonId id,
   String zzmiPath,
 ) async {
   final namespace = switch (id) {
-    AddonId.rabbitFx => addonCatalog[id]!.namespace!,
+    AddonId.rabbitFx || AddonId.agentViewer => addonCatalog[id]!.namespace!,
     // Censor Remover saves nothing itself, only its No Outlines setting does.
     AddonId.censorRemover => _noOutlinesNamespace,
+    AddonId.hideUid || AddonId.universalHideUi => null,
   };
+  if (namespace == null) return;
   try {
     await editD3dxUserIni(
       container,

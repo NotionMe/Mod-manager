@@ -176,7 +176,7 @@ class AddonJobPress {
     opener: urlOpener,
   );
 
-  /// Check now: reads both pages again.
+  /// Check now: reads the page of every addon again.
   /// A page that couldn't be read is said, and its card keeps what it had. An update shows on its card.
   Future<void> checkNow(WorkSpan work) async {
     final check = await work(() => checkAddons(_container));

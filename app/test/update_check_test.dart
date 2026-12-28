@@ -282,6 +282,14 @@ void main() {
       expect(check.outcome, UpdateOutcome.upToDate);
     });
 
+    test("HideUID for the game's Chinese release is not offered the other one", () {
+      final hideUidPage = profile('addon_page_553291');
+      const chinese = 1549067; // archived, older than HideUID's own file
+      final check = checkForUpdate(origin: recorded(hideUidPage, chinese), remote: hideUidPage);
+      expect(offered(check), isEmpty);
+      expect(check.candidate, isNull);
+    });
+
     test('a file taken down is known by its recorded name', () {
       final demo = checkForUpdate(origin: recorded(rabbitPage, glowDemo), remote: without(rabbitPage, glowDemo));
       expect(demo.outcome, UpdateOutcome.updateAvailable);
