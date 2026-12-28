@@ -15,7 +15,7 @@ An addon is a mod that the app knows by name, and installs, updates and sets up 
 
 Not here: an addon in Browse ([`marketplace.md`](marketplace.md#an-addon-is-never-installed-from-here)), in an import ([`importing-mods.md`](importing-mods.md)) and in the palette ([`command-palette.md`](command-palette.md)). The look is the `Addons` board in [`design/v3/`](../design/v3/).
 
-The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dart`. RabbitFX, its settings and the switch between it and Censor Remover were tried in the real app on Linux, and RabbitFX in the game. Censor Remover and No outlines haven't been tried in the game. HideUID, Agent Viewer and Universal Hide UI haven't been tried in the real app or the game. Nothing has been tried on Windows.
+The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dart`. RabbitFX, its settings and the switch between it and Censor Remover were tried in the real app on Linux, and RabbitFX in the game. Censor Remover and No outlines haven't been tried in the game. Installing HideUID, Agent Viewer and Universal Hide UI, changing their settings and using them in the game were tried on Linux as well, but not updating, moving or uninstalling them. Nothing has been tried on Windows.
 
 ---
 
