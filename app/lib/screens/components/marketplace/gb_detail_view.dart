@@ -8,12 +8,14 @@ import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/gamebanana/gamebanana.dart';
+import '../../../services/addons/addon_catalog.dart';
 import '../../../services/api_service.dart';
 import '../../../services/download/download_job.dart';
 import '../../../services/gamebanana/content_filter.dart';
 import '../../../services/gamebanana/file_selection.dart';
 import '../../../services/gamebanana/remote_mod_metadata.dart';
 import '../../../services/installed_mods_index.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/byte_format.dart';
 import '../../../utils/html_to_markdown.dart';
 import '../../../utils/markdown_description.dart';
@@ -32,6 +34,7 @@ import 'gb_file_list.dart';
 import 'gb_mod_card.dart';
 import 'gb_state_view.dart';
 import 'gb_thumbnail.dart';
+import 'marketplace_addon.dart';
 
 /// Queues [files] of [mod], one job each in the order given, filed under [characterId] and [characterMember] (null
 /// for the whole agent), to be installed or kept as archives as [intent] says.
@@ -65,6 +68,7 @@ typedef TurnOnAfterInstallWriter = Future<void> Function(bool turnOn);
 
 /// A mod's page in Browse, as the `BrowseMod` artboard draws it: the crumbs, then the gallery, the description and
 /// the author's update posts beside a panel with the name, who installs it for whom, the files and the Install button.
+/// On an addon's page a box that leads to the Addons page takes the place of Install.
 ///
 /// Holds per-mod state, the gallery's picture, the reveal, the older files, the picked files and the character, so
 /// it is keyed by mod id and starts afresh for each mod (`docs/marketplace.md` §3).
@@ -234,6 +238,7 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
   Widget _body(BuildContext context, GbMod mod) {
     final treatment = contentTreatment(mod.effectiveVisibility, ref.watch(contentFilterProvider));
     final installed = ref.watch(installedModsIndexProvider).value ?? InstalledModsIndex.empty;
+    final addonFolders = {for (final addon in ref.watch(addonModsProvider).values) addon.id};
     final tree = ref.watch(characterSkinsTreeProvider);
     final loadedTree = tree.value ?? CharacterSkinsTree.empty;
     final filing = RemoteModMetadata.filingForMod(mod, tree: loadedTree);
@@ -263,7 +268,11 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
       mod: mod,
       // Until the tree lands, a member mod's profile shows its agent's name as its type.
       typeId: loadedTree.typeIdOf(mod),
-      installedAs: installed.installsOfMod(mod.idRow),
+      // An addon isn't in the library's views: the box says that it is installed.
+      installedAs: [
+        for (final folder in installed.installsOfMod(mod.idRow))
+          if (!addonFolders.contains(folder)) folder,
+      ],
       matchInstalled: (file) => installed.matchFile(fileId: file.idRow, md5: file.md5Checksum),
       categoryMember: memberOf(category, filing?.member)?.name,
       target: target,
@@ -561,6 +570,7 @@ class _GbInstallPanel extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final turnOn = ref.watch(marketplaceTurnOnAfterInstallProvider);
     final count = picked.length;
+    final addon = addonOfPage(mod.idRow);
 
     return Container(
       key: const ValueKey('install_panel'),
@@ -574,30 +584,33 @@ class _GbInstallPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 18,
         children: [
-          _header(context, loc, palette),
+          _header(context, loc, palette, isAddon: addon != null),
           if (installedAs.isNotEmpty) _InLibraryLine(folders: installedAs),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              SectionHeading(loc.t('marketplace.install_for')),
-              if (filingPending)
-                _InstallForCard(characterId: null, name: loc.t('marketplace.loading'), detail: null, onTap: null)
-              else
-                _InstallForCard(
-                  characterId: target.id,
-                  name: filingName(loc, target.id, target.member),
-                  detail: loc.t(
-                    pickedByUser
-                        ? 'marketplace.picked_by_you'
-                        : categoryHasCharacter
-                        ? 'marketplace.picked_from_category'
-                        : 'marketplace.no_category_character',
+          if (addon != null)
+            GbAddonBox(id: addon)
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                SectionHeading(loc.t('marketplace.install_for')),
+                if (filingPending)
+                  _InstallForCard(characterId: null, name: loc.t('marketplace.loading'), detail: null, onTap: null)
+                else
+                  _InstallForCard(
+                    characterId: target.id,
+                    name: filingName(loc, target.id, target.member),
+                    detail: loc.t(
+                      pickedByUser
+                          ? 'marketplace.picked_by_you'
+                          : categoryHasCharacter
+                          ? 'marketplace.picked_from_category'
+                          : 'marketplace.no_category_character',
+                    ),
+                    onTap: onChangeCharacter,
                   ),
-                  onTap: onChangeCharacter,
-                ),
-            ],
-          ),
+              ],
+            ),
           GbFileList(
             files: mod.files,
             archivedFiles: mod.archivedFiles,
@@ -609,44 +622,47 @@ class _GbInstallPanel extends ConsumerWidget {
             // Older files go through the same lookup, where a banked hash pays off most.
             matchInstalled: matchInstalled,
           ),
-          Row(
-            spacing: 10,
-            children: [
-              ZenithSwitch(
-                value: turnOn,
-                semanticLabel: loc.t('marketplace.turn_on_after_install'),
-                onChanged: (on) => turnOnWriter(on),
-              ),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => turnOnWriter(!turnOn),
-                  child: Text(
-                    loc.t('marketplace.turn_on_after_install'),
-                    style: text.bodyMedium?.copyWith(color: palette.text2),
+          if (addon == null) ...[
+            Row(
+              spacing: 10,
+              children: [
+                ZenithSwitch(
+                  value: turnOn,
+                  semanticLabel: loc.t('marketplace.turn_on_after_install'),
+                  onChanged: (on) => turnOnWriter(on),
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => turnOnWriter(!turnOn),
+                    child: Text(
+                      loc.t('marketplace.turn_on_after_install'),
+                      style: text.bodyMedium?.copyWith(color: palette.text2),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 44,
-            child: FilledButton.icon(
-              key: const ValueKey('install_button'),
-              style: ButtonStyle(textStyle: WidgetStatePropertyAll(text.titleSmall)),
-              onPressed: count == 0 || filingPending ? null : () => onQueue(DownloadIntent.install),
-              icon: const Icon(Icons.download_rounded, size: 16),
-              label: Text(
-                count == 0
-                    ? loc.t('marketplace.pick_a_file')
-                    : loc.plural('marketplace.install_files', count, params: {'count': '$count'}),
+              ],
+            ),
+            SizedBox(
+              height: 44,
+              child: FilledButton.icon(
+                key: const ValueKey('install_button'),
+                style: ButtonStyle(textStyle: WidgetStatePropertyAll(text.titleSmall)),
+                onPressed: count == 0 || filingPending ? null : () => onQueue(DownloadIntent.install),
+                icon: const Icon(Icons.download_rounded, size: 16),
+                label: Text(
+                  count == 0
+                      ? loc.t('marketplace.pick_a_file')
+                      : loc.plural('marketplace.install_files', count, params: {'count': '$count'}),
+                ),
               ),
             ),
-          ),
-          if (count > 0)
+          ],
+          // On an addon's page it is the only thing the files are picked for, so it is there before one is.
+          if (count > 0 || addon != null)
             Center(
               child: TextButton(
                 style: smallButtonStyle(context),
-                onPressed: () => onQueue(DownloadIntent.keepArchive),
+                onPressed: count == 0 ? null : () => onQueue(DownloadIntent.keepArchive),
                 child: Text(loc.t('marketplace.save_to_downloads')),
               ),
             ),
@@ -655,10 +671,10 @@ class _GbInstallPanel extends ConsumerWidget {
     );
   }
 
-  Widget _header(BuildContext context, AppLocalizations loc, ZenithPalette palette) {
+  Widget _header(BuildContext context, AppLocalizations loc, ZenithPalette palette, {required bool isAddon}) {
     final text = Theme.of(context).textTheme;
     final type = _typeLabel(loc);
-    final category = categoryMember ?? mod.displayCategory?.name;
+    final category = isAddon ? loc.t('addons.addon') : categoryMember ?? mod.displayCategory?.name;
     final byline = _byline(context, loc, palette);
     final size = selectDefaultFile(mod.files).file?.filesize;
     final stats = [

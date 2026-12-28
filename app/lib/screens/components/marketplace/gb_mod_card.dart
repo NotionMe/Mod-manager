@@ -5,10 +5,13 @@ import '../../../core/palette.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/gamebanana/gb_file.dart';
 import '../../../models/gamebanana/gb_mod.dart';
+import '../../../models/addon.dart';
+import '../../../services/addons/addon_copies.dart';
 import '../../../services/download/download_queue.dart';
 import '../../../services/gamebanana/content_filter.dart';
 import '../../../services/gamebanana/file_selection.dart';
 import '../../../services/update_check.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/notifications.dart';
 import '../../../utils/relative_age.dart';
@@ -18,12 +21,14 @@ import '../../dialogs/mod_update_dialog.dart';
 import '../../shell/keycap.dart' show placeholderSentence;
 import '../zenith_controls.dart';
 import 'gb_thumbnail.dart';
+import 'marketplace_addon.dart';
 import 'member_marker.dart';
 
 /// One mod in the results grid, as the Browse artboard's card draws it: a 4:3 cover with its badges, the name and
 /// "author · updated", likes and downloads, and one button.
 ///
-/// The cover and the name open the mod page; the button acts on its own. Downloads show only when the page's
+/// The cover and the name open the mod page; the button acts on its own. On an addon's card it opens the Addons page,
+/// and the badge and the button say what that page does (`watchOwnedAs`). Downloads show only when the page's
 /// `Mod/Multi` enrichment carried a number: a listing has none, and "0 downloads" on a mod with 40 000 is worse than
 /// no number.
 class GbModCard extends ConsumerStatefulWidget {
@@ -94,7 +99,7 @@ class GbModCard extends ConsumerStatefulWidget {
   ConsumerState<GbModCard> createState() => _GbModCardState();
 }
 
-enum _CardAction { install, queued, inLibrary, update }
+enum _CardAction { install, queued, inLibrary, inAddons, update }
 
 /// The narrowest the character badge is drawn: its padding and a few letters. Below it the badge is left out.
 const double _categoryMinWidth = 48;
@@ -113,14 +118,19 @@ class _GbModCardState extends ConsumerState<GbModCard> {
   Widget build(BuildContext context) {
     final palette = ZenithPalette.of(context);
     final mod = widget.mod;
-    final folders = widget.installedAs;
+    final owned = watchOwnedAs(ref, mod.idRow, widget.installedAs);
+    final folders = owned.folders;
 
     // Selected down to a bool: the queue changes on every progress tick, and a grid of cards rebuilding for each
-    // would be the whole grid redrawn several times a second.
+    // would be the whole grid redrawn several times a second. Of an addon's page only archives to keep are queued.
     final queued =
-        ref.watch(marketplacePendingInstallsProvider.select((ids) => ids.contains(mod.idRow))) ||
-        ref.watch(downloadQueueProvider.select((jobs) => jobs.any((j) => !j.isTerminal && j.mod?.idRow == mod.idRow)));
+        owned.addon == null &&
+        (ref.watch(marketplacePendingInstallsProvider.select((ids) => ids.contains(mod.idRow))) ||
+            ref.watch(
+              downloadQueueProvider.select((jobs) => jobs.any((j) => !j.isTerminal && j.mod?.idRow == mod.idRow)),
+            ));
     final hasUpdate =
+        owned.addonUpdate ||
         folders.isNotEmpty &&
         ref.watch(modUpdateChecksProvider.select((checks) => folders.any((f) => confirmedUpdate(checks[f]))));
 
@@ -128,6 +138,8 @@ class _GbModCardState extends ConsumerState<GbModCard> {
         ? _CardAction.queued
         : hasUpdate
         ? _CardAction.update
+        : owned.inAddons
+        ? _CardAction.inAddons
         : folders.isNotEmpty
         ? _CardAction.inLibrary
         : _CardAction.install;
@@ -148,15 +160,15 @@ class _GbModCardState extends ConsumerState<GbModCard> {
           children: [
             // Expanded rather than an AspectRatio: the grid sizes the tile so this is 4:3, and taking the remainder
             // keeps a rounding pixel from overflowing the fixed text block below.
-            Expanded(child: _cover(context, palette, hasUpdate: hasUpdate)),
-            SizedBox(height: GbModCard.textBlockHeight(context), child: _textBlock(context, palette, action)),
+            Expanded(child: _cover(context, palette, owned, hasUpdate: hasUpdate)),
+            SizedBox(height: GbModCard.textBlockHeight(context), child: _textBlock(context, palette, owned, action)),
           ],
         ),
       ),
     );
   }
 
-  Widget _cover(BuildContext context, ZenithPalette palette, {required bool hasUpdate}) {
+  Widget _cover(BuildContext context, ZenithPalette palette, MarketplaceOwned owned, {required bool hasUpdate}) {
     final loc = context.loc;
     final mod = widget.mod;
     final blurred = widget.treatment == ContentTreatment.blur;
@@ -168,7 +180,6 @@ class _GbModCardState extends ConsumerState<GbModCard> {
         : marked != null
         ? marked.agent.fullName
         : mod.displayCategory?.name ?? widget.enrichment?.category?.name;
-    final installed = widget.installedAs.isNotEmpty;
 
     return Semantics(
       link: true,
@@ -195,12 +206,14 @@ class _GbModCardState extends ConsumerState<GbModCard> {
                   children: [
                     if (hasUpdate)
                       ZenithBadge(label: loc.t('marketplace.badge_update'), tone: palette.badgeUpdate)
-                    else if (installed)
+                    else if (owned.any)
                       ZenithBadge(
                         label: loc.t('marketplace.badge_installed'),
                         tone: palette.badgeOn,
                         // The folders go in the tooltip: the badge has room for one word at the narrow end.
-                        tooltip: loc.t('marketplace.installed_as', params: {'mods': widget.installedAs.join(', ')}),
+                        tooltip: owned.inAddons
+                            ? loc.t('marketplace.addon.installed_badge')
+                            : loc.t('marketplace.installed_as', params: {'mods': owned.folders.join(', ')}),
                       ),
                     if (mod.isObsolete)
                       ZenithBadge(label: loc.t('marketplace.badge_obsolete'), tone: palette.badgeOverArt),
@@ -237,7 +250,7 @@ class _GbModCardState extends ConsumerState<GbModCard> {
     );
   }
 
-  Widget _textBlock(BuildContext context, ZenithPalette palette, _CardAction action) {
+  Widget _textBlock(BuildContext context, ZenithPalette palette, MarketplaceOwned owned, _CardAction action) {
     final loc = context.loc;
     final text = Theme.of(context).textTheme;
     final mod = widget.mod;
@@ -297,7 +310,7 @@ class _GbModCardState extends ConsumerState<GbModCard> {
                   ),
                 ),
               ),
-              SizedBox(height: 30, child: _button(context, action)),
+              SizedBox(height: 30, child: _button(context, owned, action)),
             ],
           ),
         ),
@@ -305,11 +318,15 @@ class _GbModCardState extends ConsumerState<GbModCard> {
     );
   }
 
-  Widget _button(BuildContext context, _CardAction action) {
+  Widget _button(BuildContext context, MarketplaceOwned owned, _CardAction action) {
     final loc = context.loc;
     final style = smallButtonStyle(context);
     return switch (action) {
-      _CardAction.install => FilledButton(style: style, onPressed: _install, child: Text(loc.t('marketplace.install'))),
+      _CardAction.install => FilledButton(
+        style: style,
+        onPressed: () => _install(owned.addon),
+        child: Text(loc.t('marketplace.install')),
+      ),
       // Inert, as the download is already on its way and the panel is where it is followed, but drawn as the
       // default button rather than greyed: nothing is wrong with it.
       _CardAction.queued => OutlinedButton(
@@ -319,15 +336,29 @@ class _GbModCardState extends ConsumerState<GbModCard> {
       ),
       _CardAction.inLibrary => TextButton(
         style: style,
-        onPressed: () => showMarketplaceModInLibrary(context, ref, widget.installedAs),
+        onPressed: () => showMarketplaceModInLibrary(context, ref, owned.folders),
         child: Text(loc.t('marketplace.in_library')),
       ),
-      _CardAction.update => OutlinedButton(style: style, onPressed: _update, child: Text(loc.t('marketplace.update'))),
+      _CardAction.inAddons => TextButton(
+        style: style,
+        onPressed: () => _openAddon(owned.addon!),
+        child: Text(loc.t('marketplace.in_addons')),
+      ),
+      _CardAction.update => OutlinedButton(
+        style: style,
+        onPressed: () =>
+            owned.inAddons ? _openAddon(owned.addon!) : updateMarketplaceMod(context, ref, owned.folders),
+        child: Text(loc.t('marketplace.update')),
+      ),
     };
   }
 
-  /// Queues the mod's one current file, or opens the mod page when there are several, none, or no file list.
-  void _install() {
+  void _openAddon(AddonId id) => openAddon(ProviderScope.containerOf(context, listen: false), id);
+
+  /// Queues the mod's one current file, or opens the mod page when there are several, none, or no file list. For an
+  /// addon it opens the Addons page.
+  void _install(AddonId? addon) {
+    if (addon != null) return _openAddon(addon);
     final file = selectDefaultFile(widget.enrichment?.files).file;
     final install = widget.onInstallFile;
     if (file != null && install != null) {
@@ -336,8 +367,6 @@ class _GbModCardState extends ConsumerState<GbModCard> {
       widget.onOpen();
     }
   }
-
-  Future<void> _update() => updateMarketplaceMod(context, ref, widget.installedAs);
 
   /// The agent of [filing], from the roster, and the member, when that agent has members, which the marker is drawn
   /// for; else null.
@@ -429,11 +458,17 @@ bool confirmedUpdate(UpdateCheck? check) =>
 
 /// The update dialog for the first of [folders], in library order, that has a newer file, as the Updates page opens
 /// it; the library is read again when it wrote anything. A card's Update and the mod page's.
+///
+/// For a copy of an addon it opens the Addons page, where the copy is moved and updated.
 Future<void> updateMarketplaceMod(BuildContext context, WidgetRef ref, List<String> folders) async {
   final checks = ref.read(modUpdateChecksProvider);
   final target = ref.read(modsProvider).where((m) => folders.contains(m.id) && confirmedUpdate(checks[m.id])).firstOrNull;
   if (target == null) return;
   final container = ProviderScope.containerOf(context, listen: false);
+  final copies = ref.read(addonCopiesProvider).value ?? const {};
+  for (final MapEntry(key: id, value: copy) in copies.entries) {
+    if (copy.mod.id == target.id) return openAddon(container, id);
+  }
   if (await showModUpdateDialog(context, target)) {
     await container.read(libraryProvider.notifier).rescan();
   }

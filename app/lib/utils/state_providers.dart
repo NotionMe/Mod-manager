@@ -341,7 +341,7 @@ void openAllModsFiltered(WidgetRef ref, AllModsFilter filter, {String? tag}) {
 
 /// What [showModInCharacters] could do.
 enum ShowModResult {
-  /// The Characters view is on the mod, its details panel open.
+  /// The Characters view is on the mod, its details panel open. For an addon, the Addons page is on its card.
   shown,
 
   /// The library was read and has no such mod. Nothing changed on screen.
@@ -358,6 +358,8 @@ enum ShowModResult {
 /// mod, so this waits for the scan rather than calling the mod gone. A failed scan keeps the list from before it as
 /// its value, so the error is asked about before the list is: a mod missing from that list may well be there. Takes
 /// a container rather than a ref, since a notification's action outlives the widget that raised it.
+///
+/// An addon isn't in the Library's views, so for one this opens the Addons page.
 Future<ShowModResult> showModInCharacters(ProviderContainer container, String modId) async {
   await libraryReadEnded(container);
   final library = container.read(libraryProvider);
@@ -368,6 +370,10 @@ Future<ShowModResult> showModInCharacters(ProviderContainer container, String mo
   }
   final mod = library.requireValue.where((m) => m.id == modId).firstOrNull;
   if (mod == null) return ShowModResult.notInLibrary;
+  if (addonOfMod(container, mod.id) case final id?) {
+    openAddon(container, id);
+    return ShowModResult.shown;
+  }
   container.read(openModPageProvider.notifier).state = null;
   _selectMod(container, mod);
   container.read(destinationProvider.notifier).state = AppDestination.characters;
@@ -388,7 +394,10 @@ void _selectMod(ProviderContainer container, ModInfo mod) {
 /// Opens [mod]'s page on Overview, over the Library view on screen, or over Characters from any other page. Its
 /// character is on screen and it is selected, so Back lands on it with its details panel open; for an agent with
 /// members, the mod's own tab opens when the tab on screen doesn't show it, as [showModInCharacters] does.
+///
+/// An addon has no page of its own, so for one this opens the Addons page.
 void showModPage(ProviderContainer container, ModInfo mod) {
+  if (addonOfMod(container, mod.id) case final id?) return openAddon(container, id);
   _selectMod(container, mod);
   container.read(openModPageProvider.notifier).state = ModPageRequest(mod.id, pageKey: mod.uid ?? mod.id);
   if (!isLibraryView(container.read(destinationProvider))) {

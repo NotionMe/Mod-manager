@@ -54,7 +54,7 @@ List<PaletteCharacter> _characters(List<PaletteMod> mods) {
   ];
 }
 
-const _pageLabels = ['Characters', 'All mods', 'Updates', 'Loadouts', 'Browse', 'Downloads', 'Settings'];
+const _pageLabels = ['Characters', 'All mods', 'Updates', 'Loadouts', 'Addons', 'Browse', 'Downloads', 'Settings'];
 
 final _pages = [
   for (final label in _pageLabels) PalettePageItem(page: label, label: label),
@@ -90,6 +90,7 @@ PaletteResults _search(
   query: PaletteQuery.parse(query),
   characters: _characters(mods),
   mods: mods,
+  addons: const [],
   tags: tags ?? const [],
   pages: pages ?? _pages,
   actions: actions,
@@ -296,12 +297,12 @@ void main() {
   });
 
   group('caps', () {
-    test('eight mods and seven pages at most', () {
+    test('eight mods and eight pages at most', () {
       final mods = [for (var i = 0; i < 12; i++) _mod('Ellen look $i', 'anby')];
       expect(_modIds(_search('ellen look', mods)).length, 8);
 
-      final pages = [for (var i = 0; i < 9; i++) PalettePageItem(page: i, label: 'Page $i')];
-      expect(_group(_search('page', mods, pages: pages), PaletteGroup.pages).length, 7);
+      final pages = [for (var i = 0; i < 10; i++) PalettePageItem(page: i, label: 'Page $i')];
+      expect(_group(_search('page', mods, pages: pages), PaletteGroup.pages).length, 8);
     });
 
     test('five characters at most, those with mods first', () {

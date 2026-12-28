@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../models/addon.dart' show AddonId;
 import '../utils/mod_sorting.dart' show compareIgnoringCase;
 import '../utils/zzz_characters.dart' show CharacterData;
 
@@ -192,6 +193,18 @@ class PaletteMod {
   final bool favorite;
 }
 
+/// One of the addons, which are found whether they are installed or not.
+@immutable
+class PaletteAddon {
+  const PaletteAddon({required this.id, required this.name, this.settings = const []});
+
+  final AddonId id;
+  final String name;
+
+  /// What its settings are called, for a user who knows it by one of them.
+  final List<String> settings;
+}
+
 @immutable
 class PaletteTag {
   const PaletteTag({required this.tag, required this.count});
@@ -277,6 +290,21 @@ final class ModEntry extends PaletteEntry {
   int get hashCode => Object.hash(modId, tagShown);
 }
 
+final class AddonEntry extends PaletteEntry {
+  const AddonEntry({required this.id, this.settingShown});
+
+  final AddonId id;
+
+  /// The setting the row names, when a word of the query matched only that.
+  final String? settingShown;
+
+  @override
+  bool operator ==(Object other) => other is AddonEntry && other.id == id && other.settingShown == settingShown;
+
+  @override
+  int get hashCode => Object.hash(id, settingShown);
+}
+
 final class TagEntry extends PaletteEntry {
   const TagEntry({required this.tag, required this.count});
 
@@ -336,8 +364,9 @@ enum PaletteGroup {
   favorites(3),
   characters(5),
   mods(8),
+  addons(2),
   tags(3),
-  pages(7),
+  pages(8),
   actions(8);
 
   const PaletteGroup(this.cap);
@@ -411,6 +440,7 @@ PaletteResults paletteResults({
   required PaletteQuery query,
   required List<PaletteCharacter> characters,
   required List<PaletteMod> mods,
+  required List<PaletteAddon> addons,
   required List<PaletteTag> tags,
   required List<PalettePageItem> pages,
   required List<PaletteGlobalAction> actions,
@@ -505,6 +535,27 @@ PaletteResults paletteResults({
   foundMods.sort((a, b) => a.score != b.score ? a.score.compareTo(b.score) : _modOrder(a.mod, b.mod));
   final modRows = foundMods.take(PaletteGroup.mods.cap).toList();
   add(PaletteGroup.mods, [for (final found in modRows) ModEntry(modId: found.mod.id, tagShown: found.tagShown)]);
+
+  final foundAddons = <({AddonEntry entry, int score})>[];
+  for (final addon in addons) {
+    final match = _score(words, [
+      [addon.name],
+      addon.settings,
+    ]);
+    if (match == null) continue;
+    final bySetting = match.fieldOf.indexOf(1);
+    foundAddons.add((
+      entry: AddonEntry(
+        id: addon.id,
+        settingShown: bySetting < 0
+            ? null
+            : addon.settings.where((name) => matchWord(name, words[bySetting]) != null).first,
+      ),
+      score: match.score,
+    ));
+  }
+  foundAddons.sort((a, b) => a.score != b.score ? a.score.compareTo(b.score) : a.entry.id.index - b.entry.id.index);
+  add(PaletteGroup.addons, [for (final found in foundAddons) found.entry]);
 
   if (libraryRead) {
     final foundTags = <({PaletteTag tag, int score})>[];

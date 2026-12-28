@@ -1,6 +1,6 @@
 # The command palette
 
-The palette on the main screen that finds a character, mod, tag, page or action by typing.
+The palette on the main screen that finds a character, mod, addon, tag, page or action by typing.
 
 | To read about | Go to |
 |---|---|
@@ -30,7 +30,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 - **While something is over the palette**, such as the member clash popup, Ctrl K and the field don't close it.
 - **It lies under the title bar like every dialog**, so the window can still be moved and closed.
 
-**The palette closes before a result runs.** The host runs it from under the page, so a dialog that it opens lands on the page, and a notification outlives the palette. Only Space on a mod works while it stays open (§4).
+**The palette closes before a result runs.** The host runs it from under the page, so a dialog that it opens lands on the page, and a notification outlives the palette. Only Space on a mod or an addon works while it stays open (§4).
 
 **One handler owns Ctrl K**, the host's `HardwareKeyboard` handler. Flutter gives a key to those handlers and to the focused field, whatever either answers. A second binding in the palette's own field would close it and open it again with one press.
 
@@ -42,15 +42,18 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 |---|---|---|---|
 | Characters | 5 | The name in the list, the agent's own names and aliases, and those of its members. Every row of the character list counts, also one that Hide empty or a chip hides | The Library on that character |
 | Mods | 8 | The mod's name, its character as the Library names it ("Sunbringer · Eldreda"), and its tags | The mod's page |
+| Addons | 2 | The addon's name, and what its settings are called, such as No outlines | The Addons page, on its card |
 | Tags | 3 | The tag. Each is there once, whatever its case | All mods, narrowed to the tag (§8) |
-| Pages | 7 | The sidebar's pages, and Settings' sections | That page |
+| Pages | 8 | The sidebar's pages, and Settings' sections | That page |
 | Actions | 8 | The action's sentence (§6) | Runs it |
 
 - **It searches what a user knows a thing by.** Descriptions, authors, file names and keys aren't searched. The author is known only once the session has the mod's page.
 - **A member's alias finds the agent**, but not the member's mods, whose line has the member's name.
 - **A Settings section is searched by its whole row**, such as "Settings · Storage", but listed only when a word names the section. So "settings" gives just the Settings page.
-- **When a word matches only a tag, the mod's row shows that tag.**
-- **A mod's row shows only Active and Update**, since those are what the palette's keys act on. Update means that a check in this session found a newer file.
+- **When a word matches only a tag, the mod's row shows that tag**, and an addon's row the setting.
+- **Addons are found whether they are installed or not**, since a user who looks for one wants to get to its card. The row says so when one isn't installed.
+- **An addon in the library that wasn't moved to Addons is still a mod too**, so it has a row in both groups.
+- **A mod's or addon's row shows only Active and Update** as badges, since those are what the palette's keys act on. Update means that a check in this session found a newer file.
 
 **With nothing typed**, it lists up to three favourite mods (those that are on first, then A to Z), all pages, and the general actions that can run now. It keeps no history. That would be one more thing to store and to clean up, for mods that the favourites and two letters already find.
 
@@ -76,6 +79,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 |---|---|
 | Characters | With mods first, then as in the character list |
 | Mods | On, then with an update, then favourites, then by name |
+| Addons | As on the Addons page |
 | Tags | The most mods first, then A to Z |
 | Pages | As in the sidebar |
 | Actions | As in §6 |
@@ -95,7 +99,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 |---|---|
 | Up, Down | Moves the current row, and wraps at both ends |
 | Enter | Runs the current row and closes (§5) |
-| Space | On a mod's row that was reached with Up or Down: turns the mod on or off, and the palette stays open. Anywhere else: types a space |
+| Space | On the row of a mod or an installed addon that was reached with Up or Down: turns it on or off, and the palette stays open. Anywhere else: types a space |
 | Escape, Ctrl K | Closes, whatever is typed |
 | Tab, Shift+Tab | Nothing: the field keeps the focus |
 | A click on a row | The same as Enter on it. Pointing at a row doesn't make it current |
@@ -103,7 +107,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 
 **Space acts only after an arrow key**, since a query such as "winter maid" needs its space. Typing, deleting or pasting gives Space back to the field. The footer shows the hint only while Space would act, and holding it acts once.
 
-**It is a press of the mod's own switch**, with everything that comes with that: One at a time, waiting for a write, the F10 reminder, and the member clash popup, which opens over the palette ([`agent-members.md`](agent-members.md) §6.1).
+**It is a press of the mod's own switch**, with everything that comes with that: One at a time, waiting for a write, the F10 reminder, and the member clash popup, which opens over the palette ([`agent-members.md`](agent-members.md) §6.1). For an addon it is the switch on its card, with the question when the other addon is on.
 
 Rejected: Space that always toggles, as the board's footer reads, since two words could then not be typed. Also another key for it, such as Ctrl+Enter: that would be a second way to do something and stay, which nothing on the board shows.
 
@@ -113,7 +117,8 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 
 - **A character** opens in the Library like a click on its row (`characterPickedByUserProvider`), so files that are dropped next go to that character. An open mod's page closes, and the list's chips stay. An agent with members opens on the tab used last, also when a member's name found it.
 - **A mod** opens on its page's Overview (`showModPage`), over the Library view that is on screen, or over Characters from another page. Back lands on the mod, selected. For an agent with members, the mod's own tab opens when the one on screen doesn't show it.
-- **Space on a mod** is `pressModSwitch`, as for a card.
+- **Space on a mod** is `pressModSwitch`, as for a card, and on an addon `pressAddonSwitch`.
+- **An addon** opens the Addons page with its card in view (`openAddon`).
 - **A tag** opens All mods with only that tag set: no search, no other chip, no folded group (`openAllModsFiltered`).
 - **A page** follows the sidebar's rule (`goToLibraryView`). Picking a Library view while on the Library closes a mod's page. From another page it returns to what the Library showed. A Settings section opens Settings there (`openSettings`), and Downloads opens its panel.
 - **Search GameBanana** opens Browse's grid with the text in its search box (`marketplaceQueryProvider`, `toGrid`).
@@ -159,6 +164,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 |---|---|
 | **A write on a mod**, such as an update | Space waits for the write, as the switch does. "Turn off every mod" leaves that mod as it is and names it. "Update N mods" doesn't count mods that are in a run |
 | **A bulk action or a loadout's Apply** | Space on a mod's row reached with an arrow key does nothing, and types nothing. Neither "Turn on" nor "Turn off every mod" is listed |
+| **A job on an addon**, such as its update | Space on that addon does nothing, and types nothing, as its card has no switch then. The footer doesn't offer it. While only a setting changes, Space waits for it |
 | **A switch press that hasn't landed** | "Turn off every mod" isn't listed, and is refused if the press came after the list. Another Space waits its turn |
 | **A check for updates** | Check all isn't listed. Update badges appear as results come in |
 | **A launch, or the game** | Launch game isn't listed, and the sidebar's button is off |

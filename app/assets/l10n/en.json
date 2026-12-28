@@ -538,6 +538,8 @@
     "delete_failed_title": "Couldn't delete the loadout"
   },
   "addons": {
+    "addon": "Addon",
+    "not_installed": "Not installed",
     "clash": {
       "title": "Turn on {name}?",
       "body": "{other} is on. RabbitFX has its own way to remove the censoring, so the two can’t run together. {other} turns off.",
@@ -960,6 +962,18 @@
     "install": "Install",
     "queued": "Queued",
     "in_library": "In library",
+    "in_addons": "In Addons",
+    "addon": {
+      "title": "Zenith supports this as an addon",
+      "install_rabbitfx": "Install it from Addons. There Zenith turns on its shader cache so the game doesn't stutter, and keeps it from running together with Censor Remover.",
+      "install_censor_remover": "Install it from Addons. There Zenith keeps it from running together with RabbitFX, and No outlines is a switch in its settings.",
+      "installed": "It's installed. Turn it on or off and change its settings in Addons.",
+      "installed_update": "It's installed, and there is an update for it in Addons.",
+      "ordinary_mod": "It's in your library as an ordinary mod. Move it to Addons and Zenith sets it up.",
+      "open": "Open in Addons",
+      "not_ordinary": "It can't be installed as an ordinary mod.",
+      "installed_badge": "Installed as an addon"
+    },
     "update": "Update",
     "view_mod": "View mod",
     "by_author": "by {author}",
@@ -1490,6 +1504,7 @@
       "linked_patch": "Linked from the patch's page",
       "file_pick": "Pick a file",
       "file_label": "File of {mod}",
+      "file_addon": "This is an addon, on the Addons page",
       "status_find": "Find the mod it patches",
       "status_pick_file": "Pick a file of {mod}"
     },

@@ -8,6 +8,8 @@ import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/character_info.dart';
+import '../../../models/addon.dart';
+import '../../../services/addons/addon_catalog.dart';
 import '../../../services/palette_search.dart';
 import '../../../utils/addon_providers.dart';
 import '../../../utils/categories.dart';
@@ -16,6 +18,7 @@ import '../../../utils/mod_tags.dart';
 import '../../../utils/notifications.dart';
 import '../../../utils/state_providers.dart';
 import '../../../utils/zzz_characters.dart';
+import '../../addons/addon_press.dart';
 import '../../shell/app_sidebar.dart' show destinationIcon;
 import '../../shell/keycap.dart';
 import '../mod_switch_press.dart';
@@ -24,7 +27,7 @@ import 'palette_actions.dart';
 import 'palette_rows.dart';
 
 /// The command palette's field, list and footer (`docs/command-palette.md`). Closes its route with what Enter picked;
-/// the host runs it. Space on a mod row reached with an arrow key is the one thing done with the palette open.
+/// the host runs it. Space on a mod's or an addon's row reached with an arrow key is the one thing done with the palette open.
 ///
 /// The order of the rows is worked out when the query changes and when the library's mods, their names, characters,
 /// members or tags change, never when a mod is turned on or off: the rows read their badges and counts live, so a
@@ -41,7 +44,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
   final _scroll = ScrollController();
   String _text = '';
 
-  /// An arrow key took the list in hand; typing gives the field back. Space toggles a mod only while set.
+  /// An arrow key took the list in hand; typing gives the field back. Space is a row's switch only while set.
   bool _navigated = false;
 
   /// What the rows were worked out from, so they are worked out again only when it changes.
@@ -145,6 +148,23 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       query: _query,
       characters: characters,
       mods: paletteMods,
+      addons: [
+        for (final MapEntry(key: id, value: spec) in addonCatalog.entries)
+          PaletteAddon(
+            id: id,
+            name: spec.name,
+            // Also in English, for a user of another language.
+            settings: switch (id) {
+              AddonId.rabbitFx => [
+                loc.t('addons.set.shader_cache'),
+                'Shader cache',
+                loc.t('addons.set.remove_censoring'),
+                'Remove censoring',
+              ],
+              AddonId.censorRemover => [loc.t('addons.set.no_outlines'), 'No Outlines'],
+            },
+          ),
+      ],
       tags: [for (final t in libraryTagCounts(mods)) PaletteTag(tag: t.tag, count: t.count)],
       pages: pages,
       actions: globals,
@@ -176,6 +196,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       page(AppDestination.allMods, 'navigation.all_mods'),
       page(AppDestination.updates, 'navigation.updates'),
       page(AppDestination.loadouts, 'navigation.loadouts'),
+      page(AppDestination.addons, 'navigation.addons'),
       page(AppDestination.browse, 'navigation.browse'),
       page(PalettePanel.downloads, 'navigation.downloads'),
       page(AppDestination.settings, 'navigation.settings'),
@@ -191,11 +212,23 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
 
   bool get _bulkRunning => ref.read(allModsBulkRunningProvider);
 
-  /// Space is the list's, not the field's: after an arrow key, on a mod row.
-  bool get _spaceIsTheList => _navigated && _currentEntry is ModEntry;
+  /// Space is the list's, not the field's: after an arrow key, on the row of a mod or of an addon that is installed.
+  bool get _spaceIsTheList =>
+      _navigated &&
+      switch (_currentEntry) {
+        ModEntry() => true,
+        AddonEntry(:final id) => ref.read(addonModsProvider).containsKey(id),
+        _ => false,
+      };
 
-  /// Space turns the mod on or off: the list's, and not while a bulk action has the switches greyed out.
-  bool _spaceActs(bool bulkRunning) => _spaceIsTheList && !bulkRunning;
+  /// Space turns the mod or the addon on or off: the list's, and not while its switch is greyed out, by a bulk action
+  /// for a mod and by a job on it for an addon.
+  bool get _spaceActs =>
+      _spaceIsTheList &&
+      switch (_currentEntry) {
+        AddonEntry(:final id) => addonSwitchIsLive(ref.read(addonWorkProvider), id),
+        _ => !_bulkRunning,
+      };
 
   void _move(int by) {
     if (_rowCount == 0) return;
@@ -232,14 +265,25 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     Navigator.of(context).pop(choice);
   }
 
-  /// Turns [modId]'s mod on or off as its switch does, on the mod as the library holds it now. The member clash popup
-  /// opens over the palette, which stays open.
-  void _toggle(String modId) {
-    if (_bulkRunning) return;
-    final mod = ref.read(modsProvider).where((m) => m.id == modId).firstOrNull;
-    if (mod == null) return;
+  /// Turns the mod or the addon of [entry] on or off as its switch does, as the library holds it now. The question of
+  /// a clash opens over the palette, which stays open.
+  void _toggle(PaletteEntry entry) {
     final container = ProviderScope.containerOf(context, listen: false);
-    unawaited(pressModSwitch(container, context.notify, context.loc, mod, askOver: context));
+    switch (entry) {
+      case ModEntry(:final modId):
+        if (_bulkRunning) return;
+        final mod = ref.read(modsProvider).where((m) => m.id == modId).firstOrNull;
+        if (mod == null) return;
+        unawaited(pressModSwitch(container, context.notify, context.loc, mod, askOver: context));
+      case AddonEntry(:final id):
+        final mod = ref.read(addonModsProvider)[id];
+        if (mod == null || !addonSwitchIsLive(ref.read(addonWorkProvider), id)) return;
+        unawaited(
+          pressAddonSwitch(container, context.notify, context.loc, id, turnOn: !mod.isActive, askOver: context),
+        );
+      case CharacterEntry() || TagEntry() || PageEntry() || ActionEntry():
+        break;
+    }
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -262,8 +306,8 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     // The field keeps the focus: there is nothing in the palette to tab to.
     if (key == LogicalKeyboardKey.tab) return KeyEventResult.handled;
     if (key == LogicalKeyboardKey.space && _spaceIsTheList) {
-      // Holding Space acts once. During a bulk action it does nothing, and types nothing either.
-      if (down && !_bulkRunning) _toggle((_currentEntry! as ModEntry).modId);
+      // Holding Space acts once. While the switch is greyed out it does nothing, and types nothing either.
+      if (down) _toggle(_currentEntry!);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -276,7 +320,10 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     final text = Theme.of(context).textTheme;
     final mods = ref.watch(ordinaryModsProvider);
     final read = ref.watch(libraryProvider.select((library) => library.hasValue));
-    final bulkRunning = ref.watch(allModsBulkRunningProvider);
+    // What the footer's Space goes by.
+    ref.watch(allModsBulkRunningProvider);
+    ref.watch(addonModsProvider);
+    ref.watch(addonWorkProvider);
     final library = _librarySignature(mods, read);
     if (_text != _frozenText || library != _frozenLibrary) _refreeze(_text, library);
 
@@ -364,7 +411,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
                 children: [
                   _hint([const Keycap('↑'), const Keycap('↓')], loc.t('palette.footer_move')),
                   _hint([const Keycap('Enter')], loc.t(run ? 'palette.hint_run' : 'palette.hint_open')),
-                  if (_spaceActs(bulkRunning)) _hint([const Keycap('Space')], loc.t('palette.footer_toggle')),
+                  if (_spaceActs) _hint([const Keycap('Space')], loc.t('palette.footer_toggle')),
                   Expanded(
                     child: _query.actionsOnly
                         ? Text(
@@ -455,7 +502,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
             words: _query.words,
             current: at == _current,
             onTap: () => _choose(at),
-            onToggle: () => _toggle((entry as ModEntry).modId),
+            onToggle: () => _toggle(entry),
             pageLabel: (page) => _pageLabels[page] ?? '',
             globalLabel: (kind) => _globalLabels[kind] ?? '',
           ),
@@ -469,6 +516,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     PaletteGroup.favorites => 'library.grid.favorites',
     PaletteGroup.characters => 'palette.group_characters',
     PaletteGroup.mods => 'palette.group_mods',
+    PaletteGroup.addons => 'navigation.addons',
     PaletteGroup.tags => 'palette.group_tags',
     PaletteGroup.pages => 'palette.group_pages',
     PaletteGroup.actions => 'palette.group_actions',

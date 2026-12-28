@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../models/gamebanana/gamebanana.dart';
+import '../../../services/addons/addon_catalog.dart';
 import '../../../services/download/download_job.dart';
 import '../../../services/download/download_queue.dart';
 import '../../../services/download/queue_policy.dart';
 import '../../../services/gamebanana/file_selection.dart';
 import '../../../services/gamebanana/remote_mod_metadata.dart';
 import '../../../services/log/logger.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/notification_actions.dart';
 import '../../../utils/notifications.dart';
@@ -29,6 +31,8 @@ final Logger _log = Logger('install');
 /// when the page can't be fetched, or no longer names [file] as its one current file, the mod page opens over the
 /// page the card is on if [screenMounted] says Browse is still on screen and its pages are as they were at the press.
 /// Otherwise nothing happens, since the card's own button is still there to press again.
+///
+/// For an addon's page it opens the Addons page and fetches nothing.
 Future<void> installSoleFile(
   ProviderContainer container,
   AppLocalizations loc, {
@@ -36,6 +40,7 @@ Future<void> installSoleFile(
   required GbFile file,
   required bool Function() screenMounted,
 }) async {
+  if (_openedAddon(container, modId)) return;
   final pending = container.read(marketplacePendingInstallsProvider.notifier);
   if (pending.state.contains(modId)) return;
   pending.state = {...pending.state, modId};
@@ -88,6 +93,10 @@ Future<void> installSoleFile(
 ///
 /// It does not wait, and it does not own what happens next: the install that follows belongs to
 /// `DownloadQueueHost`, mounted above the pages. The mod page travels with the job.
+///
+/// **An install from an addon's page is never queued**, whoever asks: it opens the Addons page, which installs the
+/// addon with its settings. Every install from a mod's page goes through here, so this is the rule, and the buttons
+/// only word it. Keeping an archive isn't an install, and works for every file.
 void enqueueMarketplaceFile(
   ProviderContainer container,
   AppLocalizations loc,
@@ -98,6 +107,7 @@ void enqueueMarketplaceFile(
   String? characterMember,
   bool turnOn = false,
 }) {
+  if (intent == DownloadIntent.install && _openedAddon(container, mod.idRow)) return;
   final subject = mod.name ?? file.file ?? loc.t('marketplace.unknown_file');
 
   // Asked before enqueuing rather than inferred from what comes back: a freshly admitted job is started the same
@@ -144,4 +154,12 @@ void enqueueMarketplaceFile(
       actions: [openDownloadsAction(loc, container)],
     );
   }
+}
+
+/// Opens the Addons page when [modId] is an addon's page. False for any other mod.
+bool _openedAddon(ProviderContainer container, int modId) {
+  final id = addonOfPage(modId);
+  if (id == null) return false;
+  openAddon(container, id);
+  return true;
 }

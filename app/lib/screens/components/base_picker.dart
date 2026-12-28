@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/gamebanana/gamebanana.dart';
+import '../../services/addons/addon_catalog.dart';
 import '../../services/gamebanana/content_filter.dart';
 import '../../services/gamebanana/file_selection.dart';
 import '../../services/gamebanana/gamebanana_client.dart';
@@ -45,6 +46,18 @@ class BaseChoice extends ChangeNotifier {
 
   final List<int> _suggested;
   final Set<int> heldFileIds;
+
+  /// The l10n key of why [file] of the picked mod can't be the base, or null when it can.
+  ///
+  /// An addon's own file never can: the base is copied into the patch's folder, which would make a second one of it
+  /// beside the addon.
+  String? refusalOf(GbFile file) {
+    if (heldFileIds.contains(file.idRow)) return 'mods.resolve.file_in_folder';
+    final addon = addonOfPage(_modId);
+    return addon != null && isAddonFile(addon, name: file.file, description: file.description)
+        ? 'mods.base_picker.file_addon'
+        : null;
+  }
 
   List<int> get suggested => _suggested;
 
@@ -169,7 +182,7 @@ class BaseChoice extends ChangeNotifier {
   }
 
   /// Picks the mod [modId], [listed] the row it was picked from, and reads its files. A page with one file has it
-  /// picked, unless the folder already holds it.
+  /// picked, unless it can't be the base ([refusalOf]).
   Future<void> pick(GameBananaClient client, int modId, GbMod? listed) {
     if (_modId == modId && (_loading || _record != null)) return Future.value();
     _modId = modId;
@@ -198,7 +211,7 @@ class BaseChoice extends ChangeNotifier {
       if (_modId != modId) return;
       _record = record;
       final files = record.allFiles ?? const <GbFile>[];
-      if (_file == null && files.length == 1 && !heldFileIds.contains(files.single.idRow)) _file = files.single;
+      if (_file == null && files.length == 1 && refusalOf(files.single) == null) _file = files.single;
     } catch (e) {
       if (_modId != modId) return;
       _recordError = e;
@@ -214,7 +227,7 @@ class BaseChoice extends ChangeNotifier {
   }
 
   void pickFile(GbFile file) {
-    if (heldFileIds.contains(file.idRow)) return;
+    if (refusalOf(file) != null) return;
     _file = file;
     _changed();
   }
@@ -470,7 +483,7 @@ class _BasePickerState extends ConsumerState<BasePicker> {
         title: context.loc.t('mods.base_picker.file_label', params: {'mod': choice.modName ?? '#${choice.modId}'}),
         current: [for (final file in files) if (!file.isArchived) file],
         archived: [for (final file in files) if (file.isArchived) file],
-        held: choice.heldFileIds,
+        refusalOf: choice.refusalOf,
         picked: choice.file?.idRow,
       ),
     );
@@ -479,27 +492,27 @@ class _BasePickerState extends ConsumerState<BasePicker> {
 }
 
 /// The picked mod's files: the current ones, then the archived ones after a line, each its name over what the author
-/// says about it. A file the folder already holds is greyed and can't be picked.
+/// says about it. A file that can't be the base is greyed, with the reason ([BaseChoice.refusalOf]).
 class _FileMenu extends StatelessWidget {
   const _FileMenu({
     required this.title,
     required this.current,
     required this.archived,
-    required this.held,
+    required this.refusalOf,
     required this.picked,
   });
 
   final String title;
   final List<GbFile> current;
   final List<GbFile> archived;
-  final Set<int> held;
+  final String? Function(GbFile file) refusalOf;
   final int? picked;
 
   @override
   Widget build(BuildContext context) {
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final first = [...current, ...archived].where((file) => !held.contains(file.idRow)).firstOrNull;
+    final first = [...current, ...archived].where((file) => refusalOf(file) == null).firstOrNull;
     return ZenithMenuSurface(
       width: 340,
       child: ConstrainedBox(
@@ -533,23 +546,24 @@ class _FileMenu extends StatelessWidget {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final isHeld = held.contains(file.idRow);
-    final detail = isHeld ? loc.t('mods.resolve.file_in_folder') : fileDisplayDetail(file);
+    final refusal = refusalOf(file);
+    final refused = refusal != null;
+    final detail = refused ? loc.t(refusal) : fileDisplayDetail(file);
     final name = fileDisplayName(file);
     return Semantics(
       button: true,
-      enabled: !isHeld,
+      enabled: !refused,
       selected: file.idRow == picked,
       label: [name, ?detail].join(', '),
       excludeSemantics: true,
       child: Opacity(
-        opacity: isHeld ? .5 : 1,
+        opacity: refused ? .5 : 1,
         child: InkWell(
           autofocus: autofocus,
           borderRadius: BorderRadius.circular(7),
           hoverColor: palette.hover,
           focusColor: palette.hover,
-          onTap: isHeld ? null : () => Navigator.of(context).pop(file),
+          onTap: refused ? null : () => Navigator.of(context).pop(file),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             child: Row(

@@ -16,6 +16,7 @@ import 'package:zenith/screens/all_mods/all_mods_view.dart';
 import 'package:zenith/screens/components/library_actions_host.dart';
 import 'package:zenith/screens/components/mod_switch_press.dart';
 import 'package:zenith/screens/components/palette/command_palette_host.dart';
+import 'package:zenith/screens/components/palette/palette_rows.dart';
 import 'package:zenith/screens/dialogs/import_selection_dialog.dart';
 import 'package:zenith/screens/dialogs/make_patch_flow.dart';
 import 'package:zenith/screens/dialogs/patch_install_flow.dart';
@@ -27,6 +28,7 @@ import 'package:zenith/screens/shell/app_sidebar.dart';
 import 'package:zenith/screens/components/sidebar_nav_item.dart';
 import 'package:zenith/services/addons/addon_store.dart';
 import 'package:zenith/services/loadout_store.dart';
+import 'package:zenith/services/palette_search.dart';
 import 'package:zenith/services/update_check.dart';
 import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/notifications.dart';
@@ -180,7 +182,9 @@ void main() {
     });
   });
 
-  testWidgets('All mods and Ctrl K list the ordinary mods', (tester) async {
+  testWidgets('All mods lists the ordinary mods, and Ctrl K an addon as one', (
+    tester,
+  ) async {
     final container = await openedIn(tester);
     await loadTableFonts(tester);
     await pumpLocalized(
@@ -201,8 +205,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'rabbitfx');
     await tester.pumpAndSettle();
-    expect(find.textContaining('Search GameBanana'), findsWidgets);
-    expect(find.text('RabbitFX'), findsNothing);
+    final entries = [
+      for (final row in tester.widgetList<PaletteEntryRow>(
+        find.byType(PaletteEntryRow),
+      ))
+        row.entry,
+    ];
+    expect(entries, [const AddonEntry(id: AddonId.rabbitFx)]);
   });
 
   group('applying a loadout', () {

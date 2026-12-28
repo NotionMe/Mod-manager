@@ -1,0 +1,291 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zenith/models/addon.dart';
+import 'package:zenith/screens/addons/addon_clash_dialog.dart';
+import 'package:zenith/screens/components/palette/command_palette.dart';
+import 'package:zenith/screens/components/palette/command_palette_host.dart';
+import 'package:zenith/screens/components/palette/palette_rows.dart';
+import 'package:zenith/services/addons/addon_catalog.dart';
+import 'package:zenith/services/palette_search.dart';
+import 'package:zenith/utils/addon_providers.dart';
+import 'package:zenith/utils/state_providers.dart';
+
+import 'support/addons_page_rig.dart';
+import 'support/all_mods_harness.dart' show loadTableFonts;
+import 'support/localized_harness.dart';
+
+const _rabbit = AddonId.rabbitFx;
+const _censor = AddonId.censorRemover;
+
+/// RabbitFX and Censor Remover in the command palette, over a real library.
+void main() {
+  late AddonsPageRig addons;
+
+  setUp(() async => addons = await AddonsPageRig.create());
+
+  Future<void> pump(
+    WidgetTester tester,
+    ProviderContainer container, {
+    Locale locale = const Locale('en'),
+  }) async {
+    await loadTableFonts(tester);
+    await pumpLocalized(
+      tester,
+      const CommandPaletteHost(child: Center(child: Text('the page'))),
+      container: container,
+      locale: locale,
+      settle: false,
+    );
+    container.read(commandPaletteRequestProvider.notifier).state++;
+    await tester.pump();
+    await settleIo(tester);
+    expectBuilt(CommandPalette);
+  }
+
+  Future<void> type(WidgetTester tester, String query) async {
+    await tester.enterText(find.byType(TextField), query);
+    await settleIo(tester);
+  }
+
+  Finder rowOf(AddonId id) => find.byWidgetPredicate(
+    (w) =>
+        w is PaletteEntryRow &&
+        switch (w.entry) {
+          AddonEntry(id: final it) => it == id,
+          _ => false,
+        },
+  );
+  Finder inRow(AddonId id, String text) => find.descendant(
+    of: rowOf(id),
+    matching: find.textContaining(text, findRichText: true),
+  );
+  final hint = find.text('Turn on or off');
+
+  Future<void> key(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.runAsync(() async {
+      await tester.sendKeyEvent(key);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await settleIo(tester);
+  }
+
+  /// Moves the current row onto the addon's, by arrow key.
+  Future<void> reach(WidgetTester tester, AddonId id) async {
+    for (var i = 0; i < 20; i++) {
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      if (tester.widget<PaletteEntryRow>(rowOf(id)).current) return;
+    }
+    fail('no arrow key reaches the row');
+  }
+
+  bool isOn(ProviderContainer container, AddonId id) =>
+      container.read(addonModsProvider)[id]!.isActive;
+
+  testWidgets('each is found by the names a user types, installed or not', (
+    tester,
+  ) async {
+    final container = await addons.open(tester);
+    await pump(tester, container);
+    for (final (query, id) in [
+      ('RabbitFX', _rabbit),
+      ('rabbitfx', _rabbit),
+      ('rabbit fx', _rabbit),
+      ('fx', _rabbit),
+      ('shader cache', _rabbit),
+      ('remove censoring', _rabbit),
+      ('remover', _censor),
+      ('outlines', _censor),
+    ]) {
+      await type(tester, query);
+      expect(rowOf(id), findsOneWidget, reason: query);
+      expect(
+        rowOf(id == _rabbit ? _censor : _rabbit),
+        findsNothing,
+        reason: query,
+      );
+    }
+    expect(
+      inRow(_censor, 'No outlines'),
+      findsOneWidget,
+      reason: 'the row says what matched',
+    );
+    expect(inRow(_censor, 'Not installed'), findsOneWidget);
+  });
+
+  testWidgets('censor finds both, the one it names first', (tester) async {
+    final container = await addons.open(tester);
+    await pump(tester, container);
+    await type(tester, 'censor');
+    expect(
+      tester.getTopLeft(rowOf(_censor)).dy,
+      lessThan(tester.getTopLeft(rowOf(_rabbit)).dy),
+    );
+    expect(inRow(_rabbit, 'Remove censoring'), findsOneWidget);
+  });
+
+  testWidgets('is found by the English name of its setting in Ukrainian', (
+    tester,
+  ) async {
+    final container = await addons.open(tester);
+    await pump(tester, container, locale: const Locale('uk'));
+    for (final (query, id) in [
+      ('outlines', _censor),
+      ('контурів', _censor),
+      ('shader cache', _rabbit),
+      ('кеш', _rabbit),
+      ('remove censoring', _rabbit),
+      ('цензуру', _rabbit),
+    ]) {
+      await type(tester, query);
+      expect(rowOf(id), findsOneWidget, reason: query);
+    }
+  });
+
+  testWidgets('Enter opens its card', (tester) async {
+    final container = await addons.open(tester);
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(find.byType(CommandPalette), findsNothing);
+    expect(container.read(destinationProvider), AppDestination.addons);
+    expect(container.read(addonInViewProvider), _rabbit);
+  });
+
+  testWidgets('shows whether it is on and has an update', (tester) async {
+    final container = await addons.open(
+      tester,
+      installed: {_rabbit},
+      on: {_rabbit},
+      fileIds: {_rabbit: 10},
+    );
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    expect(inRow(_rabbit, 'Active'), findsOneWidget);
+    expect(inRow(_rabbit, 'Update'), findsOneWidget);
+    expect(inRow(_rabbit, 'Not installed'), findsNothing);
+  });
+
+  testWidgets('Space after an arrow key is its switch', (tester) async {
+    final container = await addons.open(tester, installed: {_rabbit});
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    expect(hint, findsNothing);
+    await reach(tester, _rabbit);
+    expect(hint, findsOneWidget);
+    await key(tester, LogicalKeyboardKey.space);
+    expect(isOn(container, _rabbit), isTrue);
+    expect(find.byType(CommandPalette), findsOneWidget);
+    await key(tester, LogicalKeyboardKey.space);
+    expect(isOn(container, _rabbit), isFalse);
+    await closeCards(tester, container);
+  });
+
+  testWidgets('Space asks over the palette when the other addon is on', (
+    tester,
+  ) async {
+    final container = await addons.open(
+      tester,
+      installed: {_rabbit, _censor},
+      on: {_censor},
+    );
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    await reach(tester, _rabbit);
+    await key(tester, LogicalKeyboardKey.space);
+    expect(find.byType(AddonClashDialog), findsOneWidget);
+    await press(
+      tester,
+      find.descendant(
+        of: find.byType(AddonClashDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await settleIo(tester);
+    expect(isOn(container, _rabbit), isTrue);
+    expect(isOn(container, _censor), isFalse);
+    expect(find.byType(CommandPalette), findsOneWidget);
+    await closeCards(tester, container);
+  });
+
+  testWidgets('while a job runs on it Space does nothing and is not offered', (
+    tester,
+  ) async {
+    final container = await addons.open(tester, installed: {_rabbit});
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    await reach(tester, _rabbit);
+    container.read(addonWorkProvider.notifier).state = {
+      _rabbit: (kind: AddonWorkKind.updating, progress: null),
+    };
+    await tester.pump();
+    expect(hint, findsNothing);
+    expect(
+      tester
+          .widget<PaletteRow>(
+            find.descendant(
+              of: rowOf(_rabbit),
+              matching: find.byType(PaletteRow),
+            ),
+          )
+          .semanticActions,
+      isNull,
+    );
+    await key(tester, LogicalKeyboardKey.space);
+    expect(isOn(container, _rabbit), isFalse);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'rabbit',
+    );
+  });
+
+  testWidgets('Space is not its switch while it is not installed', (
+    tester,
+  ) async {
+    final container = await addons.open(tester);
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    await reach(tester, _rabbit);
+    expect(hint, findsNothing);
+  });
+
+  testWidgets('a copy that was not moved keeps its row among the mods', (
+    tester,
+  ) async {
+    final container = await addons.open(tester, copies: {_rabbit});
+    await pump(tester, container);
+    await type(tester, 'rabbit');
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is PaletteEntryRow &&
+            w.entry == ModEntry(modId: addonCatalog[_rabbit]!.folderName),
+      ),
+      findsOneWidget,
+    );
+    expect(rowOf(_rabbit), findsOneWidget);
+    expect(inRow(_rabbit, 'Not installed'), findsNothing);
+  });
+
+  testWidgets('the Addons page is among the pages', (tester) async {
+    final container = await addons.open(tester);
+    await pump(tester, container);
+    final page = find.byWidgetPredicate(
+      (w) =>
+          w is PaletteEntryRow &&
+          w.entry == const PageEntry(page: AppDestination.addons),
+    );
+    expect(page, findsOneWidget);
+    final settings = find.byWidgetPredicate(
+      (w) =>
+          w is PaletteEntryRow &&
+          w.entry == const PageEntry(page: AppDestination.settings),
+    );
+    expect(settings, findsOneWidget, reason: 'every page fits the group');
+    await type(tester, 'addons');
+    expect(page, findsOneWidget);
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(container.read(destinationProvider), AppDestination.addons);
+  });
+}

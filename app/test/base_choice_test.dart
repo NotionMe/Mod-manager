@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenith/models/addon.dart';
+import 'package:zenith/models/gamebanana/gamebanana.dart';
 import 'package:zenith/screens/components/base_picker.dart';
+import 'package:zenith/services/addons/addon_catalog.dart';
 import 'package:zenith/services/bulk_update_check.dart' show updateCheckProperties;
 import 'package:zenith/services/gamebanana/gamebanana_client.dart';
 import 'package:zenith/services/gamebanana/gamebanana_endpoints.dart';
@@ -50,5 +53,25 @@ void main() {
     expect(choice.searching, isFalse, reason: 'the spinner goes and the notices can show');
     expect(choice.modId, baseModId);
     expect(choice.record, isNotNull);
+  });
+
+  test("an addon's own file can't be the base, and the other files of its page can", () async {
+    final page = GbMod.fromJson(parseObject(loadGbFixture('addon_page_531649')))!;
+    final addon = addonCatalog[AddonId.rabbitFx]!.pickFile(page.files)!;
+    final other = page.files!.firstWhere((file) => !isAddonFile(AddonId.rabbitFx, name: file.file, description: file.description));
+    final transport = FakeHttpTransport()
+      ..stub(
+        endpoints.modsMulti(const [531649], updateCheckProperties),
+        body: gbMultiRecordFixture(baseModId).replaceAll('$baseModId', '531649'),
+      );
+    final choice = BaseChoice();
+    addTearDown(choice.dispose);
+    await choice.pick(GameBananaClient(transport: transport, maxRetries: 0), 531649, null);
+
+    choice.pickFile(addon);
+    expect(choice.file, isNull);
+    expect(choice.refusalOf(addon), 'mods.base_picker.file_addon');
+    choice.pickFile(other);
+    expect(choice.file, other);
   });
 }

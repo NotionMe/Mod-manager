@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/palette_search.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/state_providers.dart';
 import 'command_palette_route.dart';
@@ -93,6 +94,8 @@ class _CommandPaletteHostState extends ConsumerState<CommandPaletteHost> {
           case ModEntry(:final modId):
             final mod = ref.read(modsProvider).where((m) => m.id == modId).firstOrNull;
             if (mod != null) showModPage(container, mod);
+          case AddonEntry(:final id):
+            openAddon(container, id);
           case TagEntry(:final tag):
             openAllModsFiltered(ref, AllModsFilter.all, tag: tag);
           case PageEntry(:final page):

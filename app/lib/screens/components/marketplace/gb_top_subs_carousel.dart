@@ -15,10 +15,12 @@ import '../../../models/gamebanana/gb_top_sub.dart';
 import '../../../services/gamebanana/content_filter.dart';
 import '../../../services/gamebanana/file_selection.dart';
 import '../../../services/installed_mods_index.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/state_providers.dart';
 import '../zenith_controls.dart';
 import 'gb_mod_card.dart';
+import 'marketplace_addon.dart';
 
 /// The "best of" carousel: one large slide at a time, stepped through with arrows,
 /// covering GameBanana's top three submissions for each of seven time windows
@@ -457,6 +459,8 @@ class _InfoBox extends ConsumerWidget {
     // TopSubs names only the root; the enrichment's category is the character for a skin.
     final category = enrichment?.category?.name ?? sub.rootCategory?.name;
     final small = smallButtonStyle(context);
+    final owned = watchOwnedAs(ref, sub.idRow, installedAs);
+    void toAddons() => openAddon(ProviderScope.containerOf(context, listen: false), owned.addon);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -506,12 +510,18 @@ class _InfoBox extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (installedAs.isEmpty)
-                  FilledButton(style: small, onPressed: onInstall, child: Text(loc.t('marketplace.install')))
+                if (!owned.any)
+                  FilledButton(
+                    style: small,
+                    onPressed: owned.addon == null ? onInstall : toAddons,
+                    child: Text(loc.t('marketplace.install')),
+                  )
+                else if (owned.inAddons)
+                  OutlinedButton(style: small, onPressed: toAddons, child: Text(loc.t('marketplace.in_addons')))
                 else
                   OutlinedButton(
                     style: small,
-                    onPressed: () => showMarketplaceModInLibrary(context, ref, installedAs),
+                    onPressed: () => showMarketplaceModInLibrary(context, ref, owned.folders),
                     child: Text(loc.t('marketplace.in_library')),
                   ),
                 OutlinedButton(style: small, onPressed: onOpen, child: Text(loc.t('marketplace.view_mod'))),

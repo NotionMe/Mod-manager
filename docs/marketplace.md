@@ -96,6 +96,9 @@ Browsing, downloading and installing have been run against the real GameBanana o
 - **The crumbs name the page below.** Browse goes to the grid, and the crumb after it one page back.
 - **A mod's page is keyed by mod id**, since the picture shown, the picked files and the picked character belong to that mod alone.
 - **`marketplaceOpenModProvider` is for callers outside Browse**, such as the update dialog. Writing an id opens that mod, and null goes to the grid.
+- **Open on GameBanana on the Addons page keeps the open pages**, and puts the addon's page on top (`open`). The user can go there from Browse, so Back leads to where they were.
+
+**Leaving Browse for another page of the app throws its widgets away**, but not the open pages, the listing or the mods loaded. The grid also opens at the place it was left (`marketplaceGridPlaceProvider`), unless it shows another listing by then. An addon's Install leaves Browse, so the user would otherwise lose their place by pressing it.
 
 ### Escape, Alt+Left and the mouse's back button
 
@@ -154,6 +157,14 @@ A name taken by anything else is skipped, as in any install. An install that add
 - **A mod whose turning on would ask first stays off**, such as an Eldreda mod while a mod for all three is on. The install runs in the background and can't ask. A note says what would be turned off, and its Turn on asks.
 - **A failure to turn on is a warning and not an error**, since the install worked. It names the mods that failed. A mod refused for its shader files or a network folder gets the Library's own message for that instead.
 
+### An addon is never installed from here
+
+**Install on the page of RabbitFX or Censor Remover opens the Addons page and downloads nothing.** `enqueueMarketplaceFile` is the one place that every install from a mod's page goes through, and it refuses. The buttons only word it. So a new button can't put a second RabbitFX in the library.
+
+- **It goes by the page**, so the other files on it, such as demos, can't be installed either.
+- **Save to Downloads folder works for every file**, since it installs nothing.
+- **The addon's own file can't be picked as the base of a patch** (`BaseChoice.refusalOf`), which would copy the addon into another mod. The page's other files can.
+
 ### Install on a card
 
 **A card installs directly only when the mod has exactly one current file** (`installSoleFile`). Otherwise it opens the mod's page: a file is never picked for the user ([`gamebanana-api.md`](gamebanana-api.md) §6). The carousel does the same.
@@ -183,6 +194,17 @@ The first that applies:
 | The mod is in the library | **In library** | Shows it in the Library |
 | Otherwise | **Install** | §5 |
 
+**For an addon the card says what the Addons page would** (`watchOwnedAs`), and Queued isn't used:
+
+| The addon | Button | Does |
+|---|---|---|
+| Installed, with an update | **Update** | Opens Addons |
+| Installed | **In Addons** | Opens Addons |
+| In the library as an ordinary mod, not moved to Addons | As for any mod | As for any mod, but Update opens Addons |
+| Not installed, also when a demo from its page is | **Install** | Opens Addons |
+
+Hide installed, the badge and the creator page's count go by the same.
+
 - **Update goes by this session's checks**, the same as the Library's. They are never saved and the startup check is off by default, so no Update can also mean that nobody looked ([`update-checks.md`](update-checks.md) §5.1).
 - **Only a confirmed newer file counts.** "Possibly outdated" is a guess, and stays in the Library. An update the user ignored doesn't count either.
 - **An update is written over the mod, with its snapshot and questions** ([`applying-updates.md`](applying-updates.md)), and never installed as a new mod.
@@ -204,7 +226,7 @@ The first that applies:
 
 ### The carousel
 
-**It shows GameBanana's best mods per period** (`TopSubs`), with Install or In library, and View mod.
+**It shows GameBanana's best mods per period** (`TopSubs`), with Install, In library or In Addons, and View mod.
 
 - **Only mods are shown.** That list also ranks works in progress, and a WIP's id opened as a mod's would show an unrelated mod ([`gamebanana-api.md`](gamebanana-api.md) §3.2).
 - **It has no Update or Queued**, as on the board.
@@ -259,6 +281,8 @@ These four keep it working:
 - **Closing the picker without a press changes nothing.** After a press on an agent, closing it takes what the step shows: the whole agent for a new one, and the same member for the one it already had.
 
 **The author's name opens the creator's page** (§12).
+
+**On an addon's page a box leads to the Addons page**, in place of Install for, Turn on after installing and Install. It says whether the addon is installed, has an update, or is in the library as an ordinary mod. The files stay, for Save to Downloads folder, which is there before one is picked, since nothing else on the page would say what the files are for.
 
 ### The character crumb is a link
 

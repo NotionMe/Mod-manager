@@ -540,6 +540,25 @@ final modEnrichmentProvider = FutureProvider.autoDispose.family<Map<int, GbMod>,
   }
 });
 
+/// How far down the grid the user was, for the listing they were reading.
+///
+/// Browse is thrown away when another page of the app is shown, and an addon's Install goes to one.
+/// [marketplaceFeedProvider] keeps the pages that were loaded, so the grid opens at the same mods.
+final marketplaceGridPlaceProvider = Provider<MarketplaceGridPlace>((ref) => MarketplaceGridPlace());
+
+class MarketplaceGridPlace {
+  MarketplaceQuery? _query;
+  double _offset = 0;
+
+  void leftAt(MarketplaceQuery query, double offset) {
+    _query = query;
+    _offset = offset;
+  }
+
+  /// The top for any other listing than the one that was left.
+  double offsetFor(MarketplaceQuery query) => query == _query ? _offset : 0;
+}
+
 /// Mods whose card Install is fetching the mod page before the download is queued, shown as Queued meanwhile.
 final marketplacePendingInstallsProvider = StateProvider<Set<int>>((ref) => const {});
 

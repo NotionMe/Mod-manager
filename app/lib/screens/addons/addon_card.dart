@@ -410,8 +410,10 @@ class AddonCard extends ConsumerWidget {
             label: loc.t('addons.menu.open_page'),
             icon: Icons.explore_outlined,
             onSelected: () {
-              container.read(marketplaceOpenModProvider.notifier).state =
-                  addonCatalog[id]!.modId;
+              // On top of the pages that are open in Browse, so going back leads to them.
+              container
+                  .read(marketplaceRoutesProvider.notifier)
+                  .open(MarketplaceModRoute(addonCatalog[id]!.modId));
               container.read(destinationProvider.notifier).state =
                   AppDestination.browse;
             },

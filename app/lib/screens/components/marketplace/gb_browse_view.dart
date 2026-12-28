@@ -22,6 +22,7 @@ import 'gb_character_picker.dart';
 import 'gb_mod_card.dart';
 import 'gb_state_view.dart';
 import 'gb_top_subs_carousel.dart';
+import 'marketplace_addon.dart';
 
 /// Persists the browse sort. Defaults to [ApiService.setMarketplaceSort].
 typedef MarketplaceSortWriter = Future<void> Function(GbModSort sort);
@@ -71,12 +72,20 @@ class GbBrowseView extends ConsumerStatefulWidget {
 }
 
 class _GbBrowseViewState extends ConsumerState<GbBrowseView> {
-  final ScrollController _scroll = ScrollController();
+  late final ScrollController _scroll;
+
+  /// Where the grid was when Browse was last left, which throws this state away.
+  late final MarketplaceGridPlace _place;
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_maybeLoadMore);
+    _place = ref.read(marketplaceGridPlaceProvider);
+    _scroll = ScrollController(initialScrollOffset: _place.offsetFor(ref.read(marketplaceQueryProvider)));
+    _scroll.addListener(() {
+      _place.leftAt(ref.read(marketplaceQueryProvider), _scroll.offset);
+      _maybeLoadMore();
+    });
   }
 
   @override
@@ -198,7 +207,7 @@ class _GbBrowseViewState extends ConsumerState<GbBrowseView> {
     final visible = hideInstalled
         ? [
             for (final entry in filtered)
-              if (!installed.hasMod(entry.$1.idRow)) entry,
+              if (!watchMarketplaceOwned(ref, installed, entry.$1.idRow).any) entry,
           ]
         : filtered;
 

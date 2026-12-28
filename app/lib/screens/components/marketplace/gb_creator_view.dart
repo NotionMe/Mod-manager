@@ -21,6 +21,7 @@ import '../zenith_controls.dart';
 import 'gb_browse_view.dart';
 import 'gb_mod_card.dart';
 import 'gb_state_view.dart';
+import 'marketplace_addon.dart';
 
 /// A creator's page in Browse, as the `BrowseCreator` artboard draws it: the member's avatar and name, how many of
 /// their Zenless Zone Zero mods there are and how many the library has, a row of character tiles that filters them,
@@ -213,7 +214,7 @@ class _GbCreatorViewState extends ConsumerState<GbCreatorView> {
     }
 
     bool ofTile(GbMod mod) => tile == null || creatorGroupOf(mod) == tile.group;
-    bool shownAtAll(GbMod mod) => !hideInstalled || !installed.hasMod(mod.idRow);
+    bool shownAtAll(GbMod mod) => !hideInstalled || !watchMarketplaceOwned(ref, installed, mod.idRow).any;
     final gridListed = feed == null ? null : (identical(feed, shown) ? listed : listedOf(feed));
     final visible = [
       for (final entry in gridListed ?? listed)
@@ -347,7 +348,7 @@ class _GbCreatorViewState extends ConsumerState<GbCreatorView> {
     final total = listed.length;
     final mods = loc.plural('marketplace.creator.mods_for_game', total, params: {'count': '$total'});
     if (library == null) return mods;
-    final have = listed.where((entry) => library.hasMod(entry.$1.idRow)).length;
+    final have = listed.where((entry) => watchMarketplaceOwned(ref, library, entry.$1.idRow).any).length;
     final String inLibrary;
     if (total == 1) {
       inLibrary = loc.t(have == 1 ? 'marketplace.creator.in_library_it' : 'marketplace.creator.in_library_it_not');

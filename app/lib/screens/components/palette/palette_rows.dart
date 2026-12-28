@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/addons/addon_catalog.dart';
+import '../../../services/addons/addon_presence.dart';
 import '../../../services/palette_search.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/member_names.dart';
 import '../../../utils/state_providers.dart';
 import '../../shell/app_sidebar.dart' show destinationIcon;
@@ -197,7 +200,7 @@ class PaletteEntryRow extends ConsumerWidget {
   final bool current;
   final VoidCallback onTap;
 
-  /// Turns a mod row's mod on or off, as Space does.
+  /// Turns the mod or the addon of the row on or off, as Space does.
   final VoidCallback onToggle;
 
   /// A page row's label, as it was searched.
@@ -255,6 +258,27 @@ class PaletteEntryRow extends ConsumerWidget {
             if (update) (loc.t('palette.badge_update'), palette.badgeUpdate),
           ],
           actions: {CustomSemanticsAction(label: loc.t('library.card.toggle', params: {'name': mod.name})): onToggle},
+        );
+      case AddonEntry(:final id, :final settingShown):
+        final name = addonCatalog[id]!.name;
+        final state = ref.watch(addonStateProvider(id));
+        final active = ref.watch(addonModsProvider.select((addons) => addons[id]?.isActive ?? false));
+        final live = ref.watch(addonWorkProvider.select((work) => addonSwitchIsLive(work, id)));
+        return row(
+          leading: PaletteIconTile(destinationIcon(AppDestination.addons)),
+          title: name,
+          subtitle: [
+            loc.t('addons.addon'),
+            ?settingShown,
+            if (state.presence == AddonPresence.notInstalled) loc.t('addons.not_installed'),
+          ].join(' · '),
+          badges: [
+            if (active) (loc.t('library.card.active'), palette.badgeOn),
+            if (state.hasUpdate) (loc.t('palette.badge_update'), palette.badgeUpdate),
+          ],
+          actions: state.presence == AddonPresence.installed && live
+              ? {CustomSemanticsAction(label: loc.t('library.card.toggle', params: {'name': name})): onToggle}
+              : null,
         );
       case TagEntry(:final tag, :final count):
         return row(

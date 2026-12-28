@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -144,9 +145,11 @@ class AddonsPageRig {
     bool pages = true,
     bool folders = true,
     SnapshotService? snapshots,
+    List<Override> overrides = const [],
   }) async {
     final container = rig.container([
       ...library.overrides,
+      ...overrides,
       isGameRunningProvider.overrideWithValue(() async => gameRuns),
       gameBananaClientProvider.overrideWithValue(
         GameBananaClient(transport: http, maxRetries: 0),

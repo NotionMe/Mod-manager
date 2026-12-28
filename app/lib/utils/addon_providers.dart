@@ -128,6 +128,11 @@ final addonWorkProvider = StateProvider<Map<AddonId, AddonWork>>(
   (ref) => const {},
 );
 
+/// Whether the switch of [id] can be pressed during [work].
+/// A press during a change of its settings waits for that. During any other job its card has no switch.
+bool addonSwitchIsLive(Map<AddonId, AddonWork> work, AddonId id) =>
+    work[id]?.kind.isSetting ?? true;
+
 /// Why the last job of an addon came to nothing, for its card or its settings window to say.
 sealed class AddonTrouble {
   const AddonTrouble();
