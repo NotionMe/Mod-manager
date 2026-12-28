@@ -24,6 +24,7 @@ import '../../services/patch_scan.dart';
 import '../../services/update_apply/mod_activation_port.dart';
 import '../../services/update_apply/update_applier.dart';
 import '../../services/update_check.dart' show dismissalAfterTaking;
+import '../../utils/addon_providers.dart';
 import '../../utils/gamebanana_url.dart';
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
@@ -321,6 +322,7 @@ Future<InstallAnswer> answerInstallQuestion(
     bool combined,
   })? prompt,
 }) async {
+  final addons = knownAddons(ref.read(addonsProvider));
   final wait = job.wait!;
   var prepared = job.prepared as PreparedInstall? ?? const PreparedInstall();
 
@@ -387,6 +389,7 @@ Future<InstallAnswer> answerInstallQuestion(
       final modsPath = (await ApiService.getConfig())['mods_path'] ?? '';
       final question = await preparePatchQuestion(
         scan: scan,
+        addons: addons,
         combined: plan.combine,
         modsPath: modsPath,
         patchModId: job.mod?.idRow,

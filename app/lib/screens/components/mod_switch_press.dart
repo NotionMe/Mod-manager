@@ -9,6 +9,7 @@ import '../../models/character_info.dart';
 import '../../services/api_service.dart';
 import '../../services/platform_service.dart' show NetworkLinkRefused;
 import '../../services/shader_fixes/shader_fixes_service.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/f10_reminder.dart';
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
@@ -74,7 +75,7 @@ class _SwitchPress {
     if (mod == null || mod.isActive == turnOn) return true;
 
     try {
-      final library = container.read(modsProvider);
+      final library = container.read(ordinaryModsProvider);
       final switchOff = switchOffFor(container, library, mod);
       // Turning off a mod another of an agent's members wears asks first. With the page gone, the press does nothing.
       if (turnOn) {

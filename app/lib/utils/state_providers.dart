@@ -44,6 +44,7 @@ import '../services/update_check.dart';
 import '../services/update_check_run.dart';
 import '../services/wine_prefixes.dart';
 import '../services/writes_in_flight.dart';
+import 'addon_providers.dart';
 import 'categories.dart';
 import 'directory_size.dart';
 import 'game_watch.dart';
@@ -419,6 +420,7 @@ void openSettings(ProviderContainer container, [SettingsSection section = Settin
 ///
 /// Anything asking a question about the whole library wants this rather than
 /// [currentCharacterSkinsProvider], which is one tab's worth.
+/// Addons are in it. Whatever shows, counts, switches or updates mods reads [ordinaryModsProvider], which leaves them out.
 final modsProvider = Provider<List<ModInfo>>((ref) {
   return ref.watch(libraryProvider).value ?? const <ModInfo>[];
 });
@@ -440,7 +442,7 @@ class LibraryGroupCounts {
 final libraryGroupCountsProvider = Provider<Map<String, LibraryGroupCounts>>((ref) {
   final checks = ref.watch(modUpdateChecksProvider);
   final counts = <String, ({int mods, int active, int updates})>{};
-  for (final mod in ref.watch(modsProvider)) {
+  for (final mod in ref.watch(ordinaryModsProvider)) {
     final group = libraryGroupOf(mod.characterId);
     final c = counts[group] ?? (mods: 0, active: 0, updates: 0);
     counts[group] = (
@@ -477,7 +479,7 @@ final currentCharacterIdProvider = Provider<String>((ref) {
 final currentCharacterSkinsProvider = Provider<List<ModInfo>>((ref) {
   final current = ref.watch(currentCharacterIdProvider);
   return [
-    for (final mod in ref.watch(modsProvider))
+    for (final mod in ref.watch(ordinaryModsProvider))
       if (libraryGroupOf(mod.characterId) == current) mod,
   ];
 });
@@ -528,7 +530,7 @@ final memberTilesProvider = Provider<List<MemberTile>>((ref) {
 /// time, its default and the writes running as a press would read them.
 final asksFirstProvider = Provider<Set<String>>((ref) {
   if (membersOf(ref.watch(currentCharacterIdProvider)).isEmpty) return const {};
-  final library = ref.watch(modsProvider);
+  final library = ref.watch(ordinaryModsProvider);
   return {
     for (final mod in ref.watch(currentCharacterSkinsProvider))
       if (!mod.isActive && switchOffAsks(mod, library, _switchOff(ref.watch, library, mod))) mod.id,
@@ -847,19 +849,23 @@ Set<String> modsToSwitchOff(
 
 /// [modsToSwitchOff] for [mod] in [library], with One at a time, its default and the writes running read from
 /// [container]: what a press, Turn on after installing or bulk Enable turns off.
+/// Never an addon, and an addon turns nothing off: One at a time is for ordinary mods.
 Set<String> switchOffFor(ProviderContainer container, List<ModInfo> library, ModInfo mod) =>
     _switchOff(container.read, library, mod);
 
 /// [switchOffFor] with its inputs read through [read]: a container's `read`, or a provider's `ref.watch` so the
 /// provider rebuilds when one changes.
-Set<String> _switchOff(T Function<T>(ProviderListenable<T>) read, List<ModInfo> library, ModInfo mod) =>
-    modsToSwitchOff(
-      library,
-      mod,
-      read(oneAtATimeProvider),
-      beingWritten: read(modWritesInProgressProvider),
-      agentsDefault: read(oneAtATimeDefaultProvider),
-    );
+Set<String> _switchOff(T Function<T>(ProviderListenable<T>) read, List<ModInfo> library, ModInfo mod) {
+  final ordinary = ordinaryModsIn(library, knownAddons(read(addonsProvider)));
+  if (!ordinary.any((m) => m.id == mod.id)) return const {};
+  return modsToSwitchOff(
+    ordinary,
+    mod,
+    read(oneAtATimeProvider),
+    beingWritten: read(modWritesInProgressProvider),
+    agentsDefault: read(oneAtATimeDefaultProvider),
+  );
+}
 
 /// The user's theme choice: light, dark, or whatever the desktop is set to.
 ///
@@ -1336,14 +1342,14 @@ Future<void> rememberDownloadNamesFrom(WidgetRef ref, Map<int, GbMod> pages, {Or
 /// Its `unreachable` then counts every tracked mod, which is "not looked up yet" rather than a failure.
 final bulkResolutionPlanProvider = Provider<BulkResolutionPlan>((ref) {
   return planBulkResolution(
-    mods: ref.watch(modsProvider),
+    mods: ref.watch(ordinaryModsProvider),
     records: ref.watch(modUpdateRecordsProvider),
   );
 });
 
 /// What a "check all" would look up.
 ///
-/// Built from the **whole library** ([modsProvider]) rather than from what the
+/// Built from the **whole library** ([ordinaryModsProvider]) rather than from what the
 /// All mods table shows, and that is a deliberate departure from where "mark as
 /// current" gets its list. The rule those two follow is the same one: *a bulk
 /// control must act on the set the user can see*. What differs is the stake.
@@ -1352,7 +1358,7 @@ final bulkResolutionPlanProvider = Provider<BulkResolutionPlan>((ref) {
 /// across the whole library — so scoping it to one character tab would leave
 /// every other tab looking checked-and-clean when it was never asked about.
 final bulkUpdateCheckPlanProvider = Provider<BulkUpdateCheckPlan>((ref) {
-  return planBulkUpdateCheck(ref.watch(modsProvider));
+  return planBulkUpdateCheck(ref.watch(ordinaryModsProvider));
 });
 
 /// How many mods **in the current view** the last check flagged.
@@ -1390,7 +1396,7 @@ final libraryUpdateCountProvider = Provider<int>((ref) {
   final checks = ref.watch(modUpdateChecksProvider);
   if (checks.isEmpty) return 0;
   return ref
-      .watch(modsProvider)
+      .watch(ordinaryModsProvider)
       .where((mod) => checks[mod.id]?.hasUpdate ?? false)
       .length;
 });
@@ -1413,7 +1419,7 @@ final libraryHasUpdatesProvider = Provider<bool>((ref) {
 final updatableModsProvider = Provider<List<(ModInfo, UpdateCheck)>>((ref) {
   final checks = ref.watch(modUpdateChecksProvider);
   if (checks.isEmpty) return const [];
-  return installableUpdatesOf(ref.watch(modsProvider), checks);
+  return installableUpdatesOf(ref.watch(ordinaryModsProvider), checks);
 });
 
 /// The mods Update N offers: those with a newer file to install ([updatableModsProvider]) whose layer is not already in an update job that has not ended ([layersInRun]), one Cancel all reached included until its stage settles.
@@ -1604,9 +1610,12 @@ bool leftOffAfterWrite(ProviderContainer container, String modId) {
   if (container.read(_turnedOffDuringWriteProvider).contains(modId)) return true;
   if (container.read(_onAtWriteStartProvider)[modId] ?? true) return false;
   final library = container.read(libraryProvider.exists) ? container.read(libraryProvider).value : null;
-  final mod = library?.where((m) => m.id == modId).firstOrNull;
-  if (library == null || mod == null) return false;
-  return modsToSwitchOff(library, mod, container.read(oneAtATimeProvider),
+  if (library == null) return false;
+  // An addon isn't among them: it turns no other mod off, so no pick of the user's keeps it off.
+  final ordinary = ordinaryModsIn(library, knownAddons(container.read(addonsProvider)));
+  final mod = ordinary.where((m) => m.id == modId).firstOrNull;
+  if (mod == null) return false;
+  return modsToSwitchOff(ordinary, mod, container.read(oneAtATimeProvider),
           agentsDefault: container.read(oneAtATimeDefaultProvider))
       .isNotEmpty;
 }

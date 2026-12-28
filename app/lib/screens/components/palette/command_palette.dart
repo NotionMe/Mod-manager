@@ -9,6 +9,7 @@ import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/character_info.dart';
 import '../../../services/palette_search.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/categories.dart';
 import '../../../utils/member_names.dart';
 import '../../../utils/mod_tags.dart';
@@ -90,7 +91,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
   void _refreeze(String text, int library) {
     final loc = context.loc;
     final previous = _currentEntry;
-    final mods = ref.read(modsProvider);
+    final mods = ref.read(ordinaryModsProvider);
     final read = ref.read(libraryProvider).hasValue;
     final counts = ref.read(libraryGroupCountsProvider);
     final checks = ref.read(modUpdateChecksProvider);
@@ -273,7 +274,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final mods = ref.watch(modsProvider);
+    final mods = ref.watch(ordinaryModsProvider);
     final read = ref.watch(libraryProvider.select((library) => library.hasValue));
     final bulkRunning = ref.watch(allModsBulkRunningProvider);
     final library = _librarySignature(mods, read);

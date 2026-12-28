@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/character_info.dart';
 import '../../models/loadout.dart';
 import '../../services/loadout_store.dart' show LoadoutsRead;
+import '../../utils/addon_providers.dart';
 import '../../utils/loadout_plan.dart';
 import '../../utils/member_names.dart';
 import '../../utils/notifications.dart';
@@ -72,7 +73,7 @@ class _SaveLoadoutDialogState extends ConsumerState<SaveLoadoutDialog> with Load
     final notify = context.notify;
     setState(() => busy = true);
     // A mod mid-write counts as it will be when its write ends, as the window shows it.
-    final entries = captureWhatsOn(container.read(modsProvider), onAfterWrite: (mod) => onAfterWrite(container, mod));
+    final entries = captureWhatsOn(container.read(ordinaryModsProvider), onAfterWrite: (mod) => onAfterWrite(container, mod));
     final notifier = container.read(loadoutsProvider.notifier);
     final LoadoutWriteResult result;
     if (_into(container.read(loadoutsProvider)) case final into?) {
@@ -109,13 +110,14 @@ class _SaveLoadoutDialogState extends ConsumerState<SaveLoadoutDialog> with Load
     ref.listen(loadoutsProvider, (_, next) => _closeIfGone(next));
     final into = _into(ref.watch(loadoutsProvider));
     final container = ProviderScope.containerOf(context, listen: false);
-    final library = ref.watch(modsProvider);
+    final library = ref.watch(ordinaryModsProvider);
     // A write ending changes what a mod mid-write counts as.
     ref.watch(modWritesInProgressProvider);
     bool on(ModInfo mod) => onAfterWrite(container, mod);
     final captured = captureWhatsOn(library, onAfterWrite: on);
     final leftOut = notCapturable(library, onAfterWrite: on);
-    final diff = diffSave(into, captured, library);
+    final addonUids = knownAddons(ref.watch(addonsProvider)).uids;
+    final diff = diffSave(into == null ? null : withoutAddons(into, addonUids), captured, library);
 
     return ZenithDialog.sectioned(
       width: 620,

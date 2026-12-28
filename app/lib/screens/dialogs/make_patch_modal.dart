@@ -59,7 +59,7 @@ final class CombineWithBase extends MakePatchAnswer {
 /// and how many would go over a file it has.
 typedef MakePatchTargetCheck = ({PatchRefused? refused, int added, int replacing});
 
-/// What the window is about: [mod], whose folder holds [fileCount] files; [library], every other mod, in no order,
+/// What the window is about: [mod], whose folder holds [fileCount] files; [library], every other mod but the addons, in no order,
 /// and [ranks] putting it in order; [check], run on each pick from the library.
 class MakePatchQuestion {
   const MakePatchQuestion({

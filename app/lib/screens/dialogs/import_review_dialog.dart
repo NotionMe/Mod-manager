@@ -18,11 +18,13 @@ import '../components/zenith_dialog.dart';
 import '../components/zenith_switch.dart';
 import 'mod_name_text.dart';
 
-/// What the user settled in the review: every row as it stands, and whether the new mods are turned on afterwards.
+/// What the user settled in the review: the rows to import, those left out ([ImportRow.leftOut]),
+/// and whether the new mods are turned on afterwards.
 class ImportReviewResult {
-  const ImportReviewResult({required this.rows, required this.turnOn});
+  const ImportReviewResult({required this.rows, required this.turnOn, this.leftOut = const []});
 
   final List<ImportRow> rows;
+  final List<ImportRow> leftOut;
   final bool turnOn;
 }
 
@@ -69,7 +71,14 @@ class _ImportReviewDialogState extends ConsumerState<ImportReviewDialog> {
   void _confirm() {
     final review = _review;
     if (!review.canImport) return;
-    Navigator.pop(context, ImportReviewResult(rows: review.rows, turnOn: ref.read(importTurnOnAfterProvider)));
+    Navigator.pop(
+      context,
+      ImportReviewResult(
+        rows: review.importing,
+        leftOut: [for (final row in review.rows) if (row.leftOut) row],
+        turnOn: ref.read(importTurnOnAfterProvider),
+      ),
+    );
   }
 
   @override
@@ -80,7 +89,7 @@ class _ImportReviewDialogState extends ConsumerState<ImportReviewDialog> {
     final review = _review;
     final turnOn = ref.watch(importTurnOnAfterProvider);
     final blocked = review.blocked;
-    final count = review.rows.length;
+    final count = review.importing.length;
 
     return ZenithDialog.sectioned(
       title: loc.plural('mods.import.title', count, params: {'count': '$count'}),
@@ -195,14 +204,17 @@ class _ItemCardState extends State<_ItemCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 10,
             children: [
-              Expanded(
-                flex: 10,
-                child: CharacterPick(
-                  groupId: row.character,
-                  onChanged: (choice) => widget.onChanged(item.copyWith(pickedCharacter: choice.id)),
+              if (!row.leftOut)
+                Expanded(
+                  flex: 10,
+                  child: CharacterPick(
+                    groupId: row.character,
+                    onChanged: (choice) => widget.onChanged(item.copyWith(pickedCharacter: choice.id)),
+                  ),
                 ),
-              ),
               Expanded(
+                // Keeps the field, and the typing in it, when the pick beside it comes or goes.
+                key: const ValueKey('name'),
                 flex: 12,
                 child: Semantics(
                   label: loc.t('mods.import.name_aria'),
@@ -224,7 +236,7 @@ class _ItemCardState extends State<_ItemCard> {
               ),
             ],
           ),
-          if (membersOf(row.character).isNotEmpty) ..._changes(context, loc, characterById(row.character!)!),
+          if (!row.leftOut && membersOf(row.character).isNotEmpty) ..._changes(context, loc, characterById(row.character!)!),
           if (row.problem == NameProblem.twin) _line(context, loc.t('mods.import.twin'), warn: true),
           if (row.existing case final existing?) ..._clash(context, loc, existing),
         ],
@@ -290,6 +302,7 @@ class _ItemCardState extends State<_ItemCard> {
   List<Widget> _clash(BuildContext context, AppLocalizations loc, ExistingMod existing) {
     final palette = ZenithPalette.of(context);
     final row = widget.row;
+    if (row.leftOut) return [_line(context, loc.t('mods.import.addon_note', params: {'name': existing.id}), warn: true)];
     final agent = characterById(existing.characterId) != null;
     final params = {
       'character': filingName(loc, existing.characterId, existing.characterMember),

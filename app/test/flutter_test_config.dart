@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenith/services/addons/addon_store.dart';
 import 'package:zenith/services/api_service.dart';
 import 'package:zenith/services/loadout_store.dart';
 import 'package:zenith/services/log/logger.dart';
@@ -18,7 +19,8 @@ import 'support/failure_log_sink.dart';
 /// That method protects the tests that call it; this makes the tests that
 /// *don't* fail loudly instead of quietly reading the developer's own
 /// `<appData>/config.json` and scanning their real mod folder.
-/// The loadouts store does the same for `<appData>/loadouts.json`.
+/// The loadouts store does the same for `<appData>/loadouts.json`, and the addons store for `<appData>/addons.json`.
+/// Nothing has to be reset between tests: a store keeps its state in itself, and every test makes its own over a temp folder.
 ///
 /// Every test starts as a release build with its app data in a fresh temp folder, so it reaches neither the real
 /// app data nor the development sandbox. A test that wants a development build or a folder of its own sets that in
@@ -29,6 +31,7 @@ import 'support/failure_log_sink.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   ApiService.refuseRealLibraryInTests();
   LoadoutStore.refuseDefaultPathInTests();
+  AddonStore.refuseDefaultPathInTests();
   final appDataFolders = <Directory>[];
   setUp(() {
     DevSandbox.overrideForTests(active: false);

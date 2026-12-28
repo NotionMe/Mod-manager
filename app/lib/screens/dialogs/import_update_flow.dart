@@ -13,6 +13,7 @@ import '../../services/update_apply/local_update.dart';
 import '../../services/update_apply/mod_activation_port.dart';
 import '../../services/update_apply/update_applier.dart';
 import '../../services/writes_in_flight.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart';
@@ -23,6 +24,22 @@ import 'update_failure_message.dart';
 
 final Logger _log = Logger('update.apply');
 
+/// Of [rows], those the review let through whose name is an addon's by now, because the addon was installed or moved while a window of the import was open.
+List<ImportRow> rowsNowAddons(ProviderContainer container, List<ImportRow> rows) {
+  final addons = {for (final mod in container.read(addonModsProvider).values) mod.id.toLowerCase()};
+  return [
+    for (final row in rows)
+      if (addons.contains((row.existing?.id ?? row.finalName).toLowerCase())) row,
+  ];
+}
+
+/// The card for a row left out after the review because [name] is an addon.
+NotificationLines addonLeftOutLines(AppLocalizations loc, String name) => NotificationLines(
+      loc.t('mods.import.addon_left_out_title'),
+      loc.t('mods.import.addon_note', params: {'name': name}),
+      kind: NotificationKind.error,
+    );
+
 /// Writes the dropped folders of the rows set to Update it into the mods they matched, one after another
 /// (`docs/importing-mods.md` §5). Answers the names of the mods that were updated, a card for each that was not, and the
 /// dropped folders of those, whose archives stay for another try.
@@ -30,8 +47,8 @@ final Logger _log = Logger('update.apply');
 /// Reads providers through [container], since the write outlives the page. A failure does not stop the rest: each mod
 /// has its own snapshot and its own copy.
 ///
-/// Whether a mod is busy is read again right before its write, not only when the review opened: a row whose mod is
-/// being written then is skipped and named, and the files it would have written are not imported.
+/// Whether a mod is busy or an addon is read again right before its write, not only when the review opened: a row whose
+/// mod is being written or has become an addon is skipped and named, and the files it would have written are not imported.
 ///
 /// A row that moves a mod to another member of its agent asks over [context] when the move needs it; with [context]
 /// null or gone by then, the mod keeps its member.
@@ -70,6 +87,10 @@ Future<({List<String> updated, List<NotificationLines> failures, Set<String> fai
           kind: NotificationKind.error,
         ),
       );
+      continue;
+    }
+    if (addonOfMod(container, mod.id) != null) {
+      failures.add(addonLeftOutLines(loc, mod.id));
       continue;
     }
     // Only a character or member the user changed in the row: a guess never moves a mod.

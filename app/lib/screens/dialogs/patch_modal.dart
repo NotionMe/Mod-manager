@@ -5,7 +5,7 @@
 /// An update's (`docs/update-runs.md` §6): on top of the mod the update is for, preselected, since the user picked this file for that mod,
 /// or into a different mod the library has. There is no new mod here, since an update has a mod.
 ///
-/// Either way the library list is every mod, ordered by how well each answers for the patch and never shortened, and nothing in it is picked for the user (`docs/patch-destinations.md` §3).
+/// Either way the library list is every mod but the addons, ordered by how well each answers for the patch and never shortened, and nothing in it is picked for the user (`docs/patch-destinations.md` §3).
 /// Its hints say what puts a row where it is and decide nothing.
 library;
 
@@ -43,7 +43,7 @@ class PatchSource {
 sealed class PatchModalContext {
   const PatchModalContext({required this.library, this.source});
 
-  /// Every folder in the library, tracked or not: a destination needs no remote identity of its own.
+  /// Every folder in the library but the addons', tracked or not: a destination needs no remote identity of its own.
   final List<ModInfo> library;
 
   final PatchSource? source;

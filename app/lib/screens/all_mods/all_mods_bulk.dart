@@ -10,6 +10,7 @@ import '../../services/log/logger.dart';
 import '../../services/mod_manager_service.dart' show DeleteStatus;
 import '../../services/platform_service.dart' show NetworkLinkRefused;
 import '../../services/shader_fixes/shader_fixes_service.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/bulk_enable_plan.dart';
 import '../../utils/byte_format.dart';
 import '../../utils/member_clash.dart';
@@ -31,7 +32,7 @@ Future<void> bulkEnable(BuildContext context, ProviderContainer container, List<
   final loc = context.loc;
   final notify = context.notify;
   // Kept up to date between enables, so the second mod of a category sees the first as on.
-  var library = container.read(modsProvider);
+  var library = container.read(ordinaryModsProvider);
   final plan = planBulkEnable(
     selected,
     library,

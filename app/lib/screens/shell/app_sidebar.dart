@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/button_working.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/game_watch.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart';
@@ -39,7 +40,7 @@ class AppSidebar extends ConsumerWidget {
     final loc = context.loc;
     final destination = ref.watch(destinationProvider);
     final updates = ref.watch(libraryUpdateCountProvider);
-    final modCount = ref.watch(modsProvider).length;
+    final modCount = ref.watch(ordinaryModsProvider).length;
     // The agents the Characters page lists; the built-in categories are not characters.
     final counts = ref.watch(libraryGroupCountsProvider);
     // Until the first scan returns every agent reads as empty, so the roster stands in.
@@ -152,7 +153,7 @@ class _ZzmiCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final loc = context.loc;
     final found = ref.watch(zzmiFoundProvider).value ?? false;
-    final active = ref.watch(modsProvider).where((m) => m.isActive).length;
+    final active = ref.watch(ordinaryModsProvider).where((m) => m.isActive).length;
     final game = ref.watch(gameStateProvider);
     final dot = found ? palette.accent : palette.red;
     final secondary = text.bodySmall?.copyWith(color: palette.text2);

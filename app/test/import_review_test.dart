@@ -25,6 +25,44 @@ void main() {
   ExistingMod existing(String id, {String character = 'ellen', bool busy = false}) =>
       ExistingMod(id: id, characterId: character, busy: busy);
 
+  group('a row with the name of an addon', () {
+    const addon = ExistingMod(id: 'RabbitFX', characterId: 'cat_ui', isAddon: true);
+
+    test('is left out, whatever the answer, a missing character or a patch', () {
+      final review = evaluateImport([
+        item('rabbitfx'),
+        const ImportItem(
+          id: 'p',
+          sources: ['/drop/p'],
+          label: 'p',
+          kind: ImportSourceKind.folder,
+          name: 'RabbitFX',
+          isPatch: true,
+        ),
+        item('Lamp', guess: 'cat_ui'),
+      ], const [addon]);
+
+      expect([for (final row in review.rows) row.leftOut], [true, true, false]);
+      expect(review.rows.first.updates, isFalse);
+      expect(review.rows.first.finalName, 'RabbitFX', reason: 'it takes no name of its own');
+      expect([for (final row in review.rows) row.problem], everyElement(isNull));
+      expect([for (final row in review.importing) row.finalName], ['Lamp']);
+      expect(review.canImport, isTrue);
+    });
+
+    test('alone leaves nothing to import', () {
+      final review = evaluateImport([item('RabbitFX', guess: 'cat_ui')], const [addon]);
+      expect(review.canImport, isFalse);
+      expect(review.blocked, isNull);
+    });
+
+    test('is an ordinary row again under a free name', () {
+      final review = evaluateImport([item('RabbitFX', guess: 'cat_ui').copyWith(name: 'Rabbit ears')], const [addon]);
+      expect(review.rows.single.leftOut, isFalse);
+      expect(review.canImport, isTrue);
+    });
+  });
+
   group('a dropped patch with the name of a mod', () {
     ImportItem patch({String? guess, OnClash choice = OnClash.update}) => ImportItem(
       id: 'p',

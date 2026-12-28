@@ -23,6 +23,7 @@ import '../../services/origin_write.dart';
 import '../../services/update_apply/update_undo.dart';
 import '../../services/update_apply/update_write.dart' show UpdateReport, UpdateReportOf;
 import '../../services/update_check.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/categories.dart';
 import '../../utils/member_names.dart' show modCharacterName;
 import '../../utils/notifications.dart';
@@ -70,7 +71,7 @@ class UpdatesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = ZenithPalette.of(context);
     final scanned = ref.watch(libraryProvider.select((l) => l.hasValue));
-    final mods = ref.watch(modsProvider);
+    final mods = ref.watch(ordinaryModsProvider);
     final coverage = coverageFor(
       mods,
       ref.watch(modUpdateChecksProvider),

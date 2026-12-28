@@ -9,6 +9,7 @@ import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/character_info.dart';
 import '../../models/loadout.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/loadout_plan.dart';
 import '../../utils/state_providers.dart';
 import '../components/load_failed_notice.dart';
@@ -30,7 +31,11 @@ class LoadoutsScreen extends ConsumerWidget {
     final stored = storedLoadouts(read);
     if (stored == null) return const _Unreadable();
 
-    final loadouts = [...stored, Loadout.vanilla(context.loc.t('loadouts.vanilla'))];
+    final addonUids = knownAddons(ref.watch(addonsProvider)).uids;
+    final loadouts = [
+      for (final loadout in stored) withoutAddons(loadout, addonUids),
+      Loadout.vanilla(context.loc.t('loadouts.vanilla')),
+    ];
     final selectedId = ref.watch(selectedLoadoutProvider);
     final selected = loadouts.firstWhere((l) => l.id == selectedId, orElse: () => loadouts.first);
 
@@ -58,7 +63,7 @@ class _LoadoutList extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
     final loc = context.loc;
-    final library = ref.watch(modsProvider);
+    final library = ref.watch(ordinaryModsProvider);
     // Before the first scan the library reads empty, so no card can say Applied yet.
     final scanned = ref.watch(libraryProvider.select((library) => library.hasValue));
     // A save before the first scan, or while a bulk action or a switch press switches mods, would take in a setup that isn't the user's.

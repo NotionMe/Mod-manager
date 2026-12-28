@@ -80,6 +80,7 @@ _log.error('extraction failed', error: e, stack: s, fields: {'archive': name});
 | `storage` | Measuring and cleaning up, for Settings' Storage |
 | `mods` | What is done with mods in the library |
 | `loadouts` | `loadouts.json`, also when it can't be read or written, every change to a loadout, and what Apply and Add to loadout did |
+| `addons` | `addons.json`, when it can't be read or written |
 | `ini` | Reading `.ini` files, and one that the key editor refuses |
 | `config` | The settings, and an older `config.json` |
 | `platform` | Starting the game and the checks before it, opening the browser and folders, the trash, and what is found on the system (Wine, Proton, ZZMI) |

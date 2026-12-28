@@ -115,6 +115,13 @@ For an agent with members ([`agent-members.md`](agent-members.md) §5), the firs
 
 The user decided that. A name is only a guess, and a guess shouldn't lead to a write. But the user is there and dropped the files, a mod with the same name is most likely a new version, and the snapshot is the way back.
 
+**A row with the name of an addon is left out of the import.** It offers neither Update it nor Keep both, and says that the addon is updated on the Addons page. A second RabbitFX would crash the game, and Update it would lose the addon's settings.
+
+- **The other rows are imported as usual**, and the counts are without it. It needs no character. When it is the only row, there is nothing to import and Import can't be pressed.
+- **The dropped file stays on the disk**, also an archive with other mods in it that were imported.
+- **Under another name it is an ordinary row**, when that name is free.
+- **This is checked again right before the write**, since an addon can have been installed meanwhile. The row is then skipped with a card, and the other rows go on.
+
 **A mod that is being written right now can't be updated**, so only Keep both is there, with the reason. This is checked again right before the write, since an update can have started elsewhere. **The row is then skipped, and not turned into Keep both**: a card says so, and the other rows go on. Keep both would be a second decision, made for the user.
 
 **A patch with the name of a whole mod gets neither.** Patches are often named after their mod, and Update it would leave that mod with only the patch's files. The row says that it won't replace the mod, takes over its character, and the patch question then asks where it goes. As a new mod with a base of its own it becomes `Name (2)`, and is still recorded by the name in the row.

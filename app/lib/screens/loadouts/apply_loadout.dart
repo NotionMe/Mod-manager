@@ -8,6 +8,7 @@ import '../../services/api_service.dart';
 import '../../services/log/logger.dart';
 import '../../services/platform_service.dart' show NetworkLinkRefused;
 import '../../services/shader_fixes/shader_fixes_service.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/loadout_plan.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
@@ -19,6 +20,7 @@ final _log = Logger('loadouts');
 /// Answers false without doing anything while another bulk action runs or a switch press is in flight.
 ///
 /// Every mod that goes off is turned off before any goes on, and the set's mods go on with no One at a time.
+/// An addon is never switched, so it waits until the app knows which mods are addons, and switches nothing when that can't be read.
 /// Reports only what didn't happen.
 /// Reads the app's [container] rather than a widget's `ref`, so leaving the page mid-run still reports and rescans.
 Future<bool> applyLoadout(BuildContext context, ProviderContainer container, Loadout loadout) {
@@ -28,9 +30,21 @@ Future<bool> applyLoadout(BuildContext context, ProviderContainer container, Loa
 }
 
 Future<void> _apply(AppLocalizations loc, NotificationCenter notify, ProviderContainer container, Loadout loadout) async {
+  // A read that failed is tried again, so the press works once the file is mended.
+  if (container.read(addonsProvider).hasError) container.invalidate(addonsProvider);
+  final Set<String> addonUids;
+  try {
+    addonUids = (await container.read(addonsProvider.future)).uids;
+  } on AddonsUnreadable {
+    notify.error(
+      loc.t('loadouts.apply_addons_unreadable_title'),
+      body: loc.t('loadouts.apply_addons_unreadable_body', params: {'file': container.read(addonStoreProvider).path}),
+    );
+    return;
+  }
   final plan = planApply(
-    loadout,
-    container.read(modsProvider),
+    withoutAddons(loadout, addonUids),
+    container.read(ordinaryModsProvider),
     writing: container.read(modWritesInProgressProvider),
     onAfterWrite: (mod) => onAfterWrite(container, mod),
   );
@@ -120,7 +134,7 @@ Future<void> _apply(AppLocalizations loc, NotificationCenter notify, ProviderCon
     await container.read(libraryProvider.notifier).rescan();
 
     final stillOn = {
-      for (final mod in container.read(modsProvider))
+      for (final mod in container.read(ordinaryModsProvider))
         if (mod.isActive) mod.id,
     };
     failed.addAll([

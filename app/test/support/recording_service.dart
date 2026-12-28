@@ -6,6 +6,7 @@ import 'package:zenith/services/api_service.dart';
 import 'package:zenith/services/mod_manager_service.dart';
 import 'package:zenith/services/origin_write.dart';
 import 'package:zenith/services/shader_fixes/shader_fixes_service.dart';
+import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
@@ -61,6 +62,7 @@ class RecordingService extends ModManagerService {
           return this;
         }),
         snapshotServiceProvider.overrideWithValue(temp.snapshots),
+        addonStoreProvider.overrideWithValue(temp.addons),
       ];
 
   @override

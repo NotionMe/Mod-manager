@@ -26,6 +26,7 @@ import '../../services/update_apply/update_applier.dart' show BrokenMod, WriteSt
 import '../../services/update_apply/update_run_stages.dart';
 import '../../services/update_apply/update_write.dart' show UpdateReportOf;
 import '../../services/writes_in_flight.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/gone_file.dart';
 import '../../utils/marketplace_providers.dart';
 import '../../utils/member_clash.dart';
@@ -199,7 +200,7 @@ Future<PatchUpdateContext> updatePatchQuestion(
   UpdateMod pick,
   UpdatePatchFinding finding,
 ) async {
-  final library = container.read(modsProvider);
+  final library = container.read(ordinaryModsProvider);
   final modsPath = await _updateModsPath();
   PatchInstallSubject? scanned;
   if (modsPath != null) {
@@ -211,6 +212,7 @@ Future<PatchUpdateContext> updatePatchQuestion(
     ]);
     final question = await preparePatchQuestion(
       scan: scan,
+      addons: knownAddons(container.read(addonsProvider)),
       combined: false,
       modsPath: modsPath,
       patchModId: pick.layer.modId,

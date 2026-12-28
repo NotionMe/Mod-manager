@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/loadout.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/loadout_plan.dart';
 import '../../utils/member_names.dart';
 import '../../utils/notifications.dart';
@@ -27,7 +28,7 @@ class LoadoutDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final library = ref.watch(modsProvider);
+    final library = ref.watch(ordinaryModsProvider);
     final groupCounts = ref.watch(libraryGroupCountsProvider);
     // Before the first scan the library reads empty, so the counts and rows wait for it.
     final scanned = ref.watch(libraryProvider.select((library) => library.hasValue));
@@ -249,7 +250,7 @@ Future<void> takeOutOfLoadout(BuildContext context, Loadout loadout, String grou
   final notify = context.notify;
   final character = libraryGroupName(groupId, loc);
   final (:result, :undoToken) =
-      await container.read(loadoutsProvider.notifier).removeGroup(loadout.id, groupId, container.read(modsProvider));
+      await container.read(loadoutsProvider.notifier).removeGroup(loadout.id, groupId, container.read(ordinaryModsProvider));
   if (result != LoadoutWriteResult.saved) {
     notify.error(
       loc.t('loadouts.take_out_failed_title', params: {'character': character}),

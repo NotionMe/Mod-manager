@@ -6,6 +6,7 @@ import '../../models/character_info.dart';
 import '../../models/loadout.dart';
 import '../../services/loadout_store.dart';
 import '../../services/log/logger.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/loadout_plan.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
@@ -50,7 +51,7 @@ Future<void> _add(
 ) async {
   // The loadout as it is now, since the menu was open a while.
   final loadout = storedLoadout(container.read(loadoutsProvider), picked.id) ?? picked;
-  final library = container.read(modsProvider);
+  final library = container.read(ordinaryModsProvider);
   final plan = planAddToLoadout(
     loadout,
     selected,

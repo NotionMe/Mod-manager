@@ -8,6 +8,7 @@ import 'zzz_characters.dart';
 
 // What a loadout captures, what Apply changes, what the Loadouts page shows, and what Add to loadout does to a set.
 // Every function here is pure; `docs/loadouts.md` owns the rules.
+// `library` is always the library without its addons (`ordinaryModsProvider`).
 
 /// What a save takes from [library], and the mods that are on that it can't take.
 /// [onAfterWrite] answers whether a mod is on: a mod being written reads as it will be when its write ends.
@@ -44,6 +45,15 @@ List<LoadoutEntry> captureWhatsOn(List<ModInfo> library, {required bool Function
 /// They are the mods without a `uid`, and every mod whose uid an earlier mod that is on already took.
 List<ModInfo> notCapturable(List<ModInfo> library, {required bool Function(ModInfo mod) onAfterWrite}) =>
     _capture(library, onAfterWrite).leftOut;
+
+/// [loadout] without the entries of [addonUids], the mods that are addons.
+/// A mod can be saved in a loadout first and be made an addon later; loadouts and addons never touch each other.
+Loadout withoutAddons(Loadout loadout, Set<String> addonUids) {
+  if (!loadout.entries.any((entry) => addonUids.contains(entry.uid))) return loadout;
+  return loadout.copyWith(
+    entries: List.unmodifiable([for (final entry in loadout.entries) if (!addonUids.contains(entry.uid)) entry]),
+  );
+}
 
 /// The library mod that stands for each of [entries] the library has, by uid.
 /// Several folders share a uid when one was copied in a file manager.

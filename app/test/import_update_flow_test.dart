@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/l10n/app_localizations.dart';
+import 'package:zenith/models/addon.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/mod_download.dart';
 import 'package:zenith/models/mod_origin_seed.dart';
@@ -15,6 +16,7 @@ import 'package:zenith/services/import_review.dart';
 import 'package:zenith/services/mod_manager_service.dart';
 import 'package:zenith/services/update_check.dart';
 import 'package:zenith/utils/notifications.dart';
+import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
@@ -141,6 +143,26 @@ void main() {
       expect(result.failures.single.body, contains('Ellen Maid'));
       expect(temp.read('Ellen Maid', 'ellen.ini'), 'old ini', reason: 'nothing may write into a folder another write holds');
       expect(temp.snapshotsOf('Ellen Maid'), isEmpty);
+    });
+
+    test('skips a mod that became an addon after the review, names it, and leaves it as it was', () async {
+      final row = updateRow(dropped('Ellen Maid', {'ellen.ini': 'new ini'}), ellen);
+      container.dispose();
+      container = testContainer(overrides: [...temp.overrides, libraryOf([ellen.copyWith(uid: 'a1')])]);
+      addTearDown(container.dispose);
+      await container.read(addonsProvider.notifier).change(
+            (was) => was.copyWith(
+              installed: const {AddonId.rabbitFx: AddonRecord(uid: 'a1', folder: 'Ellen Maid')},
+            ),
+          );
+
+      final result = await run([row]);
+
+      expect(result.updated, isEmpty);
+      expect(result.failures.single.title, 'Not imported');
+      expect(result.failures.single.body, contains('Ellen Maid is an addon'));
+      expect(result.failedFolders, row.item.sources.toSet());
+      expect(temp.read('Ellen Maid', 'ellen.ini'), 'old ini');
     });
 
     test('a mod whose record was not saved is a failure, and keeps its update mark', () async {

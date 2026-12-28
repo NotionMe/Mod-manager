@@ -96,7 +96,7 @@ class LoadoutChip extends StatelessWidget {
   }
 }
 
-/// "7 characters · 10 mods", counting what [loadout] holds and nothing else (`docs/loadouts.md` §7), or Vanilla's "Every mod off".
+/// "7 characters · 10 mods", counting what [loadout] holds and nothing else (`docs/loadouts.md` §7), or Vanilla's own line.
 String loadoutSummary(AppLocalizations loc, Loadout loadout, List<ModInfo> library) {
   if (loadout.isVanilla) return loc.t('loadouts.vanilla_summary');
   final characters = entriesByGroup(loadout.entries, library).length;

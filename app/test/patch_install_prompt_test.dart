@@ -316,7 +316,7 @@ void main() {
       await open(tester, mods: const []);
 
       expect(tester.widget<ChoiceCard>(find.widgetWithText(ChoiceCard, into)).onTap, isNull);
-      expect(find.text('Your library is empty, so there is nothing to add it to.'), findsOneWidget);
+      expect(find.text('There is no mod in your library to add it to.'), findsOneWidget);
       expect(tester.widget<ChoiceCard>(find.widgetWithText(ChoiceCard, newMod)).selected, isTrue);
     });
 

@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/constants.dart';
 import 'package:zenith/models/mod_origin.dart';
+import 'package:zenith/services/addons/addon_store.dart';
 import 'package:zenith/services/api_service.dart';
 import 'package:zenith/services/backup/snapshot_service.dart';
 import 'package:zenith/services/config_service.dart';
 import 'package:zenith/services/mod_manager_service.dart';
 import 'package:zenith/services/platform_service.dart';
 import 'package:zenith/services/shader_fixes/shader_fixes_service.dart';
+import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,13 +34,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// is *where* the writes land, never *whether* they happen — which means a test
 /// asserts against the bytes on disk, the same way the user finds out.
 ///
-/// Three globals get redirected, and between them they cover the app's writes:
+/// Four globals get redirected, and between them they cover the app's writes:
 ///
 /// | Global | Redirected to |
 /// |---|---|
 /// | `ApiService`'s config + mod manager | [config] over `<root>/config.json` |
 /// | `modManagerServiceProvider` | the same [service] instance |
 /// | `snapshotServiceProvider` | [snapshots], rooted at `<root>/backups` |
+/// | `addonStoreProvider` | [addons], over `<root>/addons.json` |
 ///
 /// ## Its own file helpers are synchronous, and that is not a style choice
 ///
@@ -64,6 +67,7 @@ class TempLibrary {
     required this.config,
     required this.service,
     required this.snapshots,
+    required this.addons,
     required this.trash,
   });
 
@@ -80,6 +84,9 @@ class TempLibrary {
   final ConfigService config;
   final ModManagerService service;
   final SnapshotService snapshots;
+
+  /// Which mods are addons. Made with the library and not by a widget test's body: a store made under the fake clock never answers.
+  final AddonStore addons;
 
   /// The trash this library's service sends folders to: `<root>/trash`, standing in for the system's, which a test
   /// must never reach.
@@ -128,6 +135,7 @@ class TempLibrary {
         platform: platform,
       ),
       snapshots: snapshots,
+      addons: AddonStore(path: p.join(root.path, 'addons.json')),
       trash: trash,
     );
 
@@ -139,12 +147,13 @@ class TempLibrary {
     return library;
   }
 
-  /// The overrides a widget test mounts, for the two dependencies read through
+  /// The overrides a widget test mounts, for the dependencies read through
   /// `ref` rather than through the static facade. The game is never running, so a toggle in a test doesn't scan this
   /// machine's processes and raise the F10 note when the developer happens to be playing.
   List<Override> get overrides => [
         modManagerServiceProvider.overrideWith((ref) async => service),
         snapshotServiceProvider.overrideWithValue(snapshots),
+        addonStoreProvider.overrideWithValue(addons),
         isGameRunningProvider.overrideWithValue(() async => false),
       ];
 

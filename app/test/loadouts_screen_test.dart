@@ -108,7 +108,7 @@ void main() {
     expect(find.descendant(of: card('everyday'), matching: find.text('Applied')), findsOneWidget);
     expect(find.text('Applied'), findsOneWidget, reason: 'Summer and Vanilla differ from what is on');
     expect(find.descendant(of: card('everyday'), matching: find.text('1 character · 1 mod')), findsOneWidget);
-    expect(find.descendant(of: card(Loadout.vanillaId), matching: find.text('Every mod off')), findsOneWidget);
+    expect(find.descendant(of: card(Loadout.vanillaId), matching: find.text('Every mod off. Addons stay as they are.')), findsOneWidget);
     expect(find.text('Matches what’s on now, so applying changes nothing.'), findsOneWidget,
         reason: 'the first loadout is selected');
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Apply loadout')).onPressed, isNull);
@@ -321,13 +321,11 @@ void main() {
     Finder switchOf(String id) => find.descendant(of: cardOf(id), matching: find.byType(ZenithSwitch));
     expect(tester.widget<ZenithSwitch>(switchOf('Shark Hoodie')).onChanged, isNull);
 
-    await tester.runAsync(() async {
-      service.holdActivation!.complete();
-      for (var i = 0; i < 200 && container.read(allModsBulkRunningProvider); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-    });
-    await tester.pump();
+    service.holdActivation!.complete();
+    // Real time and frames take turns: the page began to read the record of addons under the fake clock, and Apply waits for it.
+    for (var i = 0; i < 40 && container.read(allModsBulkRunningProvider); i++) {
+      await settleIo(tester);
+    }
 
     expect(tester.widget<ZenithSwitch>(switchOf('Shark Hoodie')).onChanged, isNotNull);
     expect(Link(p.join(temp.saveMods.path, 'Shark Hoodie')).existsSync(), isTrue);

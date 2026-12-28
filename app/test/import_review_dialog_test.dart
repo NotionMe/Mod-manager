@@ -193,6 +193,40 @@ void main() {
       );
     });
 
+    testWidgets('an addon is left out of the import and its counts, until the row has another name', (tester) async {
+      await open(
+        tester,
+        [item('Lamp', guess: 'ellen'), item('RabbitFX')],
+        existing: [const ExistingMod(id: 'RabbitFX', characterId: 'cat_ui', isAddon: true)],
+      );
+
+      const note = "RabbitFX is an addon, so it isn't imported here. Update it on the Addons page.";
+      expect(find.text(note), findsOneWidget);
+      expect(find.text('Import 1 mod'), findsOneWidget);
+      expect(confirmEnabled(tester), isTrue, reason: 'a row left out needs no character');
+      expect(find.byType(CharacterPick), findsOneWidget, reason: 'and asks for none');
+
+      bool typing() => tester
+          .widget<EditableText>(find.descendant(of: find.byKey(const ValueKey('import_name_RabbitFX')), matching: find.byType(EditableText)))
+          .focusNode
+          .hasFocus;
+      await tester.enterText(find.byKey(const ValueKey('import_name_RabbitFX')), 'Rabbit ears');
+      await tester.pumpAndSettle();
+      expect(typing(), isTrue, reason: 'the pick coming back leaves the field alone');
+      expect(find.byType(CharacterPick), findsNWidgets(2));
+      expect(find.text(note), findsNothing);
+      expect(find.text('Import 2 mods'), findsOneWidget);
+      expect(confirmEnabled(tester), isFalse, reason: 'now it does');
+
+      await tester.enterText(find.byKey(const ValueKey('import_name_RabbitFX')), 'RabbitFX');
+      await tester.pumpAndSettle();
+      expect(typing(), isTrue);
+      await tester.tap(confirm());
+      await tester.pumpAndSettle();
+      expect([for (final row in result!.rows) row.finalName], ['Lamp']);
+      expect([for (final row in result!.leftOut) row.finalName], ['RabbitFX']);
+    });
+
     testWidgets('a mod that has no install date is not given one', (tester) async {
       await open(
         tester,

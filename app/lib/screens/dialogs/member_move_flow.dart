@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/character_info.dart';
 import '../../services/log/logger.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/f10_reminder.dart';
 import '../../utils/member_moves.dart';
 import '../../utils/notifications.dart';
@@ -103,7 +104,7 @@ Future<(MemberMove, MemberClashAnswer)> planAndAskMemberMove(
   ModInfo mod,
   String? toMember,
 ) async {
-  final library = container.read(modsProvider);
+  final library = container.read(ordinaryModsProvider);
   final move = planMemberMove(
     library,
     mod,

@@ -37,6 +37,7 @@ import '../../services/update_apply/update_applier.dart';
 import '../../services/update_apply/update_prepare.dart';
 import '../../services/update_apply/update_write.dart';
 import '../../utils/notification_actions.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
 import 'delete_mod_dialog.dart' show askDeleteForGood, forgetDeletedMod;
@@ -72,7 +73,8 @@ Future<bool> makePatchFlow(BuildContext context, WidgetRef ref, {required ModInf
   // Null for a walk that could not finish: every pick is then refused, rather than placing a part of the folder.
   final contents = await readWholeFolderContents(folder);
   final library = await container.read(libraryProvider.future);
-  final others = [for (final other in library) if (other.id != mod.id) other];
+  final ordinary = ordinaryModsIn(library, knownAddons(container.read(addonsProvider)));
+  final others = [for (final other in ordinary) if (other.id != mod.id) other];
   final ranks = rankDestinations(
     fingerprint: destinationFingerprint(contents ?? FolderContents.empty),
     libraryFiles: await readLibraryFileNames(modIds: [for (final other in others) other.id], modsPath: modsPath),

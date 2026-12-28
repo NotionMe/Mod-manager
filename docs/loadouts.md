@@ -25,11 +25,12 @@ Checked in widget tests and renders, not yet in the running app or on Windows.
 
 ## 2. What a loadout is
 
-**A loadout is a name and a set of mods: the ones that were on when it was saved. Applying it makes that set the whole setup.** Its mods go on and all others go off. A character without a mod in the set gets the default look.
+**A loadout is a name and a set of mods: the ones that were on when it was saved. Applying it makes that set the whole setup.** Its mods go on and all others go off, except addons. A character without a mod in the set gets the default look.
 
-- **Vanilla is built in.** It has no mods, so applying it turns everything off. To make it yourself you would first have to do just that. It isn't in the file, is always last in the list, and can't be renamed, copied, saved into, deleted or added to.
+- **Vanilla is built in.** It has no mods, so applying it turns every mod off. To make it yourself you would first have to do just that. It isn't in the file, is always last in the list, and can't be renamed, copied, saved into, deleted or added to.
 - **Characters aren't stored as such.** Where a mod is shown comes from the library, so a mod that was moved to another character shows there.
 - **An agent with members** has one mod per member in it where One at a time is on ([`agent-members.md`](agent-members.md) §6).
+- **Addons and loadouts are separate.** A loadout never switches an addon, a save leaves addons out, and a mod that became an addon after a save is ignored in that loadout. Other mods need their addon to work, whatever the outfit. Which mods are addons is in `<appData>/addons.json`.
 
 ### 2.1 Rejected
 
@@ -49,7 +50,7 @@ Checked in widget tests and renders, not yet in the running app or on Windows.
 
 ## 4. Saving
 
-**A save takes every mod that is on, in every character and category, Unassigned included.** It makes a new loadout or replaces the set of an existing one, and never changes the game.
+**A save takes every mod that is on, in every character and category, Unassigned included, but no addons (§2).** It makes a new loadout or replaces the set of an existing one, and never changes the game.
 
 - **The save window shows first what goes in and what goes out**, per character. Characters that stay the same are only counted.
 - **Characters that weren't in the loadout yet are always taken in.** Otherwise applying it right after the save would turn their mods off.
@@ -96,6 +97,7 @@ Checked in widget tests and renders, not yet in the running app or on Windows.
 
 - **Apply is a bulk action like those of All mods** ([`library-screen.md`](library-screen.md) §16). It can't be pressed while another one or a switch press is busy, and the switches of the mods are disabled until it ends. It keeps running, and still reports, after the user leaves the page. Work that would turn on or move a mod by itself waits for it (`bulkActionEnded`).
 - **It can't be pressed before the library's first scan, or when it would change nothing.**
+- **It waits until `addons.json` is read, and does nothing when that file can't be read**, except name it in an error. It could turn off an addon otherwise.
 - **It has no Undo.** That would need a loadout of the setup before, which the user didn't save. The page shows every change first.
 - **It reports what failed, and not what worked** ([`notifications.md`](notifications.md)). It names the mods that couldn't be switched, that were refused, that are gone, and that were skipped because they were being written (§5.3).
 

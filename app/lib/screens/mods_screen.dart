@@ -29,6 +29,7 @@ import '../services/update_apply/mod_activation_port.dart';
 import '../services/update_apply/update_applier.dart';
 import '../services/patch_scan.dart';
 import '../services/variant_folders.dart';
+import '../utils/addon_providers.dart';
 import '../utils/categories.dart' show libraryGroupOf;
 import '../utils/directory_size.dart';
 import '../utils/member_names.dart';
@@ -1020,6 +1021,14 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
       final originSeeds = <String, ModOriginSeed>{};
       // Extracted-folder path -> the folder its shader files came from, for the picker.
       final shaderSources = <String, String>{};
+
+      // An archive is kept for another try when a folder of it became no mod.
+      void keepArchivesOf(Iterable<String> folders) {
+        for (final folder in folders) {
+          successfullyExtractedArchives.remove(archiveOf[folder]?.path);
+        }
+      }
+
       // Set when an archive was recognised as one already in the library and the user chose not to install it again.
       // Distinguishes "you declined" from "there was nothing here" once the folder list comes out empty.
       var declinedDuplicate = false;
@@ -1288,6 +1297,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
         return;
       }
       final library = ref.read(modsProvider);
+      final addons = {for (final mod in ref.read(addonModsProvider).values) mod.id};
       final patches = modsPath == null ? const <String>{} : await _patchesNamedLike(items, library, modsPath);
       if (!mounted) {
         await cleanupTempFolders();
@@ -1298,7 +1308,12 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
         items: items,
         library: [
           for (final mod in library)
-            ExistingMod.of(mod, busy: writing.contains(mod.id), isPatch: patches.contains(mod.id)),
+            ExistingMod.of(
+              mod,
+              busy: writing.contains(mod.id),
+              isPatch: patches.contains(mod.id),
+              isAddon: addons.contains(mod.id),
+            ),
         ],
       );
       if (review == null) {
@@ -1310,8 +1325,16 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
         'import.review',
         accepted: true,
         subject: items.map((item) => item.name).join(', '),
-        fields: {'mods': review.rows.length, 'updates': review.rows.where((row) => row.updates).length},
+        fields: {
+          'mods': review.rows.length,
+          'updates': review.rows.where((row) => row.updates).length,
+          'addons_left_out': review.leftOut.length,
+        },
       );
+      // Nothing is made of these, so their archives stay on the disk.
+      for (final row in review.leftOut) {
+        keepArchivesOf(row.item.sources);
+      }
       final updateRows = [for (final row in review.rows) if (row.updates) row];
       final newRows = [for (final row in review.rows) if (!row.updates) row];
       // What each new mod is called and filed under, by the folder it comes from: the review's answers reach the copy and the patch question through these.
@@ -1427,6 +1450,20 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
       }
       final overBaseCount = bases.fetched.length;
 
+      // Whether a name is an addon's is read again right before the copy, as a busy mod is before its update.
+      final leftOutLate = <ImportRow>[];
+      for (final row in rowsNowAddons(container, newRows)) {
+        final before = folderPaths.length + reviewedCombined.length;
+        folderPaths.removeWhere(row.item.sources.contains);
+        reviewedCombined.removeWhere((mod) => mod.name == row.finalName);
+        // A patch going into a library mod makes nothing of that name, so it goes on.
+        if (folderPaths.length + reviewedCombined.length == before) continue;
+        leftOutLate.add(row);
+        keepArchivesOf(row.item.sources);
+        final lines = addonLeftOutLines(loc, row.existing?.id ?? row.finalName);
+        notify.error(lines.title, body: lines.body);
+      }
+
       // Every mod the write touches, the updated ones included.
       final expectedCount = folderPaths.length + reviewedCombined.length + updateRows.length + overBaseCount;
 
@@ -1470,9 +1507,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
       // An archive whose copy failed stays on the disk, even when the drop's other mods installed.
       for (final copy in copies) {
         if (copy.result.failure == null) continue;
-        for (final folder in copy.folders) {
-          successfullyExtractedArchives.remove(archiveOf[folder]?.path);
-        }
+        keepArchivesOf(copy.folders);
       }
 
       // **Update it**, inside the same blocking card: each is a snapshot and a rewrite of a folder in the library.
@@ -1546,6 +1581,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
         // a new mod made base first that did not come is not a mod the library already had.
         if (mounted &&
             updateRows.isEmpty &&
+            leftOutLate.isEmpty &&
             importResults.every((result) => result.failure == null) &&
             (patchDecision?.notAsked.isEmpty ?? true) &&
             (patchDecision?.newMods.isEmpty ?? true)) {
@@ -1653,9 +1689,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
         );
       }
 
-      for (final folder in notInstalled) {
-        successfullyExtractedArchives.remove(archiveOf[folder]?.path);
-      }
+      keepArchivesOf(notInstalled);
 
       // Видаляємо успішно імпортовані архіви
       if (successfullyExtractedArchives.isNotEmpty) {

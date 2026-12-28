@@ -124,7 +124,8 @@ Timeouts
 ## State
 
 `utils/state_providers.dart` is the central registry — add global state there, not ad-hoc.
-One exception: `utils/marketplace_providers.dart` holds the marketplace's browsing session, which is one screen's state rather than the app's.
+Two exceptions: `utils/marketplace_providers.dart` holds the marketplace's browsing session, which is one screen's state rather than the app's, and `utils/addon_providers.dart` holds which mods are addons.
+`modsProvider` is the whole library, addons included. A screen that shows, counts, switches or updates mods reads `ordinaryModsProvider`, which leaves them out.
 
 Widgets and dialogs reach `ModManagerService` through `modManagerServiceProvider`, never `ApiService.getModManagerService` — the provider is the one seam a test overrides.
 A flow that outlives its widget reads it through the app's `ProviderContainer`, since a `WidgetRef` throws once its widget is gone.
@@ -166,7 +167,7 @@ Widget tests need `test/support/localized_harness.dart`, never a plain `Material
 it returns once no frames are scheduled, long before a bundle read finishes, so the result renders an empty box forever with no exception and every assertion passes vacuously.
 The harness preloads via `runAsync`; call `expectBuilt(...)` after pumping so that failure can never be silent. The same trap applies to `Image.asset`: assert about the `AssetImage`'s `assetName`, never about pixels.
 
-Dialogs that write must take a seam. `ApiService` is static and lazily builds a `ConfigService` against the developer's real `<appData>/config.json`; `test/flutter_test_config.dart` makes that throw, and `test/support/temp_library.dart` installs a real library in a temp directory instead — these flows are the file writes. A `LoadoutStore` with no path throws the same way, so a test overrides `loadoutStoreProvider` with one over a temp directory.
+Dialogs that write must take a seam. `ApiService` is static and lazily builds a `ConfigService` against the developer's real `<appData>/config.json`; `test/flutter_test_config.dart` makes that throw, and `test/support/temp_library.dart` installs a real library in a temp directory instead — these flows are the file writes. A `LoadoutStore` or `AddonStore` with no path throws the same way, so a test overrides `loadoutStoreProvider` or `addonStoreProvider` with one over a temp directory; `TempLibrary.overrides` has the addon one.
 
 Build a rule on a real captured API response, never a hand-written mock: real profiles carry the null `_sVersion`s and contradictory fields that change a design, and a tidy fixture makes a wrong rule look right.
 Pin a surprising upstream fact as a canary test (every live character category maps to a roster id; listings carry `_sInitialVisibility`), so its disappearance fails a test rather than the UI.
@@ -176,6 +177,6 @@ Press a handler that touches files with `tapWithIo`: a `testWidgets` body runs i
 ## App-data locations
 
 `PathHelper.getAppDataPath()`: Linux `~/.local/share/zenith`, Windows `%APPDATA%\zenith`.
-Holds `config.json`, `shader_fixes.json`, `loadouts.json`, `mod_images/`, `downloads/`, `backups/` and `logs/`.
+Holds `config.json`, `shader_fixes.json`, `loadouts.json`, `addons.json`, `mod_images/`, `downloads/`, `backups/` and `logs/`.
 
 A development build uses `<root>/app-data` instead. The root is `~/.local/share/zenith-dev` (Linux, `$XDG_DATA_HOME/zenith-dev` when set) or `%APPDATA%\zenith-dev` (Windows), and also holds `library/` and `XXMI/` ([`dev-sandbox.md`](../docs/dev-sandbox.md)).

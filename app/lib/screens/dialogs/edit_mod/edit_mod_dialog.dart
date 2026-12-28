@@ -23,6 +23,7 @@ import '../../../services/ini_key_editor.dart';
 import '../../../services/log/logger.dart';
 import '../../../services/mod_manager_service.dart'
     show ModManagerService, RenameFolderFailed, RenameLinkFailed, RenameRefused;
+import '../../../utils/addon_providers.dart';
 import '../../../utils/markdown_editor.dart';
 import '../../../utils/marketplace_providers.dart' show characterSkinsTreeOrEmpty;
 import '../../../utils/member_moves.dart';
@@ -216,7 +217,7 @@ class _EditModDialogState extends ConsumerState<EditModDialog> {
 
   /// Tags that other mods carry and this one lacks, the most used first.
   List<String> _suggestions() => [
-    for (final tag in libraryTagCounts(ref.read(modsProvider), excludingMod: _mod.id, excludingTags: _tags).take(3))
+    for (final tag in libraryTagCounts(ref.read(ordinaryModsProvider), excludingMod: _mod.id, excludingTags: _tags).take(3))
       tag.tag,
   ];
 

@@ -45,11 +45,12 @@ class ExistingMod {
     this.busy = false,
     this.flattensPatch = false,
     this.isPatch = false,
+    this.isAddon = false,
   });
 
   /// Builds one from the library's mod. [busy] is whether its folder is being written right now,
-  /// and [isPatch] whether that folder reads as a patch (`scanPlannedMods`).
-  factory ExistingMod.of(ModInfo mod, {required bool busy, bool isPatch = false}) => ExistingMod(
+  /// [isPatch] whether that folder reads as a patch (`scanPlannedMods`), and [isAddon] whether the mod is an addon.
+  factory ExistingMod.of(ModInfo mod, {required bool busy, bool isPatch = false, bool isAddon = false}) => ExistingMod(
     id: mod.id,
     characterId: mod.characterId,
     characterMember: mod.characterMember,
@@ -57,6 +58,7 @@ class ExistingMod {
     busy: busy,
     flattensPatch: _flattensPatch(mod.origin),
     isPatch: isPatch,
+    isAddon: isAddon,
   );
 
   /// The mod's folder name.
@@ -77,6 +79,9 @@ class ExistingMod {
 
   /// Its folder holds a patch and nothing under it, so a dropped patch of its name is a new version of it.
   final bool isPatch;
+
+  /// It is an addon, which only the Addons page installs and updates.
+  final bool isAddon;
 
   static bool _flattensPatch(ModOrigin? origin) =>
       origin != null && origin.patches.isNotEmpty && (origin.ingest?.patchFiles ?? const <String>[]).isEmpty;
@@ -214,6 +219,7 @@ class ImportRow {
   final bool memberGuessed;
 
   /// The answer in force: [OnClash.keepBoth] where the existing mod cannot be updated, or would be replaced by a patch.
+  /// It means nothing on a row that is [leftOut].
   final OnClash choice;
 
   /// The mod the name matches, in the library.
@@ -222,6 +228,9 @@ class ImportRow {
 
   bool get clashes => existing != null;
   bool get updates => clashes && choice == OnClash.update;
+
+  /// Its name is an addon's, so nothing is made of it: it could only replace the addon or become a second copy of it.
+  bool get leftOut => existing?.isAddon ?? false;
   bool get needsCharacter => character == null;
 
   /// [character] lists members and the row doesn't say which of them it changes.
@@ -235,7 +244,8 @@ class ImportRow {
   bool get updateBlocked => existing?.busy ?? false;
 }
 
-bool _patchOfNamesake(ImportItem item, ExistingMod? existing) => item.isPatch && existing != null && !existing.isPatch;
+bool _patchOfNamesake(ImportItem item, ExistingMod? existing) =>
+    item.isPatch && existing != null && !existing.isPatch && !existing.isAddon;
 
 /// Why the primary button is off, in the order the rows are checked.
 enum BlockedKind { character, member, name }
@@ -259,7 +269,10 @@ class ImportReview {
   final List<ImportRow> rows;
   final Blocked? blocked;
 
-  bool get canImport => blocked == null && rows.isNotEmpty;
+  /// The rows a mod is made of or updated from: all but those [ImportRow.leftOut].
+  List<ImportRow> get importing => [for (final row in rows) if (!row.leftOut) row];
+
+  bool get canImport => blocked == null && importing.isNotEmpty;
 }
 
 /// A character a mod's folder name can't have.
@@ -302,7 +315,9 @@ ImportReview evaluateImport(List<ImportItem> items, Iterable<ExistingMod> librar
   for (var i = 0; i < items.length; i++) {
     final mod = names[i].isEmpty ? null : matching(names[i]);
     existing.add(mod);
-    choices.add(mod == null || mod.busy || _patchOfNamesake(items[i], mod) ? OnClash.keepBoth : items[i].choice);
+    choices.add(
+      mod == null || mod.busy || mod.isAddon || _patchOfNamesake(items[i], mod) ? OnClash.keepBoth : items[i].choice,
+    );
   }
 
   // Pass one: everything that keeps its own name.
@@ -314,9 +329,13 @@ ImportReview evaluateImport(List<ImportItem> items, Iterable<ExistingMod> librar
     finals[i] = mod?.id ?? names[i];
     if (finals[i].isNotEmpty) claimed.update(finals[i].toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
   }
-  // Pass two: the rows that keep both take a free name.
+  // Pass two: the rows that keep both take a free name. One left out makes no folder, so it takes none.
   for (var i = 0; i < items.length; i++) {
     if (existing[i] == null || choices[i] != OnClash.keepBoth) continue;
+    if (existing[i]!.isAddon) {
+      finals[i] = existing[i]!.id;
+      continue;
+    }
     finals[i] = numberedNames(names[i])
         .firstWhere((name) => !taken.contains(name.toLowerCase()) && !claimed.containsKey(name.toLowerCase()));
     claimed[finals[i].toLowerCase()] = 1;
@@ -329,6 +348,8 @@ ImportReview evaluateImport(List<ImportItem> items, Iterable<ExistingMod> librar
     NameProblem? problem;
     if (names[i].isEmpty) {
       problem = NameProblem.empty;
+    } else if (mod?.isAddon ?? false) {
+      problem = null;
     } else if (isInvalidModName(names[i]) && !(mod != null && choices[i] == OnClash.update)) {
       // An update goes into the folder that is there, whatever its name.
       problem = NameProblem.invalid;
@@ -353,7 +374,7 @@ ImportReview evaluateImport(List<ImportItem> items, Iterable<ExistingMod> librar
     );
   }
 
-  return ImportReview(rows, _blocked(rows));
+  return ImportReview(rows, _blocked([for (final row in rows) if (!row.leftOut) row]));
 }
 
 /// What a row filed under [character] changes: the user's pick, else the member of the mod it [updates] or is a patch of when that

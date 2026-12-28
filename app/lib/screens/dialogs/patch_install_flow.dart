@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
 import '../../l10n/app_localizations.dart';
+import '../../models/addon.dart';
 import '../../models/character_info.dart';
 import '../../models/gamebanana/gamebanana.dart';
 import '../../models/mod_download.dart';
@@ -41,6 +42,7 @@ import '../../services/gamebanana/file_selection.dart' show fileDisplayName;
 import '../../services/import_result.dart' show ImportFailure;
 import '../../services/mod_manager_service.dart' show ModManagerService;
 import '../../services/patch_over_base.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/notification_actions.dart' show copyDetailsAction;
 import '../../utils/notifications.dart';
 import '../../utils/zzz_characters.dart';
@@ -181,6 +183,10 @@ Future<PatchInstallDecision?> decidePatchInstall(
   Map<String, PatchRefused> refusals = const <String, PatchRefused>{},
   List<PlannedMod>? mods,
 }) async {
+  // Read before the scan, since the page can be gone after it. With the page gone already nothing is asked.
+  final addons = context.mounted
+      ? knownAddons(ProviderScope.containerOf(context, listen: false).read(addonsProvider))
+      : const AddonsData();
   // Scoped by the import picker, which is what decides where one resulting mod ends and the next begins:
   // judged folder by folder, an ordinary mod that ships its textures in one folder and its `.ini` in another reads as a patch.
   final planned = mods ?? plannedMods(plan, folders, names: names);
@@ -195,6 +201,7 @@ Future<PatchInstallDecision?> decidePatchInstall(
   while (true) {
     final question = await preparePatchQuestion(
       scan: scan,
+      addons: addons,
       combined: false,
       combinedMods: combinedMods,
       modsPath: modsPath,
@@ -264,11 +271,13 @@ class PatchQuestion {
 /// Reads what the patch prompt for [scan]'s patch-shaped mods offers: the library and each patch's likeliest destinations.
 /// Shared by the drop's import and a waiting download's answer, so the two offer the same.
 ///
+/// [addons] are left out of the library, since only the Addons page writes into their folders.
 /// [library] is for a question asked outside an install, where the library the app holds is current.
 /// [previous] and [refusals] are for a question asked again after an answer could not be carried out, per planned mod name: the window opens on them.
 /// [combined] takes "Add it to a mod you already have" away from every patch, [combinedMods] only from the patches it names.
 Future<PatchQuestion> preparePatchQuestion({
   required PlannedPatchScan scan,
+  required AddonsData addons,
   required bool combined,
   Set<String> combinedMods = const {},
   required String modsPath,
@@ -281,7 +290,7 @@ Future<PatchQuestion> preparePatchQuestion({
 }) async {
   // **Read here rather than handed in** for an install, and after the scan has established there is something to ask about,
   // so an ordinary install pays nothing for it. See [_libraryNow]: what this prompt lists has to be the library as it is when the prompt opens.
-  library ??= await _libraryNow();
+  library = ordinaryModsIn(library ?? await _libraryNow(), addons);
 
   // Only where a library destination is on offer at all: a combined install does not get that choice, so the walk would have no reader.
   final ranked = combined || scan.patchShaped.every(combinedMods.contains)

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/origin_status.dart' show modInfoNeedsAttention;
 import '../../../services/palette_search.dart';
+import '../../../utils/addon_providers.dart';
 import '../../../utils/game_watch.dart';
 import '../../../utils/marketplace_providers.dart' show showBrowseFor;
 import '../../../utils/member_names.dart';
@@ -40,7 +41,7 @@ const _globalKinds = [
 
 /// Whether the global action [kind] can run now: asked when the list is made and again when it runs.
 bool _globalApplies(ProviderContainer container, PaletteActionKind kind) {
-  final mods = container.read(modsProvider);
+  final mods = container.read(ordinaryModsProvider);
   return switch (kind) {
     PaletteActionKind.checkAll =>
       !container.read(libraryCheckRunningProvider) && container.read(bulkUpdateCheckPlanProvider).hasWork,
@@ -106,7 +107,7 @@ Future<void> runPaletteAction(BuildContext context, WidgetRef ref, ActionEntry a
     case PaletteActionKind.turnOffFor:
       // Only the mods that were rows, so nothing it turns off was out of sight: not one turned on since.
       final on = [
-        for (final mod in container.read(modsProvider))
+        for (final mod in container.read(ordinaryModsProvider))
           if (action.shownModIds.contains(mod.id) && mod.isActive) mod,
       ];
       if (on.isEmpty) return;

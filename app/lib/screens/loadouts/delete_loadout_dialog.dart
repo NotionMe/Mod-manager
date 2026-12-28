@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/loadout.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
 import '../components/zenith_controls.dart';
@@ -45,7 +46,7 @@ class _DeleteLoadoutDialog extends ConsumerWidget {
       alert: true,
       width: 480,
       title: loc.t('loadouts.delete_title', params: {'loadout': loadout.name}),
-      subtitle: loadoutSummary(loc, loadout, ref.watch(modsProvider)),
+      subtitle: loadoutSummary(loc, loadout, ref.watch(ordinaryModsProvider)),
       body: Text(
         loc.t('loadouts.delete_body'),
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.textProse, height: 1.6),

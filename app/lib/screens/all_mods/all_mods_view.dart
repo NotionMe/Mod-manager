@@ -15,6 +15,7 @@ import '../../services/bulk_assume_current.dart';
 import '../../services/bulk_update_check.dart';
 import '../../services/loadout_store.dart';
 import '../../services/origin_write.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/byte_format.dart';
 import '../../utils/categories.dart';
 import '../../utils/notifications.dart';
@@ -91,7 +92,7 @@ class _AllModsViewState extends ConsumerState<AllModsView> {
     });
     final palette = ZenithPalette.of(context);
     final library = ref.watch(libraryProvider);
-    final mods = ref.watch(modsProvider);
+    final mods = ref.watch(ordinaryModsProvider);
     final missing = ref.watch(deadModLinksProvider).value ?? const [];
     final checks = ref.watch(modUpdateChecksProvider);
     final filter = ref.watch(allModsFilterProvider);
