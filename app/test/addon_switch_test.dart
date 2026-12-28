@@ -46,7 +46,7 @@ void main() {
     temp = await TempLibrary.create(prefix: 'zenith_addon_switch_');
     File(p.join(temp.root.path, 'd3dx.ini'))
         .writeAsStringSync('[Rendering]\noverride_directory=ShaderFixes\n');
-    for (final id in AddonId.values) {
+    for (final id in AddonId.mods) {
       writeAddonFolder(
         temp.modFolder(addonCatalog[id]!.folderName).path,
         filesOf(id),
@@ -57,7 +57,7 @@ void main() {
     await temp.addons.write(
       AddonsData(
         installed: {
-          for (final id in AddonId.values)
+          for (final id in AddonId.mods)
             id: AddonRecord(
               uid: temp.uidOf(addonCatalog[id]!.folderName)!,
               folder: addonCatalog[id]!.folderName,
@@ -102,7 +102,7 @@ void main() {
         if (mod.isActive) id,
     };
     expect(shown, {
-      for (final id in AddonId.values)
+      for (final id in AddonId.mods)
         if (linked(id)) id,
     }, reason: 'the library shows what is linked');
     return shown;
@@ -136,7 +136,7 @@ void main() {
     final page = Builder(
       builder: (context) => Column(
         children: [
-          for (final id in AddonId.values)
+          for (final id in AddonId.mods)
             for (final turnOn in [true, false])
               FilledButton(
                 onPressed: () => unawaited(
@@ -357,7 +357,7 @@ void main() {
     testWidgets('turning on ${id.key} asks nothing, whatever is on', (
       tester,
     ) async {
-      final others = {...AddonId.values}..removeAll({id, _censor});
+      final others = {...AddonId.mods}..removeAll({id, _censor});
       final container = await pumpPage(tester, on: others);
 
       await tapAndSettle(tester, button(id));

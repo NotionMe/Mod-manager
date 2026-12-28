@@ -57,7 +57,7 @@ final addonBannerProvider = Provider<List<AddonCopy>>((ref) {
   final uids = _uidsOf(ref.watch(_allCopiesProvider).value);
   final copies = ref.watch(addonCopiesProvider).value ?? const {};
   if (hidden.containsAll(uids)) return const [];
-  return [for (final id in AddonId.values) ?copies[id]];
+  return [for (final id in AddonId.mods) ?copies[id]];
 });
 
 /// Hides the banner for the copies that are in the library now, as its Not now does.

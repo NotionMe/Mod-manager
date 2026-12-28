@@ -67,7 +67,7 @@ void main() {
         final container = await addons.open(tester);
         await addons.pump(tester, container, locale: locale);
 
-        for (final id in AddonId.values) {
+        for (final id in AddonId.mods) {
           expect(enabled(tester, button(id, t('install'))), isTrue);
           expect(text(id, t('${id.key}_description')), findsOneWidget);
           expect(toggle(id), findsNothing);
@@ -183,11 +183,11 @@ void main() {
       ) async {
         final container = await addons.open(
           tester,
-          installed: {...AddonId.values},
+          installed: {...AddonId.mods},
         );
         await addons.pump(tester, container, locale: locale);
 
-        for (final id in AddonId.values) {
+        for (final id in AddonId.mods) {
           expect(toggle(id), findsOneWidget);
           expect(
             gear(id),
@@ -388,8 +388,8 @@ void main() {
           (tester) async {
             final container = await addons.open(
               tester,
-              copies: {...AddonId.values},
-              on: {...AddonId.values}..removeAll({if (!both) _rabbit}),
+              copies: {...AddonId.mods},
+              on: {...AddonId.mods}..removeAll({if (!both) _rabbit}),
             );
             await addons.pump(tester, container, locale: Locale(code));
 
@@ -410,8 +410,8 @@ void main() {
     testWidgets('moves all five with one press', (tester) async {
       final container = await addons.open(
         tester,
-        copies: {...AddonId.values},
-        on: {...AddonId.values},
+        copies: {...AddonId.mods},
+        on: {...AddonId.mods},
       );
       await addons.pump(tester, container);
       expect(
@@ -428,7 +428,7 @@ void main() {
       await tester.pump();
 
       expect(banner(), findsNothing);
-      for (final id in AddonId.values) {
+      for (final id in AddonId.mods) {
         expect(
           tester.widget<ZenithSwitch>(toggle(id)).value,
           id != _censor,
@@ -998,7 +998,7 @@ void main() {
         pages: false,
       );
       for (var i = 0; i < 2; i++) {
-        AddonId.values.forEach(addons.offline);
+        AddonId.mods.forEach(addons.offline);
       }
       await addons.pump(tester, container);
       // Nobody asked for this one, so nothing is said.
@@ -1107,8 +1107,8 @@ void main() {
   ) async {
     final container = await addons.open(
       tester,
-      installed: {...AddonId.values},
-      on: {...AddonId.values}..remove(_censor),
+      installed: {...AddonId.mods},
+      on: {...AddonId.mods}..remove(_censor),
     );
     container.read(destinationProvider.notifier).state =
         AppDestination.loadouts;

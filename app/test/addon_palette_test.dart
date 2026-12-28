@@ -106,7 +106,7 @@ void main() {
       ('outlines', _censor),
     ]) {
       await type(tester, query);
-      for (final other in AddonId.values) {
+      for (final other in AddonId.mods) {
         expect(
           rowOf(other),
           other == id ? findsOneWidget : findsNothing,

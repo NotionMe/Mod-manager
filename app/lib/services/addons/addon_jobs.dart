@@ -43,6 +43,7 @@ import 'addon_outcome.dart';
 import 'addon_settings.dart';
 import 'addon_switch.dart';
 import 'addon_versions.dart';
+import 'addon_work.dart';
 import 'd3dx_user_ini.dart';
 import 'ini_lines.dart';
 
@@ -388,7 +389,7 @@ final _configChanges = Provider.family<SerialQueue, AddonId>(
 typedef _Setup = ({AddonsData addons, String modsPath, String zzmiPath});
 
 /// Runs [body] as the job of [id], with what it needs read first, and ends its downloads however it ends.
-/// [settingsOnly] is for one that changes nothing the addon's card shows ([_settled]).
+/// [settingsOnly] is for one that changes nothing the addon's card shows ([_working]).
 Future<AddonOutcome> _job(
   ProviderContainer container,
   AddonId id,
@@ -402,78 +403,37 @@ Future<AddonOutcome> _job(
       final fetch = AddonFetch(container, id, onProgress: onProgress);
       try {
         return await body(await _setUp(container), fetch);
-      } on AddonStop catch (stop) {
-        if (stop.outcome case AddonFailed(:final why, :final error)) {
-          _log.warning(
-            'addon job failed',
-            error: error,
-            fields: {'addon': id.key, 'job': kind.name, 'why': why.name},
-          );
-        }
-        return stop.outcome;
       } catch (e, stack) {
-        _log.error(
-          'addon job failed',
-          error: e,
-          stack: stack,
-          fields: {'addon': id.key, 'job': kind.name},
-        );
-        return AddonFailed(AddonFailure.write, e);
+        return addonJobStopped(id, kind, e, stack);
       } finally {
         await fetch.end();
       }
     }) ??
     const AddonCancelled();
 
-/// Runs [body] while [addonWorkProvider] says so. Null, with nothing run, when the addon has a job already.
+/// [runAddonWork] for an addon that is a mod.
+///
+/// With [settingsOnly] it waits for the settings alone, since the copies can take long to read in a big library.
 Future<T?> _working<T extends Object>(
   ProviderContainer container,
   AddonId id,
   AddonWorkKind kind,
   Future<T> Function(void Function(double? progress) onProgress) body, {
   bool settingsOnly = false,
-}) async {
-  final work = container.read(addonWorkProvider.notifier);
-  if (work.state.containsKey(id)) return null;
-  void show(double? progress) =>
-      work.state = {...work.state, id: (kind: kind, progress: progress)};
-  show(null);
-  try {
-    return await body(show);
-  } finally {
-    await _settled(container, id, settingsOnly: settingsOnly);
-    work.state = {...work.state}..remove(id);
-  }
-}
-
-/// Waits until everything the addon's card reads has followed the job.
-/// Until then the card would offer an Install or an Update that no longer applies.
-///
-/// With [settingsOnly] it waits for the settings alone, since the copies can take long to read in a big library.
-Future<void> _settled(
-  ProviderContainer container,
-  AddonId id, {
-  required bool settingsOnly,
-}) async {
-  for (final read in [
+}) => runAddonWork(
+  container,
+  id,
+  kind,
+  body,
+  readAfter: [
     if (!settingsOnly) ...[
       addonCopiesProvider.future,
       addonFitsProvider(id).future,
       previousAddonProvider(id).future,
     ],
     addonSettingsProvider(id).future,
-  ]) {
-    try {
-      await readListened<Object?>(container, read);
-    } catch (e) {
-      _log.warning(
-        'addon not read again after a job',
-        error: e,
-        fields: {'addon': id.key},
-      );
-    }
-  }
-}
+  ],
+);
 
 /// Reads what every job needs before anything is downloaded.
 Future<_Setup> _setUp(ProviderContainer container) async {
@@ -785,6 +745,7 @@ Future<void> _dropSavedValues(
     // Censor Remover saves nothing itself, only its No Outlines setting does.
     AddonId.censorRemover => _noOutlinesNamespace,
     AddonId.hideUid || AddonId.universalHideUi => null,
+    AddonId.reShade => notAMod(id),
   };
   if (namespace == null) return;
   try {

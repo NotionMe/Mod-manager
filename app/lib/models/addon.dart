@@ -1,18 +1,33 @@
 import 'package:flutter/foundation.dart' show setEquals;
 
-/// A mod Zenith installs and sets up itself.
+/// Something Zenith installs and sets up itself: a mod, or [reShade].
 enum AddonId {
   rabbitFx('rabbitfx'),
   censorRemover('censor_remover'),
   hideUid('hideuid'),
   agentViewer('agent_viewer'),
-  universalHideUi('universal_hide_ui');
+  universalHideUi('universal_hide_ui'),
+
+  /// It isn't a mod, so it has no folder in the library and no page on GameBanana.
+  reShade('reshade');
 
   const AddonId(this.key);
+
+  /// The addons that are mods.
+  static const mods = [
+    rabbitFx,
+    censorRemover,
+    hideUid,
+    agentViewer,
+    universalHideUi,
+  ];
 
   /// The name the addon is stored under. Never changes once released.
   final String key;
 }
+
+/// For code that only the addons of [AddonId.mods] reach, when it is given another one.
+Never notAMod(AddonId id) => throw ArgumentError.value(id, 'id', 'not a mod');
 
 /// What HideUID hides. [variable] is its flag in HideUID's `Config.ini`.
 /// The names are stored in `addons.json`, so they never change once released.

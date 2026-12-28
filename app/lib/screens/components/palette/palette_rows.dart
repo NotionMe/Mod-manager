@@ -260,7 +260,7 @@ class PaletteEntryRow extends ConsumerWidget {
           actions: {CustomSemanticsAction(label: loc.t('library.card.toggle', params: {'name': mod.name})): onToggle},
         );
       case AddonEntry(:final id, :final settingShown):
-        final name = addonCatalog[id]!.name;
+        final name = addonTitle(id).name;
         final state = ref.watch(addonStateProvider(id));
         final active = ref.watch(addonModsProvider.select((addons) => addons[id]?.isActive ?? false));
         final live = ref.watch(addonWorkProvider.select((work) => addonSwitchIsLive(work, id)));

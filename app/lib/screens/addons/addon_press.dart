@@ -61,7 +61,7 @@ Future<void> pressAddonSwitch(
       notify,
       loc,
       // The folder can have any name, and the page shows the addon's own.
-      mod.copyWith(name: addonCatalog[id]!.name),
+      mod.copyWith(name: addonTitle(id).name),
       turnOn: turnOn,
       switchOff: switchOff,
       // Censor Remover's shader files need a restart of the game, which has a notice of its own.
@@ -93,7 +93,7 @@ void reportFolderInTheWay(
   AddonId id,
   String path,
 ) {
-  final params = {'name': addonCatalog[id]!.name, 'path': path};
+  final params = {'name': addonTitle(id).name, 'path': path};
   notify.error(
     loc.t('addons.folder_in_the_way_title', params: params),
     body: loc.t('addons.folder_in_the_way_body', params: params),

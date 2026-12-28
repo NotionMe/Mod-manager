@@ -187,6 +187,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
                 'Rotation speed',
               ],
               AddonId.universalHideUi => const [],
+              AddonId.reShade => notAMod(id),
             },
           ),
       ],

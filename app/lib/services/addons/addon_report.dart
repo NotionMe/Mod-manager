@@ -20,7 +20,7 @@ Uri addonReportUrl(
   required List<String> files,
   bool noOutlines = false,
 }) {
-  final name = addonCatalog[id]!.name;
+  final name = addonTitle(id).name;
   final more = files.length - _mostFiles;
   return Uri.parse('${AppConstants.repositoryUrl}/issues/new').replace(
     queryParameters: {

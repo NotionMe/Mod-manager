@@ -68,8 +68,8 @@ class AddonSettingsDialog extends ConsumerWidget {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final spec = addonCatalog[id]!;
-    final name = {'name': spec.name};
+    final title = addonTitle(id);
+    final name = {'name': title.name};
     final read = ref.watch(addonSettingsProvider(id));
     final now = read.value;
     final work = ref.watch(addonWorkProvider.select((work) => work[id]?.kind));
@@ -88,7 +88,7 @@ class AddonSettingsDialog extends ConsumerWidget {
         bordered: true,
       ),
       title: loc.t('addons.settings_label', params: name),
-      subtitle: loc.t('addons.by', params: {'author': spec.author}),
+      subtitle: loc.t('addons.by', params: {'author': title.author}),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: addonSettingGap,
@@ -114,6 +114,7 @@ class AddonSettingsDialog extends ConsumerWidget {
               AgentViewerSettings(now: now, canSet: canSet),
             ],
             AddonId.universalHideUi => const <Widget>[],
+            AddonId.reShade => notAMod(id),
           },
         ],
       ),

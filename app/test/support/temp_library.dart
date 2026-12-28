@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/constants.dart';
 import 'package:zenith/models/mod_origin.dart';
 import 'package:zenith/services/addons/addon_store.dart';
+import 'package:zenith/services/addons/reshade/reshade_store.dart';
 import 'package:zenith/services/api_service.dart';
 import 'package:zenith/services/backup/snapshot_service.dart';
 import 'package:zenith/services/config_service.dart';
@@ -42,6 +43,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// | `modManagerServiceProvider` | the same [service] instance |
 /// | `snapshotServiceProvider` | [snapshots], rooted at `<root>/backups` |
 /// | `addonStoreProvider` | [addons], over `<root>/addons.json` |
+/// | `reShadeStoreProvider` | [reShade], over `<root>/reshade.json` |
 ///
 /// ## Its own file helpers are synchronous, and that is not a style choice
 ///
@@ -68,6 +70,7 @@ class TempLibrary {
     required this.service,
     required this.snapshots,
     required this.addons,
+    required this.reShade,
     required this.trash,
   });
 
@@ -87,6 +90,9 @@ class TempLibrary {
 
   /// Which mods are addons. Made with the library and not by a widget test's body: a store made under the fake clock never answers.
   final AddonStore addons;
+
+  /// Where Zenith installed ReShade. Made with the library for the same reason.
+  final ReShadeStore reShade;
 
   /// The trash this library's service sends folders to: `<root>/trash`, standing in for the system's, which a test
   /// must never reach.
@@ -136,6 +142,7 @@ class TempLibrary {
       ),
       snapshots: snapshots,
       addons: AddonStore(path: p.join(root.path, 'addons.json')),
+      reShade: ReShadeStore(path: p.join(root.path, 'reshade.json')),
       trash: trash,
     );
 
@@ -148,13 +155,15 @@ class TempLibrary {
   }
 
   /// The overrides a widget test mounts, for the dependencies read through
-  /// `ref` rather than through the static facade. The game is never running, so a toggle in a test doesn't scan this
-  /// machine's processes and raise the F10 note when the developer happens to be playing.
+  /// `ref` rather than through the static facade. The game and the XXMI Launcher are never running,
+  /// so a test doesn't scan this machine's processes, and raises no F10 note when the developer happens to be playing.
   List<Override> get overrides => [
         modManagerServiceProvider.overrideWith((ref) async => service),
         snapshotServiceProvider.overrideWithValue(snapshots),
         addonStoreProvider.overrideWithValue(addons),
+        reShadeStoreProvider.overrideWithValue(reShade),
         isGameRunningProvider.overrideWithValue(() async => false),
+        isLauncherRunningProvider.overrideWithValue(() async => false),
       ];
 
   Directory modFolder(String modName) => Directory(p.join(mods.path, modName));

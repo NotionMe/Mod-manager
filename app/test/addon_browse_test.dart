@@ -87,8 +87,7 @@ void main() {
       ),
       modEnrichmentProvider.overrideWith(
         (ref, key) async => {
-          for (final id in AddonId.values)
-            addonCatalog[id]!.modId: enriched(id),
+          for (final id in AddonId.mods) addonCatalog[id]!.modId: enriched(id),
           1: ordinary,
         },
       ),

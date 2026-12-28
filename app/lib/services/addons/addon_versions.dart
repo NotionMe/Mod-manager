@@ -148,9 +148,9 @@ Future<AddonCheck> checkAddons(ProviderContainer container) async {
   return (
     updates: updates,
     notChecked: [
-      for (final id in AddonId.values)
+      for (final id in AddonId.mods)
         if (pages.of(id).error != null) id,
     ],
-    error: AddonId.values.map((id) => pages.of(id).error).nonNulls.firstOrNull,
+    error: AddonId.mods.map((id) => pages.of(id).error).nonNulls.firstOrNull,
   );
 }

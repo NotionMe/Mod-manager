@@ -54,6 +54,7 @@ Map<String, String> filesOf(AddonId id, {String version = '1'}) => switch (id) {
   _hideUid => hideUidFiles(version: version),
   _viewer => agentViewerFiles(version: version),
   _hideUi => universalHideUiFiles(version: version),
+  AddonId.reShade => notAMod(id),
 };
 
 /// The Addons page over a real library, with GameBanana and the downloads scripted.
@@ -107,7 +108,7 @@ class AddonsPageRig {
     Map<AddonId, int> fileIds = const {},
     Set<AddonId> offline = const {},
   }) {
-    for (final id in AddonId.values) {
+    for (final id in AddonId.mods) {
       offline.contains(id) ? this.offline(id) : page(id, fileId: fileIds[id]);
     }
   }
@@ -149,6 +150,7 @@ class AddonsPageRig {
           _hideUid => 'hideuid_eb98e.7z',
           _viewer => 'agentviewer_v3_4_1.zip',
           _hideUi => 'universal_hide_ui_v340.zip',
+          AddonId.reShade => notAMod(id),
         },
         versionLabel: id == _rabbitFx ? 'Main file' : 'Any other',
         versionConfidence: OriginConfidence.exact,

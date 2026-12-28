@@ -83,6 +83,7 @@ class GbAddonBox extends ConsumerWidget {
         AddonId.agentViewer => 'marketplace.addon.install_agent_viewer',
         AddonId.universalHideUi =>
           'marketplace.addon.install_universal_hide_ui',
+        AddonId.reShade => notAMod(id),
       },
       AddonPresence.ordinaryMod => 'marketplace.addon.ordinary_mod',
       AddonPresence.installed =>

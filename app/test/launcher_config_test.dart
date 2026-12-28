@@ -10,17 +10,14 @@ import 'package:zenith/services/addons/reshade/launcher_config.dart';
 import 'package:zenith/services/shader_fixes/zzmi_layout.dart';
 import 'package:zenith/utils/dev_sandbox.dart';
 
+import 'support/launcher_settings.dart';
+
 /// The part of the XXMI Launcher's settings that lists the libraries it loads into the game: what is written there
 /// for ReShade, what comes back when it goes, and which launcher's file it is.
 void main() {
   const ours =
       'ZZMI/d3dcompiler_47.dll\nZZMI/ReShade/ReShade64.asi\nZZMI/d3d11.dll';
-  const untouched = LauncherLibraries(
-    list: '',
-    signature: '',
-    enabled: false,
-    mode: 'HOOK',
-  );
+  const untouched = untouchedLibraries;
   const players = LauncherLibraries(
     list: 'tools/x.dll',
     signature: 'signed x',
@@ -236,52 +233,6 @@ void main() {
       zzmi = p.join(launcher, 'ZZMI');
     });
 
-    File configIn(String folder) =>
-        File(p.join(folder, 'XXMI Launcher Config.json'));
-
-    /// Settings with the shape of the launcher's own, and as it writes them.
-    String settings({
-      String importerFolder = 'ZZMI/',
-      String gameFolder = '',
-      LauncherLibraries libraries = untouched,
-    }) {
-      Map<String, Object?> importer(String folder, LauncherLibraries own) => {
-        'Importer': {
-          'importer_folder': folder,
-          'game_folder': gameFolder,
-          'xxmi_dll_inject_mode': own.mode,
-          'extra_libraries_enabled': own.enabled,
-          'extra_libraries': own.list,
-          'extra_libraries_signature': own.signature,
-          'launch_count': 3,
-        },
-        'Migoto': {'unsafe_mode': false},
-      };
-      return const JsonEncoder.withIndent('    ')
-          .convert({
-            'Launcher': {'active_importer': 'ZZMI', 'theme': 'Ігри'},
-            'Packages': {
-              'packages': {
-                'Launcher': {'deployed_version': '2.5.0'},
-                'ZZMI': {'deployed_version': '1.4.0'},
-              },
-            },
-            'Importers': {
-              'GIMI': importer('GIMI/', untouched),
-              'ZZMI': importer(importerFolder, libraries),
-            },
-          })
-          .replaceAll('Ігри', r'\u0406\u0433\u0440\u0438')
-          .replaceAll('\n', '\r\n');
-    }
-
-    /// A launcher in [folder] with its settings, and a `ZZMI/` in it.
-    void launcherAt(String folder, String config) {
-      Directory(p.join(folder, 'ZZMI')).createSync(recursive: true);
-      File(xxmiLauncherIn(folder)).createSync(recursive: true);
-      configIn(folder).writeAsStringSync(config);
-    }
-
     Future<LauncherConfig?> find({
       String? of,
       String chosen = '',
@@ -294,9 +245,9 @@ void main() {
     );
 
     test('is read: version, importer folder and the four values', () async {
-      launcherAt(launcher, settings(libraries: players));
+      writeLauncher(launcher, launcherSettings(libraries: players));
       final config = (await find())!;
-      expect(config.path, configIn(launcher).path);
+      expect(config.path, launcherSettingsIn(launcher).path);
       expect(config.version, '2.5.0');
       expect(config.importerFolder, 'ZZMI/');
       expect(config.gameFolder, isNull);
@@ -306,7 +257,7 @@ void main() {
     test(
       'of an older launcher, without the four values, is read too',
       () async {
-        launcherAt(
+        writeLauncher(
           launcher,
           jsonEncode({
             'Packages': {
@@ -324,9 +275,9 @@ void main() {
         final config = (await find())!;
         expect(config.version, '1.0.0');
         expect(config.libraries, untouched);
-        final before = configIn(launcher).readAsStringSync();
+        final before = launcherSettingsIn(launcher).readAsStringSync();
         await expectLater(config.write(players), throwsFormatException);
-        expect(configIn(launcher).readAsStringSync(), before);
+        expect(launcherSettingsIn(launcher).readAsStringSync(), before);
       },
     );
 
@@ -338,9 +289,9 @@ void main() {
       final game = p.join(root, 'ZenlessZoneZero Game');
       Directory(game).createSync();
 
-      launcherAt(
+      writeLauncher(
         launcher,
-        settings(gameFolder: 'Z:${game.replaceAll('/', r'\')}'),
+        launcherSettings(gameFolder: 'Z:${game.replaceAll('/', r'\')}'),
       );
       expect((await find(winePrefix: prefix))!.gameFolder, game);
       expect((await find())!.gameFolder, isNull, reason: 'no prefix known');
@@ -357,7 +308,7 @@ void main() {
     test("isn't taken from a launcher that uses another ZZMI", () async {
       final other = p.join(root, 'other', 'ZZMI');
       Directory(other).createSync(recursive: true);
-      launcherAt(launcher, settings(importerFolder: other));
+      writeLauncher(launcher, launcherSettings(importerFolder: other));
       expect(await find(), isNull);
       expect(
         await find(of: other),
@@ -370,12 +321,18 @@ void main() {
       'is that of the chosen launcher, or else of the one beside ZZMI',
       () async {
         final elsewhere = p.join(root, 'elsewhere');
-        launcherAt(launcher, settings());
-        launcherAt(elsewhere, settings(importerFolder: zzmi));
+        writeLauncher(launcher, launcherSettings());
+        writeLauncher(elsewhere, launcherSettings(importerFolder: zzmi));
         final chosen = xxmiLauncherIn(elsewhere);
-        expect((await find(chosen: chosen))!.path, configIn(elsewhere).path);
+        expect(
+          (await find(chosen: chosen))!.path,
+          launcherSettingsIn(elsewhere).path,
+        );
         final script = p.join(root, 'start.sh');
-        expect((await find(chosen: script))!.path, configIn(launcher).path);
+        expect(
+          (await find(chosen: script))!.path,
+          launcherSettingsIn(launcher).path,
+        );
 
         File(xxmiLauncherIn(launcher)).deleteSync();
         expect(await find(chosen: script), isNull);
@@ -383,37 +340,41 @@ void main() {
     );
 
     test('is found through links', () async {
-      launcherAt(launcher, settings());
+      writeLauncher(launcher, launcherSettings());
       final link = p.join(root, 'link');
       Link(link).createSync(launcher);
       final elsewhere = p.join(root, 'elsewhere');
-      launcherAt(elsewhere, settings(importerFolder: p.join(link, 'ZZMI')));
+      writeLauncher(
+        elsewhere,
+        launcherSettings(importerFolder: p.join(link, 'ZZMI')),
+      );
       File(xxmiLauncherIn(launcher)).deleteSync();
       expect(await find(chosen: xxmiLauncherIn(elsewhere)), isNotNull);
     });
 
     test('that is missing or broken gives null', () async {
-      launcherAt(launcher, '{not json');
+      writeLauncher(launcher, '{not json');
       expect(await find(), isNull);
-      configIn(launcher).writeAsStringSync('[]');
+      launcherSettingsIn(launcher).writeAsStringSync('[]');
       expect(await find(), isNull);
-      configIn(launcher).deleteSync();
+      launcherSettingsIn(launcher).deleteSync();
       expect(await find(), isNull);
     });
 
     test('outside the sandbox gives null in a development build', () async {
-      launcherAt(launcher, settings());
+      writeLauncher(launcher, launcherSettings());
       final sandbox = p.join(root, 'sandbox');
       final inside = p.join(sandbox, 'XXMI');
-      launcherAt(inside, settings());
+      writeLauncher(inside, launcherSettings());
       DevSandbox.overrideForTests(active: true, root: sandbox);
       addTearDown(() => DevSandbox.overrideForTests(active: false));
 
       expect(await find(), isNull);
       expect(await find(of: p.join(inside, 'ZZMI')), isNotNull);
 
-      configIn(inside).deleteSync();
-      Link(configIn(inside).path).createSync(configIn(launcher).path);
+      launcherSettingsIn(inside).deleteSync();
+      Link(launcherSettingsIn(inside).path)
+          .createSync(launcherSettingsIn(launcher).path);
       expect(await find(of: p.join(inside, 'ZZMI')), isNull);
     });
 
@@ -426,15 +387,11 @@ void main() {
       );
 
       test('changes the four values and no other byte', () async {
-        launcherAt(launcher, settings(libraries: players));
+        writeLauncher(launcher, launcherSettings(libraries: players));
         await (await find())!.write(wanted);
 
-        final after = configIn(launcher).readAsStringSync();
-        expect(
-          after,
-          settings(libraries: wanted)
-              .replaceAll('Ігри', r'\u0406\u0433\u0440\u0438'),
-        );
+        final after = launcherSettingsIn(launcher).readAsStringSync();
+        expect(after, launcherSettings(libraries: wanted));
         expect((await find())!.libraries, wanted);
         expect(
           Directory(launcher).listSync().map((e) => p.basename(e.path)),
@@ -443,9 +400,11 @@ void main() {
       });
 
       test('leaves everything outside the four values as decoded', () async {
-        launcherAt(launcher, settings(libraries: players));
+        writeLauncher(launcher, launcherSettings(libraries: players));
         Map<String, Object?> rest() {
-          final json = jsonDecode(configIn(launcher).readAsStringSync());
+          final json = jsonDecode(
+            launcherSettingsIn(launcher).readAsStringSync(),
+          );
           (json['Importers']['ZZMI']['Importer'] as Map)
             ..remove('extra_libraries')
             ..remove('extra_libraries_signature')
@@ -460,9 +419,9 @@ void main() {
       });
 
       test('keeps what the launcher saved since it was read', () async {
-        launcherAt(launcher, settings());
+        writeLauncher(launcher, launcherSettings());
         final config = (await find())!;
-        final file = configIn(launcher);
+        final file = launcherSettingsIn(launcher);
         file.writeAsStringSync(
           file.readAsStringSync().replaceAll(
             '"launch_count": 3',
@@ -477,12 +436,15 @@ void main() {
       });
 
       test('goes into the file a link leads to', () async {
-        launcherAt(launcher, settings());
+        writeLauncher(launcher, launcherSettings());
         final real = p.join(root, 'settings.json');
-        configIn(launcher).renameSync(real);
-        Link(configIn(launcher).path).createSync(real);
+        launcherSettingsIn(launcher).renameSync(real);
+        Link(launcherSettingsIn(launcher).path).createSync(real);
         await (await find())!.write(wanted);
-        expect(FileSystemEntity.isLinkSync(configIn(launcher).path), isTrue);
+        expect(
+          FileSystemEntity.isLinkSync(launcherSettingsIn(launcher).path),
+          isTrue,
+        );
         expect((await find())!.libraries, wanted);
       });
     });

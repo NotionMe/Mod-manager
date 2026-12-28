@@ -1017,17 +1017,10 @@ class ModManagerService {
       if (wasOn) await _platformService.removeModLink(path.join(saveModsPath!, modName));
       if (uid != null) await _shaderFixes.remove(uid: uid, mod: modName, retryFailed: false);
 
-      if (forGood) {
-        await modDir.delete(recursive: true);
-        _files.info('deleted for good', fields: {'mod': modName});
-      } else {
-        final trashed = await _moveToTrash(modDir.path);
-        if (trashed != TrashResult.trashed) {
-          _files.warning('could not be moved to the trash', fields: {'mod': modName, 'result': trashed.name});
-          if (wasOn) await _turnBackOn(modName);
-          return DeleteOutcome.notTrashed(trashed);
-        }
-        _files.info('moved to the trash', fields: {'mod': modName});
+      final outcome = await deleteFolder(modDir, forGood: forGood);
+      if (!outcome.deleted) {
+        if (wasOn) await _turnBackOn(modName);
+        return outcome;
       }
 
       // The folder is gone, so nothing below can fail the delete: each step is logged and the rest still run. A mod
@@ -1047,6 +1040,25 @@ class ModManagerService {
       if (wasOn && modDir != null && await modDir.exists()) await _turnBackOn(modName);
       return const DeleteOutcome(DeleteStatus.failed);
     }
+  }
+
+  /// Moves [folder] to the system trash, or deletes it from the disk [forGood]. Only the folder: a mod is deleted with [deleteMod].
+  ///
+  /// Throws a [FileSystemException] when it can't be deleted from the disk.
+  Future<DeleteOutcome> deleteFolder(Directory folder, {bool forGood = false}) async {
+    final name = path.basename(folder.path);
+    if (forGood) {
+      await folder.delete(recursive: true);
+      _files.info('deleted for good', fields: {'folder': name});
+      return const DeleteOutcome(DeleteStatus.deleted);
+    }
+    final trashed = await _moveToTrash(folder.path);
+    if (trashed != TrashResult.trashed) {
+      _files.warning('could not be moved to the trash', fields: {'folder': name, 'result': trashed.name});
+      return DeleteOutcome.notTrashed(trashed);
+    }
+    _files.info('moved to the trash', fields: {'folder': name});
+    return const DeleteOutcome(DeleteStatus.deleted);
   }
 
   /// One cleanup step after the folder has gone. A step that returns false or throws is logged and never fails the

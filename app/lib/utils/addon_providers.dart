@@ -1,11 +1,20 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:path/path.dart' as p;
 
 import '../models/addon.dart';
 import '../models/character_info.dart';
 import '../models/gamebanana/gb_mod.dart';
 import '../services/addons/addon_catalog.dart';
 import '../services/addons/addon_store.dart';
+import '../services/addons/reshade/launcher_config.dart';
+import '../services/addons/reshade/reshade_files.dart';
+import '../services/addons/reshade/reshade_store.dart';
+import '../services/platform_service_factory.dart';
+import '../services/wine_runners.dart' show compareNatural;
 import 'serial_queue.dart';
 import 'state_providers.dart';
 
@@ -222,7 +231,7 @@ class AddonPagesNotifier extends Notifier<AddonPages> {
   /// [force] asks GameBanana again for a page that was read a moment ago.
   Future<void> refresh({bool force = false}) async {
     final answered = await Future.wait([
-      for (final id in AddonId.values)
+      for (final id in AddonId.mods)
         _read(id, force: force).then((_) => true, onError: (Object _) => false),
     ]);
     if (!ref.mounted || !answered.contains(true)) return;
@@ -250,6 +259,113 @@ class AddonPagesNotifier extends Notifier<AddonPages> {
     state = AddonPages(
       byAddon: {...state._byAddon, id: page},
       checkedAt: state.checkedAt,
+    );
+  }
+}
+
+/// The one store of `reshade.json` for the app's lifetime, as [addonStoreProvider] is of `addons.json`.
+/// Tests override it with one at a temporary path.
+final reShadeStoreProvider = Provider<ReShadeStore>((ref) => ReShadeStore());
+
+/// Reads the settings of the XXMI Launcher that the ZZMI folder in Settings belongs to ([LauncherConfig.of]).
+/// Every call reads the file again, since the launcher writes it too.
+final launcherConfigProvider = Provider<Future<LauncherConfig?> Function()>((
+  ref,
+) {
+  final zzmiPath = ref.watch(zzmiPathProvider);
+  final launchTarget = ref.watch(launchTargetProvider);
+  final winePrefix = ref.watch(winePrefixProvider);
+  return () => LauncherConfig.of(
+    zzmiPath,
+    launchTarget: launchTarget,
+    winePrefix: winePrefix,
+    throughWine: PlatformServiceFactory.getInstance().launchesThroughWine,
+  );
+});
+
+/// `reshade.json` is there and can't be read, so nobody knows whether Zenith installed ReShade.
+class ReShadeUnreadable implements Exception {
+  const ReShadeUnreadable();
+}
+
+/// What the disk says about the ReShade that Zenith installed in the ZZMI folder. Everything is false without one.
+class ReShadeState {
+  const ReShadeState({
+    this.installed = false,
+    this.on = false,
+    this.fileMissing = false,
+    this.launcherWillAsk = false,
+    this.hasUpdate = false,
+    this.uiKept = false,
+    this.menuKey,
+  });
+
+  /// False as well once its folder is gone, unless the launcher still lists it.
+  final bool installed;
+
+  /// Whether the launcher loads it, which the player can also change in the launcher.
+  final bool on;
+
+  /// The launcher lists ReShade and its file isn't there, so the launcher refuses to start the game.
+  final bool fileMissing;
+
+  /// The list hasn't been signed yet, so the launcher asks at its next start whether to Keep it.
+  final bool launcherWillAsk;
+
+  /// This Zenith has a newer version, or the file is gone while ReShade is off. An update puts it back.
+  final bool hasUpdate;
+
+  /// Whether the filters are kept off the game's UI.
+  final bool uiKept;
+
+  /// The key of ReShade's menu as `ReShade.ini` has it, such as `122,0,0,0`. Null when it has none.
+  final String? menuKey;
+}
+
+/// Read again after every job on ReShade, when the Addons page opens, and when the game starts or closes.
+/// Also with every scan of the library, which the window getting focus starts: the player may come from the launcher.
+final reShadeProvider = AsyncNotifierProvider<ReShadeNotifier, ReShadeState>(
+  ReShadeNotifier.new,
+);
+
+class ReShadeNotifier extends AsyncNotifier<ReShadeState> {
+  @override
+  Future<ReShadeState> build() async {
+    ref.watch(libraryScansProvider);
+    ref.watch(gameWatchProvider);
+    final zzmiPath = ref.watch(zzmiPathProvider);
+    final readLauncher = ref.watch(launcherConfigProvider);
+    final store = ref.watch(reShadeStoreProvider);
+    if (zzmiPath.isEmpty) return const ReShadeState();
+
+    final records = await store.read() ?? (throw const ReShadeUnreadable());
+    final record = records[await reShadeRecordKey(zzmiPath)];
+    if (record == null) return const ReShadeState();
+
+    final folder = reShadeFolder(zzmiPath);
+    final launcher = await readLauncher();
+    final on =
+        launcher != null &&
+        listsReShade(
+          launcher.libraries,
+          importerFolder: launcher.importerFolder,
+        );
+    if (!on && !await folder.exists()) return const ReShadeState();
+
+    final missing = !await File(p.join(folder.path, reShadeLibrary)).exists();
+    final ini = File(p.join(folder.path, reShadeIni));
+    return ReShadeState(
+      installed: true,
+      on: on,
+      fileMissing: on && missing,
+      launcherWillAsk: on && launcher.libraries.signature.isEmpty,
+      hasUpdate:
+          compareNatural(record.version, reShadeVersion) < 0 ||
+          (!on && missing),
+      uiKept: record.uiKept,
+      menuKey: await ini.exists()
+          ? reShadeMenuKey(await ini.readAsString(encoding: latin1))
+          : null,
     );
   }
 }

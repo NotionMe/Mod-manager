@@ -51,13 +51,13 @@ class AddonCard extends ConsumerWidget {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final spec = addonCatalog[id]!;
+    final (:name, :author) = addonTitle(id);
     final state = _CardState.watch(ref, id);
 
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: spec.name,
+      label: name,
       // Tab goes through one card before the next, not along the row of cards.
       child: FocusTraversalGroup(
         child: Container(
@@ -89,7 +89,7 @@ class AddonCard extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  spec.name,
+                                  name,
                                   style: text.titleSmall?.copyWith(
                                     color: palette.text,
                                   ),
@@ -97,7 +97,7 @@ class AddonCard extends ConsumerWidget {
                                 Text(
                                   loc.t(
                                     'addons.by',
-                                    params: {'author': spec.author},
+                                    params: {'author': author},
                                   ),
                                   style: text.bodySmall?.copyWith(
                                     color: palette.text3,
@@ -120,6 +120,7 @@ class AddonCard extends ConsumerWidget {
                             'addons.agent_viewer_description',
                           AddonId.universalHideUi =>
                             'addons.universal_hide_ui_description',
+                          AddonId.reShade => notAMod(id),
                         }),
                         style: text.bodySmall?.copyWith(
                           color: palette.text2,
@@ -147,7 +148,7 @@ class AddonCard extends ConsumerWidget {
   /// The switch or button at the end of the name's row. None while a job runs or the library is still being read.
   Widget? _mainControl(BuildContext context, _CardState state) {
     final loc = context.loc;
-    final name = addonCatalog[id]!.name;
+    final name = addonTitle(id).name;
     AddonJobPress press() => AddonJobPress.of(context);
     Widget install(String label, IconData icon, {bool on = true}) =>
         OutlinedButton.icon(
@@ -200,7 +201,7 @@ class AddonCard extends ConsumerWidget {
   Widget? _line(BuildContext context, _CardState state) {
     final loc = context.loc;
     final container = ProviderScope.containerOf(context, listen: false);
-    final name = addonCatalog[id]!.name;
+    final name = addonTitle(id).name;
 
     Widget noFolders() => AddonLine(
       AddonLineTone.calm,
@@ -254,7 +255,7 @@ class AddonCard extends ConsumerWidget {
             AddonLineTone.calm,
             loc.t(
               'addons.off_because',
-              params: {'other': addonCatalog[offBecause]!.name},
+              params: {'other': addonTitle(offBecause).name},
             ),
           );
         }
@@ -283,7 +284,7 @@ class AddonCard extends ConsumerWidget {
   Widget? _foot(BuildContext context, _CardState state) {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
-    final name = addonCatalog[id]!.name;
+    final name = addonTitle(id).name;
 
     Widget report(_Refusal refused) => OutlinedButton(
       style: smallButtonStyle(context),
@@ -410,7 +411,7 @@ class AddonCard extends ConsumerWidget {
     unawaited(
       showZenithMenu(
         button,
-        title: addonCatalog[id]!.name,
+        title: addonTitle(id).name,
         anchor: box.localToGlobal(Offset.zero) & box.size,
         items: [
           ZenithMenuEntry(
@@ -655,6 +656,7 @@ class _Banner extends ConsumerWidget {
                 AddonId.hideUid => 'UID',
                 AddonId.agentViewer => 'AV',
                 AddonId.universalHideUi => 'HUI',
+                AddonId.reShade => notAMod(id),
               },
               style: ZenithType.of(context).watermarkBanner,
               color: ground.stroke,

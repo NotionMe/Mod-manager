@@ -121,7 +121,7 @@ void reportAddonsNotChecked(
       actions: [if (error is! GbRateLimitException) retryAction(loc, retry)],
     );
 
-String _addonNames(List<AddonId> addons) => [for (final id in addons) addonCatalog[id]!.name].join(', ');
+String _addonNames(List<AddonId> addons) => [for (final id in addons) addonTitle(id).name].join(', ');
 
 /// What the **opt-in startup check** reports, and it reports only findings.
 ///

@@ -53,7 +53,7 @@ void main() {
         AddonId.agentViewer: folder(agentViewerFiles()),
         AddonId.universalHideUi: folder(universalHideUiFiles()),
       };
-      for (final id in AddonId.values) {
+      for (final id in AddonId.mods) {
         for (final MapEntry(key: whose, value: files) in folders.entries) {
           expect(
             await matchesAddonShape(id, files),

@@ -391,7 +391,12 @@ class AddonJobPress {
         });
       case AddonFailure.gameRunning:
         fail(_loc.t('addons.set.game_running'), keycap: removeCensoringKey);
-      case AddonFailure.write:
+      case AddonFailure.write ||
+          AddonFailure.launcherOpen ||
+          AddonFailure.noLauncher ||
+          AddonFailure.launcherTooOld ||
+          AddonFailure.otherReShade ||
+          AddonFailure.checksum:
         switch (error) {
           case UpdateApplyResult():
             _sayNotWritten(id, error, error.snapshot);
@@ -493,5 +498,5 @@ class AddonJobPress {
     params: {'file': p.basename(_container.read(addonStoreProvider).path)},
   );
 
-  static String _nameOf(AddonId id) => addonCatalog[id]!.name;
+  static String _nameOf(AddonId id) => addonTitle(id).name;
 }

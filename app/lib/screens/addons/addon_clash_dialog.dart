@@ -23,6 +23,7 @@ ElementGround addonGround(ZenithPalette palette, AddonId id) {
     AddonId.hideUid => palette.groundFor(ElementTone.fire),
     AddonId.agentViewer => palette.groundFor(ElementTone.electric),
     AddonId.universalHideUi => palette.groundFor(ElementTone.physical),
+    AddonId.reShade => notAMod(id),
   };
   return ElementGround(
     ground.background,

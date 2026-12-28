@@ -1507,6 +1507,12 @@ final isGameRunningProvider = Provider<Future<bool> Function()>(
   (ref) => () => PlatformServiceFactory.getInstance().isGameRunning(),
 );
 
+/// Asks whether the XXMI Launcher is open, as `PlatformService.isLauncherRunning`, which throws when it can't look.
+/// A provider so a test can answer for it.
+final isLauncherRunningProvider = Provider<Future<bool> Function()>(
+  (ref) => () => PlatformServiceFactory.getInstance().isLauncherRunning(),
+);
+
 /// Which mods have a snapshot to roll back to, **by uid**.
 ///
 /// A single directory listing of `<appData>/backups` — the folder names *are*

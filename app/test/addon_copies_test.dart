@@ -1134,7 +1134,7 @@ void main() {
       final container = await opened();
       await copies(container);
 
-      expect(shown(container), AddonId.values);
+      expect(shown(container), AddonId.mods);
     });
 
     test('stays hidden when another of the copies there is picked', () async {

@@ -67,6 +67,8 @@ Future<bool> matchesAddonShape(AddonId id, Directory folder) async {
           await _fileIn(folder, 'KeyBindings.ini') != null;
     case AddonId.universalHideUi:
       return await _ownIni(id, folder, 'universal_hide_ui.ini') != null;
+    case AddonId.reShade:
+      return notAMod(id);
   }
 }
 
@@ -155,6 +157,7 @@ Future<UndoSettings> applyAddonSettings(
       ),
     ],
     AddonId.universalHideUi => <_Change>[],
+    AddonId.reShade => notAMod(id),
   };
   return _write(changes);
 }
@@ -189,6 +192,7 @@ Future<AddonSettings> settingsInFolder(AddonId id, Directory folder) async =>
         null => const AddonSettings(),
       },
       AddonId.universalHideUi => const AddonSettings(),
+      AddonId.reShade => notAMod(id),
     };
 
 /// The text of `Config.ini` in [folder], or one folder deeper, as an archive unpacked by hand leaves it.

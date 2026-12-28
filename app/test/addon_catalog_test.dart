@@ -329,7 +329,7 @@ void main() {
     test(
       'has every addon under its own id, and only its own page leads to it',
       () {
-        expect(addonCatalog.keys, AddonId.values);
+        expect(addonCatalog.keys, AddonId.mods);
         for (final MapEntry(key: id, value: spec) in addonCatalog.entries) {
           expect(spec.id, id);
           expect(addonOfPage(spec.modId), id);

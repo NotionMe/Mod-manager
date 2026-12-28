@@ -11,8 +11,7 @@
 /// version label, skips no security check, and doesn't change what gets
 /// extracted — the user already supplied the file. Never render a match as
 /// "verified" or with a shield icon; the honest phrasing is "byte-identical to
-/// file X on the mod page". If real integrity is ever wanted, add sha256
-/// alongside rather than reinterpreting this.
+/// file X on the mod page". Integrity is what [sha256OfFile] is for.
 ///
 /// **Timing matters more than it looks.** The archive is deleted once extracted,
 /// and a zip cannot be reproduced byte-for-byte from its extracted contents. The
@@ -39,6 +38,12 @@ Future<String?> md5OfFile(File file) async {
     return null;
   }
 }
+
+/// The SHA-256 of [file] as 64 lowercase hex characters, to compare with one that is written in the app.
+///
+/// Throws a [FileSystemException] when [file] can't be read, since nothing may count as checked then.
+Future<String> sha256OfFile(File file) async =>
+    '${await sha256.bind(file.openRead()).first}';
 
 /// Accumulates an md5 from chunks as they stream past.
 ///

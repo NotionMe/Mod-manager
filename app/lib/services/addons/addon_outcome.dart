@@ -76,6 +76,7 @@ class AddonFailed extends AddonOutcome {
   /// - an `UpdateApplyResult` for a write over the installed folder;
   /// - an `ImportResult` for one that puts a new folder in the library;
   /// - an `ArchiveExtractionResult` for an unpack;
+  /// - the line or path that was found, for [AddonFailure.otherReShade];
   /// - otherwise what was thrown.
   final Object? error;
 }
@@ -89,7 +90,7 @@ class AddonCancelled extends AddonOutcome {
 }
 
 enum AddonFailure {
-  /// `addons.json` can't be read or written.
+  /// `addons.json` can't be read or written, or for ReShade `reshade.json`.
   record,
 
   /// The mod library or the ZZMI folder isn't set, or the library can't be read.
@@ -110,6 +111,22 @@ enum AddonFailure {
 
   /// The game runs, and would write its own value over the new one.
   gameRunning,
+
+  /// The XXMI Launcher or the game runs, or nobody can tell whether the launcher does.
+  /// The launcher would write its old settings back.
+  launcherOpen,
+
+  /// No XXMI Launcher with settings that can be read uses this ZZMI folder.
+  noLauncher,
+
+  /// The XXMI Launcher can't load ReShade yet.
+  launcherTooOld,
+
+  /// There is a ReShade that Zenith didn't install, which it doesn't touch.
+  otherReShade,
+
+  /// A download isn't the file that Zenith expects, so it wasn't used.
+  checksum,
 }
 
 /// Thrown inside a job to end it with [outcome].

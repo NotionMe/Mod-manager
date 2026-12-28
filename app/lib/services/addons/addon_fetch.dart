@@ -23,6 +23,32 @@ import 'addon_outcome.dart';
 
 final Logger _log = Logger('addons');
 
+/// What [done], the end of a download, came to. A failure is thrown as an [AddonStop].
+Future<DownloadResult> addonDownload(Future<DownloadResult> done) async {
+  try {
+    return await done;
+  } on DownloadCancelledException {
+    throw const AddonStop(AddonCancelled());
+  } catch (e) {
+    throw AddonStop(AddonFailed(AddonFailure.download, e));
+  }
+}
+
+/// Unpacks the archive of [download], into a folder that the caller deletes. A failure is thrown as an [AddonStop].
+Future<ArchiveExtractionResult> unpackAddonDownload(
+  DownloadResult download,
+) async {
+  final result = await ArchiveService.extractArchive(
+    archiveFile: download.file,
+    knownMd5: download.md5,
+    nameHint: download.requestedName,
+  );
+  if (!result.success) {
+    throw AddonStop(AddonFailed(AddonFailure.unpack, result));
+  }
+  return result;
+}
+
 /// An addon's archive, unpacked and checked. Nothing in the library has changed yet.
 class FetchedAddon {
   const FetchedAddon({
@@ -176,25 +202,14 @@ class AddonFetch {
         .listen((now) => onProgress(now.fraction), onError: (Object _) {});
     final DownloadResult download;
     try {
-      download = await _queue.completionOf(seq);
-    } on DownloadCancelledException {
-      throw const AddonStop(AddonCancelled());
-    } catch (e) {
-      throw AddonStop(AddonFailed(AddonFailure.download, e));
+      download = await addonDownload(_queue.completionOf(seq));
     } finally {
       await progress.cancel();
       onProgress(null);
     }
     _archives.add(download.file);
 
-    final result = await ArchiveService.extractArchive(
-      archiveFile: download.file,
-      knownMd5: download.md5,
-      nameHint: download.requestedName,
-    );
-    if (!result.success) {
-      throw AddonStop(AddonFailed(AddonFailure.unpack, result));
-    }
+    final result = await unpackAddonDownload(download);
     final root = result.extractionRoot;
     if (root != null) _unpacks.add(root);
     return UpdateUnpacked(

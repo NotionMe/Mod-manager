@@ -35,7 +35,7 @@ class AddonsScreen extends ConsumerStatefulWidget {
 
 class _AddonsScreenState extends ConsumerState<AddonsScreen> {
   final Map<AddonId, GlobalKey> _cards = {
-    for (final id in AddonId.values) id: GlobalKey(),
+    for (final id in AddonId.mods) id: GlobalKey(),
   };
 
   @override
@@ -43,6 +43,8 @@ class _AddonsScreenState extends ConsumerState<AddonsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // The player may have changed ReShade in the launcher.
+      ref.invalidate(reShadeProvider);
       // The first visit of the session reads the pages, and so does the next one after a visit that got no answer.
       // Nobody pressed anything, so a failure isn't said here. The header says that nothing was checked.
       if (ref.read(addonPagesProvider).checkedAt == null) {
@@ -91,7 +93,7 @@ class _AddonsScreenState extends ConsumerState<AddonsScreen> {
                   AddonAdoptBanner(copies: copies),
                 _Grid(
                   children: [
-                    for (final id in AddonId.values)
+                    for (final id in AddonId.mods)
                       KeyedSubtree(
                         key: _cards[id],
                         child: AddonCard(id: id, urlOpener: widget.urlOpener),

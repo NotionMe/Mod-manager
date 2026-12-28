@@ -293,6 +293,23 @@ bool listsReShade(LauncherLibraries now, {required String importerFolder}) {
   return now.enabled && _lines(now.list).any((line) => _key(line) == reShade);
 }
 
+/// The first line in [now] that is a ReShade by its file name, whether the list is on or not. Null when there is none.
+/// Zenith's own line doesn't count while it has ReShade [installed].
+String? otherReShadeLine(
+  LauncherLibraries now, {
+  required String importerFolder,
+  required bool installed,
+}) {
+  final ours = _key(_ourLines(importerFolder).reShade);
+  return _lines(now.list)
+      .where(
+        (line) =>
+            p.windows.basename(line.trim()).toLowerCase().contains('reshade') &&
+            !(installed && _key(line) == ours),
+      )
+      .firstOrNull;
+}
+
 /// Zenith's lines, in the order they load in. The compiler is ZZMI's own, for ReShade's filters, and is only listed under Wine.
 ({String compiler, String reShade, String loader}) _ourLines(
   String importerFolder,

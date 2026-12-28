@@ -356,14 +356,14 @@ void main() {
           );
         }
         await container.read(libraryProvider.future);
-        for (final id in AddonId.values) {
+        for (final id in AddonId.mods) {
           pageWith(id, addonFiles[id]!);
           serve(addonFiles[id]!, zipped(filesOf(id, version: '1')));
         }
 
         final ended = await run(
           () => Future.wait([
-            for (final id in AddonId.values) installAddon(container, id),
+            for (final id in AddonId.mods) installAddon(container, id),
           ]),
         );
 
@@ -1532,7 +1532,7 @@ void main() {
 
   group('the pages', () {
     test('are read for every addon, and one can fail alone', () async {
-      for (final id in AddonId.values) {
+      for (final id in AddonId.mods) {
         if (id != _censor) page(id);
       }
       http.enqueueError(
@@ -1558,13 +1558,13 @@ void main() {
     test(
       'are asked for again only when forced, and a failure keeps the page',
       () async {
-        AddonId.values.forEach(page);
+        AddonId.mods.forEach(page);
         final pages = container.read(addonPagesProvider.notifier);
         await pages.refresh();
         await pages.refresh();
         expect(http.callCount, 5);
 
-        for (final id in AddonId.values) {
+        for (final id in AddonId.mods) {
           if (id != _censor) page(id);
         }
         http.enqueueError(

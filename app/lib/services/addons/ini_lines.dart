@@ -24,14 +24,17 @@ Future<String?> iniNamespace(File ini) async {
   return namespace;
 }
 
-/// The value [variable] has in `[Constants]`, or null when there is no such line.
+/// The value [variable] has in `[Constants]`, or in another [section]. Null when there is no such line.
 /// In a mod's `.ini` that is its default (`$censor`), in `d3dx_user.ini` what the game saved (`$\rabbitfx\censor`).
-String? iniValue(String text, String variable) =>
-    _valueOf(text, variable)?.value;
+String? iniValue(
+  String text,
+  String variable, {
+  String section = 'Constants',
+}) => _valueOf(text, variable, section: section)?.value;
 
 /// [text] with the value [iniValue] reads replaced by [value], or null when there is no such line.
 String? withIniValue(String text, String variable, String value) {
-  final found = _valueOf(text, variable);
+  final found = _valueOf(text, variable, section: 'Constants');
   if (found == null) return null;
   return text.replaceRange(
     found.start,
@@ -61,18 +64,22 @@ final _namespaceLine = RegExp(
 final _line = RegExp(r'[^\r\n]+');
 final _section = RegExp(r'^[ \t]*\[([^\]]*)');
 
-/// Only `[Constants]` counts: in a `[Key…]` section, a line of the same form lists the values its key goes through.
-({int start, String value})? _valueOf(String text, String variable) {
+/// Only [section] counts: in a `[Key…]` section, a line of the same form lists the values its key goes through.
+({int start, String value})? _valueOf(
+  String text,
+  String variable, {
+  required String section,
+}) {
   final assignment = RegExp(
     '^([ \\t]*(?:(?:global|persist|locked)[ \\t]+)*${RegExp.escape(variable)}'
     r'[ \t]*=[ \t]*)(\S(?:.*\S)?)',
     caseSensitive: false,
   );
-  var inConstants = false;
+  var inSection = false;
   for (final line in _line.allMatches(text)) {
-    if (_section.firstMatch(line[0]!) case final section?) {
-      inConstants = section[1]!.trim().toLowerCase() == 'constants';
-    } else if (inConstants) {
+    if (_section.firstMatch(line[0]!) case final header?) {
+      inSection = header[1]!.trim().toLowerCase() == section.toLowerCase();
+    } else if (inSection) {
       final match = assignment.firstMatch(line[0]!);
       if (match != null) {
         return (start: line.start + match[1]!.length, value: match[2]!);

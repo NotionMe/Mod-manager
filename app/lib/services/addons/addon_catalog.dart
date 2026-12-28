@@ -1,7 +1,7 @@
 import '../../models/addon.dart';
 import '../../models/gamebanana/gb_file.dart';
 
-/// What Zenith knows about one addon by design.
+/// What Zenith knows by design about one addon that is a mod.
 class AddonSpec {
   AddonSpec._({
     required this.id,
@@ -39,6 +39,7 @@ class AddonSpec {
   final _FileRule _file;
 }
 
+/// The addons of [AddonId.mods], in that order.
 final Map<AddonId, AddonSpec> addonCatalog = {
   AddonId.rabbitFx: AddonSpec._(
     id: AddonId.rabbitFx,
@@ -90,6 +91,13 @@ final Map<AddonId, AddonSpec> addonCatalog = {
     file: _FileRule(r'universal_hide_ui_v[\d_]+'),
   ),
 };
+
+/// The name and author of any addon.
+({String name, String author}) addonTitle(AddonId id) =>
+    switch (addonCatalog[id]) {
+      AddonSpec(:final name, :final author) => (name: name, author: author),
+      null => (name: 'ReShade', author: 'crosire'),
+    };
 
 /// Whether the addon [id] has settings to change. The gear on its card opens them.
 bool addonHasSettings(AddonId id) => id != AddonId.universalHideUi;

@@ -79,7 +79,7 @@ class AddonStore extends GuardedJsonStore<AddonsData> {
     laterRefused: _unknown(json['refused']),
   );
 
-  static final _byKey = {for (final id in AddonId.values) id.key: id};
+  static final _byKey = {for (final id in AddonId.mods) id.key: id};
 
   static Map<AddonId, V> _byAddon<V>(
     Object? json,
