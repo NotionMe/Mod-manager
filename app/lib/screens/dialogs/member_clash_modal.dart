@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/palette.dart';
@@ -55,10 +54,7 @@ Future<MemberClashAnswer> askMemberClash(
     move: movedFrom != null,
   );
   if (!confirmed) return MemberClashAnswer.declined;
-  // A write running would race the link, and one that ended may have changed what was asked about.
-  final wrote = container.read(modWritesStartedProvider)[mod.id] != writesBefore ||
-      container.read(modWritesInProgressProvider).contains(mod.id);
-  return wrote ? MemberClashAnswer.writeBegan : MemberClashAnswer.confirmed;
+  return writeBeganSince(container, mod.id, writesBefore) ? MemberClashAnswer.writeBegan : MemberClashAnswer.confirmed;
 }
 
 /// Asks before [turningOn] turns off [switchOff], mods that cover another of its agent's members than it does
@@ -110,14 +106,7 @@ class MemberClashModal extends StatelessWidget {
     final member = members.where((m) => m.id == turningOn.characterMember).firstOrNull;
     final name = {'mod': turningOn.name};
 
-    // A held Space acts once: the palette's Space that opened this popup may still be down, and its repeats would
-    // press the focused button.
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: (_, event) => event is KeyRepeatEvent && event.logicalKey == LogicalKeyboardKey.space
-          ? KeyEventResult.handled
-          : KeyEventResult.ignored,
+    return IgnoreHeldSpace(
       child: ZenithDialog.compact(
         alert: true,
         width: 560,

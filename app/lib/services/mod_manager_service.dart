@@ -1258,20 +1258,32 @@ class ModManagerService {
   /// [FileSystemException], so the step says so rather than finding nothing.
   Future<List<BringInCandidate>> listBringInCandidates() async {
     await _removeBringInCopies();
+    final found = [
+      for (final folder in await foldersPutByHand())
+        BringInCandidate(
+          name: path.basename(folder),
+          path: folder,
+          isOff: isSkippedByZzmi(path.basename(folder)),
+          character: guessCharacter(libraryNameFor(path.basename(folder))),
+        ),
+    ];
+    found.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return found;
+  }
+
+  /// The paths of the real folders directly in ZZMI's Mods folder: not hidden, not a link and not one of the app's
+  /// own leftovers. Empty when the Mods folder is not set or doesn't exist. One that can't be read throws its
+  /// [FileSystemException].
+  Future<List<String>> foldersPutByHand() async {
     final links = saveModsPath;
     if (links == null || links.isEmpty) return const [];
-    final found = <BringInCandidate>[];
+    final found = <String>[];
     try {
       await for (final entry in Directory(links).list(followLinks: false)) {
         final name = path.basename(entry.path);
         if (entry is! Directory || !isBringInName(name)) continue;
         if (await _platformService.isModLink(entry.path)) continue;
-        found.add(BringInCandidate(
-          name: name,
-          path: entry.path,
-          isOff: isSkippedByZzmi(name),
-          character: guessCharacter(libraryNameFor(name)),
-        ));
+        found.add(entry.path);
       }
     } on PathNotFoundException {
       return const [];
@@ -1279,7 +1291,6 @@ class ModManagerService {
       _log.warning('could not list the links folder', error: error, fields: {'folder': links});
       rethrow;
     }
-    found.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return found;
   }
 

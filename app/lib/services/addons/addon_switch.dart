@@ -48,7 +48,7 @@ Future<AddonTurnedOn> turnOnInstalled(
   }
   try {
     if (!await ApiService.enableMod(mod.id)) {
-      final reason = await _folderInTheWay(mod.id)
+      final reason = await folderInTheWay(mod.id) != null
           ? AddonNotOnReason.folderInTheWay
           : AddonNotOnReason.other;
       _log.warning(
@@ -66,16 +66,18 @@ Future<AddonTurnedOn> turnOnInstalled(
       _ => AddonNotOnReason.other,
     });
   }
-  container.read(libraryProvider.notifier).put([
-    for (final other in container.read(modsProvider))
-      other.id == mod.id ? other.copyWith(isActive: true) : other,
-  ]);
+  container
+      .read(libraryProvider.notifier)
+      .put(withModsSwitched(container.read(modsProvider), on: {mod.id}));
   return const AddonIsOn();
 });
 
-/// Whether a real folder, not a link, has the place of [mod]'s link in ZZMI's `Mods`.
-Future<bool> _folderInTheWay(String mod) async {
+/// The real folder, not a link, that has the place of [mod]'s link in ZZMI's `Mods`, or null when none has.
+Future<String?> folderInTheWay(String mod) async {
   final links = (await ApiService.getConfig())['save_mods_path'] ?? '';
-  return await FileSystemEntity.type(p.join(links, mod), followLinks: false) ==
-      FileSystemEntityType.directory;
+  final path = p.join(links, mod);
+  return await FileSystemEntity.type(path, followLinks: false) ==
+          FileSystemEntityType.directory
+      ? path
+      : null;
 }

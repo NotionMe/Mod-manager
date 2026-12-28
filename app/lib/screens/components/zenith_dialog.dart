@@ -333,3 +333,21 @@ class _CloseButton extends StatelessWidget {
     );
   }
 }
+
+/// Ignores the repeats of a Space that is held down, for a question that a press of Space can open.
+/// They would press the button that has focus, and so answer the question at once.
+class IgnoreHeldSpace extends StatelessWidget {
+  const IgnoreHeldSpace({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: (_, event) => event is KeyRepeatEvent && event.logicalKey == LogicalKeyboardKey.space
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored,
+    child: child,
+  );
+}

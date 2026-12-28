@@ -89,15 +89,7 @@ Future<void> bulkEnable(BuildContext context, ProviderContainer container, List<
           failed.add(mod);
           continue;
         }
-        library = [
-          for (final m in library)
-            if (m.id == mod.id)
-              m.copyWith(isActive: true)
-            else if (switchOff.contains(m.id))
-              m.copyWith(isActive: false)
-            else
-              m,
-        ];
+        library = withModsSwitched(library, on: {mod.id}, off: switchOff);
       } finally {
         card?.update(progress: (i + 1) / plan.enable.length);
       }

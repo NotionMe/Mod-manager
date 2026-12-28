@@ -867,6 +867,17 @@ Set<String> _switchOff(T Function<T>(ProviderListenable<T>) read, List<ModInfo> 
   );
 }
 
+/// [library] after a switch that landed: the mods in [on] are on, those in [off] are off, and the others as they were.
+List<ModInfo> withModsSwitched(List<ModInfo> library, {Set<String> on = const {}, Set<String> off = const {}}) => [
+  for (final mod in library)
+    if (on.contains(mod.id))
+      mod.copyWith(isActive: true)
+    else if (off.contains(mod.id))
+      mod.copyWith(isActive: false)
+    else
+      mod,
+];
+
 /// The user's theme choice: light, dark, or whatever the desktop is set to.
 ///
 /// Hydrated from `config.json`'s `theme` key in `ApiService.initialize` and
@@ -1555,6 +1566,12 @@ Future<T> whileWritingMod<T>(ProviderContainer container, String modId, Future<T
         }
       }
     });
+
+/// Whether a write of [modId] runs now, or has started since [modWritesStartedProvider] held [startedBefore] for it.
+/// For a press that asked the user something: a write running would race its link, and one that ended may have changed what was asked about.
+bool writeBeganSince(ProviderContainer container, String modId, int? startedBefore) =>
+    container.read(modWritesStartedProvider)[modId] != startedBefore ||
+    container.read(modWritesInProgressProvider).contains(modId);
 
 /// How many writes [whileWritingMod] is running on [modId] now.
 int modWritesRunning(ProviderContainer container, String modId) => container.read(_modWriteCountsProvider)[modId] ?? 0;

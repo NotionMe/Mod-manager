@@ -312,6 +312,33 @@ void main() {
       expect(library.has('Censor Remover', 'no-outlines.ini'), isFalse);
     });
 
+    test('both at the same time turns exactly one on', () async {
+      page(_rabbit);
+      serveRabbit();
+      page(_censor);
+      serveCensor();
+
+      final ended = await run(
+        () => Future.wait([
+          installAddon(container, _rabbit),
+          installAddon(container, _censor),
+        ]),
+      );
+
+      expect([isOn(_rabbit), isOn(_censor)], unorderedEquals([true, false]));
+      expect(linked('RabbitFX'), isOn(_rabbit));
+      expect(linked('Censor Remover'), isOn(_censor));
+      final off = isOn(_rabbit) ? ended.last : ended.first;
+      expect(
+        (off as AddonDone).turnedOn,
+        isA<AddonOffBecauseOf>().having(
+          (off) => off.other,
+          'other',
+          isOn(_rabbit) ? _rabbit : _censor,
+        ),
+      );
+    });
+
     test('takes the first free name', () async {
       library.write('rabbitfx', 'mine.ini', 'mine');
 

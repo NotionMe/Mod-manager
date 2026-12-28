@@ -147,15 +147,7 @@ Future<({List<String> failed, List<String> asksFirst})> turnOnNewMods(
           return true;
         }
         // The next mod's One at a time has to see this one on.
-        library.put([
-          for (final m in container.read(modsProvider))
-            if (m.id == modId)
-              m.copyWith(isActive: true)
-            else if (switchOff.contains(m.id))
-              m.copyWith(isActive: false)
-            else
-              m,
-        ]);
+        library.put(withModsSwitched(container.read(modsProvider), on: {modId}, off: switchOff));
         return true;
       });
     }

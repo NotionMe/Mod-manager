@@ -121,6 +121,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
     required this.badgeNeutral,
     required this.elements,
     required this.grounds,
+    required this.rabbitFxGround,
     required this.panel,
     required this.inset,
     required this.insetLine,
@@ -311,6 +312,9 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
 
   /// Dotted grounds, one per [ElementTone].
   final Map<ElementTone, ElementGround> grounds;
+
+  /// RabbitFX's dotted ground on the Addons page. The other addons have one of [grounds].
+  final ElementGround rabbitFxGround;
 
   /// A column beside the page: the Library's character list and details panel.
   final Color panel;
@@ -547,6 +551,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
         ElementTone.genesisFlare: ElementGround(Color(0xFF2A0E09), Color(0xFF611F14), Color(0xFF7D281A)),
         ElementTone.neutral: ElementGround(Color(0xFF14161A), Color(0xFF2C3038), Color(0xFF3A3E46)),
       },
+      rabbitFxGround: const ElementGround(Color(0xFF1D1029), Color(0xFF432459), Color(0x24FFFFFF)),
       panel: const Color(0xFF0D0E10),
       inset: const Color(0xFF111316),
       insetLine: const Color(0xFF26292F),
@@ -699,6 +704,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
         ElementTone.genesisFlare: ElementGround(Color(0xFFF6D8CF), Color(0xFFEBB2A2), Color(0xFFDF9580)),
         ElementTone.neutral: ElementGround(Color(0xFFE6E0D9), Color(0xFFD0C8BF), Color(0xFFBDB4AA)),
       },
+      rabbitFxGround: const ElementGround(Color(0xFFE7DCF3), Color(0xFFCBB6E4), Color(0x2415161C)),
       panel: const Color(0xFFECE6E0),
       // No board draws an inset on paper, so it takes the card and its line.
       inset: const Color(0xFFF8F5F1),
@@ -795,6 +801,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
     badgeNeutral: badgeNeutral,
     elements: elements,
     grounds: grounds,
+    rabbitFxGround: rabbitFxGround,
     panel: panel,
     inset: inset,
     insetLine: insetLine,
@@ -898,6 +905,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
         for (final tone in ElementTone.values)
           tone: ElementGround.lerp(grounds[tone]!, other.grounds[tone]!, t),
       },
+      rabbitFxGround: ElementGround.lerp(rabbitFxGround, other.rabbitFxGround, t),
       panel: c(panel, other.panel),
       inset: c(inset, other.inset),
       insetLine: c(insetLine, other.insetLine),

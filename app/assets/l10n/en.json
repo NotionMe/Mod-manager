@@ -536,6 +536,18 @@
     "delete_body": "Only the loadout goes. Its mods stay in your library as they are, and nothing in the game changes.",
     "delete_failed_title": "Couldn't delete the loadout"
   },
+  "addons": {
+    "clash": {
+      "title": "Turn on {name}?",
+      "body": "{other} is on. RabbitFX has its own way to remove the censoring, so the two can’t run together. {other} turns off.",
+      "note_rabbitfx_off": "Glow and effects from mods that need RabbitFX stop showing while it’s off.",
+      "note_rabbitfx_on": "RabbitFX removes the censoring only while Remove censoring is on in its settings.",
+      "keep": "Keep {other}",
+      "switch": "Switch to {name}"
+    },
+    "folder_in_the_way_title": "{name} not turned on",
+    "folder_in_the_way_body": "Another folder is in its place in ZZMI's Mods folder: {path}. Move or delete that folder, then turn {name} on."
+  },
   "palette": {
     "title": "Command palette",
     "input_label": "Search",

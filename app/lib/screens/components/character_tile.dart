@@ -181,16 +181,53 @@ class CharacterGroundTile extends StatelessWidget {
   final Widget? child;
 
   @override
+  Widget build(BuildContext context) => GroundTile(
+    ground: ZenithPalette.of(context).groundFor(elementToneOf(characterId ?? unknownCharacterId)),
+    width: width,
+    height: height,
+    radius: radius,
+    spacing: spacing,
+    bordered: bordered,
+    child: child,
+  );
+}
+
+/// [ground] as a tile, with [child] over it. [CharacterGroundTile] is the one in a character's element.
+class GroundTile extends StatelessWidget {
+  const GroundTile({
+    super.key,
+    required this.ground,
+    required this.width,
+    required this.height,
+    required this.radius,
+    this.spacing = 7,
+    this.bordered = false,
+    this.child,
+  });
+
+  final ElementGround ground;
+  final double width;
+  final double height;
+  final double radius;
+
+  /// The distance between dots.
+  final double spacing;
+
+  /// Draws the 1px outline a question's tile has.
+  final bool bordered;
+  final Widget? child;
+
+  @override
   Widget build(BuildContext context) {
     final palette = ZenithPalette.of(context);
-    final ground = DottedGround(ground: palette.groundFor(elementToneOf(characterId ?? unknownCharacterId)), spacing: spacing);
+    final dots = DottedGround(ground: ground, spacing: spacing);
     final corners = BorderRadius.circular(radius);
     final tile = ClipRRect(
       borderRadius: corners,
       child: SizedBox(
         width: width,
         height: height,
-        child: child == null ? ground : Stack(fit: StackFit.expand, children: [ground, child!]),
+        child: child == null ? dots : Stack(fit: StackFit.expand, children: [dots, child!]),
       ),
     );
     if (!bordered) return tile;

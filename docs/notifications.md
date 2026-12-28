@@ -51,6 +51,8 @@ The code is in `utils/notifications.dart` (the queue), `utils/notification_actio
 | Moving a mod between members of an agent, when that turned other mods off ([`library-screen.md`](library-screen.md) §18) | No |
 | Saving changed hotkeys in Edit info | No |
 
+**A press that switches the addon Censor Remover doesn't raise it**, also when it goes off because RabbitFX goes on. Its shader files need a restart of the game ([`shader-fixes.md`](shader-fixes.md) §1), and the notice about that covers the whole press.
+
 A bulk action or an install doesn't raise it, since it has a report of its own. **Remind me to press F10** in Settings turns it off. `PlatformService.isGameRunning` says whether the game runs ([`launch-game.md`](launch-game.md)).
 
 ## 2. The two levels
