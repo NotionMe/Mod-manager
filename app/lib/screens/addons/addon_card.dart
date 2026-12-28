@@ -33,7 +33,8 @@ import 'addon_settings_dialog.dart';
 /// One addon on the Addons page: its picture, what it does, and the one or two things the user can do with it now.
 ///
 /// While a job runs it shows only that, since none of the rest applies until the job ends.
-/// A job that saves a setting leaves the switch and the gear, whose window shows more of it.
+/// Turning on a setting that has to be downloaded leaves the switch and the gear, whose window shows more of it.
+/// Any other change of a setting doesn't show on the card.
 class AddonCard extends ConsumerWidget {
   const AddonCard({super.key, required this.id, this.urlOpener});
 
@@ -337,7 +338,7 @@ class AddonCard extends ConsumerWidget {
         :final notDownloaded,
         :final refused,
         :final previous,
-        :final saving,
+        :final turningOn,
       ):
         final icon = smallButtonStyle(context, iconOnly: true).copyWith(
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -351,8 +352,8 @@ class AddonCard extends ConsumerWidget {
           child: Row(
             spacing: 8,
             children: [
-              if (saving != null)
-                _WorkRow(work: saving)
+              if (turningOn != null)
+                _WorkRow(work: turningOn)
               else if (file != null)
                 update(again: notDownloaded)
               // Beside the line that says why, and that one gives way to a second RabbitFX.
@@ -379,7 +380,7 @@ class AddonCard extends ConsumerWidget {
                     style: icon,
                     tooltip: loc.t('addons.more'),
                     // Most of the menu starts a job, and there is one at a time.
-                    onPressed: saving == null
+                    onPressed: turningOn == null
                         ? () => _openMenu(button, mod, canGoBack: previous)
                         : null,
                     icon: const Icon(Icons.more_horiz_rounded, size: 16),
@@ -468,8 +469,7 @@ sealed class _CardState {
   /// The state of [id] as every provider has it now.
   static _CardState watch(WidgetRef ref, AddonId id) {
     final work = ref.watch(addonWorkProvider.select((work) => work[id]));
-    final saving = work != null && work.kind.isSetting ? work : null;
-    if (work != null && saving == null) return _Working(work);
+    if (work != null && !work.kind.isSetting) return _Working(work);
     if (!ref.watch(libraryProvider.select((library) => library.hasValue)) ||
         !ref.watch(addonsProvider.select((read) => read.hasValue))) {
       return const _Unread();
@@ -529,7 +529,8 @@ sealed class _CardState {
         refused: refused,
         offBecause: !mod.isActive && otherIsOn ? other : null,
         previous: ref.watch(previousAddonProvider(id)).value != null,
-        saving: saving,
+        // A setting without a download only takes a moment, and showing that would flicker.
+        turningOn: work?.kind == AddonWorkKind.turningOn ? work : null,
       );
     }
 
@@ -567,7 +568,7 @@ class _Installed extends _CardState {
     required this.refused,
     required this.offBecause,
     required this.previous,
-    required this.saving,
+    required this.turningOn,
   });
 
   final ModInfo mod;
@@ -588,8 +589,8 @@ class _Installed extends _CardState {
   /// Whether there is a version to go back to.
   final bool previous;
 
-  /// The job that saves one of its settings.
-  final AddonWork? saving;
+  /// The job that downloads and turns on one of its settings.
+  final AddonWork? turningOn;
 }
 
 /// It is in the library as an ordinary mod.

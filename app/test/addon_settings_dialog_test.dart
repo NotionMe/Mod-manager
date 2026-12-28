@@ -150,7 +150,7 @@ void main() {
             'With the cache on it does this once and keeps the result, so later sessions run smoothly.',
         'Zenith turned this on when it set up RabbitFX. Recommended.',
         'Stops characters fading out when the camera gets close. In game, ',
-        ' turns it on and off too.',
+        ' turns it on and off too. Press F10 after it to keep the change.',
         'Changes apply when you start the game, or when you press F10 in game.',
       ]) {
         expect(line(words), findsOneWidget);
@@ -370,10 +370,11 @@ void main() {
       await look();
       expect(canPress(tester, 'Remove censoring'), isFalse);
       expect(line(_running), findsOneWidget);
+      expect(line(' in game, then F10 to keep the change.'), findsOneWidget);
       expect(line('turns it on and off too'), findsNothing);
       expect(canPress(tester, 'Shader cache'), isTrue);
 
-      // The player pressed the key, which the game saves when it closes.
+      // The player pressed the key and then F10, which saves it.
       userIni().writeAsStringSync(
         '[Constants]\r\n\$\\rabbitfx\\censor = 1\r\n',
       );

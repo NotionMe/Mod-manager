@@ -122,7 +122,7 @@ void main() {
         }
       });
 
-      testWidgets('keeps its switch and settings while one is saved', (
+      testWidgets('keeps its switch and settings while one is turned on', (
         tester,
       ) async {
         final container = await addons.open(tester, installed: {_censor});
@@ -132,13 +132,23 @@ void main() {
         expect(opens(more(_censor)), isTrue);
 
         container.read(addonWorkProvider.notifier).state = {
-          _censor: (kind: AddonWorkKind.saving, progress: null),
+          _censor: (kind: AddonWorkKind.turningOn, progress: null),
         };
         await tester.pump();
         expect(text(_censor, t('work.saving')), findsOneWidget);
         expect(toggle(_censor), findsOneWidget);
         expect(opens(gear(_censor)), isTrue);
         expect(opens(more(_censor)), isFalse);
+
+        // Without a download it only takes a moment, and the card would flicker.
+        container.read(addonWorkProvider.notifier).state = {
+          _censor: (kind: AddonWorkKind.saving, progress: null),
+        };
+        await tester.pump();
+        expect(text(_censor, t('work.saving')), findsNothing);
+        expect(toggle(_censor), findsOneWidget);
+        expect(opens(gear(_censor)), isTrue);
+        expect(opens(more(_censor)), isTrue);
       });
 
       testWidgets('has its switch, its settings and its menu', (tester) async {

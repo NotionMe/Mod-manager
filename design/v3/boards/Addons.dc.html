@@ -300,8 +300,8 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
         <div class="set">
           <span class="t">
             <b>Remove censoring</b>
-            <span>Stops characters fading out when the camera gets close.<sc-if value="{{s.keyHint}}" hint-placeholder-val="{{true}}"> In game, <span class="kbd">\</span> turns it on and off too.</sc-if></span>
-            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">The game is running. Press <span class="kbd">\</span> in game to change this.</span></sc-if>
+            <span>Stops characters fading out when the camera gets close.<sc-if value="{{s.keyHint}}" hint-placeholder-val="{{true}}"> In game, <span class="kbd">\</span> turns it on and off too. Press F10 after it to keep the change.</sc-if></span>
+            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">The game is running. Press <span class="kbd">\</span> in game, then F10 to keep the change.</span></sc-if>
           </span>
           <button class="{{s.uncCls}}" aria-pressed="{{s.uncPressed}}" aria-label="Remove censoring" disabled="{{s.uncLocked}}" onClick="{{s.toggleUnc}}"></button>
         </div>
