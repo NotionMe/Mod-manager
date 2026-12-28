@@ -600,7 +600,7 @@ Seen on 150 covers in lists and 55 images on profiles (2026-08-15):
 | Field | Meaning |
 |---|---|
 | `_idRow` | **The file's id**, the one in `/dl/<id>`. Remember this and not the name |
-| `_sFile` | File name (`remielleswimlite.rar`) |
+| `_sFile` | File name (`remielleswimlite.rar`). Sometimes with a short code of five hex characters added, as in `v614_cac91.zip` |
 | `_nFilesize` | Bytes. **Exactly the `Content-Length` of the download** (checked on four files), so it can be used for a space check and for progress |
 | `_tsDateAdded` | When it was uploaded, the date to compare for updates |
 | `_sVersion` | **This file's version**, apart from the mod's. Absent when the author gave none |
