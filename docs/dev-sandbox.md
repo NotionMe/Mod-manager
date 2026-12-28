@@ -67,6 +67,10 @@ In code: `DevSandbox.contains` does the check, `ApiService.zzmiFolderOutsideSand
 
 An update wipes a mod's folder, so such a link would let a development build wipe a real mod. To bring a mod over, copy it in, or install it in the development build from Browse or by dropping it in.
 
+### ReShade stays inside too
+
+**ReShade's folder and the XXMI Launcher's settings are checked again at every job.** A launcher whose settings file is outside the sandbox isn't opened, also when it is the one chosen in Settings, and counts as not there ([`reshade.md`](reshade.md#4-the-launchers-settings)).
+
 ## 5. Tests
 
 `flutter test` doesn't make release builds, so without help every test would be a development build.
@@ -105,6 +109,7 @@ The rules name the Linux folders only. They live only in this repo file, never i
 - **Bash rules match the command's text only.** A command that doesn't name a folder, such as `find ~ -name config.json`, still gets through. This is accepted.
 - **Save to Downloads folder saves to your real Downloads folder**, since that is the system's and not the app's. It only adds files there and never overwrites one.
 - **Launch game runs the real game**, in the real Wine prefix, with the sandbox's XXMI and mods. Anything done through it happens to the real game install.
+- **An install of ReShade looks into the real game's folder**, the one set in the sandbox's launcher, for another ReShade. It only reads there, and only `ReShade64.dll`, `dxgi.dll` and `d3d11.dll`.
 - **Launch settings aren't fenced**: the Wine or Proton runner, the Wine prefix and the launch target. Files dragged in to import aren't fenced either.
 - **The fence checks the library, the ZZMI folder and its Mods and shader folders, not every entry inside them.** A single file inside an accepted XXMI or ZZMI folder that links outside, such as the launcher's config or log, is read through the link. A link made while the app runs is only caught at the next start (§4). The Find ZZMI step counts the mods in a sandbox install's Mods folder before Continue checks it, so a `Mods` link that leads out has its entries counted.
 - **Bring mods in as mod folders.** Never copy files from the release build's app-data folder into the sandbox. For example, `shader_fixes.json` holds absolute shader folders, and the app deletes files in them. Only the folders in `config.json` are checked at startup.

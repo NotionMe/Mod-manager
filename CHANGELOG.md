@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Updates** for one mod or several at once, in the background. Zenith saves the old version first and keeps the last three, so you can undo an update or go back later. Your own changes to a mod, such as files you added or hotkeys you changed, are only kept in those saved versions.
 - **Patches**: a mod that changes another mod can be installed on top of it, gets its own updates and can be taken out again.
 - **Loadouts** save which mods are on as a set. One press turns that set on and every other mod off.
-- **Addons**: Zenith now supports RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI directly. It installs, sets up and updates them for you, and keeps them from clashing.
+- **Addons**: Zenith now supports RabbitFX, Censor Remover, HideUID, Agent Viewer, Universal Hide UI and ReShade directly. It installs, sets up and updates them for you, and keeps them from clashing.
 - **Shader fixes** that come with a mod are put in ZZMI's `ShaderFixes` folder when you turn the mod on, and taken out when you turn it off.
 - **Launch game** starts the game through the XXMI Launcher. On Linux you can choose the Proton build and Wine prefix, and on Plasma, GNOME and Hyprland the screen stays on while you play.
 - **All mods** replaces the ALL tab. It lists your whole library in one table that you can search, sort and filter, and where you can turn on, update or delete several mods at once.

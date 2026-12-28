@@ -31,7 +31,7 @@
 
 **Putting a mod into another as a patch deletes its folder with the same steps**, without a question of its own, and keeps its saved versions. The mod is turned off first and stays off when the trash refuses, since its files are in the other mod by then. One that can't be turned off isn't deleted ([`applying-updates.md`](applying-updates.md#making-an-installed-mod-a-patch)).
 
-**Uninstalling an addon uses the same steps too**, without a question, and its saved versions go ([`addons.md`](addons.md#3-the-jobs)).
+**Uninstalling an addon that is a mod uses the same steps too**, without a question, and its saved versions go ([`addons.md`](addons.md#3-the-jobs)). ReShade isn't a mod and only shares step 4: the launcher's settings go back first, and then its folder goes to the trash ([`reshade.md`](reshade.md#uninstall)).
 
 ## 2. The trash on each platform
 

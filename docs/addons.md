@@ -1,6 +1,8 @@
 # Addons
 
-An addon is a mod that the app knows by name, and installs, updates and sets up itself. There are five: RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI.
+An addon is something for the game that the app knows by name, and installs, updates and sets up itself. Five of them are mods: RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI. The sixth, ReShade, isn't one.
+
+**This doc is about the five that are mods.** ReShade works in another way, and has a doc of its own: [`reshade.md`](reshade.md). Below, "addon" means one of the five unless ReShade is named.
 
 | To read about | Go to |
 |---|---|
@@ -13,7 +15,7 @@ An addon is a mod that the app knows by name, and installs, updates and sets up 
 | The settings, where each is kept, and `d3dx_user.ini` | [§7](#7-the-settings) |
 | When the addons' pages are read | [§8](#8-checking-for-updates) |
 
-Not here: an addon in Browse ([`marketplace.md`](marketplace.md#an-addon-is-never-installed-from-here)), in an import ([`importing-mods.md`](importing-mods.md)) and in the palette ([`command-palette.md`](command-palette.md)). The look is the `Addons` board in [`design/v3/`](../design/v3/).
+Not here: ReShade ([`reshade.md`](reshade.md)), an addon in Browse ([`marketplace.md`](marketplace.md#an-addon-is-never-installed-from-here)), in an import ([`importing-mods.md`](importing-mods.md)) and in the palette ([`command-palette.md`](command-palette.md)). The look is the `Addons` board in [`design/v3/`](../design/v3/).
 
 The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dart`. RabbitFX, its settings and the switch between it and Censor Remover were tried in the real app on Linux, and RabbitFX in the game. Censor Remover and No outlines haven't been tried in the game. Installing HideUID, Agent Viewer and Universal Hide UI, changing their settings and using them in the game were tried on Linux as well, but not updating, moving or uninstalling them. Nothing has been tried on Windows.
 
@@ -39,7 +41,7 @@ The code is `services/addons/`, `screens/addons/` and `utils/addon_providers.dar
 
 ### `addons.json`
 
-**The file lists which mods are addons, and the settings chosen for each.** It also lists the files this version of the app couldn't use (§2), and the copies that were there when the user pressed Not now (§4).
+**The file lists which mods are addons, and the settings chosen for each.** It also lists the files this version of the app couldn't use (§2), ReShade's list of the UI included, and the copies that were there when the user pressed Not now (§4).
 
 - **A file that can't be read is never written over**, as with `loadouts.json`. Addons count as ordinary mods then, the Addons page shows an error in place of the cards, and a loadout can't be applied ([`loadouts.md`](loadouts.md#5-applying)).
 - **An addon that this version doesn't know is kept in the file** and is an ordinary mod here. So going back to an older Zenith loses nothing.
@@ -192,6 +194,6 @@ After the download, the archive has to hold one folder with what the app needs (
 
 **After that, all five are read again by Check now and by a check of the whole library** ([`update-checks.md`](update-checks.md#5-checking-the-whole-library)). Before every download, the addon's own page is read again.
 
-**ReShade has no page like that, and Zenith itself says which version it installs.** Only Keep filters off the UI needs a page, for its list of the game's UI. So that page is read at the same times, but only while the setting is on.
+**ReShade has no page like that, and Zenith itself says which version it installs** ([`reshade.md`](reshade.md#3-the-fixed-versions)). Only Keep filters off the UI needs a page, for its list of the game's UI. So that page is read at the same times, but only while the setting is on.
 
 **A new file is an update unless its bytes are the same as the installed archive's.** An author who uploads the same file again gives nobody an update.

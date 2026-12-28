@@ -139,7 +139,7 @@ Not checked in a finished build. The Linux download was run by hand and lists `R
 
 **What the app does differently on Linux and Windows goes behind a method on `PlatformService`.** `PlatformServiceFactory.getInstance()` gives the one for this system. Never test `Platform.isX` in new code: add a method, and write it for both. Only the search for a system 7-Zip, the app data path and the log test it themselves.
 
-Among other things, it makes the links that turn mods on (plain symlinks on Linux), compares paths, finds ZZMI and Wine, starts the game ([`launch-game.md`](launch-game.md)), measures free space, opens folders and web pages, and moves mods to the trash ([`deleting-mods.md`](deleting-mods.md) §2).
+Among other things, it makes the links that turn mods on (plain symlinks on Linux), compares paths, finds ZZMI and Wine, starts the game and looks whether it or the XXMI Launcher runs ([`launch-game.md`](launch-game.md)), measures free space, opens folders and web pages, and moves mods to the trash ([`deleting-mods.md`](deleting-mods.md) §2).
 
 #### Links on Windows
 
@@ -172,6 +172,8 @@ The calls are in `services/windows/`, behind `WindowsLinkCalls` and `WindowsTras
 | `palette_search.dart` | What does the command palette find, and in what order? | [command-palette](command-palette.md) |
 
 Two parts next to them do touch the disk: `update_apply/` and `backup/` write and undo an update ([applying-updates](applying-updates.md)), and `folder_contents.dart` lists a mod's folder for patch detection and for updates, so that they all compare the same thing. It always leaves out `.zenith/`, since a patch would look complete if the app's own pictures counted as its files.
+
+`addons/` does the jobs on the addons that are mods ([addons](addons.md)), and `addons/reshade/` those on ReShade, the XXMI Launcher's settings included ([reshade](reshade.md)). Both run through `addon_work.dart`, which allows one job at a time for each addon.
 
 ### The library is a provider, and the root of everything about it
 

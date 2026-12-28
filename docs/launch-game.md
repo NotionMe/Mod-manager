@@ -27,7 +27,7 @@ Not here: F10, which the user presses in the game ([`mod-reload.md`](mod-reload.
 - **With no launcher at all, the button asks for one**, saves the answer and starts the game. The user doesn't have to visit Settings first.
 - **The path is used exactly as it was picked**, with its links and without tidying it up. XXMI finds its settings from the path it was started with, and some setups run it through a link in the game folder.
 
-**The button doesn't use the entries for the game in Heroic, Lutris, Steam or Bottles**, and the app doesn't read the game's folder from XXMI's settings. That would be a second copy of what the user has set up already. All of them end in the same call, XXMI with its arguments in the game's prefix, and the app makes that call itself.
+**The button doesn't use the entries for the game in Heroic, Lutris, Steam or Bottles**, and doesn't read the game's folder from XXMI's settings. That would be a second copy of what the user has set up already. All of them end in the same call, XXMI with its arguments in the game's prefix, and the app makes that call itself. The app reads that folder for one other thing: an install of ReShade looks there for another ReShade ([`reshade.md`](reshade.md#install-and-what-stops-it)).
 
 ## Arguments
 
@@ -252,9 +252,10 @@ The runner's process id and the `wineserver` are given to the script as argument
 **`PlatformService.isGameRunning` looks for a process of `ZenlessZoneZero.exe`**, which it is under Wine too. The F10 reminder asks it as well, when a mod is switched ([`notifications.md`](notifications.md) §1).
 
 - **Never look for `zzz`**, which is also in the app's own name.
-- **Linux** reads `/proc/<pid>/cmdline` and wants a path that ends in that name as the first or second argument. `less ZenlessZoneZero.exe.log` doesn't count. Tried with the real game through umu-run, and not yet under Wine or a direct Proton. The whole look runs on another isolate. Asynchronous reads on the UI's isolate take 2.4 seconds in a debug build, since each one waits for its turn there.
+- **Linux** reads `/proc/<pid>/cmdline` and wants that name as the first argument, or as the second one after another program such as Wine. The second has to be a path, unless the first is a program whose name starts with `wine`. So `less ZenlessZoneZero.exe.log` doesn't count, and neither does a search for the bare name. Tried with the real game through umu-run, and not yet under Wine or a direct Proton. The whole look runs on another isolate. Asynchronous reads on the UI's isolate take 2.4 seconds in a debug build, since each one waits for its turn there.
 - **Windows** asks `tasklist`.
 - **When it can't look, the answer is no.** The button can then be pressed, and no reminder comes. An addon's settings may then be written to `d3dx_user.ini` while the game runs, and the game writes its own values over them ([`addons.md`](addons.md#d3dx_userini)).
+- **The XXMI Launcher is looked for in the same way** (`isLauncherRunning`), before a change in its settings for ReShade. There a look that fails is an error and not a no, since the change could be lost ([`reshade.md`](reshade.md#why-the-launcher-and-the-game-have-to-be-closed)).
 
 ### When a launch goes wrong
 

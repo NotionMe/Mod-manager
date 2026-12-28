@@ -49,6 +49,8 @@ Not here: the rest of Edit info ([`library-screen.md`](library-screen.md) §13),
 - **`no_` tokens can't be recorded, so the old ones stay**, except one that is about a modifier in the new combination. `no_modifiers` goes when any is held.
 - **The same combination in another spelling is no change** (`sameCombo`).
 
+**The same button records the key of ReShade's menu** (`KeyComboButton`), in ReShade's settings. A combination with the Windows key is refused there, since ReShade can't have one ([`reshade.md`](reshade.md#6-the-menu-key)).
+
 **Not verified in the game: the name `windows`.** No mod at hand uses it.
 
 ## 4. Writing a change

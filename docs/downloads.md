@@ -149,7 +149,7 @@ What helps is that other downloads go on beside a slow one (§7).
 
 ## 7. The queue
 
-**`DownloadQueue` runs every transfer in the app**, and `queue_policy.dart` holds its rules as plain functions. It exists because a download can take 25 minutes, far too long to block the app.
+**`DownloadQueue` runs every transfer of a file from GameBanana, except ReShade's list of the UI**, and `queue_policy.dart` holds its rules as plain functions. It exists because a download can take 25 minutes, far too long to block the app.
 
 **Two at a time, so that one slow file doesn't hold up the rest.** It isn't for speed: more connections to one file didn't make it faster. Each also costs an isolate. Trying again is no sure way to get another server.
 
@@ -160,6 +160,8 @@ What helps is that other downloads go on beside a slow one (§7).
 | A named base, an addon | Starts at once, even over the limit, and then counts towards the 2 |
 
 So at most six connections, or eleven while all five addons are downloaded as well. A named base skips the line because the user is waiting for it in a window, and shouldn't wait for downloads it has nothing to do with. An addon's file ([`addons.md`](addons.md)) is at most a few hundred kilobytes.
+
+**ReShade's downloads don't go through the queue**, the list included ([`reshade.md`](reshade.md#3-the-fixed-versions)). The queue is built on GameBanana's files, and most of these aren't. They use `DownloadService` directly, one after another, beside whatever the queue runs. They show on ReShade's card, and never in the Downloads panel.
 
 **The same file is never downloaded twice at once** (`activeJobForFile`, by GameBanana file id). Two transfers would write to one `.part` and break it. `retry` checks this too, since a failed row stays in the list and the user may have pressed Download again meanwhile. Ended downloads don't count, so a new press after a failure works.
 

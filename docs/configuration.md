@@ -12,7 +12,7 @@ Where the settings are stored, what each one means, and how to add one.
 | Adding a setting | [§4](#4-adding-a-setting) |
 | The Settings page | [§5](#5-where-a-setting-is-surfaced) |
 
-Not here: what is stored about a mod, in its own folder ([`metadata-schema.md`](metadata-schema.md)). What would be lost with a mod belongs there, and what is a preference on this computer belongs here. The addons and their settings are in `<appData>/addons.json` ([`addons.md`](addons.md#addonsjson)).
+Not here: what is stored about a mod, in its own folder ([`metadata-schema.md`](metadata-schema.md)). What would be lost with a mod belongs there, and what is a preference on this computer belongs here. The addons and their settings are in `<appData>/addons.json` ([`addons.md`](addons.md#addonsjson)), and ReShade is in `<appData>/reshade.json` ([`reshade.md`](reshade.md#9-reshadejson)).
 
 ---
 
