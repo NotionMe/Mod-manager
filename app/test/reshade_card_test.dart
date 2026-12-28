@@ -162,6 +162,16 @@ void main() {
   ];
 
   group('shows', () {
+    testWidgets('its logo', (tester) async {
+      await pump(tester);
+      final pictures = tester
+          .widgetList<Image>(inCard(_id, find.byType(Image)))
+          .map((image) => image.image)
+          .whereType<AssetImage>();
+      expect(pictures.single.assetName, 'assets/addons/reshade.png');
+      expect(File(pictures.single.assetName).existsSync(), isTrue);
+    });
+
     testWidgets('Install and the risk, and no settings', (tester) async {
       await pump(tester);
       expect(enabled(tester, button(_id, 'Install')), isTrue);

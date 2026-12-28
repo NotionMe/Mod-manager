@@ -743,7 +743,8 @@ class _NotInstalled extends _CardState {
   final _Refusal? refused;
 }
 
-/// The picture of the addon's page, or its letters on its own ground until there is one. ReShade always has its letters.
+/// The picture of the addon's page, or its letters on its own ground until there is one.
+/// ReShade has no page of its own, so it always has its logo, on a plain ground.
 class _Banner extends ConsumerWidget {
   const _Banner({required this.id});
 
@@ -765,30 +766,42 @@ class _Banner extends ConsumerWidget {
             page.effectiveVisibility,
             ref.watch(contentFilterProvider),
           );
-    final letters = DottedGround(
-      ground: ground,
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          Positioned(
-            right: -6,
-            bottom: -26,
-            child: OutlinedInitials(
-              switch (id) {
-                AddonId.rabbitFx => 'RFX',
-                AddonId.censorRemover => 'CR',
-                AddonId.hideUid => 'UID',
-                AddonId.agentViewer => 'AV',
-                AddonId.universalHideUi => 'HUI',
-                AddonId.reShade => 'RS',
-              },
-              style: ZenithType.of(context).watermarkBanner,
-              color: ground.stroke,
+    final letters = switch (id) {
+      AddonId.rabbitFx => 'RFX',
+      AddonId.censorRemover => 'CR',
+      AddonId.hideUid => 'UID',
+      AddonId.agentViewer => 'AV',
+      AddonId.universalHideUi => 'HUI',
+      AddonId.reShade => null,
+    };
+    final own = letters == null
+        ? ColoredBox(
+            color: ground.background,
+            child: Center(
+              child: Image.asset(
+                'assets/addons/reshade.png',
+                height: 100,
+                filterQuality: FilterQuality.medium,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+          )
+        : DottedGround(
+            ground: ground,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned(
+                  right: -6,
+                  bottom: -26,
+                  child: OutlinedInitials(
+                    letters,
+                    style: ZenithType.of(context).watermarkBanner,
+                    color: ground.stroke,
+                  ),
+                ),
+              ],
+            ),
+          );
 
     return ExcludeSemantics(
       child: Container(
@@ -797,14 +810,14 @@ class _Banner extends ConsumerWidget {
           border: Border(bottom: BorderSide(color: palette.divider)),
         ),
         child: page?.coverImage == null || treatment == ContentTreatment.omit
-            ? letters
+            ? own
             : GbThumbnail(
                 image: page!.coverImage,
                 treatment: treatment,
                 height: _height,
                 width: double.infinity,
                 minWidth: 530,
-                placeholder: letters,
+                placeholder: own,
               ),
       ),
     );

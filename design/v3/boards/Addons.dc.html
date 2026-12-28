@@ -149,6 +149,8 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .sc{position:relative;display:flex;flex-direction:column;border-radius:14px;border:1px solid #23262B;background:#121316}
 .sc .banner{height:150px;border-radius:13px 13px 0 0}
+.sc .banner.plain{background-image:none}
+.sc .banner img{position:absolute;left:50%;top:50%;height:100px;transform:translate(-50%,-50%)}
 .sc .banner .ph{position:absolute;right:12px;bottom:10px;font-family:'Geist Mono',monospace;font-size:11px;color:rgba(255,255,255,.4)}
 .sc .sbody{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px}
 .sc .top{display:flex;align-items:center;gap:12px}
@@ -234,7 +236,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
     <div class="cards">
       <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
         <article class="sc" aria-label="{{c.name}}">
-          <div class="{{c.banner}}"><span class="glyph" aria-hidden="true">{{c.glyph}}</span><span class="ph">[preview image]</span></div>
+          <div class="{{c.banner}}"><sc-if value="{{c.img}}" hint-placeholder-val="{{false}}"><img src="{{c.img}}" alt=""></sc-if><sc-if value="{{c.noImg}}" hint-placeholder-val="{{true}}"><span class="glyph" aria-hidden="true">{{c.glyph}}</span><span class="ph">[preview image]</span></sc-if></div>
           <div class="sbody">
             <div class="top">
               <span class="nm"><b>{{c.name}}</b><span>{{c.by}}</span></span>
@@ -470,7 +472,7 @@ class Component extends DCLogic {
         desc: 'Move, rotate and zoom agents in the menu, with a green screen for screenshots.', gear: true },
       { id: 'hideui', name: 'Universal Hide UI', by: 'summersby', glyph: 'HUI', banner: 'g-hideui',
         desc: 'Hides the game’s whole interface for clean screenshots. Press 5 in game to hide or show it.' },
-      { id: 'reshade', name: 'ReShade', by: 'crosire', glyph: 'RS', banner: 'g-reshade',
+      { id: 'reshade', name: 'ReShade', by: 'crosire', banner: 'g-reshade', img: '../../../app/assets/addons/reshade.png',
         desc: 'Filters for colour, light and sharpness over the game. Press ' + this.state.menuKey.join(' ') + ' in game to pick them.',
         risk: 'No tool that loads into the game is free of ban risk.', gear: true }
     ];
@@ -599,7 +601,7 @@ class Component extends DCLogic {
       const otherOn = !!other && this.endsOn(st[other.id]);
       const line = this.line(a, s, other, otherOn, noSetup);
       return {
-        name: a.name, by: 'by ' + a.by, glyph: a.glyph, banner: 'banner ' + a.banner, tile: 'tile ' + a.banner, desc: a.desc,
+        name: a.name, by: 'by ' + a.by, glyph: a.glyph || '', img: a.img || '', noImg: !a.img, banner: 'banner ' + a.banner + (a.img ? ' plain' : ''), tile: 'tile ' + a.banner, desc: a.desc,
         showGear: !!a.gear && have,
         hasLine: !!line, line: line || {},
         hasFoot: ph === 'work' || have || !!(line && line.report),

@@ -18,6 +18,20 @@ Parts of Zenith's code come from [Mod-manager](https://github.com/NotionMe/Mod-m
 
 The downloads include [7-Zip](https://www.7-zip.org/) by Igor Pavlov, a separate program that Zenith runs to unpack archives. It is licensed under the GNU LGPL, with the unRAR restriction for its RAR code. The full text is in `tools/7-Zip-License.txt` of each download.
 
+## The ReShade logo
+
+Zenith shows the logo of [ReShade](https://reshade.me) on ReShade's card. It comes from [ReShade's source code](https://github.com/crosire/reshade), used under the BSD 3-Clause License. ReShade's author isn't involved in Zenith and doesn't endorse it. ReShade itself isn't part of Zenith, which downloads it from its own website.
+
+> Copyright 2014 Patrick Mours. All rights reserved.
+>
+> Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+>
+> - Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+> - Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+> - Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+>
+> THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 ## Fonts
 
 Geist, Geist Mono and Unbounded are licensed under the SIL Open Font License 1.1. Each font's folder in the app's assets has its licence.

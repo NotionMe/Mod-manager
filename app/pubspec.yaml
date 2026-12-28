@@ -98,6 +98,7 @@ flutter:
     - assets/mod_images/
     - assets/icon.png
     - assets/brand/
+    - assets/addons/
     - assets/l10n/
     # The fonts' licences, registered with LicenseRegistry by core/font_licenses.dart.
     - assets/fonts/geist/OFL.txt
