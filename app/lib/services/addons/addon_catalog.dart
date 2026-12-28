@@ -31,8 +31,8 @@ class AddonSpec {
   /// The addon that can't be on at the same time.
   final AddonId clashesWith;
 
-  /// The file to install out of the files on its page. Null when no current file fits, or more than one does: then
-  /// this version isn't supported, and nothing is guessed.
+  /// The file to install out of the files on its page.
+  /// Null when no current file fits, or more than one does: then this version isn't supported, and nothing is guessed.
   final GbFile? Function(List<GbFile>? files) pickFile;
 }
 
@@ -88,8 +88,8 @@ final _rabbitFxFile = _FileRule(r'v\d+', description: 'Main file');
 final _censorRemoverFile = _FileRule(r'censor_remover_v[\d_]+');
 final _noOutlinesFile = _FileRule('no_outlines');
 
-/// How a file on a mod page is recognised: by its name, and by its [description] when the rule has one. Capitals don't
-/// matter.
+/// How a file on a mod page is recognised: by its name, and by its [description] when the rule has one.
+/// Capitals don't matter.
 class _FileRule {
   /// [stem] is the name without the ending. GameBanana sometimes adds a short code to it, as in `v614_cac91.zip`.
   _FileRule(String stem, {this.description})
