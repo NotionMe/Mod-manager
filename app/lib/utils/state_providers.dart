@@ -203,20 +203,27 @@ class LibraryNotifier extends AsyncNotifier<List<ModInfo>> {
   }
 
   Future<void> _rescan() async {
-    final running = _inFlight;
-    if (running != null) {
-      await running.then<void>((_) {}, onError: (Object _) {});
-      await future.then<void>((_) {}, onError: (Object _) {});
+    if (_inFlight case final running?) {
+      await _published(running);
       // The walk joined may have read the folder before the caller's change, so a walk that starts after it follows:
       // one another caller already started, or this one's own. A walk that finds nothing changed publishes nothing.
-      final later = _inFlight;
+      var later = _inFlight;
       if (later != null) {
-        await later.then<void>((_) {}, onError: (Object _) {});
-        await future.then<void>((_) {}, onError: (Object _) {});
+        // The other caller's walk is walked again when an edit overtakes it, and only the last one is published.
+        while (later != null) {
+          await _published(later);
+          later = _inFlight;
+        }
         return;
       }
     }
     await _walk();
+  }
+
+  /// Waits for [scan] and what comes of it, failed or not.
+  Future<void> _published(Future<List<ModInfo>> scan) async {
+    await scan.then<void>((_) {}, onError: (Object _) {});
+    await future.then<void>((_) {}, onError: (Object _) {});
   }
 
   /// Reads the folder as it is once the edits made meanwhile stop, and publishes it when it differs.

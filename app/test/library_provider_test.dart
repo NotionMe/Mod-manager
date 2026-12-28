@@ -289,6 +289,33 @@ void main() {
     await focus;
   });
 
+  test('a rescan that joins the walk of another caller waits until no edit has overtaken it', () async {
+    // Three installs ending together: the third joins the walk of the second, which the switch of the first overtakes.
+    installMod('Ellen School');
+    final (:ref, :held) = heldContainer();
+    await ref.read(libraryProvider.future);
+    final library = ref.read(libraryProvider.notifier);
+
+    final first = held.holdNextWalk();
+    final focus = library.rescan();
+    await first.listed;
+    installMod('Miyabi Kimono');
+    final second = held.holdNextWalk();
+    final walking = library.rescan();
+    final joined = library.rescan();
+    first.release();
+    await second.listed;
+    library.put([
+      ModInfo(id: 'Ellen School', name: 'Ellen School', characterId: 'ellen', isActive: true),
+    ]);
+    second.release();
+    await joined;
+
+    expect(ids(ref), containsAll(['Ellen School', 'Miyabi Kimono']));
+    await focus;
+    await walking;
+  });
+
   test('a failed walk an edit overtook leaves the edit in place', () async {
     installMod('Ellen School');
     final (:ref, :held) = heldContainer();
