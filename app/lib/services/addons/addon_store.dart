@@ -43,10 +43,7 @@ class AddonStore extends GuardedJsonStore<AddonsData> {
         id.key: {
           'uid': record.uid,
           'folder': record.folder,
-          'settings': {
-            'shader_cache': record.settings.shaderCache,
-            'no_outlines': record.settings.noOutlines,
-          },
+          'settings': _settingsJson(record.settings),
         },
     },
     'banner_hidden_for': [...data.bannerHiddenFor],
@@ -98,12 +95,30 @@ class AddonStore extends GuardedJsonStore<AddonsData> {
       if (!_byKey.containsKey(key)) key: value,
   };
 
-  /// A setting that isn't in the file has its default.
+  static Map<String, Object?> _settingsJson(AddonSettings settings) => {
+    'shader_cache': settings.shaderCache,
+    'no_outlines': settings.noOutlines,
+    'hides': [for (final part in settings.hides) part.name],
+    'green_screen':
+        '#${settings.greenScreen.toRadixString(16).padLeft(6, '0')}',
+    'move_speed': settings.moveSpeed,
+    'turn_speed': settings.turnSpeed,
+  };
+
+  /// A setting that isn't in the file has its default. A hidden part this version doesn't know is left out.
   static AddonSettings _settings(Map<String, Object?> json) {
-    const defaults = AddonSettings();
-    return AddonSettings(
-      shaderCache: json['shader_cache'] as bool? ?? defaults.shaderCache,
-      noOutlines: json['no_outlines'] as bool? ?? defaults.noOutlines,
+    final parts = HideUidPart.values.asNameMap();
+    final hides = json['hides'] as List<Object?>?;
+    final greenScreen = json['green_screen'] as String?;
+    return const AddonSettings().copyWith(
+      shaderCache: json['shader_cache'] as bool?,
+      noOutlines: json['no_outlines'] as bool?,
+      hides: hides == null ? null : {for (final name in hides) ?parts[name]},
+      greenScreen: greenScreen == null
+          ? null
+          : int.parse(greenScreen.substring(1), radix: 16),
+      moveSpeed: (json['move_speed'] as num?)?.toDouble(),
+      turnSpeed: (json['turn_speed'] as num?)?.toDouble(),
     );
   }
 }

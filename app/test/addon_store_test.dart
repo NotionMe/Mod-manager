@@ -59,6 +59,64 @@ void main() {
     expect(File('${store.path}.tmp').existsSync(), isFalse);
   });
 
+  test('the settings kept in a Config.ini read back', () async {
+    const settings = AddonSettings(
+      hides: {HideUidPart.corner, HideUidPart.afterF6},
+      greenScreen: 0x0000FF,
+      moveSpeed: 0.45,
+      turnSpeed: 2,
+    );
+    await store.write(
+      const AddonsData(
+        installed: {
+          AddonId.rabbitFx: AddonRecord(
+            uid: 'a1',
+            folder: 'RabbitFX',
+            settings: settings,
+          ),
+        },
+      ),
+    );
+
+    final read = (await AddonStore(path: store.path).read())!;
+    expect(read.installed[AddonId.rabbitFx]!.settings, settings);
+    final written = jsonDecode(File(store.path).readAsStringSync()) as Map;
+    expect(written['installed']['rabbitfx']['settings'], {
+      'shader_cache': true,
+      'no_outlines': false,
+      'hides': ['corner', 'afterF6'],
+      'green_screen': '#0000ff',
+      'move_speed': 0.45,
+      'turn_speed': 2.0,
+    });
+  });
+
+  test('a hidden part of a later version is left out', () async {
+    File(store.path).writeAsStringSync(
+      jsonEncode({
+        'schema_version': 1,
+        'installed': {
+          'rabbitfx': {
+            'uid': 'a1',
+            'folder': 'RabbitFX',
+            'settings': {
+              'hides': ['photo', 'later_part'],
+              'green_screen': '#22ff00',
+              'move_speed': 1,
+            },
+          },
+        },
+        'banner_hidden_for': <String>[],
+        'refused': <String, Object?>{},
+      }),
+    );
+
+    expect(
+      (await store.read())!.installed[AddonId.rabbitFx]!.settings,
+      const AddonSettings(hides: {HideUidPart.photo}, moveSpeed: 1),
+    );
+  });
+
   test('a missing file reads as no addons', () async {
     final read = (await store.read())!;
 
@@ -83,6 +141,12 @@ void main() {
         (await store.read())!.installed[AddonId.rabbitFx]!.settings;
     expect(settings.shaderCache, isTrue);
     expect(settings.noOutlines, isFalse);
+    expect(
+      settings.hides,
+      {...HideUidPart.values}..remove(HideUidPart.photoName),
+    );
+    expect(settings.greenScreen, 0x22FF00);
+    expect((settings.moveSpeed, settings.turnSpeed), (0.3, 1.0));
   });
 
   for (final (what, contents) in [

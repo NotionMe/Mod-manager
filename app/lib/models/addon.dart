@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show setEquals;
+
 /// A mod Zenith installs and sets up itself.
 enum AddonId {
   rabbitFx('rabbitfx'),
@@ -9,15 +11,94 @@ enum AddonId {
   final String key;
 }
 
-/// The choices Zenith makes in an addon's own folder. Each belongs to one addon, and the other ignores it.
+/// What HideUID hides. [variable] is its flag in HideUID's `Config.ini`.
+/// The names are stored in `addons.json`, so they never change once released.
+enum HideUidPart {
+  profile('profile'),
+  network('ping'),
+  corner('cornerUid'),
+  photo('photo'),
+  photoName('photoName'),
+  interKnot('interknot'),
+
+  /// Keeps hiding while F6 has turned the other mods off.
+  afterF6('ignoreGlobalDisable');
+
+  const HideUidPart(this.variable);
+
+  final String variable;
+}
+
+/// The choices Zenith makes in an addon's own folder. Each belongs to one addon, and the others ignore it.
+/// The defaults are what the addon's author chose, except for [shaderCache].
 class AddonSettings {
-  const AddonSettings({this.shaderCache = true, this.noOutlines = false});
+  const AddonSettings({
+    this.shaderCache = true,
+    this.noOutlines = false,
+    this.hides = const {
+      HideUidPart.profile,
+      HideUidPart.network,
+      HideUidPart.corner,
+      HideUidPart.photo,
+      HideUidPart.interKnot,
+      HideUidPart.afterF6,
+    },
+    this.greenScreen = 0x22FF00,
+    this.moveSpeed = 0.3,
+    this.turnSpeed = 1.0,
+  });
 
   /// RabbitFX: the game keeps the shaders it has worked out, so the next start is faster.
   final bool shaderCache;
 
   /// Censor Remover: characters are drawn without outlines, by a small mod of the same author.
   final bool noOutlines;
+
+  /// HideUID: what it hides.
+  final Set<HideUidPart> hides;
+
+  /// Agent Viewer: the colour of the green screen, as 0xRRGGBB.
+  final int greenScreen;
+
+  /// Agent Viewer: how fast the agent moves and turns, as the numbers in its `Config.ini`.
+  final double moveSpeed;
+  final double turnSpeed;
+
+  AddonSettings copyWith({
+    bool? shaderCache,
+    bool? noOutlines,
+    Set<HideUidPart>? hides,
+    int? greenScreen,
+    double? moveSpeed,
+    double? turnSpeed,
+  }) => AddonSettings(
+    shaderCache: shaderCache ?? this.shaderCache,
+    noOutlines: noOutlines ?? this.noOutlines,
+    hides: hides ?? this.hides,
+    greenScreen: greenScreen ?? this.greenScreen,
+    moveSpeed: moveSpeed ?? this.moveSpeed,
+    turnSpeed: turnSpeed ?? this.turnSpeed,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AddonSettings &&
+      other.shaderCache == shaderCache &&
+      other.noOutlines == noOutlines &&
+      setEquals(other.hides, hides) &&
+      other.greenScreen == greenScreen &&
+      other.moveSpeed == moveSpeed &&
+      other.turnSpeed == turnSpeed;
+
+  @override
+  int get hashCode => Object.hash(
+    shaderCache,
+    noOutlines,
+    Object.hashAllUnordered(hides),
+    greenScreen,
+    moveSpeed,
+    turnSpeed,
+  );
 }
 
 /// Which mod of the library is an addon, and the choices the user made for it.

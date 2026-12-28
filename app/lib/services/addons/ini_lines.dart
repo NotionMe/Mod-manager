@@ -64,7 +64,7 @@ final _section = RegExp(r'^[ \t]*\[([^\]]*)');
 /// Only `[Constants]` counts: in a `[Key…]` section, a line of the same form lists the values its key goes through.
 ({int start, String value})? _valueOf(String text, String variable) {
   final assignment = RegExp(
-    '^([ \\t]*(?:(?:global|persist)[ \\t]+)*${RegExp.escape(variable)}'
+    '^([ \\t]*(?:(?:global|persist|locked)[ \\t]+)*${RegExp.escape(variable)}'
     r'[ \t]*=[ \t]*)(\S(?:.*\S)?)',
     caseSensitive: false,
   );

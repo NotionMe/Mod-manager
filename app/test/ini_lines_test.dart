@@ -112,6 +112,22 @@ void main() {
       );
     });
 
+    for (final words in [
+      'global locked',
+      'locked global',
+      'global persist locked',
+      'Persist  Locked\tGlobal',
+    ]) {
+      test('is found when the declaration says $words', () {
+        final text = '[Constants]\r\n$words \$profile = 1 << 0\r\n';
+        expect(iniValue(text, r'$profile'), '1 << 0');
+        expect(
+          withIniValue(text, r'$profile', '0'),
+          '[Constants]\r\n$words \$profile = 0\r\n',
+        );
+      });
+    }
+
     test('is found under its namespaced name in any capitals', () {
       const text =
           '; saved by the game\r\n[Constants]\r\n'
