@@ -244,7 +244,7 @@ The runner's process id and the `wineserver` are given to the script as argument
 
 **The app looks for the game itself, and doesn't follow what it started** (`GameWatch`). So a game started from Heroic counts too, and so does one that was open before the app.
 
-- **It looks every 5 seconds, and every second while a game is awaited or has just opened** (`GameWatchHost`). One look takes about 15 ms with 540 processes on Linux.
+- **It looks every 5 seconds, and every second while a game is awaited or has just opened** (`GameWatchHost`). One look takes about 11 ms in a debug build, with 510 processes on Linux.
 - **After a minute without a game the button can be pressed again.** The launcher may be asking about an update, or the user may have closed it, and the app can't see which. A game that comes later is still found.
 
 ### How it looks
@@ -252,7 +252,7 @@ The runner's process id and the `wineserver` are given to the script as argument
 **`PlatformService.isGameRunning` looks for a process of `ZenlessZoneZero.exe`**, which it is under Wine too. The F10 reminder asks it as well, when a mod is switched ([`notifications.md`](notifications.md) §1).
 
 - **Never look for `zzz`**, which is also in the app's own name.
-- **Linux** reads `/proc/<pid>/cmdline` and wants a path that ends in that name as the first or second argument. `less ZenlessZoneZero.exe.log` doesn't count. Tried with the real game through umu-run, and not yet under Wine or a direct Proton.
+- **Linux** reads `/proc/<pid>/cmdline` and wants a path that ends in that name as the first or second argument. `less ZenlessZoneZero.exe.log` doesn't count. Tried with the real game through umu-run, and not yet under Wine or a direct Proton. The whole look runs on another isolate. Asynchronous reads on the UI's isolate take 2.4 seconds in a debug build, since each one waits for its turn there.
 - **Windows** asks `tasklist`.
 - **When it can't look, the answer is no.** The button can then be pressed, and no reminder comes. An addon's settings may then be written to `d3dx_user.ini` while the game runs, and the game writes its own values over them ([`addons.md`](addons.md#d3dx_userini)).
 

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/services/platform_service.dart';
+import 'package:zenith/services/platform_service_linux.dart';
 
 /// What counts as the game running: a process of `ZenlessZoneZero.exe`, and nothing that merely says `zzz` or names
 /// the file in passing.
@@ -24,6 +27,30 @@ void main() {
       expect(commandRunsGame('/home/al/zzz-tools/zzz\u0000'), isFalse);
       expect(commandRunsGame('/home/al/Games/zzz-prefix/umu-run\u0000'), isFalse);
       expect(commandRunsGame(''), isFalse);
+    });
+  });
+
+  group('the processes on Linux', () {
+    late Directory proc;
+    setUp(() => proc = Directory.systemTemp.createTempSync('zenith_proc_'));
+    tearDown(() => proc.deleteSync(recursive: true));
+
+    void process(String name, String? cmdline) {
+      final folder = Directory('${proc.path}/$name')..createSync();
+      if (cmdline != null) File('${folder.path}/cmdline').writeAsStringSync(cmdline);
+    }
+
+    test('have the game among them, past one that has just ended', () {
+      process('1', '/sbin/init\u0000');
+      process('20', null);
+      process('300', 'Z:\\Games\\ZenlessZoneZero.exe\u0000');
+      expect(gameRunsSync(proc.path), isTrue);
+    });
+
+    test('are without it, also when a folder that is no process names it', () {
+      process('1', '/sbin/init\u0000');
+      process('self', 'Z:\\Games\\ZenlessZoneZero.exe\u0000');
+      expect(gameRunsSync(proc.path), isFalse);
     });
   });
 

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
@@ -21,6 +22,22 @@ final Logger _files = Logger('fileops');
 /// The wineserver a screen lock waits on once the game's runner has exited, empty for none, and the environment
 /// naming the prefix it serves.
 typedef PrefixServer = ({String server, Map<String, String> environment});
+
+/// Whether the game is one of the processes in [proc], which is `/proc`.
+///
+/// Synchronous, for another isolate.
+/// Asynchronous reads on the UI's isolate take over 2 seconds for 500 processes in a debug build, since each one waits for its turn there.
+bool gameRunsSync(String proc) {
+  for (final entry in Directory(proc).listSync(followLinks: false)) {
+    if (int.tryParse(path.basename(entry.path)) == null) continue;
+    try {
+      if (commandRunsGame(File('${entry.path}/cmdline').readAsStringSync())) return true;
+    } on FileSystemException {
+      // The process ended between the listing and the read, or isn't ours to read.
+    }
+  }
+  return false;
+}
 
 /// The Downloads folder a `user-dirs.dirs` file names, [home] standing in for its `$HOME`, or null when it names none.
 ///
@@ -197,17 +214,7 @@ class LinuxPlatformService implements PlatformService {
   @override
   Future<bool> isGameRunning() async {
     try {
-      await for (final entry in Directory('/proc').list(followLinks: false)) {
-        final pid = path.basename(entry.path);
-        if (int.tryParse(pid) == null) continue;
-        try {
-          final cmdline = await File('${entry.path}/cmdline').readAsString();
-          if (commandRunsGame(cmdline)) return true;
-        } on FileSystemException {
-          // The process ended between the listing and the read, or isn't ours to read.
-        }
-      }
-      return false;
+      return await Isolate.run(() => gameRunsSync('/proc'));
     } catch (error, stack) {
       _log.warning('could not look for the game', error: error, stack: stack);
       return false;
