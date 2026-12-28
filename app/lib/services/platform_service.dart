@@ -277,12 +277,17 @@ abstract class PlatformService {
   /// Отримує шлях до директорії даних додатку
   String getAppDataPath();
   
-  /// Whether the game is running: a process of `ZenlessZoneZero.exe` ([commandRunsGame], [tasklistShowsGame]).
+  /// Whether the game is running: a process of `ZenlessZoneZero.exe` ([commandRuns], [tasklistShows]).
   ///
   /// Under Wine and Proton the game is still a `ZenlessZoneZero.exe` process. Matching on the executable's name rather
   /// than on "zzz" keeps other programs and folders with that in their name out of the answer. A failed look reads as
   /// not running, so Launch game can be pressed and no F10 reminder shows. Never throws.
   Future<bool> isGameRunning();
+
+  /// Whether the XXMI Launcher is open: a process of `XXMI Launcher.exe`, looked for as [isGameRunning] does it.
+  ///
+  /// Throws when it can't look. The launcher writes its settings back from memory, so a change made on a guess would be lost.
+  Future<bool> isLauncherRunning();
 
   /// The path of `umu-run`, or null when it isn't installed or the platform has none. Never throws.
   Future<String?> findUmuRun();
@@ -408,20 +413,24 @@ abstract class PlatformService {
   Future<TrashResult> moveToTrash(String folderPath);
 }
 
-const String _gameImage = 'zenlesszonezero.exe';
+const String gameProgram = 'ZenlessZoneZero.exe';
+const String launcherProgram = 'XXMI Launcher.exe';
 
 /// The last part of [path], whether it is spelled with `/` or `\`, in lower case.
 String _lastPart(String path) => path.split(RegExp(r'[\\/]')).last.toLowerCase();
 
 /// Whether a process with the command line [cmdline] (its arguments separated by NUL, as `/proc/<pid>/cmdline` has
-/// them) is the game: the game's file, as a path, is the program itself or the one Wine was given, so the first or the
-/// second argument. A program that merely mentions the file, such as `less ZenlessZoneZero.exe.log` or a search for
-/// its bare name, is not the game.
-bool commandRunsGame(String cmdline) {
+/// them) is [program], such as [gameProgram]: that file is the program itself or the one Wine was given, so the first
+/// or the second argument. A script can start it by its bare name, from its own folder. A program that merely mentions
+/// the file, such as `less ZenlessZoneZero.exe.log` or a search for its bare name, is not it.
+bool commandRuns(String cmdline, String program) {
   final arguments = cmdline.split('\u0000');
-  return arguments.take(2).any((argument) => argument.contains(RegExp(r'[\\/]')) && _lastPart(argument) == _gameImage);
+  bool named(String argument) => _lastPart(argument) == program.toLowerCase();
+  if (named(arguments.first)) return true;
+  if (arguments.length < 2 || !named(arguments[1])) return false;
+  return arguments[1].contains(RegExp(r'[\\/]')) || _lastPart(arguments.first).startsWith('wine');
 }
 
-/// Whether `tasklist /NH` output has a row for the game: a line that starts with its image name.
-bool tasklistShowsGame(String output) =>
-    output.split('\n').any((line) => line.trimLeft().toLowerCase().startsWith(_gameImage));
+/// Whether `tasklist /NH` output has a row for [program]: a line that starts with its image name.
+bool tasklistShows(String output, String program) =>
+    output.split('\n').any((line) => line.trimLeft().toLowerCase().startsWith(program.toLowerCase()));

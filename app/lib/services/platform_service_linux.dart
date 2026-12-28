@@ -23,21 +23,24 @@ final Logger _files = Logger('fileops');
 /// naming the prefix it serves.
 typedef PrefixServer = ({String server, Map<String, String> environment});
 
-/// Whether the game is one of the processes in [proc], which is `/proc`.
+/// Whether [program], such as [gameProgram], is one of the processes in [proc], which is `/proc`.
 ///
 /// Synchronous, for another isolate.
 /// Asynchronous reads on the UI's isolate take over 2 seconds for 500 processes in a debug build, since each one waits for its turn there.
-bool gameRunsSync(String proc) {
+bool programRunsSync(String proc, String program) {
   for (final entry in Directory(proc).listSync(followLinks: false)) {
     if (int.tryParse(path.basename(entry.path)) == null) continue;
     try {
-      if (commandRunsGame(File('${entry.path}/cmdline').readAsStringSync())) return true;
+      if (commandRuns(File('${entry.path}/cmdline').readAsStringSync(), program)) return true;
     } on FileSystemException {
       // The process ended between the listing and the read, or isn't ours to read.
     }
   }
   return false;
 }
+
+/// [programRunsSync] for the game.
+bool gameRunsSync(String proc) => programRunsSync(proc, gameProgram);
 
 /// The Downloads folder a `user-dirs.dirs` file names, [home] standing in for its `$HOME`, or null when it names none.
 ///
@@ -220,6 +223,9 @@ class LinuxPlatformService implements PlatformService {
       return false;
     }
   }
+
+  @override
+  Future<bool> isLauncherRunning() => Isolate.run(() => programRunsSync('/proc', launcherProgram));
 
   @override
   Future<String?> findUmuRun() async {

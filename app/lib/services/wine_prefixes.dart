@@ -29,7 +29,7 @@ Future<List<String>> findWinePrefixes({required String home}) async {
   final seen = <String>{};
   for (final (root, levels) in patterns) {
     for (final folder in await expandGlob(root, levels)) {
-      final prefix = await _prefixAt(folder);
+      final prefix = await winePrefixIn(folder);
       if (prefix == null) continue;
       try {
         if (!seen.add(await Directory(prefix).resolveSymbolicLinks())) continue;
@@ -75,7 +75,7 @@ Future<List<String>> expandGlob(String root, List<String> levels) async {
 }
 
 /// [folder] when it holds `drive_c`, its `pfx` child when only that does, and null otherwise.
-Future<String?> _prefixAt(String folder) async => switch (await winePrefixLayoutOf(folder)) {
+Future<String?> winePrefixIn(String folder) async => switch (await winePrefixLayoutOf(folder)) {
       WinePrefixLayout.compatData || WinePrefixLayout.plain => folder,
       WinePrefixLayout.protonOnly => p.join(folder, 'pfx'),
       WinePrefixLayout.missing || WinePrefixLayout.unset => null,

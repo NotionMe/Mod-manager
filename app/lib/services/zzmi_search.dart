@@ -206,13 +206,12 @@ int? preselectedZzmiInstall(List<ZzmiInstall> installs) =>
 /// `XXMI Launcher Config.json`, relative to [launcherFolder] unless absolute, and `ZZMI/` when the config is missing,
 /// unreadable or doesn't say.
 ///
-/// With [throughWine], a Windows path (`C:/XXMI/ZZMI`, `Z:\home\…`) is mapped through the drive letters of the prefix
-/// [launcherFolder] sits in; one that can't be mapped falls back to `ZZMI/`.
-Future<String> xxmiImporterFolder(String launcherFolder, {required bool throughWine}) async {
+/// With [throughWine], a Windows path is mapped as [xxmiFolderHere] does it; one that can't be mapped falls back to `ZZMI/`.
+Future<String> xxmiImporterFolder(String launcherFolder, {required bool throughWine, String winePrefix = ''}) async {
   final fallback = p.join(launcherFolder, 'ZZMI');
   final String? configured;
   try {
-    final json = jsonDecode(await File(p.join(launcherFolder, 'XXMI Launcher Config.json')).readAsString());
+    final json = jsonDecode(await File(xxmiConfigIn(launcherFolder)).readAsString());
     configured = switch (json) {
       {'Importers': {'ZZMI': {'Importer': {'importer_folder': final String folder}}}} => folder.trim(),
       _ => null,
@@ -224,20 +223,35 @@ Future<String> xxmiImporterFolder(String launcherFolder, {required bool throughW
   }
   if (configured == null || configured.isEmpty) return fallback;
 
-  if (throughWine && _windowsDrive.hasMatch(configured)) {
-    return await _throughDriveLetter(launcherFolder, configured) ?? fallback;
+  return await xxmiFolderHere(launcherFolder, configured, throughWine: throughWine, winePrefix: winePrefix) ?? fallback;
+}
+
+/// The settings file of the XXMI Launcher in [launcherFolder].
+String xxmiConfigIn(String launcherFolder) => p.join(launcherFolder, 'XXMI Launcher Config.json');
+
+/// [written], a folder in the settings of the XXMI Launcher in [launcherFolder], as a path on this machine.
+/// A relative one starts at [launcherFolder].
+///
+/// With [throughWine], a Windows path (`C:/XXMI/ZZMI`, `Z:\home\…`) is mapped through the drive letters of [winePrefix], the prefix the launcher runs in.
+/// When that is empty or no prefix, it is the one [launcherFolder] sits in. Null without either, or when the letter isn't there.
+Future<String?> xxmiFolderHere(
+  String launcherFolder,
+  String written, {
+  required bool throughWine,
+  String winePrefix = '',
+}) async {
+  if (throughWine && _windowsDrive.hasMatch(written)) {
+    final prefix = await winePrefixIn(winePrefix) ?? prefixHolding(launcherFolder);
+    return prefix == null ? null : _throughDriveLetter(prefix, written);
   }
-  final folder = throughWine ? configured.replaceAll(r'\', '/') : configured;
+  final folder = throughWine ? written.replaceAll(r'\', '/') : written;
   return p.normalize(p.isAbsolute(folder) ? folder : p.join(launcherFolder, folder));
 }
 
 final RegExp _windowsDrive = RegExp(r'^([A-Za-z]):(?:[\\/]|$)');
 
-/// [windowsPath] as a path on this machine, through `dosdevices/<letter>:` of the prefix [inside] sits in, or null
-/// when [inside] is in no prefix or the letter isn't a link there.
-Future<String?> _throughDriveLetter(String inside, String windowsPath) async {
-  final prefix = prefixHolding(inside);
-  if (prefix == null) return null;
+/// [windowsPath] as a path on this machine, through `dosdevices/<letter>:` of [prefix], or null when the letter isn't a link there.
+Future<String?> _throughDriveLetter(String prefix, String windowsPath) async {
   final dosdevices = p.join(prefix, 'dosdevices');
   final letter = _windowsDrive.firstMatch(windowsPath)!.group(1)!.toLowerCase();
   final String target;

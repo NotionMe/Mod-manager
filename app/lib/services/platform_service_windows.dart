@@ -295,12 +295,24 @@ class WindowsPlatformService implements PlatformService {
   @override
   Future<bool> isGameRunning() async {
     try {
-      final result = await Process.run('tasklist', ['/FI', 'IMAGENAME eq ZenlessZoneZero.exe', '/NH']);
-      return result.exitCode == 0 && tasklistShowsGame(result.stdout.toString());
+      return await _runs(gameProgram);
     } catch (error, stack) {
       _log.warning('could not look for the game', error: error, stack: stack);
       return false;
     }
+  }
+
+  @override
+  Future<bool> isLauncherRunning() => _runs(launcherProgram);
+
+  /// Whether `tasklist` has [program]. Throws when it can't be asked.
+  Future<bool> _runs(String program) async {
+    final arguments = ['/FI', 'IMAGENAME eq $program', '/NH'];
+    final result = await Process.run('tasklist', arguments);
+    if (result.exitCode != 0) {
+      throw ProcessException('tasklist', arguments, result.stderr.toString(), result.exitCode);
+    }
+    return tasklistShows(result.stdout.toString(), program);
   }
 
   @override
