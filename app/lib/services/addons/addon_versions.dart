@@ -28,6 +28,7 @@ bool addonHasUpdate(ModInfo installed, GbFile? picked) {
 
 /// The version Go back puts in place: the newest saved one whose file is older than the installed one.
 /// Going back saves the version it replaces, so without that rule a second press would go forward again.
+/// A saved one whose file isn't known is older too, since the file is known of every version that the app wrote.
 ///
 /// Null when the installed file isn't known, since nothing then says which saved ones are older.
 ModSnapshot? previousVersionOf(
@@ -37,7 +38,7 @@ ModSnapshot? previousVersionOf(
   if (installedFileId == null) return null;
   ModSnapshot? newest;
   for (final (snapshot, fileId) in saved) {
-    if (fileId == null || fileId >= installedFileId) continue;
+    if (fileId != null && fileId >= installedFileId) continue;
     if (newest == null || snapshot.takenAt.isAfter(newest.takenAt)) {
       newest = snapshot;
     }

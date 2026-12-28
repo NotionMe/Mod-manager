@@ -714,6 +714,11 @@ void main() {
         expect(library.read('Mine', 'README.txt'), 'version 7.10');
         expect(library.has('Mine', 'RabbitFX'), isFalse);
         expect(library.has('Mine', _cacheFile), isTrue);
+
+        // Nothing says which file the copy came from.
+        expect(await goBack(_rabbit), isA<AddonDone>());
+        expect(library.read('Mine', '${folder}README.txt'), 'version 6.0');
+        expect(await goBack(_rabbit), isA<AddonCancelled>());
       });
     }
 
@@ -1002,7 +1007,14 @@ void main() {
         reason: 'going back again never goes forward',
       );
       expect(previousVersionOf(10, [(v3, 30), (v2, 20), (v1, 10)]), isNull);
-      expect(previousVersionOf(20, [(v1, null)]), isNull);
+    });
+
+    test('can be one whose file is not known', () {
+      final v1 = saved(1);
+      final v2 = saved(2);
+      expect(previousVersionOf(20, [(v1, null)]), v1);
+      expect(previousVersionOf(20, [(v2, 10), (v1, null)]), v2);
+      expect(previousVersionOf(20, [(v2, 20), (v1, null)]), v1);
     });
 
     test('of an unknown installed file is none', () {
