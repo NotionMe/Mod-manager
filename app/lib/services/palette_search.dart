@@ -364,7 +364,7 @@ enum PaletteGroup {
   favorites(3),
   characters(5),
   mods(8),
-  addons(5),
+  addons(6),
   tags(3),
   pages(8),
   actions(8);

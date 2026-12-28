@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/button_working.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/addon.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/game_watch.dart';
 import '../../utils/state_providers.dart';
@@ -57,8 +58,10 @@ class AppSidebar extends ConsumerWidget {
     // None while nobody knows which mods are addons. One that is being updated keeps its place, though it is off meanwhile.
     ref.watch(modWritesInProgressProvider);
     final addons = ref.watch(addonModsProvider).values;
+    final reShadeOn = ref.watch(addonOnProvider(AddonId.reShade)) ?? false;
     final addonsOn = scanned && ref.watch(addonsProvider).hasValue
-        ? addons.where((mod) => onAfterWrite(container, mod)).length
+        ? addons.where((mod) => onAfterWrite(container, mod)).length +
+              (reShadeOn ? 1 : 0)
         : null;
     void go(AppDestination to) => ref.read(destinationProvider.notifier).state = to;
     void goToLibrary(AppDestination view) => goToLibraryView(container, view);

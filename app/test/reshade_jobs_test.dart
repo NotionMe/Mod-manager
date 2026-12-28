@@ -248,7 +248,7 @@ void main() {
               mode: 'HOOK',
             ),
           );
-          await refuses(failed(AddonFailure.otherReShade, error: line));
+          await refuses(failed(AddonFailure.reShadeListed, error: line));
         }
       });
 
@@ -347,7 +347,7 @@ void main() {
         return false;
       });
       rig.serve();
-      expect(await run(installReShade), failed(AddonFailure.write));
+      expect(await run(installReShade), failed(AddonFailure.fileGone));
       expect(rig.settings, settings, reason: 'the game would not start');
       expect(Directory(rig.folder).existsSync(), isFalse);
       expect(await rig.record(), isNull);
@@ -566,7 +566,7 @@ void main() {
       expect(off.hasUpdate, isTrue, reason: 'Update puts the file back');
 
       final settings = rig.settings;
-      expect(await switchTo(on: true), failed(AddonFailure.write));
+      expect(await switchTo(on: true), failed(AddonFailure.fileGone));
       expect(rig.settings, settings, reason: 'the game would not start');
     });
 
@@ -638,6 +638,20 @@ void main() {
       expect(await run(updateReShade), isA<AddonDone>());
       expect(rig.files(), before);
       expect((await rig.state(container)).fileMissing, isFalse);
+    });
+
+    test('is not done when the file is gone again right away', () async {
+      await used();
+      final before = rig.files();
+      container = rig.container([rig.scanned()]);
+      rig.serve(version: 'newer');
+      expect(await run(updateReShade), failed(AddonFailure.fileGone));
+
+      final after = rig.files();
+      expect(after['reshade-shaders/Shaders/LUT.fx'], 'LUT, newer');
+      expect(after['Presets/Mine.ini'], before['Presets/Mine.ini']);
+      expect((await rig.record())!.version, reShadeVersion);
+      expect((await rig.state(container)).fileMissing, isTrue);
     });
 
     test('repairs a folder that is gone altogether', () async {

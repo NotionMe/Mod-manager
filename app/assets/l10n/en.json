@@ -560,9 +560,11 @@
     "hideuid_description": "Hides your UID in the corner of the screen, in photos and on your profile.",
     "agent_viewer_description": "Move, rotate and zoom agents in the menu, with a green screen for screenshots.",
     "universal_hide_ui_description": "Hides the game’s whole interface for clean screenshots. Press 5 in game to hide or show it.",
+    "reshade_description": "Filters for colour, light and sharpness over the game. Press F11 in game to pick them.",
     "install": "Install",
     "move": "Move here",
     "update": "Update",
+    "repair": "Repair",
     "report": "Report on GitHub",
     "turn_on": "Turn on {name}",
     "turn_off": "Turn off {name}",
@@ -581,11 +583,16 @@
     "unsupported_outlines": "Zenith doesn’t support the newest No Outlines yet, so {name} wasn’t updated. The one you have keeps working.",
     "unsupported_outlines_install": "Zenith doesn’t support the newest No Outlines yet, so {name} can’t be installed.",
     "off_because": "Off while {other} is on. The two can’t run together.",
+    "reshade_file_gone": "ReShade’s file is gone, so the game won’t start. A virus scanner may have removed it.",
+    "reshade_asks": "The XXMI Launcher asks about a changed setting the next time it starts. Press Keep.",
+    "reshade_risk": "No tool that loads into the game is free of ban risk.",
     "work": {
       "installing": "Installing…",
       "installing_percent": "Installing · {percent}%",
       "updating": "Updating…",
       "updating_percent": "Updating · {percent}%",
+      "repairing": "Repairing…",
+      "repairing_percent": "Repairing · {percent}%",
       "restoring": "Going back…",
       "moving": "Moving here…",
       "uninstalling": "Uninstalling…",
@@ -593,6 +600,7 @@
     },
     "menu": {
       "open_page": "Open on GameBanana",
+      "open_reshade": "Open reshade.me",
       "open_folder": "Open its folder",
       "go_back": "Go back to the previous version",
       "uninstall": "Uninstall"
@@ -666,10 +674,13 @@
     "failed": {
       "installing": "Couldn't install {name}",
       "updating": "Couldn't update {name}",
+      "repairing": "Couldn't repair {name}",
       "restoring": "Couldn't go back to the previous {name}",
       "moving": "Couldn't move {name} to the addons",
       "uninstalling": "Couldn't uninstall {name}",
-      "saving": "Couldn't save the settings of {name}"
+      "saving": "Couldn't save the settings of {name}",
+      "turning_on": "Couldn't turn on {name}",
+      "turning_off": "Couldn't turn off {name}"
     },
     "why": {
       "record": "{file} couldn't be read or saved, and Zenith keeps track of the addons there. Check the file, then try again.",
@@ -679,7 +690,16 @@
       "unpack": "The download couldn't be unpacked. Try again later.",
       "no_seven_zip": "The download can't be unpacked without 7-Zip installed and on your PATH. Install it, then try again.",
       "no_space": "Unpacking needs {required} and only {available} is free. Nothing changed.",
-      "file": "A file couldn't be read or saved."
+      "file": "A file couldn't be read or saved.",
+      "launcher_open": "Close the game and the XXMI Launcher first, then try again.",
+      "no_launcher": "ReShade loads through the XXMI Launcher, and none belongs to this ZZMI folder. If yours was never started, starting it once is enough. Otherwise check the ZZMI folder and the launcher in Settings.",
+      "no_launcher_uninstall": "You can also delete the folder ZZMI/ReShade by hand.",
+      "launcher_too_old": "ReShade needs XXMI Launcher {version} or newer. Update the launcher, then try again.",
+      "listed_reshade": "The XXMI Launcher already has another ReShade: {found}. Zenith doesn't touch it. Remove that line from Inject Libraries under Advanced Settings, then try again.",
+      "other_reshade": "There is already a ReShade that Zenith didn't install: {found}. Zenith doesn't touch it. Move it away, then try again.",
+      "checksum": "The download isn't the file that Zenith expects, so it wasn't used.",
+      "file_gone": "ReShade's file is gone. A virus scanner may have removed it. Allow ReShade there, then try again.",
+      "file_gone_update": "ReShade's file is gone. A virus scanner may have removed it. Press Update to put it back."
     }
   },
   "palette": {

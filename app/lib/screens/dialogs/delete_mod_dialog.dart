@@ -112,7 +112,7 @@ Future<void> reportModDelete(
           copyDetailsAction(loc, notify, title: title, body: body),
           if (outcome.trash == TrashResult.unavailable)
             NotificationAction(loc.t('mods.delete.for_good'), () async {
-              if (!await askDeleteForGood(navigator.context, mod)) return;
+              if (!await askDeleteForGood(navigator.context, mod.name)) return;
               logConfirmation('mod.delete_for_good', accepted: true, subject: mod.id);
               final forGood = await deleteForGood();
               if (forGood == null) return;
@@ -131,8 +131,8 @@ Future<void> reportModDelete(
   }
 }
 
-/// The second question, asked after the trash had no room for the mod: delete it from the disk, for good.
-Future<bool> askDeleteForGood(BuildContext context, ModInfo mod) async =>
+/// The second question, asked after the trash had no room for the mod or addon [name]: delete it from the disk, for good.
+Future<bool> askDeleteForGood(BuildContext context, String name) async =>
     await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -141,7 +141,7 @@ Future<bool> askDeleteForGood(BuildContext context, ModInfo mod) async =>
         return ZenithDialog.compact(
           alert: true,
           width: 480,
-          title: loc.t('mods.delete.for_good_title', params: {'mod': mod.name}),
+          title: loc.t('mods.delete.for_good_title', params: {'mod': name}),
           body: Text(
             loc.t('mods.delete.for_good_body'),
             style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(color: palette.textProse, height: 1.6),

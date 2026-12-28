@@ -15,13 +15,17 @@ import '../../services/addons/addon_jobs.dart';
 import '../../services/addons/addon_report.dart';
 import '../../services/addons/addon_switch.dart';
 import '../../services/addons/addon_versions.dart';
+import '../../services/addons/reshade/reshade_jobs.dart';
 import '../../services/api_service.dart';
 import '../../services/archive_service.dart';
 import '../../services/backup/snapshot_service.dart';
 import '../../services/download/download_exceptions.dart';
 import '../../services/import_result.dart';
+import '../../services/log/confirmations.dart';
 import '../../services/log/logger.dart';
-import '../../services/mod_manager_service.dart' show DeleteOutcome;
+import '../../services/mod_manager_service.dart'
+    show DeleteOutcome, DeleteStatus;
+import '../../services/platform_service.dart' show TrashResult;
 import '../../services/space_shortfall.dart';
 import '../../services/update_apply/update_applier.dart';
 import '../../utils/addon_providers.dart';
@@ -40,6 +44,10 @@ final Logger _log = Logger('addons');
 
 /// The key that switches RabbitFX's Remove censoring in game.
 const removeCensoringKey = r'\';
+
+/// Says that the record of the addons at [path] couldn't be read or saved.
+String addonRecordWhy(AppLocalizations loc, String path) =>
+    loc.t('addons.why.record', params: {'file': p.basename(path)});
 
 /// Opens a new issue about a version of the addon [id] that Zenith doesn't support, in the browser ([addonReportUrl]).
 Future<void> reportAddon(
@@ -77,11 +85,61 @@ class AddonJobPress {
   final NavigatorState _navigator;
   final NotificationUrlOpener? urlOpener;
 
-  Future<void> install(AddonId id) =>
-      _run(id, AddonWorkKind.installing, () => installAddon(_container, id));
+  Future<void> install(AddonId id) => _run(
+    id,
+    AddonWorkKind.installing,
+    () => id == AddonId.reShade
+        ? installReShade(_container)
+        : installAddon(_container, id),
+  );
 
-  Future<void> update(AddonId id) =>
-      _run(id, AddonWorkKind.updating, () => updateAddon(_container, id));
+  /// Update, and Repair for a ReShade whose file is missing.
+  Future<void> update(AddonId id) {
+    if (id != AddonId.reShade) {
+      return _run(
+        id,
+        AddonWorkKind.updating,
+        () => updateAddon(_container, id),
+      );
+    }
+    final repair = _container.read(reShadeProvider).value?.fileMissing ?? false;
+    return _run(
+      id,
+      repair ? AddonWorkKind.repairing : AddonWorkKind.updating,
+      () => updateReShade(_container, repair: repair),
+    );
+  }
+
+  /// Turns the addon [id] on or off. A question goes over [askOver], as [pressAddonSwitch] says.
+  Future<void> turn(
+    AddonId id, {
+    required bool on,
+    required BuildContext askOver,
+  }) async {
+    if (id != AddonId.reShade) {
+      return pressAddonSwitch(
+        _container,
+        _notify,
+        _loc,
+        id,
+        turnOn: on,
+        askOver: askOver,
+      );
+    }
+    if (_busy(id)) return;
+    if (await switchReShade(_container, on: on) case AddonFailed(
+      :final why,
+      :final error,
+    )) {
+      _sayFailed(
+        id,
+        AddonWorkKind.saving,
+        why,
+        error,
+        title: on ? 'addons.failed.turning_on' : 'addons.failed.turning_off',
+      );
+    }
+  }
 
   Future<void> goBack(AddonId id) =>
       _run(id, AddonWorkKind.restoring, () => restoreAddon(_container, id));
@@ -98,6 +156,7 @@ class AddonJobPress {
   }
 
   Future<void> uninstall(AddonId id) async {
+    if (id == AddonId.reShade) return _uninstallReShade();
     final mod = _container.read(addonModsProvider)[id];
     if (mod == null || _busy(id)) return;
     _leave(id, null);
@@ -127,6 +186,41 @@ class AddonJobPress {
         _loc.t('addons.why.file'),
         error: e,
       );
+    }
+  }
+
+  Future<void> _uninstallReShade({bool forGood = false}) async {
+    const id = AddonId.reShade;
+    const kind = AddonWorkKind.uninstalling;
+    if (_busy(id)) return;
+    _leave(id, null);
+    switch (await uninstallReShade(_container, forGood: forGood)) {
+      case null:
+        return;
+      case ReShadeNotUninstalled(failed: AddonFailed(:final why, :final error)):
+        _sayFailed(id, kind, why, error);
+      case ReShadeUninstalled(:final outcome):
+        if (outcome.deleted) return;
+        final name = _nameOf(id);
+        _fail(
+          id,
+          kind,
+          outcome.status == DeleteStatus.notTrashed
+              ? _loc.t('mods.delete.trash_failed_body', params: {'mod': name})
+              : _loc.t('addons.why.file'),
+          actions: [
+            if (outcome.trash == TrashResult.unavailable)
+              NotificationAction(_loc.t('mods.delete.for_good'), () async {
+                if (!await askDeleteForGood(_navigator.context, name)) return;
+                logConfirmation(
+                  'addon.delete_for_good',
+                  accepted: true,
+                  subject: id.key,
+                );
+                await _uninstallReShade(forGood: true);
+              }),
+          ],
+        );
     }
   }
 
@@ -203,7 +297,10 @@ class AddonJobPress {
   /// The banner's Not now.
   Future<void> hideBanner() async {
     if (await hideAddonBanner(_container)) return;
-    _notify.error(_loc.t('addons.adopt.hide_failed'), body: _recordWhy);
+    _notify.error(
+      _loc.t('addons.adopt.hide_failed'),
+      body: addonRecordWhy(_loc, _container.read(addonStoreProvider).path),
+    );
   }
 
   bool _settingsOpen(AddonId id) =>
@@ -252,6 +349,15 @@ class AddonJobPress {
 
   /// Leaves [trouble] where its button is: on the addon's card, or for a setting in the settings window.
   void _leaveOrSay(AddonId id, AddonWorkKind kind, AddonTrouble trouble) {
+    // The card goes on saying what is broken, and has no second line for this.
+    if (kind == AddonWorkKind.repairing) {
+      return _fail(
+        id,
+        kind,
+        _loc.t('addons.install_not_downloaded'),
+        actions: [retryAction(_loc, () => unawaited(update(id)))],
+      );
+    }
     if (!kind.isSetting) return _leave(id, trouble);
     if (_settingsOpen(id)) {
       _container.read(noOutlinesTroubleProvider.notifier).state = trouble;
@@ -336,18 +442,28 @@ class AddonJobPress {
             ApiService.deleteMod(mod.id, deleteSnapshots: false, forGood: true),
       );
 
+  /// Says why the job [kind] of [id] failed, and what to do about it. [title] is for a job that [kind] doesn't name.
   void _sayFailed(
     AddonId id,
     AddonWorkKind kind,
     AddonFailure why,
-    Object? error,
-  ) {
+    Object? error, {
+    String? title,
+  }) {
     void fail(
       String body, {
       Object? error,
       String? keycap,
       List<NotificationAction> actions = const [],
-    }) => _fail(id, kind, body, error: error, keycap: keycap, actions: actions);
+    }) => _fail(
+      id,
+      kind,
+      body,
+      title: title,
+      error: error,
+      keycap: keycap,
+      actions: actions,
+    );
 
     switch (why) {
       case AddonFailure.page || AddonFailure.download:
@@ -368,7 +484,14 @@ class AddonJobPress {
             _leaveOrSay(id, kind, const AddonNotDownloaded());
         }
       case AddonFailure.record:
-        fail(_recordWhy);
+        fail(
+          addonRecordWhy(
+            _loc,
+            id == AddonId.reShade
+                ? _container.read(reShadeStoreProvider).path
+                : _container.read(addonStoreProvider).path,
+          ),
+        );
       case AddonFailure.library:
         fail(
           _loc.t('addons.why.library'),
@@ -391,12 +514,51 @@ class AddonJobPress {
         });
       case AddonFailure.gameRunning:
         fail(_loc.t('addons.set.game_running'), keycap: removeCensoringKey);
-      case AddonFailure.write ||
-          AddonFailure.launcherOpen ||
-          AddonFailure.noLauncher ||
-          AddonFailure.launcherTooOld ||
-          AddonFailure.otherReShade ||
-          AddonFailure.checksum:
+      case AddonFailure.launcherOpen:
+        fail(_loc.t('addons.why.launcher_open'), error: error);
+      case AddonFailure.noLauncher:
+        fail(
+          [
+            _loc.t('addons.why.no_launcher'),
+            if (kind == AddonWorkKind.uninstalling)
+              _loc.t('addons.why.no_launcher_uninstall'),
+          ].join(' '),
+          actions: [openSettingsAction(_loc, _container)],
+        );
+      case AddonFailure.launcherTooOld:
+        fail(
+          _loc.t(
+            'addons.why.launcher_too_old',
+            params: {'version': oldestReShadeLauncher},
+          ),
+        );
+      case AddonFailure.reShadeListed:
+        fail(_loc.t('addons.why.listed_reshade', params: {'found': '$error'}));
+      case AddonFailure.otherReShade:
+        fail(_loc.t('addons.why.other_reshade', params: {'found': '$error'}));
+      case AddonFailure.checksum:
+        fail(
+          _loc.t('addons.why.checksum'),
+          error: error,
+          actions: [
+            retryAction(
+              _loc,
+              () => unawaited(
+                kind == AddonWorkKind.installing ? install(id) : update(id),
+              ),
+            ),
+          ],
+        );
+      case AddonFailure.fileGone:
+        fail(
+          _loc.t(
+            // A switch has no download to do again, but the card's Update does.
+            kind.isSetting
+                ? 'addons.why.file_gone_update'
+                : 'addons.why.file_gone',
+          ),
+        );
+      case AddonFailure.write:
         switch (error) {
           case UpdateApplyResult():
             _sayNotWritten(id, error, error.snapshot);
@@ -460,43 +622,41 @@ class AddonJobPress {
   );
 
   /// A card that says that the job [kind] of [id] failed, and why.
-  /// With [error] the system's own words can be copied.
+  /// With [error] the system's own words can be copied. [title] is a key to use in place of [kind]'s.
   void _fail(
     AddonId id,
     AddonWorkKind kind,
     String body, {
+    String? title,
     Object? error,
     String? keycap,
     List<NotificationAction> actions = const [],
   }) {
-    final title = _loc.t(
-      switch (kind) {
-        AddonWorkKind.installing => 'addons.failed.installing',
-        AddonWorkKind.updating => 'addons.failed.updating',
-        AddonWorkKind.restoring => 'addons.failed.restoring',
-        AddonWorkKind.moving => 'addons.failed.moving',
-        AddonWorkKind.uninstalling => 'addons.failed.uninstalling',
-        AddonWorkKind.saving ||
-        AddonWorkKind.turningOn => 'addons.failed.saving',
-      },
+    final said = _loc.t(
+      title ??
+          switch (kind) {
+            AddonWorkKind.installing => 'addons.failed.installing',
+            AddonWorkKind.updating => 'addons.failed.updating',
+            AddonWorkKind.repairing => 'addons.failed.repairing',
+            AddonWorkKind.restoring => 'addons.failed.restoring',
+            AddonWorkKind.moving => 'addons.failed.moving',
+            AddonWorkKind.uninstalling => 'addons.failed.uninstalling',
+            AddonWorkKind.saving ||
+            AddonWorkKind.turningOn => 'addons.failed.saving',
+          },
       params: {'name': _nameOf(id)},
     );
     _notify.error(
-      title,
+      said,
       body: body,
       keycap: keycap,
       actions: [
         ...actions,
         if (error != null)
-          copyDetailsAction(_loc, _notify, title: title, body: '$error'),
+          copyDetailsAction(_loc, _notify, title: said, body: '$error'),
       ],
     );
   }
-
-  String get _recordWhy => _loc.t(
-    'addons.why.record',
-    params: {'file': p.basename(_container.read(addonStoreProvider).path)},
-  );
 
   static String _nameOf(AddonId id) => addonTitle(id).name;
 }

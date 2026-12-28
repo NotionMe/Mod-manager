@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,7 @@ import 'package:zenith/utils/state_providers.dart';
 import 'support/addons_page_rig.dart';
 import 'support/all_mods_harness.dart' show loadTableFonts;
 import 'support/localized_harness.dart';
+import 'support/reshade_rig.dart';
 
 const _rabbit = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
@@ -103,10 +106,11 @@ void main() {
       ('green screen', AddonId.agentViewer),
       ('rotation speed', AddonId.agentViewer),
       ('universal', AddonId.universalHideUi),
+      ('reshade', AddonId.reShade),
       ('outlines', _censor),
     ]) {
       await type(tester, query);
-      for (final other in AddonId.mods) {
+      for (final other in AddonId.values) {
         expect(
           rowOf(other),
           other == id ? findsOneWidget : findsNothing,
@@ -136,13 +140,13 @@ void main() {
   testWidgets('a word they share finds every one of them', (tester) async {
     final container = await addons.open(tester);
     await pump(tester, container);
-    // RabbitFX, Censor Remover and the Rotation speed of Agent Viewer.
+    // RabbitFX, Censor Remover, the Rotation speed of Agent Viewer, and ReShade.
     await type(tester, 'r');
     expect(
       find.byWidgetPredicate(
         (w) => w is PaletteEntryRow && w.entry is AddonEntry,
       ),
-      findsNWidgets(3),
+      findsNWidgets(4),
     );
   });
 
@@ -292,6 +296,71 @@ void main() {
     expect(rowOf(_rabbit), findsOneWidget);
     expect(inRow(_rabbit, 'Not installed'), findsNothing);
   });
+
+  group('ReShade', () {
+    const id = AddonId.reShade;
+    late ReShadeRig rig;
+    late ProviderContainer container;
+
+    setUp(() async {
+      rig = await ReShadeRig.create();
+      container = rig.container();
+    });
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await container.read(libraryProvider.future);
+        await container.read(reShadeProvider.future);
+      });
+      await pump(tester, container);
+      await type(tester, 'reshade');
+      await reach(tester, id);
+    }
+
+    testWidgets('is there before it is installed, without a switch', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(inRow(id, 'Not installed'), findsOneWidget);
+      expect(hint, findsNothing);
+      await key(tester, LogicalKeyboardKey.enter);
+      expect(container.read(destinationProvider), AppDestination.addons);
+      expect(container.read(addonInViewProvider), id);
+    });
+
+    testWidgets('has Space as its switch', (tester) async {
+      await tester.runAsync(() => rig.place(version: '6.8.0'));
+      await open(tester);
+      expect(inRow(id, 'Not installed'), findsNothing);
+      expect(inRow(id, 'Active'), findsOneWidget);
+      expect(inRow(id, 'Update'), findsOneWidget);
+      expect(hint, findsOneWidget);
+
+      for (final on in [false, true]) {
+        await key(tester, LogicalKeyboardKey.space);
+        await until(
+          tester,
+          () => container.read(reShadeProvider).value!.on == on,
+          'it is ${on ? 'on' : 'off'}',
+        );
+        await settleIo(tester);
+        expect(inRow(id, 'Active'), on ? findsOneWidget : findsNothing);
+      }
+      expect(find.byType(CommandPalette), findsOneWidget);
+      expect(cards(container), isEmpty);
+    });
+
+    testWidgets('says why Space did nothing', (tester) async {
+      await tester.runAsync(rig.place);
+      rig.launcherRuns = () => true;
+      await open(tester);
+      await key(tester, LogicalKeyboardKey.space);
+      await until(tester, () => cards(container).isNotEmpty, 'a card says so');
+      expect(cards(container).single.title, "Couldn't turn off ReShade");
+      expect(inRow(id, 'Active'), findsOneWidget);
+      await closeCards(tester, container);
+    });
+  }, skip: !Platform.isLinux);
 
   testWidgets('the Addons page is among the pages', (tester) async {
     final container = await addons.open(tester);

@@ -39,6 +39,13 @@ const _censor = AddonId.censorRemover;
 /// A file that came after the ones the captured pages list.
 const _newerFile = 2000000;
 
+/// ReShade as its card would have it, without a launcher.
+class _ReShadeOn extends ReShadeNotifier {
+  @override
+  Future<ReShadeState> build() async =>
+      const ReShadeState(installed: true, on: true);
+}
+
 void main() {
   late AddonsPageRig addons;
   late TempLibrary library;
@@ -1109,6 +1116,7 @@ void main() {
       tester,
       installed: {...AddonId.mods},
       on: {...AddonId.mods}..remove(_censor),
+      overrides: [reShadeProvider.overrideWith(_ReShadeOn.new)],
     );
     container.read(destinationProvider.notifier).state =
         AppDestination.loadouts;
@@ -1123,8 +1131,9 @@ void main() {
       matching: find.byType(Row),
     );
     expect(
-      find.descendant(of: row.first, matching: find.text('4')),
+      find.descendant(of: row.first, matching: find.text('5')),
       findsOneWidget,
+      reason: 'four mods and ReShade',
     );
     expect(
       tester.getTopLeft(find.text('Addons')).dy,
@@ -1140,17 +1149,20 @@ void main() {
 
   testWidgets('a card asked for is scrolled into view', (tester) async {
     final container = await addons.open(tester, installed: {_rabbit, _censor});
-    openAddon(container, _censor);
+    openAddon(container, AddonId.reShade);
     expect(container.read(destinationProvider), AppDestination.addons);
     await loadTableFonts(tester);
-    // One column, with the second card below the window.
+    // One column, with the last card far below the window.
     await pumpLocalized(
       tester,
       const AddonsScreen(),
       container: container,
       surfaceSize: const Size(520, 420),
     );
-    expect(tester.getRect(card(_censor)).bottom, lessThanOrEqualTo(420));
+    expect(
+      tester.getRect(card(AddonId.reShade)).bottom,
+      lessThanOrEqualTo(420),
+    );
     expect(container.read(addonInViewProvider), isNull);
   });
 

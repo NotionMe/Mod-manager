@@ -42,7 +42,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 |---|---|---|---|
 | Characters | 5 | The name in the list, the agent's own names and aliases, and those of its members. Every row of the character list counts, also one that Hide empty or a chip hides | The Library on that character |
 | Mods | 8 | The mod's name, its character as the Library names it ("Sunbringer · Eldreda"), and its tags | The mod's page |
-| Addons | 5 | The addon's name, and what its settings are called, such as No outlines | The Addons page, on its card |
+| Addons | 6 | The addon's name, and what its settings are called, such as No outlines | The Addons page, on its card |
 | Tags | 3 | The tag. Each is there once, whatever its case | All mods, narrowed to the tag (§8) |
 | Pages | 8 | The sidebar's pages, and Settings' sections | That page |
 | Actions | 8 | The action's sentence (§6) | Runs it |
@@ -53,7 +53,7 @@ The rules for finding and ordering are in `services/palette_search.dart`, and th
 - **When a word matches only a tag, the mod's row shows that tag**, and an addon's row the setting.
 - **Addons are found whether they are installed or not**, since a user who looks for one wants to get to its card. The row says so when one isn't installed.
 - **An addon in the library that wasn't moved to Addons is still a mod too**, so it has a row in both groups.
-- **A mod's or addon's row shows only Active and Update** as badges, since those are what the palette's keys act on. Update means that a check in this session found a newer file.
+- **A mod's or addon's row shows only Active and Update** as badges, since those are what the palette's keys act on. Update means that a check in this session found a newer file. For ReShade it means that Zenith has a newer version, or that ReShade's file is gone while it is off.
 
 **With nothing typed**, it lists up to three favourite mods (those that are on first, then A to Z), all pages, and the general actions that can run now. It keeps no history. That would be one more thing to store and to clean up, for mods that the favourites and two letters already find.
 
@@ -117,7 +117,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 
 - **A character** opens in the Library like a click on its row (`characterPickedByUserProvider`), so files that are dropped next go to that character. An open mod's page closes, and the list's chips stay. An agent with members opens on the tab used last, also when a member's name found it.
 - **A mod** opens on its page's Overview (`showModPage`), over the Library view that is on screen, or over Characters from another page. Back lands on the mod, selected. For an agent with members, the mod's own tab opens when the one on screen doesn't show it.
-- **Space on a mod** is `pressModSwitch`, as for a card, and on an addon `pressAddonSwitch`.
+- **Space on a mod** is `pressModSwitch`, as for a card, and on an addon `AddonJobPress.turn`.
 - **An addon** opens the Addons page ([`addons.md`](addons.md)) with its card in view (`openAddon`).
 - **A tag** opens All mods with only that tag set: no search, no other chip, no folded group (`openAllModsFiltered`).
 - **A page** follows the sidebar's rule (`goToLibraryView`). Picking a Library view while on the Library closes a mod's page. From another page it returns to what the Library showed. A Settings section opens Settings there (`openSettings`), and Downloads opens its panel.
@@ -145,7 +145,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 
 | Action | Listed when | Runs |
 |---|---|---|
-| Check all for updates | No check runs, and some mod can be checked or an addon is installed | The header's check (`LibraryActionsHost.checkForUpdates`) |
+| Check all for updates | No check runs, and some mod can be checked or an addon other than ReShade is installed | The header's check (`LibraryActionsHost.checkForUpdates`) |
 | Update N mods | Some mod has a newer file to install, and isn't in an update run. A mod can have the Update badge without a file to install | The Update N button's list, where Update starts the run (`openUpdateList`, [`update-runs.md`](update-runs.md) §3) |
 | Launch game | The game is closed and not starting | `launchGame` |
 | Show favorite mods | Some mod is a favourite | All mods on Favorites |

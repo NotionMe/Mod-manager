@@ -116,6 +116,9 @@ ModInfo? _modOf(AddonRecord record, List<ModInfo> library) {
 enum AddonWorkKind {
   installing,
   updating,
+
+  /// Putting back a file of ReShade without which the game doesn't start.
+  repairing,
   restoring,
   uninstalling,
   moving,
@@ -321,6 +324,20 @@ class ReShadeState {
   /// The key of ReShade's menu as `ReShade.ini` has it, such as `122,0,0,0`. Null when it has none.
   final String? menuKey;
 }
+
+/// Whether the addon [id] is on. Null while it isn't installed, or nobody knows yet.
+final addonOnProvider = Provider.autoDispose.family<bool?, AddonId>(
+  (ref, id) => id == AddonId.reShade
+      ? ref.watch(
+          reShadeProvider.select(
+            (read) => switch (read.value) {
+              ReShadeState(installed: true, :final on) => on,
+              _ => null,
+            },
+          ),
+        )
+      : ref.watch(addonModsProvider.select((addons) => addons[id]?.isActive)),
+);
 
 /// Read again after every job on ReShade, when the Addons page opens, and when the game starts or closes.
 /// Also with every scan of the library, which the window getting focus starts: the player may come from the launcher.

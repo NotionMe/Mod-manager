@@ -20,7 +20,7 @@ import 'addon_adopt_banner.dart';
 import 'addon_card.dart';
 import 'addon_job_press.dart';
 
-/// The Addons page: a card for each mod that Zenith installs and sets up itself, and the offer to move the ones that are ordinary mods.
+/// The Addons page: a card for each addon, which Zenith installs and sets up itself, and the offer to move the ones that are ordinary mods.
 ///
 /// It owns nothing but what is on screen, since a job goes on after the page is left.
 class AddonsScreen extends ConsumerStatefulWidget {
@@ -35,7 +35,7 @@ class AddonsScreen extends ConsumerStatefulWidget {
 
 class _AddonsScreenState extends ConsumerState<AddonsScreen> {
   final Map<AddonId, GlobalKey> _cards = {
-    for (final id in AddonId.mods) id: GlobalKey(),
+    for (final id in AddonId.values) id: GlobalKey(),
   };
 
   @override
@@ -93,7 +93,7 @@ class _AddonsScreenState extends ConsumerState<AddonsScreen> {
                   AddonAdoptBanner(copies: copies),
                 _Grid(
                   children: [
-                    for (final id in AddonId.mods)
+                    for (final id in AddonId.values)
                       KeyedSubtree(
                         key: _cards[id],
                         child: AddonCard(id: id, urlOpener: widget.urlOpener),

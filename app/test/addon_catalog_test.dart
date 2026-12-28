@@ -354,9 +354,10 @@ void main() {
       );
     });
 
-    test('only Universal Hide UI has no settings', () {
+    test('Universal Hide UI has no settings, and ReShade no window yet', () {
       expect(AddonId.values.where((id) => !addonHasSettings(id)), [
         AddonId.universalHideUi,
+        AddonId.reShade,
       ]);
     });
   });

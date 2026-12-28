@@ -18,7 +18,7 @@ import '../../../utils/mod_tags.dart';
 import '../../../utils/notifications.dart';
 import '../../../utils/state_providers.dart';
 import '../../../utils/zzz_characters.dart';
-import '../../addons/addon_press.dart';
+import '../../addons/addon_job_press.dart';
 import '../../shell/app_sidebar.dart' show destinationIcon;
 import '../../shell/keycap.dart';
 import '../mod_switch_press.dart';
@@ -149,10 +149,10 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       characters: characters,
       mods: paletteMods,
       addons: [
-        for (final MapEntry(key: id, value: spec) in addonCatalog.entries)
+        for (final id in AddonId.values)
           PaletteAddon(
             id: id,
-            name: spec.name,
+            name: addonTitle(id).name,
             // Also in English, for a user of another language.
             settings: switch (id) {
               AddonId.rabbitFx => [
@@ -186,8 +186,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
                 loc.t('addons.set.turn_speed'),
                 'Rotation speed',
               ],
-              AddonId.universalHideUi => const [],
-              AddonId.reShade => notAMod(id),
+              AddonId.universalHideUi || AddonId.reShade => const [],
             },
           ),
       ],
@@ -243,7 +242,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       _navigated &&
       switch (_currentEntry) {
         ModEntry() => true,
-        AddonEntry(:final id) => ref.read(addonModsProvider).containsKey(id),
+        AddonEntry(:final id) => ref.read(addonOnProvider(id)) != null,
         _ => false,
       };
 
@@ -302,11 +301,9 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
         if (mod == null) return;
         unawaited(pressModSwitch(container, context.notify, context.loc, mod, askOver: context));
       case AddonEntry(:final id):
-        final mod = ref.read(addonModsProvider)[id];
-        if (mod == null || !addonSwitchIsLive(ref.read(addonWorkProvider), id)) return;
-        unawaited(
-          pressAddonSwitch(container, context.notify, context.loc, id, turnOn: !mod.isActive, askOver: context),
-        );
+        final on = ref.read(addonOnProvider(id));
+        if (on == null || !addonSwitchIsLive(ref.read(addonWorkProvider), id)) return;
+        unawaited(AddonJobPress.of(context).turn(id, on: !on, askOver: context));
       case CharacterEntry() || TagEntry() || PageEntry() || ActionEntry():
         break;
     }
@@ -348,7 +345,9 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     final read = ref.watch(libraryProvider.select((library) => library.hasValue));
     // What the footer's Space goes by.
     ref.watch(allModsBulkRunningProvider);
-    ref.watch(addonModsProvider);
+    for (final id in AddonId.values) {
+      ref.watch(addonOnProvider(id));
+    }
     ref.watch(addonWorkProvider);
     final library = _librarySignature(mods, read);
     if (_text != _frozenText || library != _frozenLibrary) _refreeze(_text, library);

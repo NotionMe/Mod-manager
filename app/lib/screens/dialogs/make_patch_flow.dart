@@ -233,7 +233,7 @@ Future<void> putPatchInto(
           openFolderAction(loc, notify, modFolder.path),
           if (outcome.trash == TrashResult.unavailable && navigator != null)
             NotificationAction(loc.t('mods.delete.for_good'), () async {
-              if (!navigator.mounted || !await askDeleteForGood(navigator.context, mod)) return;
+              if (!navigator.mounted || !await askDeleteForGood(navigator.context, mod.name)) return;
               logConfirmation('mod.delete_for_good', accepted: true, subject: mod.id);
               final forGood = await deleteMod(mod.id, deleteSnapshots: false, forGood: true);
               container.invalidate(libraryProvider);

@@ -66,7 +66,9 @@ class AddonUnsupported extends AddonOutcome {
   final bool noOutlines;
 }
 
-/// It didn't work. Everything is as it was, unless [error] is an `UpdateApplyResult` that says the folder is broken.
+/// It didn't work. Everything is as it was, except:
+/// - with an [error] that is an `UpdateApplyResult` saying that the folder is broken;
+/// - after an update of ReShade that ended as [AddonFailure.fileGone], whose other files are in place.
 class AddonFailed extends AddonOutcome {
   const AddonFailed(this.why, [this.error]);
 
@@ -76,7 +78,8 @@ class AddonFailed extends AddonOutcome {
   /// - an `UpdateApplyResult` for a write over the installed folder;
   /// - an `ImportResult` for one that puts a new folder in the library;
   /// - an `ArchiveExtractionResult` for an unpack;
-  /// - the line or path that was found, for [AddonFailure.otherReShade];
+  /// - the line that was found, for [AddonFailure.reShadeListed];
+  /// - the path that was found, for [AddonFailure.otherReShade];
   /// - otherwise what was thrown.
   final Object? error;
 }
@@ -122,11 +125,18 @@ enum AddonFailure {
   /// The XXMI Launcher can't load ReShade yet.
   launcherTooOld,
 
-  /// There is a ReShade that Zenith didn't install, which it doesn't touch.
+  /// The XXMI Launcher has the line of a ReShade that Zenith didn't install, which it doesn't touch.
+  /// The game doesn't start when the file of such a line is moved, so only the line may go.
+  reShadeListed,
+
+  /// ZZMI's folder or the game's has a ReShade that Zenith didn't install, which it doesn't touch.
   otherReShade,
 
   /// A download isn't the file that Zenith expects, so it wasn't used.
   checksum,
+
+  /// ReShade itself is gone from where it was just put, or was before. A virus scanner does that.
+  fileGone,
 }
 
 /// Thrown inside a job to end it with [outcome].

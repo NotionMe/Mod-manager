@@ -105,7 +105,7 @@ class ReShadeFetch {
     if (!await library.exists()) {
       throw AddonStop(
         AddonFailed(
-          AddonFailure.unpack,
+          AddonFailure.fileGone,
           FileSystemException('not in the installer', library.path),
         ),
       );

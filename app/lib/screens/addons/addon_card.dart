@@ -8,11 +8,11 @@ import '../../core/palette.dart';
 import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/addon.dart';
-import '../../models/character_info.dart';
 import '../../models/gamebanana/gb_file.dart';
 import '../../services/addons/addon_catalog.dart';
 import '../../services/addons/addon_copies.dart';
 import '../../services/addons/addon_versions.dart';
+import '../../services/addons/reshade/reshade_files.dart' show reShadeFolder;
 import '../../services/gamebanana/content_filter.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/marketplace_providers.dart';
@@ -27,7 +27,6 @@ import '../components/zenith_switch.dart';
 import 'addon_clash_dialog.dart' show addonGround;
 import 'addon_job_press.dart';
 import 'addon_line.dart';
-import 'addon_press.dart';
 import 'addon_settings_dialog.dart';
 
 /// One addon on the Addons page: its picture, what it does, and the one or two things the user can do with it now.
@@ -120,7 +119,7 @@ class AddonCard extends ConsumerWidget {
                             'addons.agent_viewer_description',
                           AddonId.universalHideUi =>
                             'addons.universal_hide_ui_description',
-                          AddonId.reShade => notAMod(id),
+                          AddonId.reShade => 'addons.reshade_description',
                         }),
                         style: text.bodySmall?.copyWith(
                           color: palette.text2,
@@ -159,23 +158,15 @@ class AddonCard extends ConsumerWidget {
         );
 
     return switch (state) {
-      _Unread() || _Working() => null,
-      _Installed(:final mod) => ZenithSwitch(
-        value: mod.isActive,
+      _Unread() || _Unreadable() || _Working() => null,
+      _Installed(on: final isOn) => ZenithSwitch(
+        value: isOn,
         semanticLabel: loc.t(
-          mod.isActive ? 'addons.turn_off' : 'addons.turn_on',
+          isOn ? 'addons.turn_off' : 'addons.turn_on',
           params: {'name': name},
         ),
-        onChanged: (on) => unawaited(
-          pressAddonSwitch(
-            ProviderScope.containerOf(context, listen: false),
-            context.notify,
-            loc,
-            id,
-            turnOn: on,
-            askOver: context,
-          ),
-        ),
+        onChanged: (on) =>
+            unawaited(press().turn(id, on: on, askOver: context)),
       ),
       _Copied(:final copy, :final foldersSet) => OutlinedButton(
         style: smallButtonStyle(context),
@@ -226,11 +217,15 @@ class AddonCard extends ConsumerWidget {
     switch (state) {
       case _Unread() || _Working():
         return null;
+      case _Unreadable(:final why):
+        return AddonLine(AddonLineTone.red, why(loc));
       case _Installed(
         :final secondRabbitFx,
+        :final fileMissing,
         :final notDownloaded,
         :final refused,
         :final offBecause,
+        :final launcherWillAsk,
       ):
         if (secondRabbitFx != null) {
           return AddonLine(
@@ -241,6 +236,12 @@ class AddonCard extends ConsumerWidget {
             ),
             link: loc.t('addons.show'),
             onLink: () => _showOther(context, secondRabbitFx),
+          );
+        }
+        if (fileMissing) {
+          return AddonLine(
+            AddonLineTone.amber,
+            loc.t('addons.reshade_file_gone'),
           );
         }
         if (notDownloaded) {
@@ -259,6 +260,9 @@ class AddonCard extends ConsumerWidget {
             ),
           );
         }
+        if (launcherWillAsk) {
+          return AddonLine(AddonLineTone.calm, loc.t('addons.reshade_asks'));
+        }
         return null;
       case _Copied(:final foldersSet):
         return foldersSet
@@ -276,11 +280,14 @@ class AddonCard extends ConsumerWidget {
             loc.t('addons.install_not_downloaded'),
           );
         }
-        return refused == null ? null : unsupported(refused, installed: false);
+        if (refused != null) return unsupported(refused, installed: false);
+        return id == AddonId.reShade
+            ? AddonLine(AddonLineTone.calm, loc.t('addons.reshade_risk'))
+            : null;
     }
   }
 
-  /// The row at the bottom: the running job, or Update or Report with the settings and the menu.
+  /// The row at the bottom: the running job, or Update, Repair or Report with the settings and the menu.
   Widget? _foot(BuildContext context, _CardState state) {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
@@ -301,8 +308,8 @@ class AddonCard extends ConsumerWidget {
       ),
       child: Text(loc.t('addons.report')),
     );
+    void press() => unawaited(AddonJobPress.of(context).update(id));
     Widget update({required bool again}) {
-      void press() => unawaited(AddonJobPress.of(context).update(id));
       if (again) {
         return OutlinedButton.icon(
           style: smallButtonStyle(context),
@@ -338,9 +345,10 @@ class AddonCard extends ConsumerWidget {
           child: SizedBox(height: 30, child: report(refused)),
         );
       case _Installed(
-        :final mod,
+        :final folder,
         :final secondRabbitFx,
-        update: final file,
+        :final fileMissing,
+        :final hasUpdate,
         :final notDownloaded,
         :final refused,
         :final previous,
@@ -360,7 +368,13 @@ class AddonCard extends ConsumerWidget {
             children: [
               if (turningOn != null)
                 _WorkRow(work: turningOn)
-              else if (file != null)
+              else if (fileMissing)
+                OutlinedButton(
+                  style: smallButtonStyle(context),
+                  onPressed: press,
+                  child: Text(loc.t('addons.repair')),
+                )
+              else if (hasUpdate)
                 update(again: notDownloaded)
               // Beside the line that says why, and that one gives way to a second RabbitFX.
               else if (refused != null && secondRabbitFx == null)
@@ -388,7 +402,7 @@ class AddonCard extends ConsumerWidget {
                     tooltip: loc.t('addons.more'),
                     // Most of the menu starts a job, and there is one at a time.
                     onPressed: turningOn == null
-                        ? () => _openMenu(button, mod, canGoBack: previous)
+                        ? () => _openMenu(button, folder, canGoBack: previous)
                         : null,
                     icon: const Icon(Icons.more_horiz_rounded, size: 16),
                   ),
@@ -402,7 +416,11 @@ class AddonCard extends ConsumerWidget {
     }
   }
 
-  void _openMenu(BuildContext button, ModInfo mod, {required bool canGoBack}) {
+  void _openMenu(
+    BuildContext button,
+    String folder, {
+    required bool canGoBack,
+  }) {
     final loc = button.loc;
     final notify = button.notify;
     final container = ProviderScope.containerOf(button, listen: false);
@@ -414,28 +432,37 @@ class AddonCard extends ConsumerWidget {
         title: addonTitle(id).name,
         anchor: box.localToGlobal(Offset.zero) & box.size,
         items: [
-          ZenithMenuEntry(
-            label: loc.t('addons.menu.open_page'),
-            icon: Icons.explore_outlined,
-            onSelected: () {
-              // On top of the pages that are open in Browse, so going back leads to them.
-              container
-                  .read(marketplaceRoutesProvider.notifier)
-                  .open(MarketplaceModRoute(addonCatalog[id]!.modId));
-              container.read(destinationProvider.notifier).state =
-                  AppDestination.browse;
-            },
-          ),
+          if (addonCatalog[id] case final mod?)
+            ZenithMenuEntry(
+              label: loc.t('addons.menu.open_page'),
+              icon: Icons.explore_outlined,
+              onSelected: () {
+                // On top of the pages that are open in Browse, so going back leads to them.
+                container
+                    .read(marketplaceRoutesProvider.notifier)
+                    .open(MarketplaceModRoute(mod.modId));
+                container.read(destinationProvider.notifier).state =
+                    AppDestination.browse;
+              },
+            )
+          else
+            ZenithMenuEntry(
+              label: loc.t('addons.menu.open_reshade'),
+              icon: Icons.open_in_new_rounded,
+              onSelected: () => unawaited(
+                openUrlOrReport(
+                  loc,
+                  notify,
+                  'https://reshade.me',
+                  opener: urlOpener,
+                ),
+              ),
+            ),
           ZenithMenuEntry(
             label: loc.t('addons.menu.open_folder'),
             icon: Icons.folder_open_rounded,
-            onSelected: () => unawaited(
-              openFolderOrReport(
-                loc,
-                notify,
-                p.join(container.read(modsPathProvider), mod.id),
-              ),
-            ),
+            onSelected: () =>
+                unawaited(openFolderOrReport(loc, notify, folder)),
           ),
           if (canGoBack)
             ZenithMenuEntry(
@@ -477,6 +504,7 @@ sealed class _CardState {
   static _CardState watch(WidgetRef ref, AddonId id) {
     final work = ref.watch(addonWorkProvider.select((work) => work[id]));
     if (work != null && !work.kind.isSetting) return _Working(work);
+    if (id == AddonId.reShade) return _watchReShade(ref);
     if (!ref.watch(libraryProvider.select((library) => library.hasValue)) ||
         !ref.watch(addonsProvider.select((read) => read.hasValue))) {
       return const _Unread();
@@ -525,14 +553,16 @@ sealed class _CardState {
               (copies) => copies.value?[other]?.mod.isActive ?? false,
             ),
           );
-      final update = outlinesOnly ? null : ref.watch(addonUpdateProvider(id));
+      final hasUpdate =
+          !outlinesOnly && ref.watch(addonUpdateProvider(id)) != null;
       return _Installed(
-        mod: mod,
+        on: mod.isActive,
+        folder: p.join(ref.watch(modsPathProvider), mod.id),
         secondRabbitFx: id == AddonId.rabbitFx && mod.isActive
             ? ref.watch(otherRabbitFxProvider).value?.firstOrNull
             : null,
-        update: update,
-        notDownloaded: notDownloaded && update != null,
+        hasUpdate: hasUpdate,
+        notDownloaded: notDownloaded && hasUpdate,
         refused: refused,
         offBecause: !mod.isActive && otherIsOn ? other : null,
         previous: ref.watch(previousAddonProvider(id)).value != null,
@@ -553,11 +583,54 @@ sealed class _CardState {
       refused: refused,
     );
   }
+
+  /// ReShade's, which has no page, no copies and nothing it clashes with.
+  static _CardState _watchReShade(WidgetRef ref) {
+    final read = ref.watch(reShadeProvider);
+    if (read.hasError) {
+      final record = read.error is ReShadeUnreadable
+          ? ref.watch(reShadeStoreProvider).path
+          : null;
+      return _Unreadable(
+        (loc) => record == null
+            ? loc.t('addons.why.file')
+            : addonRecordWhy(loc, record),
+      );
+    }
+    final now = read.value;
+    if (now == null) return const _Unread();
+    final notDownloaded = ref.watch(
+      addonTroubleProvider.select(
+        (trouble) => trouble[AddonId.reShade] is AddonNotDownloaded,
+      ),
+    );
+    if (!now.installed) {
+      return _NotInstalled(
+        foldersSet: ref.watch(addonFoldersSetProvider),
+        notDownloaded: notDownloaded,
+      );
+    }
+    return _Installed(
+      on: now.on,
+      folder: reShadeFolder(ref.watch(zzmiPathProvider)).path,
+      fileMissing: now.fileMissing,
+      hasUpdate: now.hasUpdate,
+      notDownloaded: notDownloaded && now.hasUpdate,
+      launcherWillAsk: now.launcherWillAsk,
+    );
+  }
 }
 
 /// Nobody knows yet whether the addon is in the library, so no button is offered that may be the wrong one.
 class _Unread extends _CardState {
   const _Unread();
+}
+
+/// What the disk has of ReShade can't be read, and [why] says so.
+class _Unreadable extends _CardState {
+  const _Unreadable(this.why);
+
+  final String Function(AppLocalizations loc) why;
 }
 
 class _Working extends _CardState {
@@ -568,25 +641,30 @@ class _Working extends _CardState {
 
 class _Installed extends _CardState {
   const _Installed({
-    required this.mod,
-    required this.secondRabbitFx,
-    required this.update,
+    required this.on,
+    required this.folder,
+    required this.hasUpdate,
     required this.notDownloaded,
-    required this.refused,
-    required this.offBecause,
-    required this.previous,
-    required this.turningOn,
+    this.secondRabbitFx,
+    this.refused,
+    this.offBecause,
+    this.previous = false,
+    this.turningOn,
+    this.fileMissing = false,
+    this.launcherWillAsk = false,
   });
 
-  final ModInfo mod;
+  final bool on;
+
+  /// The path of its folder.
+  final String folder;
 
   /// The other RabbitFX the game loads, while this one is on.
   final OtherRabbitFx? secondRabbitFx;
 
-  /// The file Update writes, null when there is no update.
-  final GbFile? update;
+  final bool hasUpdate;
 
-  /// Whether the last try at [update] couldn't fetch it.
+  /// Whether the last try at its update couldn't fetch it.
   final bool notDownloaded;
   final _Refusal? refused;
 
@@ -598,6 +676,12 @@ class _Installed extends _CardState {
 
   /// The job that downloads and turns on one of its settings.
   final AddonWork? turningOn;
+
+  /// ReShade's file is gone while it is on, which keeps the game from starting.
+  final bool fileMissing;
+
+  /// The launcher still has to ask whether to keep ReShade.
+  final bool launcherWillAsk;
 }
 
 /// It is in the library as an ordinary mod.
@@ -612,7 +696,7 @@ class _NotInstalled extends _CardState {
   const _NotInstalled({
     required this.foldersSet,
     required this.notDownloaded,
-    required this.refused,
+    this.refused,
   });
 
   final bool foldersSet;
@@ -656,7 +740,7 @@ class _Banner extends ConsumerWidget {
                 AddonId.hideUid => 'UID',
                 AddonId.agentViewer => 'AV',
                 AddonId.universalHideUi => 'HUI',
-                AddonId.reShade => notAMod(id),
+                AddonId.reShade => 'RS',
               },
               style: ZenithType.of(context).watermarkBanner,
               color: ground.stroke,
@@ -711,6 +795,9 @@ class _WorkRow extends StatelessWidget {
             AddonWorkKind.updating when progress != null =>
               'addons.work.updating_percent',
             AddonWorkKind.updating => 'addons.work.updating',
+            AddonWorkKind.repairing when progress != null =>
+              'addons.work.repairing_percent',
+            AddonWorkKind.repairing => 'addons.work.repairing',
             AddonWorkKind.restoring => 'addons.work.restoring',
             AddonWorkKind.uninstalling => 'addons.work.uninstalling',
             AddonWorkKind.moving => 'addons.work.moving',

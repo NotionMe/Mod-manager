@@ -31,7 +31,7 @@ import 'reshade_store.dart';
 final Logger _log = Logger('addons');
 
 /// The first version of the XXMI Launcher that ReShade was tried with.
-const _oldestLauncher = '2.4.1';
+const oldestReShadeLauncher = '2.4.1';
 
 /// Installs ReShade and turns it on.
 ///
@@ -120,34 +120,42 @@ Future<AddonOutcome> switchReShade(
 });
 
 /// Puts ReShade and the filters that come with it in place again, at the version of this Zenith.
-/// The player's settings, presets and own filters stay. It is also Repair, for files that are missing.
-Future<AddonOutcome> updateReShade(ProviderContainer container) =>
-    _job(container, AddonWorkKind.updating, (setup, onProgress) async {
-      final record = setup.record;
-      if (record == null) return const AddonCancelled();
-      await _requireClosed(container);
+/// The player's settings, presets and own filters stay. With [repair] it is Repair, for files that are missing.
+Future<AddonOutcome> updateReShade(
+  ProviderContainer container, {
+  bool repair = false,
+}) => _job(
+  container,
+  repair ? AddonWorkKind.repairing : AddonWorkKind.updating,
+  (setup, onProgress) async {
+    final record = setup.record;
+    if (record == null) return const AddonCancelled();
+    await _requireClosed(container);
 
-      return _withParts(container, setup, onProgress, (parts, workshop) async {
-        final next = Directory(p.join(workshop.path, 'new'));
-        await buildReShade(next, parts);
-        await addReShadeSettings(next, inUse: setup.folder);
-        await _requireClosed(container);
-        await WritesInFlight.shared.track(() async {
-          final undo = await placeReShade(
-            next,
-            setup.folder,
-            replaced: Directory(p.join(workshop.path, 'old')),
-          );
-          try {
-            await _record(container, setup, record.withVersion(reShadeVersion));
-          } catch (_) {
-            await undo();
-            rethrow;
-          }
-        });
-        return const AddonDone();
+    return _withParts(container, setup, onProgress, (parts, workshop) async {
+      final next = Directory(p.join(workshop.path, 'new'));
+      await buildReShade(next, parts);
+      await addReShadeSettings(next, inUse: setup.folder);
+      await _requireClosed(container);
+      await WritesInFlight.shared.track(() async {
+        final undo = await placeReShade(
+          next,
+          setup.folder,
+          replaced: Directory(p.join(workshop.path, 'old')),
+        );
+        try {
+          await _record(container, setup, record.withVersion(reShadeVersion));
+        } catch (_) {
+          await undo();
+          rethrow;
+        }
       });
+      // A virus scanner can take it again. The rest stays, and the card offers to put it back.
+      await _requireLibrary(setup);
+      return const AddonDone();
     });
+  },
+);
 
 /// How [uninstallReShade] ended.
 sealed class ReShadeUninstall {
@@ -387,21 +395,25 @@ Future<void> _changeLauncher(
 /// A virus scanner can take the file right after an install put it there.
 Future<LauncherLibraries> Function(LauncherConfig now) _listed(_Setup setup) =>
     (now) async {
-      final library = File(p.join(setup.folder.path, reShadeLibrary));
-      if (!await library.exists()) {
-        throw AddonStop(
-          AddonFailed(
-            AddonFailure.write,
-            FileSystemException('ReShade is missing', library.path),
-          ),
-        );
-      }
+      await _requireLibrary(setup);
       return withReShade(
         now.libraries,
         importerFolder: now.importerFolder,
         throughWine: PlatformServiceFactory.getInstance().launchesThroughWine,
       );
     };
+
+/// Stops the job when ReShade's own file isn't in place.
+Future<void> _requireLibrary(_Setup setup) async {
+  final library = File(p.join(setup.folder.path, reShadeLibrary));
+  if (await library.exists()) return;
+  throw AddonStop(
+    AddonFailed(
+      AddonFailure.fileGone,
+      FileSystemException('ReShade is missing', library.path),
+    ),
+  );
+}
 
 LauncherLibraries Function(LauncherConfig now) _unlisted(
   ReShadeRecord record, {
@@ -417,16 +429,19 @@ LauncherLibraries Function(LauncherConfig now) _unlisted(
 /// Stops an install when [launcher] is too old for ReShade, or when there is a ReShade that Zenith didn't install.
 Future<void> _requireRoom(LauncherConfig launcher, _Setup setup) async {
   final version = launcher.version;
-  if (version == null || compareNatural(version, _oldestLauncher) < 0) {
+  if (version == null || compareNatural(version, oldestReShadeLauncher) < 0) {
     throw AddonStop(AddonFailed(AddonFailure.launcherTooOld, version));
+  }
+  final line = otherReShadeLine(
+    launcher.libraries,
+    importerFolder: launcher.importerFolder,
+    installed: setup.record != null,
+  );
+  if (line != null) {
+    throw AddonStop(AddonFailed(AddonFailure.reShadeListed, line));
   }
   final folder = setup.folder.path;
   final other =
-      otherReShadeLine(
-        launcher.libraries,
-        importerFolder: launcher.importerFolder,
-        installed: setup.record != null,
-      ) ??
       (await FileSystemEntity.type(folder, followLinks: false) !=
               FileSystemEntityType.notFound
           ? folder

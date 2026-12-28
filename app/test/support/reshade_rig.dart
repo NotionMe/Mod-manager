@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:zenith/services/addons/reshade/launcher_config.dart';
 import 'package:zenith/services/addons/reshade/reshade_fetch.dart';
+import 'package:zenith/services/addons/reshade/reshade_files.dart';
 import 'package:zenith/services/addons/reshade/reshade_store.dart';
 import 'package:zenith/services/shader_fixes/zzmi_layout.dart';
 import 'package:zenith/utils/addon_providers.dart';
@@ -19,6 +20,21 @@ import 'download_queue_rig.dart';
 import 'launcher_settings.dart';
 import 'temp_library.dart';
 
+/// `reshade.json` at [path], with [written] called after each write, for what happens on the disk right then.
+class WatchedReShadeStore extends ReShadeStore {
+  WatchedReShadeStore({required String path, required this.written})
+    : super(path: path);
+
+  final void Function() written;
+
+  @override
+  Future<bool> write(ReShadeRecords records) async {
+    final done = await super.write(records);
+    written();
+    return done;
+  }
+}
+
 /// An XXMI Launcher with its ZZMI and the game in a temp folder, and made-up downloads with the names of the real ones.
 class ReShadeRig {
   ReShadeRig._(this.library) {
@@ -26,6 +42,11 @@ class ReShadeRig {
     launcher = p.join(root, 'XXMI');
     game = p.join(root, 'ZenlessZoneZero Game');
     prefix = p.join(root, 'prefix');
+    // Made here, since a store made in a widget test's own zone never finishes a write.
+    _scannedStore = WatchedReShadeStore(
+      path: library.reShade.path,
+      written: () => file(reShadeLibrary).deleteSync(),
+    );
   }
 
   final TempLibrary library;
@@ -34,6 +55,7 @@ class ReShadeRig {
   late final String launcher;
   late final String game;
   late final String prefix;
+  late final ReShadeStore _scannedStore;
 
   String get zzmi => p.join(launcher, 'ZZMI');
   String get folder => p.join(zzmi, 'ReShade');
@@ -90,6 +112,9 @@ class ReShadeRig {
     made.read(winePrefixProvider.notifier).state = prefix;
     return made;
   }
+
+  /// Has [reShadeLibrary] deleted right after a job placed and recorded it, as a virus scanner does.
+  Override scanned() => reShadeStoreProvider.overrideWithValue(_scannedStore);
 
   static final _installer = Uri.parse('https://reshade.test/setup.exe');
   static final _slim = Uri.parse('https://github.test/slim');
@@ -154,6 +179,47 @@ class ReShadeRig {
     final bytes = zip.readAsBytesSync();
     zip.deleteSync();
     return bytes;
+  }
+
+  /// Puts ReShade in place as an install by the Zenith of [version] left it, and in the launcher with [list].
+  Future<void> place({
+    bool on = true,
+    String signature = 'signed by the launcher',
+    String version = reShadeVersion,
+  }) async {
+    for (final (path, text) in [
+      (reShadeLibrary, 'crosire, new'),
+      (reShadeIni, '[INPUT]\r\nKeyOverlay=122,0,0,0\r\n'),
+      (p.join('Presets', 'Mine.ini'), 'Techniques=CAS@CAS.fx'),
+    ]) {
+      file(path)
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(text);
+    }
+    list(on: on, signature: signature);
+    await library.reShade.write({
+      await reShadeRecordKey(zzmi): ReShadeRecord(
+        version: version,
+        original: untouchedLibraries,
+      ),
+    });
+  }
+
+  /// Has the launcher list ReShade. With an empty [signature] it still has to ask about that.
+  void list({bool on = true, String signature = 'signed by the launcher'}) {
+    final listed = withReShade(
+      untouchedLibraries,
+      importerFolder: 'ZZMI/',
+      throughWine: true,
+    );
+    writeSettings(
+      libraries: LauncherLibraries(
+        list: listed.list,
+        signature: signature,
+        enabled: on,
+        mode: on ? listed.mode : untouchedLibraries.mode,
+      ),
+    );
   }
 
   /// Every file in `ZZMI/ReShade`, by its path in there.

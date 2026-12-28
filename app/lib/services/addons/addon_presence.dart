@@ -36,6 +36,18 @@ final addonStateProvider = Provider.autoDispose.family<AddonState, AddonId>((
     String? ordinaryMod,
   }) => (presence: presence, hasUpdate: hasUpdate, ordinaryMod: ordinaryMod);
 
+  if (id == AddonId.reShade) {
+    return switch (ref.watch(reShadeProvider).value) {
+      null => state(AddonPresence.unknown),
+      ReShadeState(installed: false) => state(AddonPresence.notInstalled),
+      ReShadeState(:final hasUpdate, :final fileMissing) => state(
+        AddonPresence.installed,
+        // With its file missing the page offers Repair instead.
+        hasUpdate: hasUpdate && !fileMissing,
+      ),
+    };
+  }
+
   if (ref.watch(addonModsProvider.select((addons) => addons.containsKey(id)))) {
     return state(
       AddonPresence.installed,

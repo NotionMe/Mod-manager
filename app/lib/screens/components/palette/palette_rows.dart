@@ -262,7 +262,7 @@ class PaletteEntryRow extends ConsumerWidget {
       case AddonEntry(:final id, :final settingShown):
         final name = addonTitle(id).name;
         final state = ref.watch(addonStateProvider(id));
-        final active = ref.watch(addonModsProvider.select((addons) => addons[id]?.isActive ?? false));
+        final active = ref.watch(addonOnProvider(id)) ?? false;
         final live = ref.watch(addonWorkProvider.select((work) => addonSwitchIsLive(work, id)));
         return row(
           leading: PaletteIconTile(destinationIcon(AppDestination.addons)),
