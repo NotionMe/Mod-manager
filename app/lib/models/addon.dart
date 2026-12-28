@@ -35,6 +35,9 @@ class AddonRecord {
   final String folder;
 
   final AddonSettings settings;
+
+  AddonRecord withSettings(AddonSettings settings) =>
+      AddonRecord(uid: uid, folder: folder, settings: settings);
 }
 
 /// Everything Zenith remembers about addons.

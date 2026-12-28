@@ -28,7 +28,7 @@ The code is in `utils/notifications.dart` (the queue), `utils/notification_actio
 
 - **Turning a mod on or marking it a favourite says nothing.** The switch and the star already show it.
 - **Deleting says nothing either, unless it fails.** The card disappears, and the user confirmed it in a window. It also keeps red for "it didn't work", and not for both outcomes of one action.
-- **These do report success:** a file saved to the Downloads folder, a mod installed (it lands in a tab the user isn't looking at), a saved version restored, and bulk work whose result the user can't see, such as marking several mods as current.
+- **These do report success:** a file saved to the Downloads folder, a mod installed (it lands in a tab the user isn't looking at), a saved version restored, Censor Remover's No outlines turned on after its window was closed, and bulk work whose result the user can't see, such as marking several mods as current.
 
 **Long work that nothing else shows gets a Working card** ([§6](#6-working-cards-and-update)). It becomes the result, or just goes when the user can see that it worked:
 
@@ -50,6 +50,7 @@ The code is in `utils/notifications.dart` (the queue), `utils/notification_actio
 | One press of a mod's switch, wherever it is, or Turn on in the command palette ([`command-palette.md`](command-palette.md) §4, §6) | Yes, it presses the switch again. Not when the press turned other mods off, since going back would leave them all off |
 | Moving a mod between members of an agent, when that turned other mods off ([`library-screen.md`](library-screen.md) §18) | No |
 | Saving changed hotkeys in Edit info | No |
+| Turning on Censor Remover's No outlines, when its window was closed before the download ended | No |
 
 **A press that switches the addon Censor Remover doesn't raise it**, also when it goes off because RabbitFX goes on. Its shader files need a restart of the game ([`shader-fixes.md`](shader-fixes.md) §1), and the notice about that covers the whole press.
 

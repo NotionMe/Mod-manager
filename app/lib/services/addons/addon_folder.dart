@@ -81,6 +81,13 @@ Future<void> returnShaderCacheFile(Directory folder) async {
 Future<File?> noOutlinesIniIn(Directory folder) =>
     _fileIn(folder, _noOutlinesIni);
 
+/// The variable of [_censor] in `d3dx_user.ini`, where the game saves it.
+final savedCensorVariable =
+    '\$\\${addonCatalog[AddonId.rabbitFx]!.namespace!}\\censor';
+
+/// Puts back the files that a change of an addon's settings wrote. A file that can't be written is logged.
+typedef UndoSettings = Future<void> Function();
+
 /// Puts [settings] into [folder], the folder of addon [id]. What is already right isn't written again.
 ///
 /// [censorDefault] is the value RabbitFX's `$censor` starts with; without it that line stays as it is.
@@ -88,7 +95,7 @@ Future<File?> noOutlinesIniIn(Directory folder) =>
 ///
 /// Throws a [FileSystemException] when a write fails or a file or line it needs isn't there.
 /// [folder] is then left as it was.
-Future<void> applyAddonSettings(
+Future<UndoSettings> applyAddonSettings(
   AddonId id,
   Directory folder,
   AddonSettings settings, {
@@ -108,11 +115,14 @@ Future<void> applyAddonSettings(
       ),
     ],
   };
-  await _write([
-    for (final change in changes)
-      if (!listEquals(change.before, change.after)) change,
-  ]);
+  return _write(changes);
 }
+
+/// Changes only the value RabbitFX's `$censor` starts with, in its [folder].
+///
+/// Throws a [FileSystemException] as [applyAddonSettings] does.
+Future<UndoSettings> setCensorDefault(Directory folder, String value) async =>
+    _write([await _censorChange(folder, value)]);
 
 /// The settings [folder], the folder of addon [id], has now.
 Future<AddonSettings> settingsInFolder(AddonId id, Directory folder) async =>
@@ -129,10 +139,9 @@ Future<AddonSettings> settingsInFolder(AddonId id, Directory folder) async =>
 /// Null when neither has it.
 Future<String?> censorValue(Directory rabbitFx, File d3dxUserIni) async {
   if (await d3dxUserIni.exists()) {
-    final namespace = addonCatalog[AddonId.rabbitFx]!.namespace!;
     final saved = iniValue(
       await d3dxUserIni.readAsString(encoding: latin1),
-      '\$\\$namespace\\censor',
+      savedCensorVariable,
     );
     if (saved != null) return saved;
   }
@@ -189,15 +198,10 @@ Future<_Change> _changeOf(
   );
 }
 
-/// Makes all [changes], or puts back the ones made and rethrows.
-Future<void> _write(List<_Change> changes) async {
+/// Makes the [changes] that change something, or puts back the ones made and rethrows.
+Future<UndoSettings> _write(List<_Change> changes) async {
   final made = <_Change>[];
-  try {
-    for (final change in changes) {
-      await _put(change.file, change.after);
-      made.add(change);
-    }
-  } catch (_) {
+  Future<void> undo() async {
     for (final change in made.reversed) {
       try {
         await _put(change.file, change.before);
@@ -209,6 +213,16 @@ Future<void> _write(List<_Change> changes) async {
         );
       }
     }
+  }
+
+  try {
+    for (final change in changes) {
+      if (listEquals(change.before, change.after)) continue;
+      await _put(change.file, change.after);
+      made.add(change);
+    }
+  } catch (_) {
+    await undo();
     rethrow;
   }
   for (final change in made) {
@@ -217,6 +231,7 @@ Future<void> _write(List<_Change> changes) async {
       fields: {'file': change.file.path, 'removed': change.after == null},
     );
   }
+  return undo;
 }
 
 Future<void> _put(File file, List<int>? bytes) async {

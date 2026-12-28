@@ -110,7 +110,14 @@ enum AddonWorkKind {
   restoring,
   uninstalling,
   moving,
+
+  /// Changing a setting, other than [turningOn].
   saving,
+
+  /// Turning on a setting that has to be downloaded first.
+  turningOn;
+
+  bool get isSetting => this == saving || this == turningOn;
 }
 
 /// [progress] is the share of the download that is in, null while nothing is downloading or its size isn't known.
@@ -121,7 +128,7 @@ final addonWorkProvider = StateProvider<Map<AddonId, AddonWork>>(
   (ref) => const {},
 );
 
-/// What the last job of an addon left for its card to say, until its next one.
+/// Why the last job of an addon came to nothing, for its card or its settings window to say.
 sealed class AddonTrouble {
   const AddonTrouble();
 }
@@ -140,10 +147,20 @@ class AddonRefused extends AddonTrouble {
   final bool noOutlines;
 }
 
+/// What each card says went wrong, until the addon's next job.
+/// Changing a setting leaves it there, except a refusal of No Outlines, which goes once that setting is changed.
+///
 /// Here rather than on the page, which is gone while the user looks at another one.
 final addonTroubleProvider = StateProvider<Map<AddonId, AddonTrouble>>(
   (ref) => const {},
 );
+
+/// The addon whose settings window is open.
+final addonSettingsOpenProvider = StateProvider<AddonId?>((ref) => null);
+
+/// Why the last press on No Outlines in the open settings window didn't turn it on.
+/// Without that window a card in the corner says it.
+final noOutlinesTroubleProvider = StateProvider<AddonTrouble?>((ref) => null);
 
 /// The addon whose card the Addons page has to scroll to. The page sets it back to null once it did.
 final addonInViewProvider = StateProvider<AddonId?>((ref) => null);

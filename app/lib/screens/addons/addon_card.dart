@@ -12,7 +12,6 @@ import '../../models/character_info.dart';
 import '../../models/gamebanana/gb_file.dart';
 import '../../services/addons/addon_catalog.dart';
 import '../../services/addons/addon_copies.dart';
-import '../../services/addons/addon_report.dart';
 import '../../services/addons/addon_versions.dart';
 import '../../services/gamebanana/content_filter.dart';
 import '../../utils/addon_providers.dart';
@@ -27,11 +26,14 @@ import '../components/zenith_menu.dart';
 import '../components/zenith_switch.dart';
 import 'addon_clash_dialog.dart' show addonGround;
 import 'addon_job_press.dart';
+import 'addon_line.dart';
 import 'addon_press.dart';
+import 'addon_settings_dialog.dart';
 
 /// One addon on the Addons page: its picture, what it does, and the one or two things the user can do with it now.
 ///
 /// While a job runs it shows only that, since none of the rest applies until the job ends.
+/// A job that saves a setting leaves the switch and the gear, whose window shows more of it.
 class AddonCard extends ConsumerWidget {
   const AddonCard({super.key, required this.id, this.urlOpener});
 
@@ -194,24 +196,25 @@ class AddonCard extends ConsumerWidget {
     final container = ProviderScope.containerOf(context, listen: false);
     final name = addonCatalog[id]!.name;
 
-    Widget noFolders() => _Line(
-      _LineTone.calm,
+    Widget noFolders() => AddonLine(
+      AddonLineTone.calm,
       loc.t('addons.no_folders'),
       link: loc.t('notifications.actions.open_settings'),
       onLink: () => openSettings(container),
     );
-    Widget unsupported(_Refusal refused, {required bool installed}) => _Line(
-      _LineTone.amber,
-      loc.t(
-        switch ((refused.noOutlines, installed)) {
-          (false, true) => 'addons.unsupported',
-          (false, false) => 'addons.unsupported_install',
-          (true, true) => 'addons.unsupported_outlines',
-          (true, false) => 'addons.unsupported_outlines_install',
-        },
-        params: {'name': name},
-      ),
-    );
+    Widget unsupported(_Refusal refused, {required bool installed}) =>
+        AddonLine(
+          AddonLineTone.amber,
+          loc.t(
+            switch ((refused.noOutlines, installed)) {
+              (false, true) => 'addons.unsupported',
+              (false, false) => 'addons.unsupported_install',
+              (true, true) => 'addons.unsupported_outlines',
+              (true, false) => 'addons.unsupported_outlines_install',
+            },
+            params: {'name': name},
+          ),
+        );
 
     switch (state) {
       case _Unread() || _Working():
@@ -223,8 +226,8 @@ class AddonCard extends ConsumerWidget {
         :final offBecause,
       ):
         if (secondRabbitFx != null) {
-          return _Line(
-            _LineTone.amber,
+          return AddonLine(
+            AddonLineTone.amber,
             loc.t(
               'addons.second_rabbitfx',
               params: {'mod': secondRabbitFx.name},
@@ -234,12 +237,15 @@ class AddonCard extends ConsumerWidget {
           );
         }
         if (notDownloaded) {
-          return _Line(_LineTone.red, loc.t('addons.update_not_downloaded'));
+          return AddonLine(
+            AddonLineTone.red,
+            loc.t('addons.update_not_downloaded'),
+          );
         }
         if (refused != null) return unsupported(refused, installed: true);
         if (offBecause != null) {
-          return _Line(
-            _LineTone.calm,
+          return AddonLine(
+            AddonLineTone.calm,
             loc.t(
               'addons.off_because',
               params: {'other': addonCatalog[offBecause]!.name},
@@ -249,7 +255,7 @@ class AddonCard extends ConsumerWidget {
         return null;
       case _Copied(:final foldersSet):
         return foldersSet
-            ? _Line(_LineTone.calm, loc.t('addons.copy'))
+            ? AddonLine(AddonLineTone.calm, loc.t('addons.copy'))
             : noFolders();
       case _NotInstalled(
         :final notDownloaded,
@@ -258,7 +264,10 @@ class AddonCard extends ConsumerWidget {
       ):
         if (!foldersSet) return noFolders();
         if (notDownloaded) {
-          return _Line(_LineTone.red, loc.t('addons.install_not_downloaded'));
+          return AddonLine(
+            AddonLineTone.red,
+            loc.t('addons.install_not_downloaded'),
+          );
         }
         return refused == null ? null : unsupported(refused, installed: false);
     }
@@ -273,10 +282,13 @@ class AddonCard extends ConsumerWidget {
     Widget report(_Refusal refused) => OutlinedButton(
       style: smallButtonStyle(context),
       onPressed: () => unawaited(
-        openUrlOrReport(
+        reportAddon(
           loc,
           context.notify,
-          '${addonReportUrl(id, version: refused.version, files: refused.files, noOutlines: refused.noOutlines)}',
+          id,
+          version: refused.version,
+          files: refused.files,
+          noOutlines: refused.noOutlines,
           opener: urlOpener,
         ),
       ),
@@ -325,6 +337,7 @@ class AddonCard extends ConsumerWidget {
         :final notDownloaded,
         :final refused,
         :final previous,
+        :final saving,
       ):
         final icon = smallButtonStyle(context, iconOnly: true).copyWith(
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -338,7 +351,9 @@ class AddonCard extends ConsumerWidget {
           child: Row(
             spacing: 8,
             children: [
-              if (file != null)
+              if (saving != null)
+                _WorkRow(work: saving)
+              else if (file != null)
                 update(again: notDownloaded)
               // Beside the line that says why, and that one gives way to a second RabbitFX.
               else if (refused != null && secondRabbitFx == null)
@@ -350,7 +365,9 @@ class AddonCard extends ConsumerWidget {
                   key: gearKey,
                   style: icon,
                   tooltip: loc.t('addons.settings'),
-                  onPressed: null,
+                  onPressed: () => unawaited(
+                    showAddonSettings(context, id, urlOpener: urlOpener),
+                  ),
                   icon: const Icon(Icons.settings_outlined, size: 16),
                 ),
               ),
@@ -361,8 +378,10 @@ class AddonCard extends ConsumerWidget {
                     key: moreKey,
                     style: icon,
                     tooltip: loc.t('addons.more'),
-                    onPressed: () =>
-                        _openMenu(button, mod, canGoBack: previous),
+                    // Most of the menu starts a job, and there is one at a time.
+                    onPressed: saving == null
+                        ? () => _openMenu(button, mod, canGoBack: previous)
+                        : null,
                     icon: const Icon(Icons.more_horiz_rounded, size: 16),
                   ),
                 ),
@@ -446,10 +465,9 @@ sealed class _CardState {
 
   /// The state of [id] as every provider has it now.
   static _CardState watch(WidgetRef ref, AddonId id) {
-    if (ref.watch(addonWorkProvider.select((work) => work[id]))
-        case final work?) {
-      return _Working(work);
-    }
+    final work = ref.watch(addonWorkProvider.select((work) => work[id]));
+    final saving = work != null && work.kind.isSetting ? work : null;
+    if (work != null && saving == null) return _Working(work);
     if (!ref.watch(libraryProvider.select((library) => library.hasValue)) ||
         !ref.watch(addonsProvider.select((read) => read.hasValue))) {
       return const _Unread();
@@ -509,6 +527,7 @@ sealed class _CardState {
         refused: refused,
         offBecause: !mod.isActive && otherIsOn ? other : null,
         previous: ref.watch(previousAddonProvider(id)).value != null,
+        saving: saving,
       );
     }
 
@@ -546,6 +565,7 @@ class _Installed extends _CardState {
     required this.refused,
     required this.offBecause,
     required this.previous,
+    required this.saving,
   });
 
   final ModInfo mod;
@@ -565,6 +585,9 @@ class _Installed extends _CardState {
 
   /// Whether there is a version to go back to.
   final bool previous;
+
+  /// The job that saves one of its settings.
+  final AddonWork? saving;
 }
 
 /// It is in the library as an ordinary mod.
@@ -650,78 +673,6 @@ class _Banner extends ConsumerWidget {
   }
 }
 
-enum _LineTone { amber, red, calm }
-
-/// An icon, a sentence and sometimes a link after it.
-class _Line extends StatelessWidget {
-  const _Line(this.tone, this.message, {this.link, this.onLink});
-
-  final _LineTone tone;
-  final String message;
-  final String? link;
-  final VoidCallback? onLink;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = ZenithPalette.of(context);
-    final (ink, accent, linkInk) = switch (tone) {
-      _LineTone.amber => (
-        palette.attention.foreground,
-        palette.attentionTile.foreground,
-        palette.attentionTile.foreground,
-      ),
-      _LineTone.red => (
-        palette.noteMissing.foreground,
-        palette.badgeMissing.foreground,
-        palette.badgeMissing.foreground,
-      ),
-      _LineTone.calm => (palette.text3, palette.text3, palette.textProse),
-    };
-    final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: ink, height: 1.5);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(
-            tone == _LineTone.calm
-                ? Icons.info_outline_rounded
-                : Icons.warning_amber_rounded,
-            size: 14,
-            color: accent,
-          ),
-        ),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: link == null ? message : '$message '),
-                if (link != null)
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.baseline,
-                    baseline: TextBaseline.alphabetic,
-                    child: ZenithLink(
-                      link!,
-                      onTap: onLink!,
-                      style: style?.copyWith(
-                        color: linkInk,
-                        decoration: TextDecoration.underline,
-                        decorationColor: linkInk,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            style: style,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// What a job is doing, over how far its download is.
 class _WorkRow extends StatelessWidget {
   const _WorkRow({required this.work});
@@ -749,7 +700,8 @@ class _WorkRow extends StatelessWidget {
             AddonWorkKind.restoring => 'addons.work.restoring',
             AddonWorkKind.uninstalling => 'addons.work.uninstalling',
             AddonWorkKind.moving => 'addons.work.moving',
-            AddonWorkKind.saving => 'addons.work.saving',
+            AddonWorkKind.saving ||
+            AddonWorkKind.turningOn => 'addons.work.saving',
           }, params: percent),
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: palette.text2),

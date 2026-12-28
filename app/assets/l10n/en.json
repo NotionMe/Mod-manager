@@ -592,6 +592,28 @@
       "go_back": "Go back to the previous version",
       "uninstall": "Uninstall"
     },
+    "set": {
+      "too_old": "This copy of {name} is too old for these settings. Update it to change them.",
+      "shader_cache": "Shader cache",
+      "shader_cache_about": "RabbitFX rewrites each shader the first time the game uses it, which makes the game stutter. With the cache on it does this once and keeps the result, so later sessions run smoothly.",
+      "shader_cache_by_zenith": "Zenith turned this on when it set up RabbitFX. Recommended.",
+      "shader_cache_off": "With the cache off, the game stutters whenever it meets a shader for the first time, every session.",
+      "remove_censoring": "Remove censoring",
+      "remove_censoring_about": "Stops characters fading out when the camera gets close.",
+      "remove_censoring_key": "In game, {key} turns it on and off too.",
+      "game_running": "The game is running. Press {key} in game to change this.",
+      "no_outlines": "No outlines",
+      "no_outlines_about": "Removes the black outlines from playable characters. In game, {key} turns them back on and off.",
+      "no_outlines_download": "Turning it on downloads a small extra file from the mod’s page.",
+      "no_outlines_downloading": "Downloading…",
+      "no_outlines_not_downloaded": "The download failed, so this is still off. Check your internet connection and try again.",
+      "no_outlines_not_supported": "Zenith doesn’t support the newest file for this yet, so it can’t be turned on.",
+      "no_outlines_still_off": "No outlines is still off",
+      "no_outlines_unsupported": "Zenith doesn’t support its newest file yet.",
+      "rabbitfx_applies": "Changes apply when you start the game, or when you press F10 in game.",
+      "censor_remover_applies": "After a change here, press F10 in game. Turning Censor Remover on or off needs a game restart.",
+      "done": "Done"
+    },
     "adopt": {
       "region": "Addons already in your library",
       "title_single": "{count} of these is already in your library",

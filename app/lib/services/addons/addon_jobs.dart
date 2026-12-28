@@ -1,4 +1,5 @@
-/// The jobs on an addon: install, move a copy here, update, go back a version and uninstall. None of them asks anything.
+/// The jobs on an addon: install, move a copy here, update, go back a version, uninstall and change a setting.
+/// None of them asks anything.
 ///
 /// A download is unpacked, checked and given its settings before the library changes (`addon_fetch.dart`).
 /// Then the app's own import or update writes it, which undoes a write that fails.
@@ -38,6 +39,7 @@ import 'addon_copies.dart';
 import 'addon_fetch.dart';
 import 'addon_folder.dart';
 import 'addon_outcome.dart';
+import 'addon_settings.dart';
 import 'addon_switch.dart';
 import 'addon_versions.dart';
 import 'd3dx_user_ini.dart';
@@ -269,6 +271,82 @@ Future<DeleteOutcome?> uninstallAddon(
   });
 });
 
+/// Turns RabbitFX's shader cache on or off.
+Future<AddonOutcome> setShaderCache(ProviderContainer container, bool on) {
+  const id = AddonId.rabbitFx;
+  final settings = AddonSettings(shaderCache: on);
+  return _job(
+    container,
+    id,
+    AddonWorkKind.saving,
+    (setup, _) => _save(
+      container,
+      id,
+      setup,
+      put: (folder) => applyAddonSettings(id, folder, settings),
+      finish: (_) => _recordSettings(container, id, settings),
+    ),
+  );
+}
+
+/// Turns RabbitFX's Remove censoring on or off: the value it starts with, and the one the game saved over that.
+/// Nothing changes while the game runs ([AddonFailure.gameRunning]).
+Future<AddonOutcome> setRemoveCensoring(ProviderContainer container, bool on) {
+  const id = AddonId.rabbitFx;
+  final value = on ? '1' : '0';
+  return _job(
+    container,
+    id,
+    AddonWorkKind.saving,
+    (setup, _) => _save(
+      container,
+      id,
+      setup,
+      put: (folder) => setCensorDefault(folder, value),
+      finish: (_) async {
+        final written = await editD3dxUserIni(
+          container,
+          setup.zzmiPath,
+          (text) => withIniValue(text, savedCensorVariable, value) ?? text,
+        );
+        if (!written) {
+          throw const AddonStop(AddonFailed(AddonFailure.gameRunning));
+        }
+      },
+    ),
+  );
+}
+
+/// Turns Censor Remover's No Outlines on, which downloads its file, or off.
+Future<AddonOutcome> setNoOutlines(ProviderContainer container, bool on) {
+  const id = AddonId.censorRemover;
+  final settings = AddonSettings(noOutlines: on);
+  final kind = on ? AddonWorkKind.turningOn : AddonWorkKind.saving;
+  return _job(container, id, kind, (setup, fetch) async {
+    final ini = on ? await fetch.noOutlinesIni(await fetch.page()) : null;
+    return _save(
+      container,
+      id,
+      setup,
+      put: (folder) =>
+          applyAddonSettings(id, folder, settings, noOutlinesIni: ini),
+      finish: (mod) async {
+        // The player may have switched it off in game, which the game saved.
+        // While the game runs that stays, and the same key switches it on.
+        if (on) {
+          await editD3dxUserIni(
+            container,
+            setup.zzmiPath,
+            (text) => withIniValue(text, _savedOutlines, '1') ?? text,
+          );
+        }
+        await _recordSettings(container, id, settings);
+        fetch.written(mod.id);
+      },
+    );
+  });
+}
+
 typedef _Setup = ({AddonsData addons, String modsPath, String zzmiPath});
 
 /// Runs [body] as the job of [id], with what it needs read first, and ends its downloads however it ends.
@@ -332,6 +410,7 @@ Future<void> _settled(ProviderContainer container, AddonId id) async {
     addonCopiesProvider.future,
     addonFitsProvider(id).future,
     previousAddonProvider(id).future,
+    addonSettingsProvider(id).future,
   ]) {
     try {
       await readListened<Object?>(container, read);
@@ -367,6 +446,49 @@ Future<_Setup> _setUp(ProviderContainer container) async {
     throw AddonStop(AddonFailed(AddonFailure.library, e));
   }
   return (addons: addons, modsPath: modsPath, zzmiPath: zzmiPath);
+}
+
+/// Changes a setting of the addon [id]: [put] changes its folder, and [finish] what is kept elsewhere.
+/// When [finish] throws the folder is put back, so a setting is changed everywhere or nowhere.
+Future<AddonOutcome> _save(
+  ProviderContainer container,
+  AddonId id,
+  _Setup setup, {
+  required Future<UndoSettings> Function(Directory folder) put,
+  required Future<void> Function(ModInfo mod) finish,
+}) async {
+  final mod = container.read(addonModsProvider)[id];
+  if (mod == null) return const AddonCancelled();
+  try {
+    await whileWritingMod(container, mod.id, () async {
+      final undo = await put(Directory(p.join(setup.modsPath, mod.id)));
+      try {
+        await finish(mod);
+      } catch (_) {
+        await undo();
+        rethrow;
+      }
+    });
+  } finally {
+    // Read again before the library is, which takes longer.
+    container.invalidate(addonSettingsProvider(id));
+    await container.read(libraryProvider.notifier).rescan();
+  }
+  return const AddonDone();
+}
+
+Future<void> _recordSettings(
+  ProviderContainer container,
+  AddonId id,
+  AddonSettings settings,
+) async {
+  final recorded = await container
+      .read(addonsProvider.notifier)
+      .change(
+        (was) =>
+            was.withInstalled(id, was.installed[id]!.withSettings(settings)),
+      );
+  if (!recorded) throw const AddonStop(AddonFailed(AddonFailure.record));
 }
 
 /// Copies the unpacked addon into the library and records it, and answers with its folder's name.
@@ -592,6 +714,10 @@ Future<String?> _censorOf(
     ? await censorValue(folder, d3dxUserIni(zzmiPath))
     : null;
 
+/// The namespace of the No Outlines file, which the game saves its value under.
+const _noOutlinesNamespace = 'no-outlines';
+const _savedOutlines = '\$\\$_noOutlinesNamespace\\enable';
+
 /// Drops what the game saved for the addon [id], so that an install starts as the author ships it.
 /// While the game runs, or when it fails, the lines stay until the next install.
 Future<void> _dropSavedValues(
@@ -602,7 +728,7 @@ Future<void> _dropSavedValues(
   final namespace = switch (id) {
     AddonId.rabbitFx => addonCatalog[id]!.namespace!,
     // Censor Remover saves nothing itself, only its No Outlines setting does.
-    AddonId.censorRemover => 'no-outlines',
+    AddonId.censorRemover => _noOutlinesNamespace,
   };
   try {
     await editD3dxUserIni(
