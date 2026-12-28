@@ -80,6 +80,10 @@ bool isAddonFile(
   AddonId.censorRemover => _censorRemoverFile,
 }.matches(name, description);
 
+/// Whether [name] is the file of the No Outlines setting, archived files included. For recognising it as a mod of its own.
+bool isNoOutlinesFile({required String? name, required String? description}) =>
+    _noOutlinesFile.matches(name, description);
+
 GbFile? _pickRabbitFxFile(List<GbFile>? files) => _rabbitFxFile.pick(files);
 GbFile? _pickCensorRemoverFile(List<GbFile>? files) =>
     _censorRemoverFile.pick(files);

@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
 import '../../models/character_info.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/state_providers.dart';
 import '../api_service.dart';
 import '../archive_service.dart';
@@ -130,7 +131,7 @@ class UpdatePatchFinding {
 /// The unpack lane's stage: unpacks the archive, previews it against the mod's folder and stops at the first question only the user can answer.
 /// The archive is deleted once unpacked; one that could not be unpacked is kept.
 ///
-/// A mod whose update was ignored or written by something else while the job waited is left out before anything is unpacked,
+/// A mod that became an addon, or whose update was ignored or written by something else, while the job waited is left out before anything is unpacked,
 /// so it asks nothing, its archive's password included; when that leaves no mod, the job is skipped ([modsLeftOut]).
 Future<UpdateStageResult> prepareUpdateJob(ProviderContainer container, DownloadJob job) async {
   final found = await _found(container, job);
@@ -169,9 +170,10 @@ Future<UpdateStageResult> prepareUpdateJob(ProviderContainer container, Download
 /// Before anything is turned off or cleared it checks that the unpacked folders are still there, and again just before the write,
 /// since a write from a missing unpack would empty the folder and then fail its copy.
 /// A mod no longer in the library, or renamed, is skipped,
-/// and so is one whose update was ignored or written by something else while the job waited ([modsLeftOut]).
+/// and so is one that became an addon, or whose update was ignored or written by something else, while the job waited ([modsLeftOut]).
 /// A verdict changed since the unpack (a restore, a rename of another mod, a patch) is a new question.
-/// Each folder is checked immediately before its own write for a write by something else that is running or has started since the stage began reading ([_WritesSince]).
+/// Each folder is checked immediately before its own write:
+/// for a write by something else that is running or has started since the stage began reading ([_WritesSince]), and for having become an addon.
 /// What came of every mod of the job is in the result.
 Future<UpdateStageResult> writeUpdateJob(
   ProviderContainer container,
@@ -239,7 +241,7 @@ Future<UpdateStageResult> writeUpdateJob(
         prepared,
         targets: plan.targets,
         onStep: onStep,
-        skipWhen: (mod) => busyNow(mod.id),
+        skipWhen: (mod) => addonOfMod(container, mod.id) != null || busyNow(mod.id),
       );
     }
     final written = {for (final applied in report.applied) if (applied.result.success && !applied.notRecorded) applied.mod.id};
@@ -261,6 +263,12 @@ Future<UpdateStageResult> writeUpdateJob(
       if (into == null) {
         results[mod.modId] = UpdateModResult(mod, UpdateModEnd.refused,
             failure: UpdateFailure(UpdateFailureKind.refused, cause: StateError('the mod to patch is not in the library')));
+        continue;
+      }
+      if (addonOfMod(container, into.id) != null) {
+        results[mod.modId] = into.id == mod.modId
+            ? UpdateModResult.skipped(mod, UpdateSkipReason.nowAddon)
+            : UpdateModResult.skipped(mod, UpdateSkipReason.patchIntoAddon, alongWith: into.id);
         continue;
       }
       if (changedByJob[into.id] case final changedBy?) {
@@ -322,7 +330,8 @@ Future<UpdateStageResult> writeUpdateJob(
   }
   for (final skipped in report.skipped) {
     final mod = job.update!.modIn(skipped.id)!;
-    results[mod.modId] = UpdateModResult.skipped(mod, UpdateSkipReason.beingWritten);
+    final addon = addonOfMod(container, mod.modId) != null;
+    results[mod.modId] = UpdateModResult.skipped(mod, addon ? UpdateSkipReason.nowAddon : UpdateSkipReason.beingWritten);
   }
   bool wrote(String modId) => results[modId]?.hasWrite ?? false;
   report = report.copyWith(
@@ -388,7 +397,7 @@ List<String> _leftOut(List<UpdateTarget> targets) {
 
 /// The mods of [job] its write leaves out, by folder id, each skipped with why:
 /// those skipped one at a time at a question about each ([DownloadJob.modResults]),
-/// and those whose update was ignored or written by something else while the job waited ([_settledMeanwhile]).
+/// and those that became an addon, or whose update was ignored or written by something else, while the job waited ([_settledMeanwhile]).
 /// [primary] is the job's first mod as just read again; without it, it is read here,
 /// and when it is no longer in the library only the skips are known, since its own stage says the rest.
 Future<Map<String, UpdateModResult>> modsLeftOut(ProviderContainer container, DownloadJob job, {ModInfo? primary}) async {
@@ -654,6 +663,7 @@ class _WritesSince {
 
 /// The mods of [job] whose update settled while the job waited, by folder id, each skipped with why (`docs/update-runs.md` §10).
 ///
+/// An addon by now ([UpdateSkipReason.nowAddon]), whatever its record says: writing over it would take its settings away.
 /// Ignored meanwhile: the verdict dismisses the layer, or the sidecar's dismissal changed since the press and reaches the picked file's date.
 /// A dismissal the layer already held at the press is not read as one, by the verdict or the sidecar: the user pressed Update with it in place.
 /// Already updated: the layer's record names the picked file, or it names another file than at the press, none included, while the verdict neither offers the update nor dismisses it,
@@ -667,6 +677,10 @@ Future<Map<String, UpdateModResult>> _settledMeanwhile(ProviderContainer contain
   final service = await container.read(modManagerServiceProvider.future);
   final fileDate = job.file.dateAdded;
   for (final mod in task.mods) {
+    if (addonOfMod(container, mod.modId) != null) {
+      settled[mod.modId] = UpdateModResult.skipped(mod, UpdateSkipReason.nowAddon);
+      continue;
+    }
     final origin = mod.modId == primary.id ? primary.origin : await service.readModOrigin(mod.modId);
     if (origin == null) continue;
     final record = origin.downloadOf(mod.layer);
@@ -888,7 +902,7 @@ UpdateFailure updateFailureOf(UpdateApplyResult result, {required String folderI
       UpdateApplyFailure.unreadable => UpdateFailure(UpdateFailureKind.unreadable, cause: result.error),
       UpdateApplyFailure.recordBlocked => UpdateFailure(UpdateFailureKind.recordBlocked, cause: result.error),
       UpdateApplyFailure.diskFull => UpdateFailure(UpdateFailureKind.noSpace, cause: result.error),
-      UpdateApplyFailure.modMissing || null => UpdateFailure(UpdateFailureKind.other, cause: result.error),
+      UpdateApplyFailure.modMissing || UpdateApplyFailure.nowAddon || null => UpdateFailure(UpdateFailureKind.other, cause: result.error),
     };
 
 /// Logs how long a write took, and each of its steps: every run's seconds per stage, for any later measurement to read (`docs/update-runs.md` §4.5).

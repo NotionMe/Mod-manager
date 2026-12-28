@@ -10,6 +10,7 @@ import 'package:zenith/services/mod_uid.dart';
 import 'package:zenith/services/update_apply/update_applier.dart';
 import 'package:zenith/utils/state_providers.dart';
 
+import 'support/addon_record.dart';
 import 'support/library_override.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
@@ -49,6 +50,28 @@ void main() {
     expect(container.read(libraryScansProvider), 0, reason: 'no library to read again');
     expect(container.read(modWritesStartedProvider), isEmpty, reason: 'nothing was marked as being written');
     expect(service.keysDropped, isEmpty);
+  });
+
+  test('a mod that became an addon is not put back', () async {
+    final temp = await TempLibrary.create(prefix: 'zzz_mod_rollback_');
+    final container = testContainer(overrides: temp.overrides);
+    addTearDown(container.dispose);
+    final folder = temp.modFolder('RabbitFX');
+    temp.write('RabbitFX', 'RabbitFX.ini', 'old');
+    final saved = (await temp.snapshots.take(
+            modName: 'RabbitFX',
+            modUid: (await ModUid().ensure(folder))!,
+            modFolder: folder,
+            reason: SnapshotReason.beforeUpdate))
+        .snapshot!;
+    temp.write('RabbitFX', 'RabbitFX.ini', 'new');
+    await recordAsAddon(container, 'RabbitFX');
+
+    final result = await writeSnapshotBack(container, mod: container.read(modsProvider).single, snapshot: saved);
+
+    expect(result.failure, UpdateApplyFailure.nowAddon);
+    expect(temp.read('RabbitFX', 'RabbitFX.ini'), 'new');
+    expect(temp.snapshotsOf('RabbitFX'), hasLength(1));
   });
 
   group('a mod a write left broken', () {

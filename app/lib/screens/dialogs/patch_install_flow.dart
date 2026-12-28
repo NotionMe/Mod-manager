@@ -45,6 +45,7 @@ import '../../services/patch_over_base.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/notification_actions.dart' show copyDetailsAction;
 import '../../utils/notifications.dart';
+import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart';
 import '../components/import_failure_message.dart';
 import 'import_selection_dialog.dart';
@@ -586,7 +587,7 @@ Future<List<NotificationLines>> applyPatchInstall(
   /// Restore for a mod its write left broken (`restoreBrokenAction`).
   NotificationAction? Function(BrokenMod? broken)? restore,
 
-  /// Runs each write into an existing mod, so the app knows that mod's folder is being written (`whileWritingMod`). Without it the write just runs.
+  /// Runs each write into an existing mod, so the app knows that mod's folder is being written ([whilePatchingMod]). Without it the write just runs.
   Future<UpdateApplyResult> Function(String modId, Future<UpdateApplyResult> Function() write)? whileWriting,
 }) async {
   final patchedInto = <String, InstallIntoMod>{};
@@ -641,6 +642,17 @@ Future<List<NotificationLines>> applyPatchInstall(
     patchedInto: patchedInto,
     failures: failures,
   );
+}
+
+/// [applyPatchInstall]'s `whileWriting` for a real library: runs [write] with the mod [modId] marked as being written.
+/// A mod that has become an addon since the user picked it is left alone.
+Future<UpdateApplyResult> whilePatchingMod(
+  ProviderContainer container,
+  String modId,
+  Future<UpdateApplyResult> Function() write,
+) async {
+  if (addonOfMod(container, modId) != null) return UpdateApplyResult.failed(UpdateApplyFailure.nowAddon);
+  return whileWritingMod(container, modId, write, kind: ModWriteKind.patchInstall);
 }
 
 /// What a patch that did not go into [into] says.

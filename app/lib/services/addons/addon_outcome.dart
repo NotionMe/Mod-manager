@@ -1,4 +1,6 @@
 import '../../models/addon.dart';
+import '../../models/character_info.dart';
+import '../mod_manager_service.dart' show DeleteOutcome;
 
 /// How a job on an addon ended, for the page to say. The job asks nothing.
 /// Of these it shows only [AddonNotOnReason.shaderFiles] itself.
@@ -7,10 +9,14 @@ sealed class AddonOutcome {
 }
 
 class AddonDone extends AddonOutcome {
-  const AddonDone({this.turnedOn});
+  const AddonDone({this.turnedOn, this.notTrashed});
 
   /// What turning it on after an install came to. Null after a job that doesn't switch.
   final AddonTurnedOn? turnedOn;
+
+  /// After a move: the No Outlines mod whose file Censor Remover has now, when it couldn't go to the trash.
+  /// It is still in the library as an ordinary mod, and turned off unless even that failed.
+  final ({ModInfo mod, DeleteOutcome outcome})? notTrashed;
 }
 
 /// What turning an addon on after its install came to.
@@ -75,7 +81,9 @@ class AddonFailed extends AddonOutcome {
 }
 
 /// The user cancelled the download, or there was nothing to do:
-/// another job of this addon was running, it was installed already, or it isn't there.
+/// - another job of this addon was running;
+/// - it was installed already, or a copy of it is in the library as an ordinary mod;
+/// - it isn't there, or the copy to move isn't.
 class AddonCancelled extends AddonOutcome {
   const AddonCancelled();
 }

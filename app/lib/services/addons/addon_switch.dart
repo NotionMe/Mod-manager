@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../../models/addon.dart';
 import '../../models/character_info.dart';
 import '../../utils/addon_providers.dart';
+import '../../utils/read_listened.dart';
 import '../../utils/serial_queue.dart';
 import '../../utils/state_providers.dart';
 import '../api_service.dart';
@@ -13,6 +14,7 @@ import '../log/logger.dart';
 import '../platform_service.dart' show NetworkLinkRefused;
 import '../shader_fixes/shader_fixes_service.dart';
 import 'addon_catalog.dart';
+import 'addon_copies.dart';
 import 'addon_outcome.dart';
 
 final Logger _log = Logger('addons');
@@ -22,13 +24,43 @@ final Logger _log = Logger('addons');
 final addonSwitchQueue = Provider<SerialQueue>((ref) => SerialQueue());
 
 /// The mods that have to go off before the addon [turningOn] goes on: the other addon when it is on.
+/// A copy of it that is still an ordinary mod counts too.
 /// One that is being written counts as on when it will be on again afterwards.
-List<ModInfo> addonClash(ProviderContainer container, AddonId turningOn) {
-  final other = container.read(
-    addonModsProvider,
-  )[addonCatalog[turningOn]!.clashesWith];
+Future<List<ModInfo>> addonClash(
+  ProviderContainer container,
+  AddonId turningOn,
+) async {
+  final id = addonCatalog[turningOn]!.clashesWith;
+  // The copies first: one that is moved meanwhile is an addon by the time those are read.
+  final copies = await readListened(container, addonCopiesProvider.future);
+  final other = container.read(addonModsProvider)[id] ?? copies[id]?.mod;
   return [if (other != null && onAfterWrite(container, other)) other];
 }
+
+/// Turns Censor Remover off when the addon [moved] and the one it clashes with are both on.
+/// RabbitFX stays on since other mods need it, whichever of the two was moved.
+Future<void> keepRabbitFxOn(ProviderContainer container, AddonId moved) =>
+    container.read(addonSwitchQueue).run(() async {
+      final mod = container.read(addonModsProvider)[moved];
+      if (mod == null || !onAfterWrite(container, mod)) return;
+      final others = await addonClash(container, moved);
+      if (others.isEmpty) return;
+      final off = {
+        for (final censorRemover
+            in moved == AddonId.censorRemover ? [mod] : others)
+          censorRemover.id,
+      };
+      if (!await ApiService.switchOffMods(
+        off,
+        whileWritten: (mod) => turnOffDuringWrite(container, mod),
+      )) {
+        _log.warning('both addons left on', fields: {'mods': off});
+        return;
+      }
+      container
+          .read(libraryProvider.notifier)
+          .put(withModsSwitched(container.read(modsProvider), off: off));
+    });
 
 /// Turns the addon [id] on after its install, unless the other one is on. Then nothing changes.
 ///
@@ -43,7 +75,7 @@ Future<AddonTurnedOn> turnOnInstalled(
     return const AddonNotTurnedOn(AddonNotOnReason.other);
   }
   if (mod.isActive) return const AddonIsOn();
-  if (addonClash(container, id).isNotEmpty) {
+  if ((await addonClash(container, id)).isNotEmpty) {
     return AddonOffBecauseOf(addonCatalog[id]!.clashesWith);
   }
   try {

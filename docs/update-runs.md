@@ -306,7 +306,7 @@ The same questions can come up again at the write ([below](#staleness-at-the-wri
 
 **A question is about one mod** (`UpdateWait.modId`). In a job of several, only that mod's row reads Needs you, and Skip skips only that mod. When no other mod is left the job ends, and each mod keeps its own reason. Skip on the password or the folders question ends the whole job: the password is about the archive, and the folders question is about the job's first mod, whose preview decides for all. Only the user's own Skip is logged as declining.
 
-**Before a question opens, and before the unpack, the job checks whether the update was ignored or written meanwhile** ([§10](#skip-reasons)). Such a mod is skipped and asks nothing. Its download isn't stopped, since the queue reads no sidecars.
+**Before a question opens, and before the unpack, the job checks whether the update was ignored or written meanwhile, or the mod became an addon** ([§10](#skip-reasons)). Such a mod is skipped and asks nothing. Its download isn't stopped, since the queue reads no sidecars.
 
 Answer on the Needs you card opens the oldest question. For an install's "already installed" question it opens the Downloads panel, since answering from the card would install without the user reading that row.
 
@@ -494,11 +494,13 @@ After an Undo, a patch that went into another mod says it came out of that mod, 
 | No longer in the library, or renamed | Its uid is gone, or under another folder name |
 | Patch added to another mod | The user's answer (§6) |
 | Already changed by this update | The one-placement rule (§6) |
+| An addon now | The mod was moved to the addons since the press. Only the Addons page writes an addon, since it puts the addon's settings back. The job's other mods are still written. |
+| The patch was going into an addon | The mod the user chose in §6 became an addon since. The update stays. |
 | Its file changed | A reinstall whose layer names another file than at the press. For a reinstall this replaces Ignored meanwhile and Already updated; the other reasons apply to it too. |
 
 **A layer whose record hasn't changed is written even without a verdict**: a base written earlier in the run drops the verdict of the whole folder, its patch's included.
 
-**Where a reason is read.** No skip raises a card. The Downloads panel always has it, on a line per mod. The Updates page has it only while the mod is still listed there: an ignored, updated, removed or renamed mod has left that list. A mod skipped at its own question keeps that reason, whatever happens to the rest of its job.
+**Where a reason is read.** No skip raises a card. The Downloads panel always has it, on a line per mod. The Updates page has it only while the mod is still listed there: an ignored, updated, removed or renamed mod, and one that is an addon now, has left that list. A mod skipped at its own question keeps that reason, whatever happens to the rest of its job.
 
 ### The space warning
 

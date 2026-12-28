@@ -100,7 +100,7 @@ Future<bool> restoreSnapshotFlow(
       card.update(
         kind: NotificationKind.error,
         title: loc.t('mods.backups.restore_failed_title'),
-        body: _whyNotRestored(loc, result),
+        body: _whyNotRestored(loc, result, mod),
       );
     }
     ended = true;
@@ -194,7 +194,9 @@ Future<void> undoSnapshotWrite(
         return fail(body: wording.missing, again: false);
       }
       final result = await writeSnapshotBack(container, mod: mod, snapshot: snapshot);
-      if (!result.success) return fail(body: _whyNotRestored(loc, result));
+      if (!result.success) {
+        return fail(body: _whyNotRestored(loc, result, mod), again: result.failure != UpdateApplyFailure.nowAddon);
+      }
       card.update(
         kind: NotificationKind.done,
         title: wording.done,
@@ -207,8 +209,11 @@ Future<void> undoSnapshotWrite(
   }
 }
 
-/// Why a restore failed and what to do before the next press.
-String _whyNotRestored(AppLocalizations loc, UpdateApplyResult result) {
+/// Why a restore of [mod] failed and what to do before the next press.
+String _whyNotRestored(AppLocalizations loc, UpdateApplyResult result, ModInfo mod) {
+  if (result.failure == UpdateApplyFailure.nowAddon) {
+    return loc.t('mods.update_apply.now_addon', params: {'mod': mod.name});
+  }
   final stop = result.snapshotNoRoom != null ? WriteStop.full : result.stop;
   final why = loc.t('mods.backups.not_restored_${(stop ?? WriteStop.unknown).name}');
   // With no stop, nothing was written and the mod is on or off as it was.

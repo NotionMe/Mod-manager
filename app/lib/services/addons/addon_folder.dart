@@ -59,6 +59,23 @@ Future<bool> matchesAddonShape(AddonId id, Directory folder) async {
   }
 }
 
+/// Puts a copy of RabbitFX's shader cache file back in the `DISABLED` folder it ships in,
+/// when the user moved it out of there and it is only in [folder] itself.
+/// Without it, [matchesAddonShape] takes RabbitFX for a version that Zenith doesn't know.
+///
+/// Throws a [FileSystemException] when it can't be read or written.
+Future<void> returnShaderCacheFile(Directory folder) async {
+  if (await _shippedShaderCache(folder) != null) return;
+  final moved = await _fileIn(folder, _shaderCacheIni);
+  if (moved == null) return;
+  final disabled =
+      await _disabledIn(folder) ??
+      await Directory(p.join(folder.path, 'DISABLED')).create();
+  final file = File(p.join(disabled.path, _shaderCacheIni));
+  await writeBytesReplacing(file, await moved.readAsBytes());
+  _files.info('shader cache file put back', fields: {'file': file.path});
+}
+
 /// The file that is the No Outlines setting, in [folder]: its own download, or Censor Remover with the setting on.
 /// Null when it isn't there.
 Future<File?> noOutlinesIniIn(Directory folder) =>
@@ -212,10 +229,15 @@ Future<void> _put(File file, List<int>? bytes) async {
 
 /// The shader cache file as RabbitFX ships it, in a folder ZZMI doesn't load.
 Future<File?> _shippedShaderCache(Directory folder) async {
+  final disabled = await _disabledIn(folder);
+  return disabled == null ? null : _fileIn(disabled, _shaderCacheIni);
+}
+
+Future<Directory?> _disabledIn(Directory folder) async {
   await for (final entity in folder.list(followLinks: false)) {
     if (entity is Directory &&
         p.basename(entity.path).toLowerCase() == 'disabled') {
-      return _fileIn(entity, _shaderCacheIni);
+      return entity;
     }
   }
   return null;

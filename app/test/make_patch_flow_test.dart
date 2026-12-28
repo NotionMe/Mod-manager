@@ -27,12 +27,15 @@ import 'package:zenith/services/mod_manager_service.dart';
 import 'package:zenith/services/mod_rollback.dart';
 import 'package:zenith/services/patch_refusal.dart';
 import 'package:zenith/services/platform_service.dart' show TrashResult;
+import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/notifications.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/addon_record.dart';
 import 'support/breaking_snapshots.dart';
 import 'support/fake_download_transport.dart';
+import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/recording_service.dart';
 import 'support/system_temp.dart';
@@ -141,6 +144,7 @@ void main() {
       container = testContainer(overrides: [
         modManagerServiceProvider.overrideWith((ref) async => service),
         snapshotServiceProvider.overrideWithValue(snapshots ?? temp.snapshots),
+        addonStoreProvider.overrideWithValue(temp.addons),
         isGameRunningProvider.overrideWithValue(() async => false),
       ]);
       addTearDown(container.dispose);
@@ -527,6 +531,16 @@ void main() {
         expect(card().body, "Ellen Suit already holds Ellen Fix's file.");
       });
 
+      for (final addon in [modName, targetName]) {
+        testWidgets('$addon an addon now', (tester) async {
+          await mount(tester);
+          final pair = await folders(tester);
+          await tester.runAsync(() => recordAsAddon(container, addon));
+          await refused(tester, pair.mod, pair.target,
+              '“$addon” is an addon now, so it can only be changed on the Addons page.');
+        });
+      }
+
       testWidgets('a target being written', (tester) async {
         await mount(tester);
         final pair = await folders(tester);
@@ -579,6 +593,7 @@ void main() {
     Future<void> combine(WidgetTester tester, ModInfo mod, GbFile file, {int page = 100}) async {
       container = testContainer(overrides: [
         ...service.overrides,
+        libraryOf([mod]),
         isGameRunningProvider.overrideWithValue(() async => false),
         downloadServiceProvider.overrideWith(
           (ref) => DownloadService(
@@ -783,7 +798,7 @@ void main() {
       final mod = await folder(tester);
       final before = everything();
 
-      container = testContainer(overrides: service.overrides);
+      container = testContainer(overrides: [...service.overrides, libraryOf([mod])]);
       addTearDown(container.dispose);
       await pumpLocalized(
         tester,

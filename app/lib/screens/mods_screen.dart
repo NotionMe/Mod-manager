@@ -1644,7 +1644,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
           onPatchedInto: (modId) => forgetUpdateCheck(container, modId),
           onFailed: notInstalled.add,
           restore: (broken) => restoreBrokenAction(container, loc, notify, broken),
-          whileWriting: (modId, write) => whileWritingMod(container, modId, write, kind: ModWriteKind.patchInstall),
+          whileWriting: (modId, write) => whilePatchingMod(container, modId, write),
         );
         // One write's own line comes first (`patchInstallLines`), and the card becomes it below the rest.
         final card = applying;

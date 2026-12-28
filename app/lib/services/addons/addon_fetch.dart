@@ -61,10 +61,9 @@ class AddonFetch {
   final List<String> _unpacks = [];
   String? _writtenInto;
 
-  /// Fetches the addon's file, and No Outlines when [settings] has it on.
-  Future<FetchedAddon> addon(AddonSettings settings) async {
+  /// Fetches the addon's file from its [page], and No Outlines when [settings] has it on.
+  Future<FetchedAddon> addon(GbMod page, AddonSettings settings) async {
     final spec = addonCatalog[id]!;
-    final page = await this.page();
     final file = _picked(spec.pickFile(page.currentFiles), page);
     final unpacked = await _unpack(file, subject: spec.name);
     final folder = await _only(

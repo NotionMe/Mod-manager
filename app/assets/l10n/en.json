@@ -1713,6 +1713,8 @@
       "disk_full": "The drive “{mod}” is on is full, so nothing was changed.",
       "not_recorded_title": "Files put in, but not recorded",
       "not_recorded": "The files are in “{mod}”, but Zenith couldn't save that. Its History has the files from before.",
+      "now_addon_title": "Nothing was changed",
+      "now_addon": "“{mod}” is an addon now, so it can only be changed on the Addons page.",
       "base_under_refused_title": "Nothing was changed",
       "base_under_refused": "“{mod}” now holds more than one mod, so nothing was put underneath it.",
       "failed_title": "The update failed"
@@ -2472,7 +2474,10 @@
         "patch_went_in_first": "{mod}'s patch went into this folder first",
         "patch_left_part_way": "{mod}'s patch left this folder part-way",
         "left_part_way": "this folder was left part-way by this update",
-        "file_changed": "its file changed after Reinstall was pressed"
+        "file_changed": "its file changed after Reinstall was pressed",
+        "now_addon": "it is an addon now, which you update on the Addons page",
+        "patch_into_addon": "{mod}, which the patch was going into, is an addon now",
+        "patch_into_addon_unnamed": "the mod the patch was going into is an addon now"
       },
       "failure": {
         "no_space": "Not enough space — {required} needed, {available} free. Nothing was changed.",

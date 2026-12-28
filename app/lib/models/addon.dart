@@ -64,6 +64,10 @@ class AddonsData {
   /// The uids of the mods that are addons.
   Set<String> get uids => {for (final record in installed.values) record.uid};
 
+  /// This record with [record] as the addon [id].
+  AddonsData withInstalled(AddonId id, AddonRecord record) =>
+      copyWith(installed: {...installed, id: record});
+
   AddonsData copyWith({
     Map<AddonId, AddonRecord>? installed,
     Set<String>? bannerHiddenFor,

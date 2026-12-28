@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:zenith/l10n/app_localizations.dart';
 import 'package:zenith/models/addon.dart';
+import 'package:zenith/models/mod_download.dart';
+import 'package:zenith/models/mod_origin.dart';
+import 'package:zenith/models/origin_enums.dart';
 import 'package:zenith/screens/addons/addon_clash_dialog.dart';
 import 'package:zenith/screens/addons/addon_press.dart';
 import 'package:zenith/screens/components/shader_fixes_notices.dart';
@@ -280,6 +283,52 @@ void main() {
       await tapAndSettle(tester, find.text('Switch to Censor Remover'));
       expect(areOn(container), {_censor});
     });
+  });
+
+  group('with a copy of the other addon on, an ordinary mod still', () {
+    for (final (turningOn, copy) in [(_censor, _rabbit), (_rabbit, _censor)]) {
+      testWidgets('turning on ${turningOn.key} asks, and Switch turns it off', (
+        tester,
+      ) async {
+        final spec = addonCatalog[copy]!;
+        await tester.runAsync(() async {
+          final was = (await temp.addons.read())!;
+          await temp.addons.write(
+            was.copyWith(installed: {...was.installed}..remove(copy)),
+          );
+          await temp.writeOrigin(
+            spec.folderName,
+            ModOrigin(
+              provenance: OriginProvenance.downloaded,
+              downloads: [
+                ModDownload(
+                  modId: spec.modId,
+                  modIdConfidence: OriginConfidence.exact,
+                  fileId: 1,
+                  fileName: copy == _rabbit
+                      ? 'v710.zip'
+                      : 'censor_remover_v340.zip',
+                  versionLabel: 'Main file',
+                  versionConfidence: OriginConfidence.exact,
+                ),
+              ],
+            ),
+          );
+        });
+        final container = await pumpPage(tester, on: {copy});
+
+        await tapAndSettle(tester, button(turningOn));
+        expectBuilt(AddonClashDialog);
+        await tapAndSettle(
+          tester,
+          find.text('Switch to ${addonCatalog[turningOn]!.name}'),
+        );
+
+        expect(linked(copy), isFalse);
+        expect(areOn(container), {turningOn});
+        expect(container.read(notificationsProvider), isEmpty);
+      });
+    }
   });
 
   testWidgets('with nothing clashing, nothing is asked', (tester) async {

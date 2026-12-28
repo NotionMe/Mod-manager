@@ -396,6 +396,21 @@ void showModPage(ProviderContainer container, ModInfo mod) {
   }
 }
 
+/// What the app holds about [modId] outside the mod list once it is deleted: the selection, an open page, a tick in
+/// All mods (or a mod installed later under the same name would come in ticked) and the cached set of mods with saved
+/// versions, which is stale when they went too.
+///
+/// A mod that became an addon is gone from the mod screens in the same way.
+void forgetDeletedMod(ProviderContainer container, String modId) {
+  final selected = container.read(selectedModIdProvider.notifier);
+  if (selected.state == modId) selected.state = null;
+  final page = container.read(openModPageProvider.notifier);
+  if (page.state?.modId == modId) page.state = null;
+  final ticked = container.read(allModsSelectionProvider.notifier);
+  if (ticked.state.contains(modId)) ticked.state = ticked.state.difference({modId});
+  container.invalidate(modBackupsProvider);
+}
+
 /// Goes to the Library's [view] as the sidebar's row does: picked while on the Library it closes a mod's page, as the
 /// page's own Back does; picked from another page it returns to whatever the Library showed, a mod's page included.
 void goToLibraryView(ProviderContainer container, AppDestination view) {

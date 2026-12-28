@@ -1,4 +1,4 @@
-/// The jobs on an addon: install, update, go back a version and uninstall. None of them asks anything.
+/// The jobs on an addon: install, move a copy here, update, go back a version and uninstall. None of them asks anything.
 ///
 /// A download is unpacked, checked and given its settings before the library changes (`addon_fetch.dart`).
 /// Then the app's own import or update writes it, which undoes a write that fails.
@@ -19,6 +19,7 @@ import '../../models/origin_enums.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/gamebanana_url.dart' show gameBananaSource;
 import '../../utils/numbered_name.dart';
+import '../../utils/read_listened.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart' show unknownCharacterId;
 import '../api_service.dart';
@@ -34,6 +35,7 @@ import '../update_apply/update_prepare.dart';
 import '../update_apply/update_write.dart';
 import '../writes_in_flight.dart';
 import 'addon_catalog.dart';
+import 'addon_copies.dart';
 import 'addon_fetch.dart';
 import 'addon_folder.dart';
 import 'addon_outcome.dart';
@@ -47,6 +49,7 @@ final Logger _log = Logger('addons');
 
 /// Installs the addon [id] and turns it on, unless the other addon is on.
 /// One whose folder is gone gets the settings it had.
+/// While the library has a copy of it nothing is installed, since that copy is to be moved with [moveCopy].
 Future<AddonOutcome> installAddon(ProviderContainer container, AddonId id) =>
     _job(container, id, AddonWorkKind.installing, (setup, fetch) async {
       if (container.read(addonModsProvider)[id] != null) {
@@ -54,7 +57,11 @@ Future<AddonOutcome> installAddon(ProviderContainer container, AddonId id) =>
       }
       final settings =
           setup.addons.installed[id]?.settings ?? const AddonSettings();
-      final fetched = await fetch.addon(settings);
+      final page = await fetch.page();
+      // Asked once the page is there, which an older record of a copy needs.
+      final copies = await readListened(container, addonCopiesProvider.future);
+      if (copies.containsKey(id)) return const AddonCancelled();
+      final fetched = await fetch.addon(page, settings);
       await applyAddonSettings(
         id,
         fetched.folder,
@@ -72,13 +79,37 @@ Future<AddonOutcome> installAddon(ProviderContainer container, AddonId id) =>
       return AddonDone(turnedOn: await turnOnInstalled(container, id));
     });
 
+/// Makes [copy] the addon, with its settings put in. Its folder stays where it is, and on or off as it was.
+/// When that leaves both addons on, Censor Remover goes off ([keepRabbitFxOn]).
+///
+/// A failure before it is recorded leaves the ordinary mod as it was. Nothing that is left to do after that can undo the move.
+Future<AddonOutcome> moveCopy(
+  ProviderContainer container,
+  AddonCopy copy,
+) => _job(container, copy.id, AddonWorkKind.moving, (setup, _) async {
+  late AddonOutcome outcome;
+  // In its turn among the switches, so none is pressed meanwhile, and after a write of the folder that is running.
+  await container.read(libraryTogglesProvider.notifier).run(
+    copy.mod.id,
+    () async {
+      // One write, so closing the app waits for the steps after the record too.
+      outcome = await WritesInFlight.shared.track(
+        () => _move(container, copy, setup.modsPath),
+      );
+      return true;
+    },
+  );
+  await container.read(libraryProvider.notifier).rescan();
+  return outcome;
+});
+
 /// Writes the newest version over the installed one, which is saved first, and leaves it on or off as it was.
 Future<AddonOutcome> updateAddon(ProviderContainer container, AddonId id) =>
     _job(container, id, AddonWorkKind.updating, (setup, fetch) async {
       final mod = container.read(addonModsProvider)[id];
       if (mod == null) return const AddonCancelled();
       final settings = setup.addons.installed[id]!.settings;
-      final fetched = await fetch.addon(settings);
+      final fetched = await fetch.addon(await fetch.page(), settings);
       final request = UpdateRequest(
         mod: mod,
         modsPath: setup.modsPath,
@@ -372,16 +403,155 @@ Future<String> _importRecorded(
   final recorded = await container
       .read(addonsProvider.notifier)
       .change(
-        (was) => was.copyWith(
-          installed: {
-            ...was.installed,
-            id: AddonRecord(uid: uid, folder: name, settings: settings),
-          },
-          refused: {...was.refused}..remove(id),
-        ),
+        (was) => was
+            .withInstalled(
+              id,
+              AddonRecord(uid: uid, folder: name, settings: settings),
+            )
+            .copyWith(refused: {...was.refused}..remove(id)),
       );
   if (!recorded) await undo(AddonFailure.record);
   return name;
+}
+
+Future<AddonOutcome> _move(
+  ProviderContainer container,
+  AddonCopy pressed,
+  String modsPath,
+) async {
+  final id = pressed.id;
+  // As it is now, since the press may have waited.
+  final copy = (await readListened(container, addonCopiesProvider.future))[id];
+  if (copy == null || copy.mod.id != pressed.mod.id) {
+    return const AddonCancelled();
+  }
+  final AddonCopy(:mod, :noOutlines) = copy;
+  final noOutlinesTaken = await whileWritingMod(
+    container,
+    mod.id,
+    () => _recordCopy(container, copy, modsPath),
+  );
+  forgetDeletedMod(container, mod.id);
+
+  // Only now, with its file in Censor Remover's folder and the choice recorded.
+  final trashed = noOutlinesTaken
+      ? await _trashNoOutlines(container, noOutlines!)
+      : null;
+  await keepRabbitFxOn(container, id);
+  return AddonDone(
+    notTrashed: trashed == null || trashed.deleted
+        ? null
+        : (mod: noOutlines!, outcome: trashed),
+  );
+}
+
+/// Saves a version of [copy], gives it its settings and records it as the addon.
+/// Whatever fails is taken back before it is thrown.
+///
+/// True when the separate No Outlines mod has become the setting, so that it can go.
+Future<bool> _recordCopy(
+  ProviderContainer container,
+  AddonCopy copy,
+  String modsPath,
+) async {
+  final AddonCopy(:id, :mod, :noOutlines) = copy;
+  final folder = Directory(p.join(modsPath, mod.id));
+  final uid = await ModUid().ensure(folder);
+  if (uid == null) throw const AddonStop(AddonFailed(AddonFailure.write));
+
+  final snapshots = container.read(snapshotServiceProvider);
+  final base = mod.origin?.base;
+  final attempt = await snapshots.take(
+    modName: mod.id,
+    modUid: uid,
+    modFolder: folder,
+    reason: SnapshotReason.beforeUpdate,
+    version: base?.version,
+    versionLabel: base?.versionLabel,
+  );
+  final saved = attempt.snapshot;
+  if (saved == null) {
+    throw AddonStop(
+      AddonFailed(
+        AddonFailure.write,
+        UpdateApplyResult.failed(
+          UpdateApplyFailure.snapshot,
+          snapshotNoRoom: attempt.noRoom,
+        ),
+      ),
+    );
+  }
+
+  final bool noOutlinesTaken;
+  try {
+    if (id == AddonId.rabbitFx) await returnShaderCacheFile(folder);
+    final known = await matchesAddonShape(id, folder);
+    if (!known) {
+      // Its files stay as they are until it is updated, which puts the settings in.
+      if (await snapshots.putBack(saved, folder) case final error?) {
+        throw AddonStop(AddonFailed(AddonFailure.write, error));
+      }
+    }
+    final noOutlinesIni = known && noOutlines != null
+        ? await noOutlinesIniIn(Directory(p.join(modsPath, noOutlines.id)))
+        : null;
+    noOutlinesTaken = noOutlinesIni != null;
+    final turnedOn = noOutlinesTaken && noOutlines!.isActive;
+
+    // The shader cache isn't read off the folder: RabbitFX ships with it off, so off is no sign of a choice.
+    final settings = AddonSettings(
+      noOutlines: turnedOn || (await settingsInFolder(id, folder)).noOutlines,
+    );
+    if (known) {
+      await applyAddonSettings(
+        id,
+        folder,
+        settings,
+        noOutlinesIni: turnedOn ? noOutlinesIni : null,
+      );
+    }
+    final recorded = await container
+        .read(addonsProvider.notifier)
+        .change(
+          (was) => was.withInstalled(
+            id,
+            AddonRecord(uid: uid, folder: mod.id, settings: settings),
+          ),
+        );
+    if (!recorded) {
+      throw const AddonStop(AddonFailed(AddonFailure.record));
+    }
+  } catch (_) {
+    // When not all of it can be put back, the saved version stays as the way back.
+    if (await snapshots.putBack(saved, folder) == null) {
+      await snapshots.delete(saved);
+    }
+    rethrow;
+  } finally {
+    container.invalidate(modBackupsProvider);
+  }
+  await snapshots.prune();
+  return noOutlinesTaken;
+}
+
+/// Moves the mod whose file Censor Remover has now to the trash, and keeps its saved versions.
+/// One that the trash refuses stays off, since the game would load the file twice.
+Future<DeleteOutcome> _trashNoOutlines(
+  ProviderContainer container,
+  ModInfo mod,
+) async {
+  // Off first: a delete that fails turns a mod that was on back on.
+  final mods = await container.read(modManagerServiceProvider.future);
+  if (await mods.isModActive(mod.id) && !await mods.deactivateMod(mod.id)) {
+    _log.warning(
+      'No Outlines left beside Censor Remover, it can not be turned off',
+      fields: {'mod': mod.id},
+    );
+    return const DeleteOutcome(DeleteStatus.failed);
+  }
+  final outcome = await ApiService.deleteMod(mod.id, deleteSnapshots: false);
+  if (outcome.deleted) forgetDeletedMod(container, mod.id);
+  return outcome;
 }
 
 /// [name], or the first number after it that no folder in the library has. Capitals don't make a name free.
@@ -439,16 +609,13 @@ Future<ModSnapshot?> _previousVersion(
 ) async {
   final uid = mod.uid;
   if (uid == null) return null;
-  // Listened to while it is read, since nothing else keeps it alive.
-  final reading = container.listen(modSnapshotsProvider(uid).future, (_, _) {});
-  try {
-    return previousVersionOf(mod.origin?.base?.fileId, [
-      for (final (:snapshot, :origin) in await reading.read())
-        (snapshot, origin?.base?.fileId),
-    ]);
-  } finally {
-    reading.close();
-  }
+  return previousVersionOf(mod.origin?.base?.fileId, [
+    for (final (:snapshot, :origin) in await readListened(
+      container,
+      modSnapshotsProvider(uid).future,
+    ))
+      (snapshot, origin?.base?.fileId),
+  ]);
 }
 
 /// Puts [mod] back to [previous], then runs [settle]. When that fails the restore is taken back too.

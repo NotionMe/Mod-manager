@@ -1,4 +1,4 @@
-/// Finding a second RabbitFX. Two of them at once crash the game.
+/// The addons that are in the library as ordinary mods, and a second RabbitFX beside the addon.
 library;
 
 import 'dart:io';
@@ -9,16 +9,211 @@ import 'package:path/path.dart' as p;
 
 import '../../models/addon.dart';
 import '../../models/character_info.dart';
+import '../../models/gamebanana/gb_file.dart';
+import '../../models/gamebanana/gb_mod.dart';
 import '../../utils/addon_providers.dart';
+import '../../utils/mod_sorting.dart';
+import '../../utils/read_listened.dart';
 import '../../utils/serial_queue.dart';
 import '../../utils/state_providers.dart';
+import '../gamebanana/file_selection.dart' show fileWithId;
 import '../ini_parser_service.dart';
 import '../log/logger.dart';
+import '../patch_detection.dart' show isGameAsset;
 import '../shader_fixes/zzmi_layout.dart' show isSkippedByZzmi;
 import 'addon_catalog.dart';
+import 'addon_folder.dart' show matchesAddonShape;
 import 'ini_lines.dart';
 
 final Logger _log = Logger('addons');
+
+/// An addon that is in the library as an ordinary mod, for `moveCopy` to make the addon.
+/// [noOutlines] is a separate No Outlines mod, which goes into Censor Remover with it.
+typedef AddonCopy = ({AddonId id, ModInfo mod, ModInfo? noOutlines});
+
+/// The copy to move of each addon that isn't installed: the one that is on, else the newest.
+///
+/// Follows the library and the addons' pages, and never asks for a page itself.
+/// Until a page is there, a mod whose record has only the id of its file or the MD5 of its archive isn't recognised by it.
+/// Without `addons.json` nothing is a copy, since nobody knows then what is an addon already.
+final addonCopiesProvider = FutureProvider<Map<AddonId, AddonCopy>>((
+  ref,
+) async {
+  final (:copies, :noOutlines) = await ref.watch(_allCopiesProvider.future);
+  return {
+    for (final MapEntry(key: id, value: mods) in copies.entries)
+      id: (
+        id: id,
+        mod: _toMove(mods)!,
+        noOutlines: id == AddonId.censorRemover ? _toMove(noOutlines) : null,
+      ),
+  };
+});
+
+/// The copies that the banner on the Addons page offers to move, in the page's order.
+/// None after [hideAddonBanner], until the library has a copy that wasn't there then.
+final addonBannerProvider = Provider<List<AddonCopy>>((ref) {
+  final hidden = knownAddons(ref.watch(addonsProvider)).bannerHiddenFor;
+  final uids = _uidsOf(ref.watch(_allCopiesProvider).value);
+  final copies = ref.watch(addonCopiesProvider).value ?? const {};
+  if (hidden.containsAll(uids)) return const [];
+  return [for (final id in AddonId.values) ?copies[id]];
+});
+
+/// Hides the banner for the copies that are in the library now, as its Not now does.
+/// False when that can't be saved.
+Future<bool> hideAddonBanner(ProviderContainer container) async {
+  final all = await readListened(container, _allCopiesProvider.future);
+  return container
+      .read(addonsProvider.notifier)
+      .change((was) => was.copyWith(bannerHiddenFor: _uidsOf(all)));
+}
+
+/// Every copy of each addon that isn't installed, and every separate No Outlines mod.
+typedef _AllCopies = ({
+  Map<AddonId, List<ModInfo>> copies,
+  List<ModInfo> noOutlines,
+});
+
+final _allCopiesProvider = FutureProvider<_AllCopies>((ref) async {
+  if (!ref.watch(addonsProvider).hasValue) {
+    return (
+      copies: const <AddonId, List<ModInfo>>{},
+      noOutlines: const <ModInfo>[],
+    );
+  }
+  final installed = ref.watch(addonModsProvider);
+  final mods = ref.watch(ordinaryModsProvider);
+  final pages = ref.watch(addonPagesProvider);
+
+  final copies = <AddonId, List<ModInfo>>{};
+  for (final spec in addonCatalog.values) {
+    if (installed.containsKey(spec.id)) continue;
+    bool? recorded(ModInfo mod) => _isFileOf(
+      mod,
+      spec.modId,
+      pages.of(spec.id).page,
+      ({required name, required description}) =>
+          isAddonFile(spec.id, name: name, description: description),
+    );
+    // Many mods have shader fixes, so without a page Censor Remover's shape says nothing.
+    final byFolder = await _byTheirFolders(ref, spec.id, [
+      for (final mod in mods)
+        if (recorded(mod) == null &&
+            (spec.namespace != null || mod.origin?.base?.modId == spec.modId))
+          mod,
+    ]);
+    final found = [
+      for (final mod in mods)
+        if (recorded(mod) ?? byFolder.contains(mod.id)) mod,
+    ];
+    if (found.isNotEmpty) copies[spec.id] = found;
+  }
+  final censorRemover = addonCatalog[AddonId.censorRemover]!;
+  return (
+    copies: copies,
+    noOutlines: [
+      for (final mod in mods)
+        if (_isFileOf(
+              mod,
+              censorRemover.modId,
+              pages.of(censorRemover.id).page,
+              isNoOutlinesFile,
+            ) ??
+            false)
+          mod,
+    ],
+  );
+});
+
+ModInfo? _toMove(List<ModInfo> copies) {
+  final newestFirst = sortedByInstallDate(copies);
+  return newestFirst.where((mod) => mod.isActive).firstOrNull ??
+      newestFirst.firstOrNull;
+}
+
+Set<String> _uidsOf(_AllCopies? all) => {
+  for (final mods in all?.copies.values ?? const <List<ModInfo>>[])
+    for (final mod in mods) ?mod.uid,
+};
+
+/// Whether [mod] was installed from a file of the page [modId] that [fits], as far as its record tells.
+///
+/// The page's file with the MD5 of the mod's archive decides it when the record has no confirmed file.
+/// Null when the record doesn't tell. While [page] isn't there, a confirmed file that is only recorded by its id is taken for another one.
+bool? _isFileOf(
+  ModInfo mod,
+  int modId,
+  GbMod? page,
+  bool Function({required String? name, required String? description}) fits,
+) {
+  final base = mod.origin?.base;
+  if (base == null) return null;
+  if (base.modId != null && base.modId != modId) return false;
+  bool fitsAs(GbFile file) =>
+      fits(name: file.file, description: file.description);
+
+  final fileId = base.fileId;
+  if (fileId != null &&
+      base.modIdConfidence.isConfirmed &&
+      base.versionConfidence.isConfirmed) {
+    if (fits(name: base.fileName, description: base.versionLabel)) return true;
+    if (base.fileName != null && base.versionLabel != null) return false;
+    if (page == null) return false;
+    if (fileWithId(page.allFiles, fileId) case final file?) return fitsAs(file);
+  }
+  final md5 = base.archiveMd5?.toLowerCase();
+  if (md5 == null) return null;
+  for (final file in page?.allFiles ?? const <GbFile>[]) {
+    if (file.md5Checksum?.toLowerCase() == md5) return fitsAs(file);
+  }
+  return null;
+}
+
+/// The ids of those of [mods] whose folder is the addon [id] itself.
+/// A folder isn't read again until its files change.
+Future<Set<String>> _byTheirFolders(
+  Ref ref,
+  AddonId id,
+  List<ModInfo> mods,
+) async {
+  if (mods.isEmpty) return const {};
+  final search = ref.watch(_searchProvider);
+  final find = switch (id) {
+    AddonId.rabbitFx => ref.watch(rabbitFxFinderProvider),
+    AddonId.censorRemover => lookForCensorRemover,
+  };
+  final service = await ref.watch(modManagerServiceProvider.future);
+
+  return search.queue.run(() async {
+    final library = service.modsPath;
+    // A later search waits behind this one, and answers with what is there now.
+    if (!ref.mounted || library == null) return const {};
+
+    final folders = {for (final mod in mods) p.join(library, mod.id): mod};
+    final alone = search.alone[id] ??= {};
+    alone.removeWhere(
+      (folder, known) =>
+          folders[folder] == null ||
+          _contentsOf(folders[folder]!) != known.contents,
+    );
+    final looks = await search.look(find, [
+      for (final folder in folders.keys)
+        if (!alone.containsKey(folder)) folder,
+    ]);
+    for (final MapEntry(key: folder, value: look) in looks.entries) {
+      if (look.error != null) continue;
+      alone[folder] = (
+        contents: _contentsOf(folders[folder]!),
+        alone: look.alone,
+      );
+    }
+    return {
+      for (final MapEntry(key: folder, value: mod) in folders.entries)
+        if (alone[folder]?.alone ?? false) mod.id,
+    };
+  });
+}
 
 /// A RabbitFX that the game loads besides the addon.
 /// [folder] is the mod's folder in the library, or the one that was put in ZZMI's `Mods` by hand. Then [modId] is null.
@@ -69,28 +264,19 @@ final otherRabbitFxProvider = FutureProvider<List<OtherRabbitFx>>((ref) async {
         if (!search.without.containsKey(folder)) folder,
       ...await _foldersByHand(service.foldersPutByHand),
     ];
-    final looks = folders.isEmpty
-        ? const <RabbitFxLook>[]
-        : await find(folders);
+    final looks = await search.look(find, folders);
 
     final found = <OtherRabbitFx>[];
-    for (final (i, folder) in folders.indexed) {
+    for (final folder in folders) {
       final mod = mods[folder];
-      if (looks[i].found) {
+      final look = looks[folder]!;
+      if (look.found) {
         found.add((
           name: mod?.name ?? p.basename(folder),
           folder: folder,
           modId: mod?.id,
         ));
-      } else if (looks[i].error case final error?) {
-        if (search.logged.add(folder)) {
-          _log.warning(
-            'folder not searched for a second RabbitFX',
-            error: error,
-            fields: {'folder': folder},
-          );
-        }
-      } else if (mod != null) {
+      } else if (look.error == null && mod != null) {
         search.without[folder] = _contentsOf(mod);
       }
     }
@@ -98,33 +284,58 @@ final otherRabbitFxProvider = FutureProvider<List<OtherRabbitFx>>((ref) async {
   });
 });
 
-/// What a search found in one folder. [error] is why the folder, or a file in it, can't be read.
-typedef RabbitFxLook = ({bool found, String? error});
+/// What a search found in one folder.
+///
+/// [found] is whether the addon is in it, and [alone] whether the folder is the addon itself, not another mod that has it inside.
+/// [error] is why the folder, or a file in it, can't be read.
+typedef AddonLook = ({bool found, bool alone, String? error});
 
 /// Looks in each of the folders it is given, and answers in their order.
-typedef RabbitFxFinder = Future<List<RabbitFxLook>> Function(
-  List<String> folders,
-);
+typedef AddonFinder = Future<List<AddonLook>> Function(List<String> folders);
 
 /// [lookForRabbitFx], which a test can put another in place of.
-final rabbitFxFinderProvider = Provider<RabbitFxFinder>(
-  (ref) => lookForRabbitFx,
-);
+final rabbitFxFinderProvider = Provider<AddonFinder>((ref) => lookForRabbitFx);
 
 /// Looks in each of [folders] for an `.ini` that ZZMI loads and that declares RabbitFX's namespace.
 /// Runs off the UI thread, one folder at a time, so a slow drive isn't kept busy.
-Future<List<RabbitFxLook>> lookForRabbitFx(List<String> folders) => Isolate.run(
-  () async => [for (final folder in folders) await _look(folder)],
+Future<List<AddonLook>> lookForRabbitFx(List<String> folders) => Isolate.run(
+  () async => [for (final folder in folders) await _lookForRabbitFx(folder)],
 );
 
-Future<RabbitFxLook> _look(String folder) async {
+/// Looks whether each of [folders] has the shape of Censor Remover, off the UI thread too.
+Future<List<AddonLook>> lookForCensorRemover(List<String> folders) =>
+    Isolate.run(
+      () async => [
+        for (final folder in folders) await _lookForCensorRemover(folder),
+      ],
+    );
+
+Future<AddonLook> _lookForCensorRemover(String folder) async {
+  try {
+    final fits = await matchesAddonShape(
+      AddonId.censorRemover,
+      Directory(folder),
+    );
+    return (found: fits, alone: fits, error: null);
+  } on FileSystemException catch (e) {
+    return (found: false, alone: false, error: '$e');
+  }
+}
+
+Future<AddonLook> _lookForRabbitFx(String folder) async {
   final namespace = addonCatalog[AddonId.rabbitFx]!.namespace!.toLowerCase();
   String? error;
   try {
-    for (final ini in await IniParserService.listLoadedIniFiles(folder)) {
+    final inis = await IniParserService.listLoadedIniFiles(folder);
+    for (final ini in inis) {
       try {
         if ((await iniNamespace(File(ini)))?.toLowerCase() == namespace) {
-          return (found: true, error: null);
+          final home = p.dirname(ini);
+          // Another mod has its own `.ini` beside RabbitFX's folder, or its own models and textures.
+          final alone =
+              inis.every((other) => p.isWithin(home, other)) &&
+              !await _hasGameAssets(folder);
+          return (found: true, alone: alone, error: null);
         }
       } on FileSystemException catch (e) {
         error ??= '$e';
@@ -133,8 +344,12 @@ Future<RabbitFxLook> _look(String folder) async {
   } on FileSystemException catch (e) {
     error = '$e';
   }
-  return (found: false, error: error);
+  return (found: false, alone: false, error: error);
 }
+
+Future<bool> _hasGameAssets(String folder) => Directory(folder)
+    .list(recursive: true)
+    .any((entity) => entity is File && isGameAsset(entity.path.toLowerCase()));
 
 /// One search runs at a time, so a mod that is switched during a long one doesn't start a second beside it.
 final _searchProvider = Provider<_Search>((ref) => _Search());
@@ -145,8 +360,30 @@ class _Search {
   /// The folders of mods that are on and have no RabbitFX, each with its [_contentsOf] at the time.
   final without = <String, int>{};
 
+  /// For each addon, the folders whose record doesn't say what they are, and whether they are the addon itself.
+  /// Each has its [_contentsOf] at the time.
+  final alone = <AddonId, Map<String, ({int contents, bool alone})>>{};
+
   /// The folders already logged as unreadable.
-  final logged = <String>{};
+  final _logged = <String>{};
+
+  /// What [find] sees in each of [folders]. One that can't be read is logged once.
+  Future<Map<String, AddonLook>> look(
+    AddonFinder find,
+    List<String> folders,
+  ) async {
+    if (folders.isEmpty) return const {};
+    final looks = Map.fromIterables(folders, await find(folders));
+    for (final MapEntry(key: folder, value: look) in looks.entries) {
+      if (look.error == null || !_logged.add(folder)) continue;
+      _log.warning(
+        'folder not searched for an addon',
+        error: look.error,
+        fields: {'folder': folder},
+      );
+    }
+    return looks;
+  }
 }
 
 /// Changes when the files of [mod] may have: with its downloads, and with the keys of its `.ini` files.

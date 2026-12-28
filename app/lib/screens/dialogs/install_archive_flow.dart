@@ -710,7 +710,7 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
       onPatched: modManager.invalidateKeybinds,
       onPatchedInto: (modId) => forgetUpdateCheck(container, modId),
       restore: (broken) => restoreBrokenAction(container, loc, container.read(notificationsProvider.notifier), broken),
-      whileWriting: (modId, write) => whileWritingMod(container, modId, write, kind: ModWriteKind.patchInstall),
+      whileWriting: (modId, write) => whilePatchingMod(container, modId, write),
       patch: patch,
     );
 

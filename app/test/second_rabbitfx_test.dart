@@ -250,9 +250,6 @@ void main() {
     await found(container);
 
     expect(scans.last, contains('HUD'), reason: 'it may be readable by now');
-    expect(
-      log.withMessage('folder not searched for a second RabbitFX'),
-      hasLength(1),
-    );
+    expect(log.withMessage('folder not searched for an addon'), hasLength(1));
   }, testOn: 'linux');
 }

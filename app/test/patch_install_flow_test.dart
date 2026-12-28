@@ -13,6 +13,7 @@ import 'package:zenith/models/origin_enums.dart';
 import 'package:zenith/services/origin_write.dart';
 import 'package:zenith/screens/dialogs/patch_install_flow.dart';
 import 'package:zenith/screens/dialogs/patch_install_prompt.dart';
+import 'package:zenith/services/addons/addon_store.dart';
 import 'package:zenith/services/backup/snapshot_service.dart';
 import 'package:zenith/services/folder_contents.dart';
 import 'package:zenith/services/layer_store.dart';
@@ -23,10 +24,13 @@ import 'package:zenith/services/patch_placement.dart';
 import 'package:zenith/services/patch_scan.dart';
 import 'package:zenith/services/update_apply/update_applier.dart';
 import 'package:zenith/services/update_check.dart';
+import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/notifications.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/addon_record.dart';
+import 'support/library_override.dart';
 import 'support/origin_shorthand.dart';
 import 'support/test_container.dart';
 
@@ -514,6 +518,41 @@ void main() {
 
       expect(marked, ['Ellen']);
       expect(readDuringWrite, 'v2', reason: 'the write ran inside the mark');
+    });
+
+    test('a mod that became an addon since the answer is left alone, and the card says so', () async {
+      library('Ellen', {'ellen.ini': 'x', 'Body.dds': 'v1'});
+      final decision = await decide(
+        folders: [incoming('Ellen Fix', {'Body.dds': 'v2'})],
+        answers: {'Ellen Fix': const InstallIntoMod(modId: 'Ellen', modName: 'Ellen')},
+      );
+      final container = testContainer(overrides: [
+        libraryOf([ModInfo(id: 'Ellen', name: 'Ellen', characterId: 'ellen', isActive: false, uid: 'a1')]),
+        addonStoreProvider.overrideWithValue(AddonStore(path: p.join(tmp.path, 'addons.json'))),
+      ]);
+      addTearDown(container.dispose);
+      await recordAsAddon(container, 'Ellen');
+      final kept = <String>[];
+
+      final lines = await applyPatchInstall(
+        loc,
+        notify,
+        decision: decision,
+        importedMods: const [],
+        modsPath: modsPath,
+        applier: applier,
+        amend: amend,
+        patch: patchFromAPage,
+        onFailed: kept.add,
+        whileWriting: (modId, write) => whilePatchingMod(container, modId, write),
+      );
+
+      expect((lines.single.kind, lines.single.body), (
+        NotificationKind.error,
+        '“Ellen” is an addon now, so it can only be changed on the Addons page.',
+      ));
+      expect(read(p.join(modsPath, 'Ellen'), 'Body.dds'), 'v1');
+      expect(kept, hasLength(1), reason: 'its archive stays for another try');
     });
 
     /// Ellen patched with [write], the record answering [recorded].

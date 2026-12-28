@@ -383,7 +383,8 @@ String updateModLineText(
 /// Why an update, or one mod of it, was skipped. [stillOn] is the date of the file the mod still holds, said for a skip the user chose.
 /// [result] is the mod's own, which names, through [nameOf], the mod whose update wrote this one ([UpdateSkipReason.alreadyUpdated]),
 /// the mod the file went into as a patch ([UpdateSkipReason.patchAddedElsewhere]),
-/// or the mod it was going into, which the same update had already changed ([UpdateSkipReason.changedByThisUpdate]);
+/// or the mod it was going into, which has become an addon ([UpdateSkipReason.patchIntoAddon])
+/// or which the same update had already changed ([UpdateSkipReason.changedByThisUpdate]);
 /// when that is the mod's own folder, it names the mod whose patch changed it instead.
 String updateSkipText(
   AppLocalizations loc,
@@ -403,6 +404,10 @@ String updateSkipText(
     UpdateSkipReason.sharedFileNotWritten => loc.t('downloads.update.reason.shared_file'),
     UpdateSkipReason.ignoredMeanwhile => loc.t('downloads.update.reason.ignored'),
     UpdateSkipReason.fileChanged => loc.t('downloads.update.reason.file_changed'),
+    UpdateSkipReason.nowAddon => loc.t('downloads.update.reason.now_addon'),
+    UpdateSkipReason.patchIntoAddon => alongWith == null
+        ? loc.t('downloads.update.reason.patch_into_addon_unnamed')
+        : loc.t('downloads.update.reason.patch_into_addon', params: {'mod': alongWith}),
     UpdateSkipReason.alreadyUpdated => alongWith == null
         ? loc.t('downloads.update.reason.already_updated')
         : loc.t('downloads.update.reason.updated_along_with', params: {'mod': alongWith}),

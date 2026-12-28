@@ -46,7 +46,9 @@ Future<void> pressAddonSwitch(
         reportFolderInTheWay(notify, loc, id, path);
         return true;
       }
-      switchOff = {for (final other in addonClash(container, id)) other.id};
+      switchOff = {
+        for (final other in await addonClash(container, id)) other.id,
+      };
       if (switchOff.isNotEmpty) {
         if (askOver == null || !askOver.mounted) return true;
         final writesBefore = container.read(modWritesStartedProvider)[mod.id];

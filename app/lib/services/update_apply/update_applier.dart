@@ -1392,6 +1392,9 @@ enum UpdateApplyFailure {
 
   /// The sidecar can't be saved because the drive is full. Found before anything was written.
   diskFull,
+
+  /// The mod has become an addon since the write was asked for, so nothing was written.
+  nowAddon,
 }
 
 /// The patch's files, out of the folder and safe in the snapshot.

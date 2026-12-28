@@ -10,6 +10,7 @@ import 'package:path/path.dart' as path;
 
 import '../models/character_info.dart';
 import '../models/mod_download.dart';
+import '../utils/addon_providers.dart';
 import '../utils/state_providers.dart';
 import 'backup/snapshot_service.dart';
 import 'download/download_queue.dart';
@@ -30,7 +31,8 @@ String? _libraryPath(ModManagerService mods) => switch (mods.modsPath) {
     };
 
 /// Puts [mod]'s folder back to [snapshot] while the mod is marked as being written, then reads the saved versions, the mod's keys and the library again.
-/// With no library folder set nothing is written or read.
+/// With no library folder set nothing is written or read, and neither for a mod that is an addon by now:
+/// an old version of it would come back without the addon's settings, which [restoreSnapshotFiles] leaves to its caller.
 Future<UpdateApplyResult> writeSnapshotBack(
   ProviderContainer container, {
   required ModInfo mod,
@@ -39,6 +41,7 @@ Future<UpdateApplyResult> writeSnapshotBack(
   if (_libraryPath(await container.read(modManagerServiceProvider.future)) == null) {
     return UpdateApplyResult.failed(UpdateApplyFailure.modMissing);
   }
+  if (addonOfMod(container, mod.id) != null) return UpdateApplyResult.failed(UpdateApplyFailure.nowAddon);
   final result = await restoreSnapshotFiles(container, mod: mod, snapshot: snapshot);
   if (result.success) await _forgetCheckOfOtherFile(container, mod.id);
   // A failed restore may still have changed the folder, so it is read again either way.

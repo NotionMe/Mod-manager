@@ -323,6 +323,13 @@ enum UpdateSkipReason {
   /// A reinstall's layer records another file than when Reinstall was pressed: a restore or an update landed meanwhile,
   /// and writing the pressed file would undo it.
   fileChanged,
+
+  /// The mod became an addon while the job waited, and an addon is updated on the Addons page.
+  nowAddon,
+
+  /// The file was to go as a patch into a mod that has become an addon; [UpdateModResult.alongWith] names it.
+  /// This mod keeps its update mark.
+  patchIntoAddon,
 }
 
 /// How one mod of an ended update job came out.
@@ -407,7 +414,7 @@ class UpdateModResult {
   final UpdateFailure? failure;
 
   /// For [UpdateSkipReason.alreadyUpdated]: the folder id of the mod whose job wrote this one, or null.
-  /// For [UpdateSkipReason.changedByThisUpdate]: the folder id of the mod the file was going into.
+  /// For [UpdateSkipReason.changedByThisUpdate] and [UpdateSkipReason.patchIntoAddon]: the folder id of the mod the file was going into.
   final String? alongWith;
 
   /// For [UpdateSkipReason.changedByThisUpdate]: the folder id of the job's mod whose write changed that folder,

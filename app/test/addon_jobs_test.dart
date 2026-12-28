@@ -13,6 +13,7 @@ import 'package:zenith/models/mod_download.dart';
 import 'package:zenith/models/mod_origin.dart';
 import 'package:zenith/models/origin_enums.dart';
 import 'package:zenith/services/addons/addon_catalog.dart';
+import 'package:zenith/services/addons/addon_copies.dart';
 import 'package:zenith/services/addons/addon_jobs.dart';
 import 'package:zenith/services/addons/addon_switch.dart';
 import 'package:zenith/services/api_service.dart';
@@ -688,6 +689,33 @@ void main() {
       expect(library.read('RabbitFX', _cacheFile), contains('version 8.0'));
     });
 
+    for (final (what, folder) in [
+      ('of another shape', ''),
+      ('in the folder it was unpacked in', 'RabbitFX/'),
+    ]) {
+      test('a moved copy $what sets it up', () async {
+        final old = rabbitFxFiles(version: '6.0', censor: '1')
+          ..remove('DISABLED/$_cacheFile');
+        writeAddonFolder(library.modFolder('Mine').path, {
+          for (final MapEntry(:key, :value) in old.entries)
+            '$folder$key': value,
+        });
+        await container.read(libraryProvider.future);
+        await container.read(addonsProvider.future);
+        final copies = await container.read(addonCopiesProvider.future);
+        expect(
+          await run(() => moveCopy(container, copies[_rabbit]!)),
+          isA<AddonDone>(),
+        );
+
+        await updateRabbit(_rabbitFile, '7.10');
+
+        expect(library.read('Mine', 'README.txt'), 'version 7.10');
+        expect(library.has('Mine', 'RabbitFX'), isFalse);
+        expect(library.has('Mine', _cacheFile), isTrue);
+      });
+    }
+
     test('of one that is off leaves it off', () async {
       await installRabbit();
       await library.service.deactivateMod('RabbitFX');
@@ -1224,17 +1252,17 @@ void main() {
     () async {
       await installRabbit();
       expect(
-        [for (final mod in addonClash(container, _censor)) mod.id],
+        [for (final mod in await addonClash(container, _censor)) mod.id],
         ['RabbitFX'],
       );
-      expect(addonClash(container, _rabbit), isEmpty);
+      expect(await addonClash(container, _rabbit), isEmpty);
 
       final during = <List<String>>[];
       container = newContainer(
         snapshots: _HookedSnapshots(library.snapshots.rootPath, () async {
           await container.read(libraryProvider.notifier).rescan();
           during.add([
-            for (final mod in addonClash(container, _censor)) mod.id,
+            for (final mod in await addonClash(container, _censor)) mod.id,
           ]);
         }),
       );

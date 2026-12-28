@@ -40,7 +40,7 @@ import '../../utils/notification_actions.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
-import 'delete_mod_dialog.dart' show askDeleteForGood, forgetDeletedMod;
+import 'delete_mod_dialog.dart' show askDeleteForGood;
 import 'make_patch_modal.dart';
 import 'named_base_flow.dart';
 import 'restore_snapshot_flow.dart';
@@ -265,7 +265,7 @@ _Why _refusedWhy(PatchRefused refused, ModInfo patch) =>
 
 /// Why [mod]'s folder [folder] can't be written by Make this a patch for… now, read from the disk; null when it can.
 /// The press checks every folder it writes with it: the folder is there, nothing else is writing it and no update job
-/// that has not ended writes it ([makePatchWaitsFor]), it is still the folder the window showed (its uid), and, with
+/// that has not ended writes it ([makePatchWaitsFor]), it hasn't become an addon, it is still the folder the window showed (its uid), and, with
 /// [oneLayer], it still records at most one download ([canMakePatch]), which the mod being made a patch must and the
 /// mod it goes into need not. [ownMarks] are the flow's own marks on the folder.
 Future<_Why?> _whyNotFolder(
@@ -283,6 +283,7 @@ Future<_Why?> _whyNotFolder(
   if (makePatchWaitsFor(mod.id, writing: writing, jobs: container.read(downloadQueueProvider))) {
     return why('mods.make_patch.reason_busy');
   }
+  if (addonOfMod(container, mod.id) != null) return why('mods.update_apply.now_addon');
   if (mod.uid case final uid? when await ModUid().read(folder) != uid) return why('mods.make_patch.reason_changed');
   if (oneLayer && !canMakePatch(await mods.readModOrigin(mod.id))) return why('mods.make_patch.reason_layers');
   return null;

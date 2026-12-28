@@ -17,6 +17,7 @@ import 'package:zenith/utils/notifications.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/addon_record.dart';
 import 'support/library_override.dart';
 import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
@@ -268,6 +269,22 @@ void main() {
       expect(temp.read(modName, 'mod.ini'), 'new');
       expect(temp.has(modName, 'added later.dds'), isTrue);
       expect(run.container.read(modWritesInProgressProvider), isEmpty);
+    });
+
+    testWidgets('Undo of a mod that is an addon now says so once and changes nothing', (tester) async {
+      final run = await restore(tester);
+      run.container.read(libraryProvider.notifier).put([mod().copyWith(uid: temp.uidOf(modName))]);
+      await tester.runAsync(() => recordAsAddon(run.container, modName));
+
+      final result = await undo(tester, run.container);
+
+      expect((result.kind, result.title, result.body), (
+        NotificationKind.error,
+        "Couldn't undo the restore",
+        '“$modName” is an addon now, so it can only be changed on the Addons page.',
+      ));
+      expect(result.actions, isEmpty);
+      expect(temp.read(modName, 'mod.ini'), 'old');
     });
 
     testWidgets('Undo with the copy gone says so and changes nothing', (tester) async {

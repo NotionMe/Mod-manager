@@ -434,6 +434,7 @@ The folder names mean nothing to a person, so each manifest has the mod's name f
 - **A file whose name differs only in letter case counts as added since.** On Linux `Ellen.ini` and `ellen.ini` are two files, and the game loads both. On a disk that ignores case they are one file, the restored one, and it stays.
 - **The sidecar comes back too**, so the record matches the files.
 - **The stores become the ones in the snapshot.** Anything else under `layers/` is deleted, a leftover journal included.
+- **A mod that is an addon now isn't restored**, also not from an older card's Undo or Restore. Only the Addons page puts its settings back too.
 - **A snapshot without its manifest is refused**, before the safety copy. A half-deleted snapshot would otherwise delete stores the folder needs.
 
 **The list is read again whenever a snapshot was taken, also when the write failed.** A failed write sends the user to History, and for a mod updated for the first time the cached list would be empty at just that moment.

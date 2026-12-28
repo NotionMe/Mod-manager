@@ -26,9 +26,11 @@ import 'package:zenith/services/update_apply/update_prepare.dart';
 import 'package:zenith/services/update_apply/update_run_stages.dart';
 import 'package:zenith/services/update_apply/update_write.dart';
 import 'package:zenith/services/update_check.dart';
+import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/addon_record.dart';
 import 'support/all_mods_harness.dart';
 import 'support/breaking_snapshots.dart';
 import 'support/held_write.dart';
@@ -540,6 +542,43 @@ void main() {
       });
     });
 
+    group('a mod that became an addon while the job waited is left out,', () {
+      test('before anything is unpacked', () async {
+        await installed();
+        await recordAsAddon(container, modName);
+        final archive = plainZip();
+
+        final result = await prepareUpdateJob(container, landed(archive));
+
+        expect((result as UpdateStageSkipped).reason, UpdateSkipReason.nowAddon);
+        expect(resultFor(result, modName).skipReason, UpdateSkipReason.nowAddon);
+        expect(archive.existsSync(), isTrue);
+      });
+
+      test('and at the write', () async {
+        await installed();
+        final job = landed(plainZip());
+        final ready = await prepared(job);
+        await recordAsAddon(container, modName);
+
+        final result = await writeUpdateJob(container, unpacked(job, ready));
+
+        expect((result as UpdateStageSkipped).reason, UpdateSkipReason.nowAddon);
+        expect(temp.read(modName, 'Body.dds'), 'v1');
+        expect(temp.snapshotsOf(modName), isEmpty);
+      });
+
+      test('a reinstall too, whatever file it has now', () async {
+        await installed();
+        await recordAsAddon(container, modName);
+        final job = landed(plainZip()).copyWith(
+          update: UpdateTask(kind: UpdateKind.reinstall, mods: [baseOf(modName, 100, heldFileId: 2)]),
+        );
+
+        expect((await prepareUpdateJob(container, job) as UpdateStageSkipped).reason, UpdateSkipReason.nowAddon);
+      });
+    });
+
     group('a reinstall', () {
       DownloadJob reinstallOf(File archive) => landed(archive).copyWith(
             update: UpdateTask(kind: UpdateKind.reinstall, mods: [baseOf(modName, 100, heldFileId: 2)]),
@@ -964,6 +1003,21 @@ void main() {
       expect(container.read(modUpdateChecksProvider).keys, [modName], reason: "the other mod's verdict named its old layers");
     });
 
+    test('a patch for a mod that became an addon since the answer is not put into it, and says so', () async {
+      await installed();
+      temp.write('Miyabi', 'Ellen.ini', ini);
+      final job = patchJob();
+      final ready = await answered(job, const PlaceAsPatch('Miyabi'));
+      await recordAsAddon(container, 'Miyabi');
+
+      final result = await writeUpdateJob(container, unpacked(job, ready));
+
+      expect((result as UpdateStageSkipped).reason, UpdateSkipReason.patchIntoAddon);
+      expect(resultFor(result, modName).alongWith, 'Miyabi');
+      expect(temp.read('Miyabi', 'Ellen.ini'), ini);
+      expect(temp.snapshotsOf('Miyabi'), isEmpty);
+    });
+
     test('a patch put into another mod whose record was not saved fails naming that mod', () async {
       await installed();
       temp.write('Miyabi', 'Ellen.ini', ini);
@@ -1214,6 +1268,44 @@ void main() {
       expect(restore, isNotNull);
       expect(resultFor(result, 'Ellen').end, UpdateModEnd.written);
       expect(resultFor(result, 'Miyabi').skipReason, UpdateSkipReason.beingWritten);
+      expect(temp.read('Miyabi', 'Body.dds'), 'v1');
+    });
+
+    for (final addon in ['Ellen', 'Miyabi']) {
+      test('$addon, an addon by now, is left out while the other one is written', () async {
+        await group();
+        final picks = job(['Ellen', 'Miyabi']);
+        final ready = await prepared(picks);
+        await recordAsAddon(container, addon);
+        final other = addon == 'Ellen' ? 'Miyabi' : 'Ellen';
+
+        final result = await writeUpdateJob(container, unpacked(picks, ready));
+
+        expect(resultFor(result, addon).skipReason, UpdateSkipReason.nowAddon);
+        expect(resultFor(result, other).end, UpdateModEnd.written);
+        expect(temp.read(addon, 'Body.dds'), 'v1');
+        expect(temp.read(other, 'Body.dds'), 'v2');
+      });
+    }
+
+    test('a mod that becomes an addon while the one before it is written is left out at its turn', () async {
+      await group();
+      final picks = job(['Ellen', 'Miyabi']);
+      final ready = await prepared(picks);
+      await container.read(libraryProvider.future);
+      await container.read(addonsProvider.future);
+      Future<void>? recorded;
+      final watching = container.listen<Set<String>>(modWritesInProgressProvider, (_, writing) {
+        if (writing.contains('Ellen')) recorded ??= Future.microtask(() => recordAsAddon(container, 'Miyabi'));
+      });
+      addTearDown(watching.close);
+
+      final result = await writeUpdateJob(container, unpacked(picks, ready));
+      await recorded;
+
+      expect(recorded, isNotNull);
+      expect(resultFor(result, 'Ellen').end, UpdateModEnd.written);
+      expect(resultFor(result, 'Miyabi').skipReason, UpdateSkipReason.nowAddon);
       expect(temp.read('Miyabi', 'Body.dds'), 'v1');
     });
 
