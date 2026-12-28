@@ -621,7 +621,7 @@ class Component extends DCLogic {
       colour: viewer.colour, hexText: this.state.hex ?? viewer.colour, hexCls: old ? 'hex off' : 'hex',
       typeHex: (e) => this.setState({ hex: e.target.value }), readHex, hexKey: (e) => { if (e.key === 'Enter') readHex(); },
       speeds: [speed('move', 'Movement speed', 'How fast an agent moves.'), speed('turn', 'Rotation speed', 'How fast an agent turns.')],
-      old, current: !old, oldText: 'This copy of ' + (by[dlg] ? by[dlg].name : '') + ' is too old for these settings. Update it to change them.',
+      old, current: !old, oldText: 'Zenith can’t set up this copy of ' + (by[dlg] ? by[dlg].name : '') + '. Update it to change these settings.',
       cacheCls: cache ? 'sw on' : 'sw', cachePressed: cache ? 'true' : 'false', cacheOff: !cache && !old,
       toggleCache: () => this.setState({ settings: { ...settings, cache: !settings.cache } }),
       running, uncLocked: running || old, keyHint: !running && !old,

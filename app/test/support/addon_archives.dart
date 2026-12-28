@@ -98,6 +98,7 @@ Map<String, String> agentViewerFiles({
   (int, int, int) colour = (34, 255, 0),
   String moveSpeed = '0.3',
   String turnSpeed = '1.0',
+  String toggleKey = 'CTRL VK_F5',
 }) => {
   'README.txt': 'version $version',
   'Config.ini': [
@@ -114,7 +115,7 @@ Map<String, String> agentViewerFiles({
     '',
   ].join('\n'),
   'KeyBindings.ini':
-      'namespace = AgentViewer \n[KeyToggleMod]\nkey = CTRL VK_F5\n',
+      'namespace = AgentViewer \n[KeyToggleMod]\nkey = $toggleKey\n',
   'other/Main.ini': 'namespace = AgentViewer \n[Present]\n',
 };
 

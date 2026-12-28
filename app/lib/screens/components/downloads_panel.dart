@@ -627,11 +627,19 @@ class _DownloadRow extends ConsumerWidget {
               child: _NameAndLine(
                 name: name,
                 file: file,
-                line: Text(
-                  failed ? downloadFailureText(loc, job.error) : _finishedLine(loc, job, actions),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: failed ? lineStyle?.copyWith(color: palette.redText) : lineStyle,
+                line: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      failed ? downloadFailureText(loc, job.error) : _finishedLine(loc, job, actions),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: failed ? lineStyle?.copyWith(color: palette.redText) : lineStyle,
+                    ),
+                    if (job.hotkeys.isNotEmpty)
+                      UpdateFinishedDetail(facts: UpdateFinishedFacts(hotkeys: job.hotkeys), modName: job.subject),
+                  ],
                 ),
               ),
             ),

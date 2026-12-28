@@ -598,7 +598,7 @@
       "uninstall": "Uninstall"
     },
     "set": {
-      "too_old": "This copy of {name} is too old for these settings. Update it to change them.",
+      "too_old": "Zenith can’t set up this copy of {name}. Update it to change these settings.",
       "shader_cache": "Shader cache",
       "shader_cache_about": "RabbitFX rewrites each shader the first time the game uses it, which makes the game stutter. With the cache on it does this once and keeps the result, so later sessions run smoothly.",
       "shader_cache_by_zenith": "Zenith turned this on when it set up RabbitFX. Recommended.",

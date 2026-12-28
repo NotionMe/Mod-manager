@@ -8,6 +8,7 @@ import '../../models/gamebanana/gb_mod.dart';
 import '../archive_service.dart';
 import '../log/confirmations.dart';
 import '../log/logger.dart';
+import '../update_apply/keybind_changes.dart';
 import '../writes_in_flight.dart';
 import 'download_exceptions.dart';
 import 'download_handle.dart';
@@ -75,9 +76,12 @@ class UpdateWritten extends UpdateEnd {
 
 /// An addon's file is in the mod folder [folder]: the row is Finished as [JobOutcome.addonInstalled].
 final class AddonWritten extends UpdateEnd {
-  const AddonWritten(this.folder);
+  const AddonWritten(this.folder, {this.hotkeys = const <KeybindChange>[]});
 
   final String folder;
+
+  /// The hotkeys that differ from those of the version before.
+  final List<KeybindChange> hotkeys;
 }
 
 /// Nothing was written, because the user declined or the flow reports why itself: the row leaves the list.
@@ -837,6 +841,7 @@ class DownloadQueue extends Notifier<List<DownloadJob>> {
     List<String> installed = const <String>[],
     String? filedUnder,
     String? headline,
+    List<KeybindChange>? hotkeys,
     ({String? character, String? member})? filed,
   }) =>
       _replace(
@@ -848,6 +853,7 @@ class DownloadQueue extends Notifier<List<DownloadJob>> {
               installed: installed,
               filedUnder: filedUnder,
               headline: headline,
+              hotkeys: hotkeys,
               unpacked: const <String>[],
               finishedAt: DateTime.now(),
             )
@@ -894,8 +900,8 @@ class DownloadQueue extends Notifier<List<DownloadJob>> {
     switch (end) {
       case UpdateWritten(:final mods):
         markDone(seq, outcome: JobOutcome.baseInstalled, installed: mods, filedUnder: job.characterId);
-      case AddonWritten(:final folder):
-        markDone(seq, outcome: JobOutcome.addonInstalled, installed: [folder]);
+      case AddonWritten(:final folder, :final hotkeys):
+        markDone(seq, outcome: JobOutcome.addonInstalled, installed: [folder], hotkeys: hotkeys);
       case UpdateDeclined():
         _drop(seq);
       case UpdateFailed(:final headline):

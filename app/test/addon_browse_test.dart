@@ -34,7 +34,7 @@ import 'support/localized_harness.dart';
 const _rabbit = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
 
-/// RabbitFX and Censor Remover in Browse, and the ways to a mod's page that lead to the Addons page for them.
+/// The addons in Browse, and the ways to a mod's page that lead to the Addons page for them.
 ///
 /// Every test has a real library and the captured pages, and no request leaves it.
 void main() {

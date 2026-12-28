@@ -15,6 +15,7 @@ import '../download/download_job.dart';
 import '../download/download_queue.dart';
 import '../download/queue_policy.dart';
 import '../log/logger.dart';
+import '../update_apply/keybind_changes.dart';
 import '../update_apply/update_prepare.dart' show UpdateUnpacked;
 import 'addon_catalog.dart';
 import 'addon_folder.dart';
@@ -59,7 +60,7 @@ class AddonFetch {
   final List<int> _rows = [];
   final List<File> _archives = [];
   final List<String> _unpacks = [];
-  String? _writtenInto;
+  ({String folder, List<KeybindChange> hotkeys})? _written;
 
   /// Fetches the addon's file from its [page], and No Outlines when [settings] has it on.
   Future<FetchedAddon> addon(GbMod page, AddonSettings settings) async {
@@ -115,7 +116,11 @@ class AddonFetch {
   }
 
   /// The downloads are in the mod folder [folder], which is what their rows say.
-  void written(String folder) => _writtenInto = folder;
+  /// The addon's own row also lists the [hotkeys] that an update changed.
+  void written(
+    String folder, {
+    List<KeybindChange> hotkeys = const <KeybindChange>[],
+  }) => _written = (folder: folder, hotkeys: hotkeys);
 
   /// The step the rows are on.
   void step(UpdateStep step) {
@@ -125,12 +130,15 @@ class AddonFetch {
   }
 
   Future<void> end() async {
-    final folder = _writtenInto;
-    for (final seq in _rows) {
-      _queue.endUpdate(
-        seq,
-        folder == null ? const UpdateDeclined() : AddonWritten(folder),
-      );
+    for (final (i, seq) in _rows.indexed) {
+      _queue.endUpdate(seq, switch (_written) {
+        null => const UpdateDeclined(),
+        (:final folder, :final hotkeys) => AddonWritten(
+          folder,
+          // The addon's own file comes before No Outlines.
+          hotkeys: i == 0 ? hotkeys : const [],
+        ),
+      });
     }
     await ArchiveService.deleteExtraction(_unpacks);
     for (final archive in _archives) {

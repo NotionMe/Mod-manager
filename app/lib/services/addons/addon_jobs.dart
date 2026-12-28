@@ -162,7 +162,7 @@ Future<AddonOutcome> updateAddon(ProviderContainer container, AddonId id) =>
         await libraryReadEnded(container);
       }
       if (!result.success) return AddonFailed(AddonFailure.write, result);
-      fetch.written(mod.id);
+      fetch.written(mod.id, hotkeys: result.keybindChanges);
       return const AddonDone();
     });
 

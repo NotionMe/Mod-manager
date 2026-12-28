@@ -19,7 +19,7 @@ import 'support/localized_harness.dart';
 const _rabbit = AddonId.rabbitFx;
 const _censor = AddonId.censorRemover;
 
-/// RabbitFX and Censor Remover in the command palette, over a real library.
+/// The addons in the command palette, over a real library.
 void main() {
   late AddonsPageRig addons;
 

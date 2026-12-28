@@ -35,7 +35,7 @@ const _outlinesIni = 'no-outlines.ini';
 
 /// What the board says, which the app takes over word for word.
 const _tooOld =
-    'This copy of RabbitFX is too old for these settings. Update it to change them.';
+    'Zenith can’t set up this copy of RabbitFX. Update it to change these settings.';
 const _cacheOff =
     'With the cache off, the game stutters whenever it meets a shader for the first time, every session.';
 const _notDownloaded =
@@ -849,7 +849,7 @@ void main() {
       addons.folderOf(_censor, files: {'README.txt': 'x'});
       await show(tester, _censor);
       expect(
-        line('This copy of Censor Remover is too old for these settings.'),
+        line('Zenith can’t set up this copy of Censor Remover.'),
         findsOneWidget,
       );
       expect(canPress(tester, label), isFalse);
@@ -1023,7 +1023,7 @@ void main() {
       await show(tester, _hideUid);
       expect(
         line(
-          'This copy of HideUID is too old for these settings. Update it to change them.',
+          'Zenith can’t set up this copy of HideUID. Update it to change these settings.',
         ),
         findsOneWidget,
       );
@@ -1400,7 +1400,7 @@ void main() {
       await show(tester, _viewer);
       expect(
         line(
-          'This copy of Agent Viewer is too old for these settings. Update it to change them.',
+          'Zenith can’t set up this copy of Agent Viewer. Update it to change these settings.',
         ),
         findsOneWidget,
       );

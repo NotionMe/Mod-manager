@@ -23,6 +23,7 @@ import 'package:zenith/services/download/download_handle.dart';
 import 'package:zenith/services/download/download_job.dart';
 import 'package:zenith/services/download/download_progress.dart';
 import 'package:zenith/services/download/download_queue.dart';
+import 'package:zenith/services/update_apply/keybind_changes.dart';
 import 'package:zenith/services/download/download_request.dart';
 import 'package:zenith/utils/notifications.dart';
 import 'package:zenith/utils/state_providers.dart';
@@ -316,6 +317,36 @@ void main() {
       await t.tap(find.text('Show'));
       await t.pump();
       expect(container.read(destinationProvider), AppDestination.addons);
+    });
+
+    testWidgets('lists the hotkeys that an update of an addon changed', (t) async {
+      final container = seeded([
+        job(
+          subject: 'Agent Viewer',
+          state: DownloadJobState.done,
+          outcome: JobOutcome.addonInstalled,
+          installed: const ['AgentViewer'],
+          finishedAt: now.subtract(const Duration(minutes: 2)),
+        ).copyWith(
+          hotkeys: const [
+            KeybindChange(
+              section: 'KeyToggleMod',
+              displayName: 'Toggle Mod',
+              before: 'Ctrl + H',
+              after: 'Ctrl + F5',
+              kind: KeybindChangeKind.rebound,
+            ),
+          ],
+        ),
+      ], library: [ModInfo(id: 'AgentViewer', name: 'AgentViewer', characterId: 'unknown', isActive: true)]);
+      await pumpPanel(t, container);
+
+      expect(find.text('Addon installed · 2 minutes ago'), findsOneWidget);
+      await t.tap(find.text('1 hotkey changed'));
+      await t.pumpAndSettle();
+      expect(find.text('Agent Viewer'), findsWidgets);
+      expect(find.text('Ctrl + H'), findsOneWidget);
+      expect(find.text('Ctrl + F5'), findsOneWidget);
     });
 
     testWidgets("names a skipped update's mod's own member, though it wrote nothing", (t) async {

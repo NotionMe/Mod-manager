@@ -757,6 +757,30 @@ void main() {
       });
     }
 
+    test('names a key that it changed back, on the row in Downloads', () async {
+      const id = AddonId.agentViewer;
+      const keys = 'KeyBindings.ini';
+      pageWith(id, addonFiles[id]!);
+      serve(addonFiles[id]!, zipped(agentViewerFiles(version: '1')));
+      expect(await install(id), isA<AddonDone>());
+      final folder = addonCatalog[id]!.folderName;
+      library.write(folder, keys, agentViewerFiles(toggleKey: 'CTRL H')[keys]!);
+
+      pageWith(id, 2000000);
+      serve(2000000, zipped(agentViewerFiles(version: '2')));
+      expect(await update(id), isA<AddonDone>());
+
+      expect(library.read(folder, keys), contains('CTRL VK_F5'));
+      final [installed, updated] = [
+        for (final fileId in [addonFiles[id], 2000000])
+          container
+              .read(downloadQueueProvider)
+              .singleWhere((row) => row.file.idRow == fileId),
+      ];
+      expect(installed.hotkeys, isEmpty);
+      expect(updated.hotkeys.single.section, 'KeyToggleMod');
+    });
+
     test('of one that is off leaves it off', () async {
       await installRabbit();
       await library.service.deactivateMod('RabbitFX');

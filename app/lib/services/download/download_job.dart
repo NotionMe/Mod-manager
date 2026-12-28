@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../../models/gamebanana/gb_file.dart';
 import '../../models/gamebanana/gb_mod.dart';
+import '../update_apply/keybind_changes.dart';
 import 'download_handle.dart';
 import 'download_progress.dart';
 import 'download_request.dart';
@@ -221,6 +222,7 @@ class DownloadJob {
     this.installed = const <String>[],
     this.filedUnder,
     this.headline,
+    this.hotkeys = const <KeybindChange>[],
     this.finishedAt,
     this.update,
     this.updateWait,
@@ -311,6 +313,9 @@ class DownloadJob {
 
   /// The result's headline, for an install that put nothing in.
   final String? headline;
+
+  /// The hotkeys that an update of an addon changed. Those of an update run's job are in its [report].
+  final List<KeybindChange> hotkeys;
 
   /// When it finished, for the Finished line's relative time.
   final DateTime? finishedAt;
@@ -421,6 +426,7 @@ class DownloadJob {
     List<String>? installed,
     String? filedUnder,
     String? headline,
+    List<KeybindChange>? hotkeys,
     DateTime? finishedAt,
     UpdateTask? update,
     bool? waited,
@@ -444,6 +450,7 @@ class DownloadJob {
         installed: installed,
         filedUnder: filedUnder,
         headline: headline,
+        hotkeys: hotkeys,
         finishedAt: finishedAt,
         update: update,
         waited: waited,
@@ -538,6 +545,7 @@ class DownloadJob {
     List<String>? installed,
     String? filedUnder,
     String? headline,
+    List<KeybindChange>? hotkeys,
     DateTime? finishedAt,
     UpdateTask? update,
     (UpdateWait?,)? updateWait,
@@ -574,6 +582,7 @@ class DownloadJob {
         installed: installed ?? this.installed,
         filedUnder: filedUnder ?? this.filedUnder,
         headline: headline ?? this.headline,
+        hotkeys: hotkeys ?? this.hotkeys,
         finishedAt: finishedAt ?? this.finishedAt,
         update: update ?? this.update,
         updateWait: updateWait == null ? this.updateWait : updateWait.$1,
