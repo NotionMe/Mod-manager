@@ -123,6 +123,10 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .range[disabled]{opacity:.4;cursor:not-allowed}
 .times{width:42px;text-align:right;font-size:12px;color:#C9CCD2;flex:none}
 .times.off{opacity:.4}
+.keys{display:flex;align-items:center;gap:4px;width:160px;height:36px;padding:0 10px;border-radius:8px;border:1px solid #2F3239;background:#101114;cursor:pointer;flex:none}
+.keys.rec{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,#101114);color:color-mix(in srgb,var(--ac) 70%,#FFFFFF)}
+.keys[disabled]{opacity:.45;cursor:not-allowed}
+.recdot{width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--ac);flex:none}
 .where{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;border:1px solid #23262B;background:#0B0C0E;font-size:12px;color:#A9ADB5}
 .where .mono{font-size:11px;color:#C9CCD2}
 
@@ -246,6 +250,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
               <sc-if value="{{c.fWork}}" hint-placeholder-val="{{false}}"><span class="work"><span class="wl">{{c.workLbl}}</span><span class="{{c.barCls}}"><span style="width: {{c.pct}}"></span></span></span></sc-if>
               <sc-if value="{{c.tUp}}" hint-placeholder-val="{{false}}"><button class="btn btn-up btn-sm" onClick="{{c.update}}">Update</button></sc-if>
               <sc-if value="{{c.tRetry}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" onClick="{{c.update}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Try again</button></sc-if>
+              <sc-if value="{{c.tRepair}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" onClick="{{c.repair}}">Repair</button></sc-if>
               <sc-if value="{{c.tReport}}" hint-placeholder-val="{{false}}"><a class="btn btn-sm" href="https://github.com">Report on GitHub</a></sc-if>
               <span class="grow"></span>
               <sc-if value="{{c.showGear}}" hint-placeholder-val="{{false}}"><button class="ib" aria-label="{{c.gearLbl}}" title="Settings" onClick="{{c.gear}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></sc-if>
@@ -255,7 +260,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
           </div>
           <sc-if value="{{c.menuOpen}}" hint-placeholder-val="{{false}}">
             <div class="menu" role="menu">
-              <a href="BrowseMod.dc.html" role="menuitem">{{c.pageLbl}}</a>
+              <a href="{{c.pageHref}}" role="menuitem">{{c.pageLbl}}</a>
               <button role="menuitem">Open its folder</button>
               <sc-if value="{{c.hasPrev}}" hint-placeholder-val="{{false}}"><button role="menuitem" onClick="{{c.back}}">Go back to the previous version</button></sc-if>
               <button role="menuitem" class="danger" onClick="{{c.remove}}">Uninstall</button>
@@ -382,18 +387,38 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
       </sc-if>
       <sc-if value="{{s.reshade}}" hint-placeholder-val="{{false}}">
         <div class="set" style="align-items: center">
-          <span class="t"><b>Menu key</b><span>Opens ReShade's menu in game, where you pick filters and presets.</span></span>
-          <span class="kbd" style="font-size: 12px; padding: 5px 9px">Home</span>
-          <button class="btn btn-sm">Change</button>
+          <span class="t">
+            <b>Menu key</b>
+            <span>Opens ReShade’s menu in game, where you pick filters and presets.</span>
+            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Close the game to change this.</span></sc-if>
+          </span>
+          <button class="{{s.keyCls}}" aria-label="{{s.keyLbl}}" disabled="{{s.running}}" onClick="{{s.recordKey}}" onKeyDown="{{s.typeKey}}" onBlur="{{s.stopKey}}">
+            <sc-if value="{{s.keyRec}}" hint-placeholder-val="{{false}}"><span class="recdot"></span>Press a key combo…</sc-if>
+            <sc-for list="{{s.keyCaps}}" as="key" hint-placeholder-count="1"><span class="kbd">{{key}}</span></sc-for>
+          </button>
+        </div>
+        <div class="set">
+          <span class="t">
+            <b>Keep filters off the UI</b>
+            <span>Without this, filters cover menus and buttons too. After a game update it may stop working until the card shows Update.</span>
+            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Close the game to change this.</span></sc-if>
+            <sc-if value="{{s.uiWork}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Downloading…</span></sc-if>
+            <sc-if value="{{s.uiFail}}" hint-placeholder-val="{{false}}"><span class="wline bad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>The download failed, so this is still off. Check your internet connection and try again.</span></span><button class="btn btn-sm" onClick="{{s.retryUi}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Try again</button></sc-if>
+            <sc-if value="{{s.uiNope}}" hint-placeholder-val="{{false}}"><span class="wline"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>Zenith doesn’t support the newest file for this yet, so it can’t be turned on.</span></span><a class="btn btn-sm" href="https://github.com">Report on GitHub</a></sc-if>
+          </span>
+          <button class="{{s.uiCls}}" aria-pressed="{{s.uiPressed}}" aria-label="Keep filters off the UI" disabled="{{s.uiLocked}}" onClick="{{s.toggleUi}}"></button>
         </div>
         <div class="set" style="align-items: center">
-          <span class="t"><b>Filters</b><span>18 filters from ReShade's starter set. Presets you download from GameBanana go in this folder too.</span></span>
-          <button class="btn btn-sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>Open folder</button>
+          <span class="t"><b>Filters</b><span>Some presets need extra filters. Put those here.</span></span>
+          <button class="btn btn-sm" aria-label="Open the filters folder"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>Open folder</button>
+        </div>
+        <div class="set" style="align-items: center">
+          <span class="t"><b>Presets</b><span>Put presets you download here, and pick them in ReShade’s menu.</span></span>
+          <button class="btn btn-sm" aria-label="Open the presets folder"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>Open folder</button>
         </div>
         <div class="where">
-          <span>ReShade loads through XXMI Launcher. These are all of its files, and Uninstall removes every one. The two next to the game are the only files Zenith ever puts outside ZZMI.</span>
-          <span class="mono">ZZMI/ReShade64.dll, ZZMI/RabbitWrapper.dll</span>
-          <span class="mono">ZenlessZoneZero Game/ReShade.ini, ZenlessZoneZero Game/reshade-shaders</span>
+          <span>All of ReShade’s files are in this folder. Uninstall removes it, your presets included.</span>
+          <span class="mono">ZZMI/ReShade</span>
         </div>
       </sc-if>
     </div>
@@ -403,13 +428,30 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
     </div>
   </div>
 </sc-if>
+
+<sc-if value="{{dlgWarn}}" hint-placeholder-val="{{false}}">
+  <div class="dim" style="z-index: 7" onClick="{{cancelWarn}}"></div>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="warn-title" aria-describedby="warn-desc" style="z-index: 8; width: 480px">
+    <div class="dhead">
+      <span class="g-reshade" style="width: 56px; height: 40px; border-radius: 8px; flex: none; border: 1px solid #23262B; background-size: 7px 7px"></span>
+      <h2 id="warn-title" style="flex: 1; font-size: 17px; font-weight: 600">Use ReShade’s add-on version?</h2>
+    </div>
+    <div class="dbody">
+      <p id="warn-desc" style="color: #C9CCD2; line-height: 1.6">Keeping filters off the UI needs a version of ReShade that its author made for singleplayer games only. The author warns that it may cause bans. Nobody can promise that your account is safe.</p>
+    </div>
+    <div class="dfoot">
+      <button class="btn btn-ghost" onClick="{{confirmWarn}}">Use it anyway</button>
+      <button class="btn btn-pri" onClick="{{cancelWarn}}">Cancel</button>
+    </div>
+  </div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","default":"Mixed","options":["Mixed","Nothing installed","Already in the library","Second RabbitFX found","Version not supported yet","Download failed","Running work","Both clashing addons in the library","No ZZMI folder or library"]},"dialog":{"editor":"enum","default":"None","options":["None","Turn on a clashing addon","RabbitFX settings","RabbitFX settings, game running","RabbitFX settings, old copy","Censor Remover settings","Censor Remover settings, downloading","Censor Remover settings, download failed","Censor Remover settings, not supported yet","HideUID settings","HideUID settings, old copy","Agent Viewer settings","Agent Viewer settings, another colour and speeds","Agent Viewer settings, old copy","ReShade settings"]},"menu":{"editor":"enum","default":"Closed","options":["Closed","Open on RabbitFX"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","default":"Mixed","options":["Mixed","Nothing installed","Already in the library","Second RabbitFX found","Version not supported yet","Download failed","Running work","Both clashing addons in the library","No ZZMI folder or library","ReShade on","ReShade on, launcher will ask","ReShade on, file missing"]},"dialog":{"editor":"enum","default":"None","options":["None","Turn on a clashing addon","RabbitFX settings","RabbitFX settings, game running","RabbitFX settings, old copy","Censor Remover settings","Censor Remover settings, downloading","Censor Remover settings, download failed","Censor Remover settings, not supported yet","HideUID settings","HideUID settings, old copy","Agent Viewer settings","Agent Viewer settings, another colour and speeds","Agent Viewer settings, old copy","ReShade settings","ReShade settings, game running","ReShade settings, downloading","ReShade settings, download failed","ReShade settings, not supported yet","ReShade add-on version warning"]},"menu":{"editor":"enum","default":"Closed","options":["Closed","Open on RabbitFX"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { ov: null, dlg: null, menu: null, adoptGone: false, out: null, settings: { cache: true, uncensor: false }, uid: null, viewer: null, hex: null };
+    this.state = { ov: null, dlg: null, menu: null, adoptGone: false, out: null, settings: { cache: true, uncensor: false }, uid: null, viewer: null, hex: null, ui: null, menuKey: ['F11'], keyRec: false };
     this.timers = {};
   }
   componentWillUnmount() { Object.values(this.timers).forEach(clearInterval); }
@@ -429,11 +471,13 @@ class Component extends DCLogic {
       { id: 'hideui', name: 'Universal Hide UI', by: 'summersby', glyph: 'HUI', banner: 'g-hideui',
         desc: 'Hides the game’s whole interface for clean screenshots. Press 5 in game to hide or show it.' },
       { id: 'reshade', name: 'ReShade', by: 'crosire', glyph: 'RS', banner: 'g-reshade',
-        desc: 'Filters for lighting, shadows and colour, with presets from GameBanana. Opens in game with Home.', gear: true }
+        desc: 'Filters for colour, light and sharpness over the game. Press ' + this.state.menuKey.join(' ') + ' in game to pick them.',
+        risk: 'No tool that loads into the game is free of ban risk.', gear: true }
     ];
   }
   // Each addon's state per tweak: phase none | copy | work | on | off. up = an update is ready, prev = an older
   // version is saved, nope = Zenith doesn't support the newest version, fail = the last download failed.
+  // ReShade only: gone = its file is missing, asks = the launcher's warning about its settings is still to come.
   // A copy has was = on | off. Running work has op, end = what the addon becomes, and pct = null when unknown.
   preset() {
     const st = this.props.state ?? 'Mixed';
@@ -444,7 +488,8 @@ class Component extends DCLogic {
     const mixed = { ...nothing, rabbit: s('on', { up: true, prev: true }), censor: s('off', { prev: true }), viewer: s('work', { op: 'install', pct: 46, end: { phase: 'on' } }), hideui: s('on') };
     // Settings open from an installed addon, so the card behind an open window is one.
     const { id, old } = this.dialogTweak();
-    if (id === 'uid' || id === 'viewer') mixed[id] = s('on', { up: old });
+    if (id === 'uid' || id === 'viewer' || id === 'reshade') mixed[id] = s('on', { up: old });
+    if (st.startsWith('ReShade on')) mixed.reshade = s('on', { asks: st.endsWith(', launcher will ask'), gone: st.endsWith(', file missing') });
     if (st === 'Second RabbitFX found') mixed.rabbit = s('on', { warn: true });
     if (st === 'Version not supported yet') Object.assign(mixed, { rabbit: s('on', { nope: true }), censor: s('none', { nope: true }) });
     if (st === 'Both clashing addons in the library') return { ...nothing, rabbit: s('copy', { was: 'on' }), censor: s('copy', { was: 'on' }) };
@@ -456,17 +501,20 @@ class Component extends DCLogic {
     return mixed;
   }
   // The one status line under a card's description. The first that applies shows, most urgent on top.
-  line(s, other, otherOn, noSetup) {
+  line(a, s, other, otherOn, noSetup) {
     const alert = 'M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.01';
     const info = 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 11v5M12 8v.01';
     const have = s.phase === 'on' || s.phase === 'off';
     if (s.phase === 'work') return null;
     if (s.phase === 'none' && noSetup) return { cls: 'wline calm', icon: info, text: 'Choose your ZZMI folder and mod library first.', link: 'Open Settings', href: 'Settings.dc.html' };
     if (s.warn && s.phase === 'on') return { cls: 'wline', icon: alert, text: 'Another RabbitFX is inside Neon Rider Jacket, and two copies crash the game.', link: 'Show it', href: 'ModPage.dc.html' };
+    if (s.gone && s.phase === 'on') return { cls: 'wline', icon: alert, repair: true, text: 'ReShade’s file is gone, so the game won’t start. A virus scanner may have removed it.' };
     if (s.fail) return { cls: 'wline bad', icon: alert, text: have ? 'The update didn’t download, so nothing changed. Check your internet connection and try again.' : 'The download failed. Check your internet connection and try again.' };
     if (s.phase === 'copy') return { cls: 'wline calm', icon: info, text: 'Already in your library as an ordinary mod. Move it here and Zenith sets it up.' };
     if (s.nope) return { cls: 'wline', icon: alert, report: true, text: have ? 'Zenith doesn’t support the newest version yet. The one you have keeps working.' : 'Zenith doesn’t support the newest version yet, so it can’t be installed.' };
     if (s.phase === 'off' && otherOn) return { cls: 'wline calm', icon: info, text: 'Off while ' + other.name + ' is on. The two can’t run together.' };
+    if (s.asks && s.phase === 'on') return { cls: 'wline calm', icon: info, text: 'The XXMI Launcher asks about a changed setting the next time it starts. Press Keep.' };
+    if (s.phase === 'none' && a.risk) return { cls: 'wline calm', icon: info, text: a.risk };
     return null;
   }
   // Whether an addon is on, or will be once its running work ends. A copy that is still an ordinary mod counts too.
@@ -504,10 +552,16 @@ class Component extends DCLogic {
     clearInterval(this.timers.out);
     this.timers.out = setTimeout(() => this.setState({ out: 'on' }), 1400);
   }
+  // Keep filters off the UI: off | work | on | fail | nope.
+  downloadUi() {
+    this.setState({ ui: 'work' });
+    clearInterval(this.timers.ui);
+    this.timers.ui = setTimeout(() => this.setState({ ui: 'on' }), 1400);
+  }
   // The window the dialog tweak opens, and whether it is that window's old copy state.
   dialogTweak() {
     const t = this.props.dialog ?? 'None';
-    const id = { 'Turn on a clashing addon': 'clash', 'RabbitFX settings': 'rabbit', 'Censor Remover settings': 'censor', 'HideUID settings': 'uid', 'Agent Viewer settings': 'viewer', 'ReShade settings': 'reshade' }[t.split(',')[0]] || null;
+    const id = { 'Turn on a clashing addon': 'clash', 'RabbitFX settings': 'rabbit', 'Censor Remover settings': 'censor', 'HideUID settings': 'uid', 'Agent Viewer settings': 'viewer', 'ReShade settings': 'reshade', 'ReShade add-on version warning': 'reshade' }[t.split(',')[0]] || null;
     return { id, old: t.endsWith(', old copy') };
   }
   // Speeds are a place in this list. 1× is the author's own.
@@ -528,9 +582,11 @@ class Component extends DCLogic {
     const set = (id, patch) => { const c = this.cur(); this.setState({ ov: { ...c, [id]: { ...c[id], ...patch } }, menu: 'none' }); };
     const dlgTweak = this.props.dialog ?? 'None';
     const tweak = this.dialogTweak();
-    const dlg = this.state.dlg ?? tweak.id;
+    const dlg = this.state.dlg ?? (dlgTweak === 'ReShade add-on version warning' ? 'warn' : tweak.id);
+    // The warning lies over ReShade's settings window, which stays open under it.
+    const win = dlg === 'warn' ? 'reshade' : dlg;
     const old = tweak.old && dlg === tweak.id;
-    const running = dlgTweak === 'RabbitFX settings, game running';
+    const running = dlgTweak.endsWith(', game running');
     const menu = this.state.menu ?? (this.props.menu === 'Open on RabbitFX' ? 'rabbit' : 'none');
     const noSetup = this.props.state === 'No ZZMI folder or library';
 
@@ -541,23 +597,24 @@ class Component extends DCLogic {
       const have = ph === 'on' || ph === 'off';
       const other = a.clashWith ? by[a.clashWith] : null;
       const otherOn = !!other && this.endsOn(st[other.id]);
-      const line = this.line(s, other, otherOn, noSetup);
+      const line = this.line(a, s, other, otherOn, noSetup);
       return {
         name: a.name, by: 'by ' + a.by, glyph: a.glyph, banner: 'banner ' + a.banner, tile: 'tile ' + a.banner, desc: a.desc,
         showGear: !!a.gear && have,
         hasLine: !!line, line: line || {},
         hasFoot: ph === 'work' || have || !!(line && line.report),
         cls: on ? 'card on' : 'card',
-        tOn: on, tOff: ph === 'off', tUp: have && !!s.up && !s.fail && !s.nope, tRetry: have && !!s.fail, tReport: !!(line && line.report),
+        tOn: on, tOff: ph === 'off', tUp: have && !!s.up && !s.fail && !s.nope && !(line && line.repair), tRetry: have && !!s.fail && !(line && line.repair), tReport: !!(line && line.report), tRepair: !!(line && line.repair),
         hasSetup: !!a.setup && have && this.state.settings.cache, setup: a.setup || '',
         fInstall: ph === 'none' && !s.fail, noFolders: noSetup, noInstall: noSetup || !!s.nope, fRetry: ph === 'none' && !!s.fail, fMove: ph === 'copy', fWork: ph === 'work', fHave: have,
-        workLbl: ({ update: 'Updating', back: 'Going back', move: 'Moving here', remove: 'Uninstalling' }[s.op] || 'Installing') + (s.pct === null ? '…' : ' · ' + s.pct + '%'),
+        workLbl: ({ update: 'Updating', back: 'Going back', move: 'Moving here', remove: 'Uninstalling', repair: 'Repairing' }[s.op] || 'Installing') + (s.pct === null ? '…' : ' · ' + s.pct + '%'),
         pct: s.pct === null ? '35%' : s.pct + '%', barCls: s.pct === null ? 'pbar ind' : 'pbar',
         swCls: on ? 'sw on' : 'sw', pressed: on ? 'true' : 'false', swLbl: (on ? 'Turn off ' : 'Turn on ') + a.name, stLbl: on ? 'On' : 'Off',
         hasGear: !!a.gear, gearLbl: a.name + ' settings',
         gear: () => this.setState({ dlg: a.id, menu: 'none' }),
-        install: () => this.start([a.id], 'install', () => ({ phase: otherOn ? 'off' : 'on' })),
-        update: () => this.start([a.id], 'update', () => ({ phase: ph, up: false, prev: true })),
+        install: () => this.start([a.id], 'install', () => ({ phase: otherOn ? 'off' : 'on', asks: a.id === 'reshade' })),
+        update: () => this.start([a.id], 'update', () => ({ phase: ph, up: false, prev: a.id !== 'reshade' })),
+        repair: () => this.start([a.id], 'repair', () => ({ phase: ph, gone: false, up: false })),
         back: () => this.start([a.id], 'back', () => ({ phase: ph, up: true, prev: false })),
         hasPrev: !!s.prev,
         move: () => this.start([a.id], 'move', (c) => ({ phase: c.was })),
@@ -567,13 +624,14 @@ class Component extends DCLogic {
         },
         more: () => this.setState({ menu: menu === a.id ? 'none' : a.id }),
         menuOpen: menu === a.id && have,
-        pageLbl: a.id === 'reshade' ? 'Open reshade.me' : 'Open on GameBanana',
+        pageLbl: a.id === 'reshade' ? 'Open reshade.me' : 'Open on GameBanana', pageHref: a.id === 'reshade' ? 'https://reshade.me' : 'BrowseMod.dc.html',
         remove: () => {
-          this.start([a.id], 'remove', () => ({ phase: 'none', up: false, prev: false, warn: false }));
+          this.start([a.id], 'remove', () => ({ phase: 'none', up: false, prev: false, warn: false, gone: false, asks: false }));
           if (a.id === 'rabbit') this.setState({ settings: { cache: true, uncensor: false } });
           if (a.id === 'censor') { clearInterval(this.timers.out); this.setState({ out: 'off' }); }
           if (a.id === 'uid') this.setState({ uid: this.uidDefaults() });
           if (a.id === 'viewer') this.setState({ viewer: this.viewerDefaults(), hex: null });
+          if (a.id === 'reshade') { clearInterval(this.timers.ui); this.setState({ ui: 'off', menuKey: ['F11'] }); }
         }
       };
     });
@@ -584,9 +642,11 @@ class Component extends DCLogic {
       censor: ['Censor Remover settings', 'g-censor', 'After a change here, press F10 in game. Turning Censor Remover on or off needs a game restart.'],
       uid: ['HideUID settings', 'g-uid', 'Changes apply when you start the game, or when you press F10 in game.'],
       viewer: ['Agent Viewer settings', 'g-viewer', 'Changes apply when you start the game, or when you press F10 in game.'],
-      reshade: ['ReShade settings', 'g-reshade', 'ReShade keeps its own settings in its menu in game.']
-    }[dlg] || ['', '', ''];
+      reshade: ['ReShade settings', 'g-reshade', 'Changes apply when you start the game.']
+    }[win] || ['', '', ''];
     const out = this.state.out ?? ({ 'Censor Remover settings, downloading': 'work', 'Censor Remover settings, download failed': 'fail', 'Censor Remover settings, not supported yet': 'nope' }[dlgTweak] || 'off');
+    const ui = this.state.ui ?? ({ 'ReShade settings, downloading': 'work', 'ReShade settings, download failed': 'fail', 'ReShade settings, not supported yet': 'nope' }[dlgTweak] || 'off');
+    const { menuKey, keyRec } = this.state;
     const cache = settings.cache && !old;
 
     const uid = this.state.uid || this.uidDefaults();
@@ -609,8 +669,8 @@ class Component extends DCLogic {
     const readHex = () => { if (this.state.hex !== null) setViewer({ colour: this.colourOf(this.state.hex) || viewer.colour }); };
 
     const s = {
-      title: sInfo[0], banner: sInfo[1], foot: old ? '' : sInfo[2], sub: dlg && by[dlg] ? 'by ' + by[dlg].by : '',
-      rabbit: dlg === 'rabbit', censor: dlg === 'censor', reshade: dlg === 'reshade',
+      title: sInfo[0], banner: sInfo[1], foot: old ? '' : sInfo[2], sub: by[win] ? 'by ' + by[win].by : '',
+      rabbit: dlg === 'rabbit', censor: dlg === 'censor', reshade: win === 'reshade',
       uid: dlg === 'uid', viewer: dlg === 'viewer',
       hides: [hide('corner', 'UID in the corner'), hide('profile', 'UID on your profile'), hide('photo', 'UID on photos'), hide('photoName', 'Name on photos'), hide('interKnot', 'UID in the Inter-Knot'), hide('network', 'Network status bars')],
       keep: hide('keep', 'Keep hiding after F6'),
@@ -629,7 +689,22 @@ class Component extends DCLogic {
       toggleUnc: () => this.setState({ settings: { ...settings, uncensor: !settings.uncensor } }),
       outOff: out === 'off', outWork: out === 'work', outFail: out === 'fail', outNope: out === 'nope', outLocked: out === 'work' || out === 'nope',
       outCls: out === 'on' ? 'sw on' : 'sw', outPressed: out === 'on' ? 'true' : 'false',
-      toggleOut: () => { if (out === 'on') this.setState({ out: 'off' }); else this.downloadOutlines(); }
+      toggleOut: () => { if (out === 'on') this.setState({ out: 'off' }); else this.downloadOutlines(); },
+      keyCls: keyRec ? 'keys rec' : 'keys', keyRec, keyCaps: keyRec ? [] : menuKey,
+      keyLbl: keyRec ? 'Recording the menu key' : 'Menu key: ' + menuKey.join(' '),
+      recordKey: () => this.setState({ keyRec: true }), stopKey: () => this.setState({ keyRec: false }),
+      typeKey: (e) => {
+        if (!keyRec) return;
+        e.preventDefault();
+        if (e.key === 'Escape') { this.setState({ keyRec: false }); return; }
+        if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+        const held = [e.ctrlKey && 'Ctrl', e.shiftKey && 'Shift', e.altKey && 'Alt'].filter(Boolean);
+        this.setState({ keyRec: false, menuKey: [...held, e.key.length === 1 ? e.key.toUpperCase() : e.key] });
+      },
+      uiWork: ui === 'work', uiFail: ui === 'fail', uiNope: ui === 'nope', uiLocked: running || ui === 'work' || ui === 'nope',
+      uiCls: ui === 'on' ? 'sw on' : 'sw', uiPressed: ui === 'on' ? 'true' : 'false',
+      toggleUi: () => { if (ui === 'on') this.setState({ ui: 'off' }); else this.setState({ dlg: 'warn' }); },
+      retryUi: () => this.downloadUi()
     };
 
     // The clash question names the addon being turned on and the one that turns off for it.
@@ -657,8 +732,10 @@ class Component extends DCLogic {
       dismissAdopt: () => this.setState({ adoptGone: true }),
       doAdopt: () => this.start(copies.map((a) => a.id), 'move', (c) => ({ phase: c.was })),
       k, dlgClash: dlg === 'clash',
-      dlgSet: !!sInfo[0],
-      closeDlg: () => this.setState({ dlg: 'none' }),
+      dlgSet: !!sInfo[0], dlgWarn: dlg === 'warn',
+      cancelWarn: () => this.setState({ dlg: 'reshade' }),
+      confirmWarn: () => { this.setState({ dlg: 'reshade' }); this.downloadUi(); },
+      closeDlg: () => this.setState({ dlg: 'none', keyRec: false }),
       confirmClash: () => {
         const c = this.cur();
         this.setState({ dlg: 'none', ov: { ...c, [loser]: this.turnedOff(c[loser]), [winner]: { ...c[winner], phase: 'on' } } });
