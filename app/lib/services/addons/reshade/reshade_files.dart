@@ -115,17 +115,20 @@ final _settings = [
 typedef UndoPlacing = Future<void> Function();
 
 /// Moves every file of [from] to its place in [folder], and the file that was there to [replaced].
-/// The files [gone], by their path in [folder], go to [replaced] too. Everything else in [folder] stays.
-/// All three have to be on one drive.
+/// With [replacing], only the files it names replace one that is there, and the others are only placed where there is none.
+/// The files [gone] go to [replaced] too. Everything else in [folder] stays.
+/// Both name a file by its path in [folder], with `/` in it. All three folders have to be on one drive.
 ///
 /// Throws a [FileSystemException] when a file can't be moved. [folder] is then left as it was.
 Future<UndoPlacing> placeReShade(
   Directory from,
   Directory folder, {
   required Directory replaced,
+  Iterable<String>? replacing,
   Iterable<String> gone = const [],
 }) async {
   final done = <({String path, String? old})>[];
+  final mayReplace = replacing?.map(p.normalize).toSet();
 
   /// Moves what is at [relative] in [folder] to [replaced], and says whether there was a file.
   Future<bool> putAside(String relative) async {
@@ -163,6 +166,11 @@ Future<UndoPlacing> placeReShade(
       final path = p.join(folder.path, relative);
       if (entity is! File) {
         await Directory(path).create(recursive: true);
+        continue;
+      }
+      if (mayReplace != null &&
+          !mayReplace.contains(relative) &&
+          await File(path).exists()) {
         continue;
       }
       await Directory(p.dirname(path)).create(recursive: true);

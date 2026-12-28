@@ -376,7 +376,7 @@ final addonOnProvider = Provider.autoDispose.family<bool?, AddonId>(
       : ref.watch(addonModsProvider.select((addons) => addons[id]?.isActive)),
 );
 
-/// Read again after every job on ReShade, when the Addons page opens, and when the game starts or closes.
+/// Read again after every job on ReShade, when the Addons page or ReShade's settings open, and when the game starts or closes.
 /// Also with every scan of the library, which the window getting focus starts: the player may come from the launcher.
 final reShadeProvider = AsyncNotifierProvider<ReShadeNotifier, ReShadeState>(
   ReShadeNotifier.new,

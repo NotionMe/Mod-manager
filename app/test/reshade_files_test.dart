@@ -174,6 +174,28 @@ void main() {
       expect(files(), before);
     });
 
+    test('can replace only some files, and add those that are gone', () async {
+      await used();
+      const cas = 'reshade-shaders/Shaders/SweetFX/CAS.fx';
+      const lut = 'reshade-shaders/Shaders/LUT.fx';
+      File(p.join(folder, cas)).deleteSync();
+      final before = files();
+      final undo = await placeReShade(
+        await build('next', version: '2', settings: false),
+        Directory(folder),
+        replaced: Directory(p.join(root, 'replaced')),
+        replacing: [reShadeLibrary, lut],
+      );
+      expect(files(), {
+        ...before,
+        reShadeLibrary: 'ReShade 2',
+        lut: 'LUT 2',
+        cas: 'CAS 2',
+      });
+      await undo();
+      expect(files(), before);
+    });
+
     test("that can't be put in place whole leaves everything", () async {
       await used();
       // A folder with the name of one of the files.

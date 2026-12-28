@@ -656,6 +656,26 @@ void main() {
       expect((await rig.state(container)).fileMissing, isTrue);
     });
 
+    test(
+      'with nothing newer only puts back the filters that are gone',
+      () async {
+        await installAndKeep();
+        const lut = 'reshade-shaders/Textures/lut.png';
+        const cas = 'reshade-shaders/Shaders/SweetFX/CAS.fx';
+        rig.file(lut).writeAsStringSync('a LUT of the player');
+        final before = rig.files();
+        rig.file(reShadeLibrary).deleteSync();
+        rig.file(cas).deleteSync();
+
+        rig.serve(version: 'other');
+        expect(
+          await run((container) => updateReShade(container, repair: true)),
+          isA<AddonDone>(),
+        );
+        expect(rig.files(), {...before, cas: 'CAS, other'});
+      },
+    );
+
     test('repairs a folder that is gone altogether', () async {
       await installAndKeep();
       final before = rig.files();
@@ -784,6 +804,34 @@ void main() {
         rig.files().keys.toSet().intersection({...ReShadeRig.uiFiles}),
         isEmpty,
       );
+    });
+
+    test("leaves the player's own file in the place of a filter", () async {
+      await used();
+      const lut = 'reshade-shaders/Textures/lut.png';
+      rig.file(lut).writeAsStringSync('a LUT of the player');
+      final before = rig.files();
+      rig
+        ..serveList()
+        ..serve(version: 'other', keepUi: true);
+      expect(await keepOff(on: true), isA<AddonDone>());
+      expect(rig.files()[lut], 'a LUT of the player');
+
+      // REST's files are Zenith's, so an update for the list alone replaces them.
+      final kept = rig.files();
+      rig.file(ReShadeRig.uiFiles.last).writeAsStringSync('older');
+      rig
+        ..serveList(fileId: 1700000, shaders: [9])
+        ..serve(version: 'other', keepUi: true);
+      expect(await run(updateReShade), isA<AddonDone>());
+      expect(rig.files(), {
+        ...kept,
+        restSettings: restIni([9]),
+      });
+
+      rig.serve(version: 'other');
+      expect(await keepOff(on: false), isA<AddonDone>());
+      expect(rig.files(), before);
     });
 
     /// Expects [job] to stop with [failure], and everything to be as it was.
@@ -1233,6 +1281,31 @@ void main() {
         await run(checkAddons);
         expect(rig.http.requests, isNot(contains(ReShadeRig.listPage)));
       });
+    });
+  });
+
+  group('a newer ReShade is among the updates of a check', () {
+    test('while filters may cover the UI', () async {
+      await rig.place(version: '6.8.0');
+      final found = await run(checkAddons);
+      expect(found.updates, [AddonId.reShade]);
+      expect(found.notChecked, isNot(contains(AddonId.reShade)));
+    });
+
+    test("while the page of the UI list can't be read", () async {
+      await rig.place(version: '6.8.0', uiKept: true);
+      rig.http.enqueueError(
+        ReShadeRig.listPage,
+        const SocketException('no route'),
+      );
+      final found = await run(checkAddons);
+      expect(found.updates, [AddonId.reShade]);
+      expect(found.notChecked, contains(AddonId.reShade));
+    });
+
+    test('and not when there is none', () async {
+      await rig.place();
+      expect((await run(checkAddons)).updates, isEmpty);
     });
   });
 

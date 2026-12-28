@@ -33,7 +33,7 @@ import 'ui_list.dart';
 
 final Logger _log = Logger('addons');
 
-/// The first version of the XXMI Launcher that ReShade was tried with.
+/// The first version of the XXMI Launcher where the way ZZMI is loaded (`xxmi_dll_inject_mode`) is a setting of its own.
 const oldestReShadeLauncher = '2.4.1';
 
 /// Installs ReShade and turns it on.
@@ -124,7 +124,7 @@ Future<AddonOutcome> switchReShade(
   return const AddonDone();
 });
 
-/// Puts ReShade and the filters that come with it in place again, at the version of this Zenith.
+/// Puts ReShade in place again, at the version of this Zenith, with the filters that come with it ([_place]).
 /// The player's settings, presets and own filters stay. With [repair] it is Repair, for files that are missing.
 /// While the filters are kept off the UI, it also brings the newest list of the UI.
 Future<AddonOutcome> updateReShade(
@@ -219,6 +219,8 @@ Future<({Directory made, ReShadeUi? ui})> _make(
 
 /// Puts what [_make] made over ReShade's files, and into the record, which is [was] until then.
 /// Files that only kept filters off the UI go when they aren't needed anymore.
+/// The filters that come with ReShade only replace those in place when [was] is another version of it.
+/// Otherwise one that is there stays, since it can be the player's own, such as another `lut.png`.
 /// When any of it fails, everything is as it was.
 ///
 /// A virus scanner can take a file out of [next], or right after it was placed. Without ReShade itself in [next], nothing is placed.
@@ -250,6 +252,9 @@ Future<void> _place(
       next.made,
       setup.folder,
       replaced: Directory(p.join(workshop.path, 'old')),
+      replacing: was.version == reShadeVersion
+          ? [reShadeLibrary, ...files]
+          : null,
       gone: [
         for (final path in old)
           if (!files.contains(path)) path,

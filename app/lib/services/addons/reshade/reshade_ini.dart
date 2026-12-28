@@ -27,13 +27,6 @@ String? reShadeKeyOf(String combo) {
   ].join(',');
 }
 
-/// The combination that [value] stands for, or null when its key has no name.
-String? comboOfReShadeKey(String value) {
-  final (:code, :held) = _read(value);
-  final name = keyOfVirtualKey(code);
-  return name == null ? null : comboOf(name, held: held);
-}
-
 /// [value] as a combination to show, null being a file that names no key.
 /// A key without a name is its number. Empty when the player cleared the key in ReShade.
 String shownReShadeKey(String? value) {

@@ -19,12 +19,11 @@ import 'package:zenith/screens/shell/keycap.dart';
 import 'package:zenith/services/addons/addon_outcome.dart';
 import 'package:zenith/services/addons/reshade/reshade_files.dart';
 import 'package:zenith/services/addons/reshade/reshade_jobs.dart';
-import 'package:zenith/utils/addon_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 
 import 'support/addons_page_rig.dart';
-import 'support/all_mods_harness.dart' show loadDisplayFont, loadTableFonts;
 import 'support/localized_harness.dart';
+import 'support/reshade_page.dart';
 import 'support/reshade_rig.dart';
 
 const _id = AddonId.reShade;
@@ -38,12 +37,6 @@ const _notSupported =
 /// Settings as ReShade writes them, with text around the key that isn't UTF-8.
 const _ini =
     '[GENERAL]\r\nPresetPath=.\\Presets\\caf\u00E9.ini\r\n\r\n[INPUT]\r\nKeyFPS=0,0,0,0\r\nKeyOverlay=122,0,0,0\r\nKeyReload=0,0,0,0\r\n\r\n[OVERLAY]\r\nTutorialProgress=4\r\n';
-
-/// The pages of the five mods, as if they were read a moment ago.
-class _CheckedPages extends AddonPagesNotifier {
-  @override
-  AddonPages build() => AddonPages(checkedAt: DateTime.now());
-}
 
 /// ReShade's settings window, over a real folder.
 void main() {
@@ -62,41 +55,11 @@ void main() {
     write(_ini);
     openedFolders = [];
     openedUrls = [];
-    container = rig.container([
-      addonPagesProvider.overrideWith(_CheckedPages.new),
-    ]);
-    container.read(modsPathProvider.notifier).state = rig.library.mods.path;
+    container = reShadePageContainer(rig);
   });
 
-  Future<void> isRead(WidgetTester tester) => until(
-    tester,
-    () => !container.read(reShadeProvider).isLoading,
-    'the disk is read',
-  );
-
-  Future<void> pumpPage(WidgetTester tester) async {
-    await loadTableFonts(tester);
-    await loadDisplayFont(tester);
-    await tester.runAsync(() async {
-      await container.read(libraryProvider.future);
-      await container.read(addonsProvider.future);
-      await container.read(reShadeProvider.future);
-    });
-    await pumpLocalized(
-      tester,
-      AddonsScreen(
-        urlOpener: (url) async {
-          openedUrls.add(url);
-          return true;
-        },
-      ),
-      container: container,
-      settle: false,
-    );
-    expectBuilt(AddonsScreen);
-    await isRead(tester);
-    await settleIo(tester);
-  }
+  Future<void> pumpPage(WidgetTester tester) =>
+      pumpReShadePage(tester, container, opened: openedUrls);
 
   Future<void> windowOpens(WidgetTester tester) async {
     await until(
@@ -133,7 +96,7 @@ void main() {
     rig.gameRuns = gameRuns;
     await tester.runAsync(container.read(gameWatchProvider.notifier).look);
     await settleIo(tester);
-    await isRead(tester);
+    await reShadeIsRead(tester, container);
     await settleIo(tester);
   }
 

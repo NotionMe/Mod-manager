@@ -25,7 +25,7 @@ void main() {
     ]) {
       test('$combo is $value, both ways', () {
         expect(reShadeKeyOf(combo), value);
-        expect(comboOfReShadeKey(value), combo);
+        expect(shownReShadeKey(value), combo);
       });
     }
 
@@ -37,10 +37,7 @@ void main() {
       },
     );
 
-    test('that has no name gives no combination', () {
-      expect(comboOfReShadeKey('5,0,0,0'), isNull);
-      expect(comboOfReShadeKey('0,0,0,0'), isNull);
-      expect(comboOfReShadeKey(''), isNull);
+    test('that Zenith has no name for is refused', () {
       expect(reShadeKeyOf('VK_NONSENSE'), isNull);
       expect(reShadeKeyOf('ctrl'), isNull);
     });
@@ -52,7 +49,7 @@ void main() {
         if (name == null) continue;
         final value = reShadeKeyOf(name);
         expect(value, isNotNull, reason: name);
-        expect(comboOfReShadeKey(value!), name);
+        expect(shownReShadeKey(value!), name);
         expect(codes.putIfAbsent(value, () => name), name);
       }
       expect(codes.length, greaterThan(90));
@@ -60,11 +57,9 @@ void main() {
   });
 
   group('shown is', () {
-    test('its combination', () {
-      expect(shownReShadeKey('122,1,0,0'), 'ctrl VK_F11');
-    });
     test('its number when it has no name', () {
       expect(shownReShadeKey('255,0,0,0'), '255');
+      expect(shownReShadeKey('5,0,0,0'), '5');
       expect(shownReShadeKey('255,1,0,1'), 'ctrl alt 255');
     });
     test('Home when the file has none, as in ReShade itself', () {
@@ -72,6 +67,7 @@ void main() {
     });
     test('nothing when the player cleared it', () {
       expect(shownReShadeKey('0,0,0,0'), '');
+      expect(shownReShadeKey(''), '');
     });
   });
 

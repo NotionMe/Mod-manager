@@ -11,7 +11,6 @@ import 'package:zenith/l10n/app_localizations.dart';
 import 'package:zenith/models/addon.dart';
 import 'package:zenith/models/app_notification.dart';
 import 'package:zenith/models/loadout.dart';
-import 'package:zenith/screens/addons/addons_screen.dart';
 import 'package:zenith/screens/components/marketplace/gb_thumbnail.dart';
 import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/screens/loadouts/apply_loadout.dart';
@@ -24,9 +23,9 @@ import 'package:zenith/utils/read_listened.dart';
 import 'package:zenith/utils/state_providers.dart';
 
 import 'support/addons_page_rig.dart';
-import 'support/all_mods_harness.dart' show loadDisplayFont, loadTableFonts;
 import 'support/launcher_settings.dart';
 import 'support/localized_harness.dart';
+import 'support/reshade_page.dart';
 import 'support/reshade_rig.dart';
 
 const _id = AddonId.reShade;
@@ -43,12 +42,6 @@ const _notUpdated =
 const _uiListRefused =
     'Zenith doesn’t support the newest file for “Keep filters off the UI” yet. After a game update, filters may cover the UI until it does.';
 
-/// The pages of the five mods, as if they were read a moment ago: ReShade's card needs none of them.
-class _CheckedPages extends AddonPagesNotifier {
-  @override
-  AddonPages build() => AddonPages(checkedAt: DateTime.now());
-}
-
 /// ReShade's card on the Addons page, over a real launcher's folder and real jobs.
 void main() {
   late ReShadeRig rig;
@@ -64,61 +57,23 @@ void main() {
   setUp(() async {
     rig = await ReShadeRig.create();
     opened = [];
-    container = rig.container([
-      addonPagesProvider.overrideWith(_CheckedPages.new),
+    container = reShadePageContainer(rig, [
       loadoutStoreProvider.overrideWithValue(
         LoadoutStore(path: p.join(rig.library.root.path, 'loadouts.json')),
       ),
       zzmiFoundProvider.overrideWith((ref) async => true),
     ]);
-    container.read(modsPathProvider.notifier).state = rig.library.mods.path;
   });
-
-  Future<void> read(WidgetTester tester) => tester.runAsync(() async {
-    await container.read(libraryProvider.future);
-    await container.read(addonsProvider.future);
-    try {
-      await container.read(reShadeProvider.future);
-    } on ReShadeUnreadable {
-      // The card says it.
-    }
-  });
-
-  /// Waits until the disk is read. A read left halfway keeps the store of `reshade.json` busy for the next one.
-  Future<void> isRead(WidgetTester tester) => until(
-    tester,
-    () => !container.read(reShadeProvider).isLoading,
-    'the disk is read',
-  );
 
   Future<void> pump(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
-  }) async {
-    await loadTableFonts(tester);
-    await loadDisplayFont(tester);
-    await read(tester);
-    await pumpLocalized(
-      tester,
-      AddonsScreen(
-        urlOpener: (url) async {
-          opened.add(url);
-          return true;
-        },
-      ),
-      container: container,
-      locale: locale,
-      settle: false,
-    );
-    expectBuilt(AddonsScreen);
-    await isRead(tester);
-    await settleIo(tester);
-  }
+  }) => pumpReShadePage(tester, container, opened: opened, locale: locale);
 
   /// Reads the disk again, as coming back to the window does.
   Future<void> reread(WidgetTester tester) async {
     container.invalidate(reShadeProvider);
-    await isRead(tester);
+    await reShadeIsRead(tester, container);
     await tester.pump();
   }
 
@@ -394,11 +349,7 @@ void main() {
     testWidgets('a Repair whose file is taken again says so', (tester) async {
       await tester.runAsync(rig.place);
       rig.file(reShadeLibrary).deleteSync();
-      container = rig.container([
-        addonPagesProvider.overrideWith(_CheckedPages.new),
-        rig.scanned(),
-      ]);
-      container.read(modsPathProvider.notifier).state = rig.library.mods.path;
+      container = reShadePageContainer(rig, [rig.scanned()]);
       await pump(tester);
       rig.serve();
       await press(tester, button(_id, 'Repair'));
@@ -505,11 +456,7 @@ void main() {
       rig
         ..file(restLibrary).deleteSync()
         ..scannerLooksAt = restLibrary;
-      container = rig.container([
-        addonPagesProvider.overrideWith(_CheckedPages.new),
-        rig.scanned(),
-      ]);
-      container.read(modsPathProvider.notifier).state = rig.library.mods.path;
+      container = reShadePageContainer(rig, [rig.scanned()]);
       await pump(tester);
       expectLine(null);
       rig
@@ -729,10 +676,7 @@ void main() {
     tester,
   ) async {
     rig.sha256Of = '0' * 64;
-    container = rig.container([
-      addonPagesProvider.overrideWith(_CheckedPages.new),
-    ]);
-    container.read(modsPathProvider.notifier).state = rig.library.mods.path;
+    container = reShadePageContainer(rig);
     await pump(tester);
     rig.serve();
     await press(tester, button(_id, 'Install'));
@@ -761,7 +705,7 @@ void main() {
       await rig.library.service.getModsInfo();
       await rig.library.service.activateMod('HUD');
     });
-    await read(tester);
+    await readReShadePage(tester, container);
     final settings = rig.settings;
     late Loadout target;
     late Future<bool> applying;

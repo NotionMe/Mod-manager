@@ -124,7 +124,7 @@ final previousAddonProvider = FutureProvider.family<ModSnapshot?, AddonId>((
 });
 
 /// What reading the addons' pages again came to: the installed ones with an update, and every one whose page failed.
-/// ReShade is only among them while its filters are kept off the UI, since nothing is read for it otherwise.
+/// ReShade's page is only read while its filters are kept off the UI. A newer ReShade needs no page.
 /// [error] is why the first of those did.
 typedef AddonCheck = ({
   List<AddonId> updates,
@@ -160,11 +160,7 @@ Future<AddonCheck> checkAddons(ProviderContainer container) async {
     ...AddonId.mods,
     if (await readReShadeKeepsUi(container)) AddonId.reShade,
   ];
-  if (read.contains(AddonId.reShade) &&
-      pages.of(AddonId.reShade).error == null &&
-      container.read(reShadeHasUpdateProvider)) {
-    updates.add(AddonId.reShade);
-  }
+  if (container.read(reShadeHasUpdateProvider)) updates.add(AddonId.reShade);
   final errors = {for (final id in read) id: ?pages.of(id).error};
   return (
     updates: updates,
