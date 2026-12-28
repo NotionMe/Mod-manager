@@ -76,6 +76,7 @@ void main() {
   const mainV77 = 1732269; // current, newest, "Main file"
   const mainV74 = 1696178; // archived, "Main file"
   const glowDemo = 1492636; // current, "Glow demo"
+  const engineDemo = 1492637; // current, "Engine FX and cutout demo"
 
   // Megalodon, used as the *other* mod in a mixed folder. It writes its
   // versions into `_sDescription` — the variant field — so no two files share
@@ -161,15 +162,15 @@ void main() {
 
     test('a still-offered file beside newer *other* variants is only possibly '
         'outdated', () {
-      // A demo published in 2025 with a `Main file` from 2026 beside it. The
-      // mod moved on; this file did not. Saying "an update is available" would
-      // point the user at a different thing entirely.
+      // A demo with another demo beside it, uploaded six minutes later. Saying
+      // "an update is available" would point the user at a different thing
+      // entirely.
       final check = checkForUpdate(
         origin: origin(fileId: glowDemo, versionLabel: 'Glow demo'),
         remote: rabbitFx,
       );
       expect(check.outcome, UpdateOutcome.possiblyOutdated);
-      expect(check.candidate?.idRow, mainV77);
+      expect(check.candidate?.idRow, engineDemo);
     });
 
     test('a label used as a version number never yields a false "up to date"',
@@ -225,6 +226,135 @@ void main() {
       // A checksum match is exact evidence whatever tier the block records, so
       // it does not get capped down to "possibly".
       expect(check.isGuess, isFalse);
+    });
+  });
+
+  group("an addon's own file and the other files of its page", () {
+    final rabbitPage = profile('addon_page_531649');
+    final censorPage = profile('addon_page_527935');
+    const censorPageId = 527935;
+    const mainV710 = 1864930; // current, "Main file"
+    const censorV340 = 1916144; // current, the newest of its page
+    const noOutlines = 1656629; // current, older than Censor Remover's
+
+    List<int> offered(UpdateCheck check) => [for (final file in check.newerFiles) file.idRow];
+    GbFile fileOf(GbMod page, int id) => page.allFiles!.firstWhere((file) => file.idRow == id);
+
+    /// [page] once its author took the file [id] down.
+    GbMod without(GbMod page, int id) => GbMod(
+          idRow: page.idRow,
+          dateAdded: page.dateAdded,
+          files: [for (final file in page.files!) if (file.idRow != id) file],
+          archivedFiles: page.archivedFiles,
+        );
+
+    /// What is installed, recorded with the name and date its page listed.
+    ModOrigin recorded(GbMod page, int id) {
+      final file = fileOf(page, id);
+      final bare = origin(modId: page.idRow);
+      return bare.copyWith(downloads: [bare.base!.withFile(file, confidence: OriginConfidence.exact)]);
+    }
+
+    test('a demo is only offered another demo', () {
+      for (final it in [origin(fileId: glowDemo), recorded(rabbitPage, glowDemo)]) {
+        final check = checkForUpdate(origin: it, remote: rabbitPage);
+        expect(offered(check), [engineDemo]);
+        expect(check.candidate?.idRow, engineDemo);
+      }
+    });
+
+    test('a separate No Outlines is up to date', () {
+      final check = checkForUpdate(origin: origin(modId: censorPageId, fileId: noOutlines), remote: censorPage);
+      expect(check.outcome, UpdateOutcome.upToDate);
+      expect(offered(check), isEmpty);
+    });
+
+    test('so is one that only the checksum of its archive names', () {
+      final check = checkForUpdate(
+        origin: origin(
+          modId: censorPageId,
+          versionConfidence: OriginConfidence.unknown,
+          archiveMd5: fileOf(censorPage, noOutlines).md5Checksum,
+        ),
+        remote: censorPage,
+      );
+      expect(check.evidence, InstalledFileEvidence.archiveHash);
+      expect(check.outcome, UpdateOutcome.upToDate);
+    });
+
+    test('a file taken down is known by its recorded name', () {
+      final demo = checkForUpdate(origin: recorded(rabbitPage, glowDemo), remote: without(rabbitPage, glowDemo));
+      expect(demo.outcome, UpdateOutcome.updateAvailable);
+      expect(offered(demo), [engineDemo]);
+
+      final outlines = checkForUpdate(origin: recorded(censorPage, noOutlines), remote: without(censorPage, noOutlines));
+      expect(outlines.outcome, UpdateOutcome.updateAvailable);
+      expect(outlines.candidate, isNull);
+      expect(offered(outlines), isEmpty);
+    });
+
+    test('one taken down whose name was never recorded is judged like any other mod', () {
+      final check = checkForUpdate(
+        origin: origin(modId: censorPageId, fileId: noOutlines),
+        remote: without(censorPage, noOutlines),
+      );
+      expect(offered(check), [censorV340]);
+    });
+
+    test('an addon that is an ordinary mod still gets its update', () {
+      for (final it in [origin(fileId: mainV77), recorded(rabbitPage, mainV77)]) {
+        final check = checkForUpdate(origin: it, remote: rabbitPage);
+        expect(check.outcome, UpdateOutcome.updateAvailable);
+        expect(check.candidate?.idRow, mainV710);
+      }
+      final bare = origin(modId: censorPageId, fileId: 1);
+      final censor = checkForUpdate(
+        origin: bare.copyWith(downloads: [bare.base!.copyWith(fileName: 'censor_remover_v330.zip')]),
+        remote: censorPage,
+      );
+      expect(censor.outcome, UpdateOutcome.updateAvailable);
+      expect(offered(censor), contains(censorV340));
+    });
+
+    test('and also when its author describes the old file otherwise since', () {
+      final page = GbMod(
+        idRow: rabbitPage.idRow,
+        files: [
+          fileOf(rabbitPage, mainV710),
+          GbFile(idRow: mainV77, file: 'v77.zip', description: 'Old', dateAdded: fileOf(rabbitPage, mainV77).dateAdded),
+        ],
+      );
+      expect(offered(checkForUpdate(origin: recorded(rabbitPage, mainV77), remote: page)), [mainV710]);
+    });
+
+    test('a mod whose file is not known keeps every newer file', () {
+      final check = checkForUpdate(
+        origin: origin(versionConfidence: OriginConfidence.assumedLatest, baseline: DateTime.utc(2025, 8, 7, 12)),
+        remote: rabbitPage,
+      );
+      expect(offered(check), contains(mainV710));
+    });
+
+    test('a demo put into another mod is judged alone', () {
+      final check = checkForUpdate(
+        origin: origin(modId: megalodonId, fileId: megalodonOldFile, patches: [patch(531649, fileId: glowDemo)]),
+        remote: megalodon,
+        companionRemotes: {531649: rabbitPage},
+      );
+      final [base, demo] = check.layers;
+      expect(base.check.candidate?.idRow, megalodonNewestFile);
+      expect(offered(demo.check), [engineDemo]);
+    });
+
+    test('and so is a RabbitFX put into another mod', () {
+      final check = checkForUpdate(
+        origin: origin(modId: megalodonId, fileId: megalodonNewestFile, patches: [patch(531649, fileId: mainV77)]),
+        remote: megalodon,
+        companionRemotes: {531649: rabbitPage},
+      );
+      final [base, rabbit] = check.layers;
+      expect(base.check.outcome, UpdateOutcome.upToDate);
+      expect(rabbit.check.candidate?.idRow, mainV710);
     });
   });
 

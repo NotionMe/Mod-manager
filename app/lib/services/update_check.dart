@@ -32,7 +32,8 @@
 /// same version"). Both are declarative and checkable. Release groups carry two
 /// thresholds, and neither groups files the author did not: a file attached to
 /// a post later stays grouped only within a day of the installed file, and
-/// only while that file is offered.
+/// only while that file is offered. The one rule that isn't the author's is
+/// about two pages whose files the app knows, see [_addonFileForAnother].
 ///
 /// That line is deliberate and two better-performing rules were rejected to
 /// hold it. Recorded because both are the obvious next idea:
@@ -73,6 +74,7 @@ import '../models/gamebanana/gb_update.dart';
 import '../models/mod_download.dart';
 import '../models/mod_origin.dart';
 import '../models/origin_enums.dart';
+import 'addons/addon_catalog.dart';
 import 'installed_mods_index.dart';
 import 'origin_resolution.dart' show OriginResolution;
 
@@ -377,7 +379,7 @@ class UpdateCheck {
   final DateTime? comparedAgainst;
 
   /// The upload date of the newest file the mod page lists, set only where the finding has no date of its own: the
-  /// installed file was taken down and every file left shipped with it. What a dismissal covers there.
+  /// installed file was taken down and no file left can replace it. What a dismissal covers there.
   final DateTime? newestListed;
 
   /// **Which download the fields above describe** — the layer that won the fold.
@@ -638,6 +640,35 @@ bool Function(GbFile) _heldElsewhere({
   };
 }
 
+/// The addon's own file on the page of RabbitFX or Censor Remover, when
+/// [download] is known to be another file of that page, such as a demo.
+///
+/// It is never an update to that one: written over a demo, it would be a second
+/// RabbitFX, which crashes the game.
+///
+/// What is installed is known by its entry on the page, [installed], or by the
+/// name on record once the page no longer lists it. Either one can say that it
+/// is the addon's own, since an author may describe an old file otherwise later.
+/// With neither, nothing is ruled out.
+bool Function(GbFile) _addonFileForAnother({
+  required ModDownload download,
+  required GbFile? installed,
+}) {
+  bool never(GbFile file) => false;
+  final addon = addonOfPage(download.modId);
+  if (addon == null) return never;
+  bool isOwn(String? name, String? description) =>
+      isAddonFile(addon, name: name, description: description);
+
+  final recordedName = download.fileId == null ? null : download.fileName;
+  if (installed?.file == null && recordedName == null) return never;
+  if (isOwn(installed?.file, installed?.description) ||
+      isOwn(recordedName, download.versionLabel)) {
+    return never;
+  }
+  return (file) => isOwn(file.file, file.description);
+}
+
 GbFile? _fileById(List<GbFile> files, int? id) {
   if (id == null) return null;
   for (final file in files) {
@@ -856,9 +887,10 @@ UpdateCheck _judgeDownload({
     label: _labelKey(download.versionLabel) ??
         _labelKey(installed.file?.description),
   );
+  final forAnother = _addonFileForAnother(download: download, installed: installed.file);
   final mine = [
     for (final file in current)
-      if (!heldElsewhere(file)) file,
+      if (!heldElsewhere(file) && !forAnother(file)) file,
   ];
   if (installed.evidence != InstalledFileEvidence.none ||
       download.fileId != null) {
@@ -1096,7 +1128,8 @@ UpdateCheck _judgeAgainstFile({
   // Everything the author did *not* ship alongside the installed file. With no
   // recorded file id there is nothing to be a sibling of, so the pool is
   // untouched — which is also the state for every mod with no update feed.
-  // [candidates] is [current] without the files another layer holds.
+  // [candidates] is [current] without the files another layer holds, and
+  // without an addon's own file when this is another file of its page.
   final installedId = file?.idRow ?? download.fileId;
   final stillOffered = file != null && !file.isArchived;
   final offered = installedId == null || releases.isEmpty
@@ -1127,7 +1160,7 @@ UpdateCheck _judgeAgainstFile({
       // could be its replacement. This is the case where naming one file is
       // least defensible and showing the list matters most.
       options: options,
-      // With nothing offered but the files released with it, no newer file dates the finding.
+      // With nothing left to replace it, no newer file dates the finding.
       newestListed: offered.isEmpty ? _newest(current)?.dateAdded : null,
     );
   }

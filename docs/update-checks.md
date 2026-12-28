@@ -145,6 +145,16 @@ The third question prevents a false "up to date". On the page whose labels are v
 - A variant added more than a day later reads "Maybe newer" (mod 715425, after 36 hours and after 8 days).
 - An update added to the installed file's own post within a day, with the old file still offered, stays hidden. None was in the data, so this risk is unmeasured, and not measured as zero.
 
+#### An addon's own file is only an update for the addon
+
+**On the pages of RabbitFX and Censor Remover, the addon's own file is never a candidate for another file of that page.** A RabbitFX demo is only offered another demo, and a separate No Outlines reads as up to date. Written over the demo, the addon's file would be a second RabbitFX, which crashes the game.
+
+- **It applies when the installed file is known**, by its id or its checksum. A file that is gone from the page is known by its name on record.
+- **When it isn't known, nothing is left out.** A record with an id and no name, whose file is gone from the page, counts as not known.
+- **RabbitFX or Censor Remover as an ordinary mod gets its updates as usual**, also when it is a patch in another mod. Each download in a folder is judged by its own file.
+
+Which file is the addon's own is decided by its name, and for RabbitFX its description too (`isAddonFile`).
+
 ### When only a date is known
 
 **For "I got it around then", every file newer than the recorded date is a possible update** (`assumed_latest`, `baseline_remote_date`). The answer is never more than `possiblyOutdated`, since nothing says which file is installed.
@@ -161,7 +171,7 @@ baseline = max(stored baseline, the page's own creation date)
 
 ### Where this stops, and why it stops there
 
-**A rule may take a flag away only when the author stated the fact.** What is left, the user settles with one press on Ignore ([§4](#4-dismissing-an-update)). Read this before proposing another rule.
+**A rule may take a flag away only when the author stated the fact.** The one exception is [an addon's own file](#an-addons-own-file-is-only-an-update-for-the-addon), on two pages whose files the app knows. What is left, the user settles with one press on Ignore ([§4](#4-dismissing-an-update)). Read this before proposing another rule.
 
 On a real library of 17 mods, two "possibly outdated" flags are left:
 
@@ -201,7 +211,7 @@ It isn't Local. That says the mod isn't from GameBanana and silences it for good
 **What it writes:**
 
 - **The date of the newest file listed**, and never today's. A file published between the check and the press would otherwise be ignored unseen.
-- **The newest *listed*, and not the one the app marked.** The marked file can be older than another in the list, and the user ignored the whole list. If the check listed no newer file, it is the date the check compared with. When the installed file was deleted and only files released with it are left, there is no such date, and the newest file on the page is used (`dismissableUpTo`, `newestListed`).
+- **The newest *listed*, and not the one the app marked.** The marked file can be older than another in the list, and the user ignored the whole list. If the check listed no newer file, it is the date the check compared with. When the installed file was deleted and nothing left can replace it, there is no such date, and the newest file on the page is used (`dismissableUpTo`, `newestListed`).
 - **On the layer the update is for** (`ModOrigin.withDismissal`). On another layer it would silence nothing and could hide an update of that one.
 - **On the Updates page and in the Update N list, on every layer of that mod page that lists the same files** (`ignoreUpdate`). A file without a label is listed for both a base and a patch from one page. With only one of them dated, the other brings the same file straight back, and Ignore looks broken. The update dialog and History act on one layer ([`origin-tracking.md`](origin-tracking.md#two-layers-of-one-page)).
 
