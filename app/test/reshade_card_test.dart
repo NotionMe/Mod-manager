@@ -159,7 +159,7 @@ void main() {
   ];
 
   group('shows', () {
-    testWidgets('Install and the risk, and no settings yet', (tester) async {
+    testWidgets('Install and the risk, and no settings', (tester) async {
       await pump(tester);
       expect(enabled(tester, button(_id, 'Install')), isTrue);
       expect(text(_id, 'by crosire'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
       await pump(tester);
       expect(isOn(tester), isTrue);
       expectLine(null);
-      expect(gear(_id), findsNothing, reason: 'it has no window yet');
+      expect(gear(_id), findsOneWidget);
       expect(button(_id, 'Update'), findsNothing);
       expect(button(_id, 'Repair'), findsNothing);
 
@@ -204,6 +204,31 @@ void main() {
       await press(tester, find.text('Open reshade.me'));
       await settleIo(tester);
       expect(opened, ['https://reshade.me']);
+    });
+
+    testWidgets('the key that opens the menu now', (tester) async {
+      await tester.runAsync(rig.place);
+      await pump(tester);
+      Future<void> setTo(String input) async {
+        rig.file(reShadeIni).writeAsStringSync(input);
+        await reread(tester);
+      }
+
+      expect(text(_id, 'Press F11 in game to pick them.'), findsOneWidget);
+      await setTo('[INPUT]\r\nKeyOverlay=122,1,1,0\r\n');
+      expect(
+        text(_id, 'Press Ctrl Shift F11 in game to pick them.'),
+        findsOneWidget,
+      );
+      await setTo('[INPUT]\r\n');
+      expect(
+        text(_id, 'Press HOME in game to pick them.'),
+        findsOneWidget,
+        reason: 'the key ReShade itself starts with',
+      );
+      await setTo('[INPUT]\r\nKeyOverlay=0,0,0,0\r\n');
+      expect(text(_id, 'sharpness over the game.'), findsOneWidget);
+      expect(text(_id, 'in game to pick them'), findsNothing);
     });
 
     testWidgets('that the launcher will ask, until it has', (tester) async {

@@ -100,9 +100,7 @@ final Map<AddonId, AddonSpec> addonCatalog = {
     };
 
 /// Whether the addon [id] has settings to change. The gear on its card opens them.
-/// ReShade's window isn't there yet.
-bool addonHasSettings(AddonId id) =>
-    id != AddonId.universalHideUi && id != AddonId.reShade;
+bool addonHasSettings(AddonId id) => id != AddonId.universalHideUi;
 
 /// The addon whose GameBanana page is [modId].
 AddonId? addonOfPage(int? modId) {

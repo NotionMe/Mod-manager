@@ -234,6 +234,17 @@ class AddonJobPress {
     await _say(id, AddonWorkKind.saving, await set(_container, on));
   }
 
+  /// Changes the key that opens ReShade's menu.
+  Future<void> setMenuKey(String combo) async {
+    const id = AddonId.reShade;
+    if (_busy(id)) return;
+    await _say(
+      id,
+      AddonWorkKind.saving,
+      await setReShadeKey(_container, combo),
+    );
+  }
+
   /// Changes settings of HideUID or Agent Viewer. A press waits for the one before it, as [setConfigSettings] says.
   Future<void> setConfig(
     AddonId id,
@@ -512,6 +523,8 @@ class AddonJobPress {
           ),
           _ => _loc.t('addons.why.unpack'),
         });
+      case AddonFailure.gameRunning when id == AddonId.reShade:
+        fail(_loc.t('addons.set.close_game'));
       case AddonFailure.gameRunning:
         fail(_loc.t('addons.set.game_running'), keycap: removeCensoringKey);
       case AddonFailure.launcherOpen:

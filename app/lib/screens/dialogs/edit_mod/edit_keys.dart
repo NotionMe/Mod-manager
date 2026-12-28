@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
-import '../../../core/button_feedback.dart';
 import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/keybind_info.dart';
 import '../../../services/ini_key_editor.dart';
 import '../../../services/key_combo.dart';
+import '../../components/key_combo_button.dart';
 import '../../components/zenith_controls.dart';
 import '../../shell/keycap.dart';
 
@@ -326,10 +325,11 @@ class _EditKeysSectionState extends State<EditKeysSection> {
                 semanticLabel: loc.t('mods.edit.keys_action_aria', params: {'n': '${i + 1}'}),
                 onChanged: (value) => model.setLabel(row, value),
               ),
-              _KeysButton(
+              KeyComboButton(
                 key: ValueKey('key_${row.file}_${row.section}_${row.occurrence}_${row.blockIndex}'),
-                row: row,
-                index: i + 1,
+                combo: row.key,
+                was: row.was,
+                semanticLabel: _keysLabel(row, i + 1),
                 recording: identical(_recording, row),
                 onStart: () => setState(() => _recording = row),
                 onCancel: () {
@@ -357,6 +357,17 @@ class _EditKeysSectionState extends State<EditKeysSection> {
         ],
       ],
     );
+  }
+
+  /// What a screen reader calls the keys button of [row], the [n]th.
+  String _keysLabel(KeyRow row, int n) {
+    final loc = context.loc;
+    if (identical(_recording, row)) return loc.t('mods.edit.keys_recording_aria', params: {'n': '$n'});
+    final keys = keyCaps(row.key).join(' ');
+    final was = row.was;
+    return was == null
+        ? loc.t('mods.edit.keys_aria', params: {'n': '$n', 'keys': keys})
+        : loc.t('mods.edit.keys_aria_changed', params: {'n': '$n', 'keys': keys, 'was': keyCaps(was).join(' ')});
   }
 
   /// A row of the canvas's grid: the label, the keys, and a 30px column for the X.
@@ -399,179 +410,6 @@ class _LabelFieldState extends State<_LabelField> {
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ZenithPalette.of(context).text),
     ),
   );
-}
-
-/// The keys button: the combination as keycaps, "was …" when it differs from the author's, and the recorder.
-class _KeysButton extends StatefulWidget {
-  const _KeysButton({
-    super.key,
-    required this.row,
-    required this.index,
-    required this.recording,
-    required this.onStart,
-    required this.onCancel,
-    required this.onRecorded,
-  });
-
-  final KeyRow row;
-  final int index;
-  final bool recording;
-  final VoidCallback onStart;
-  final VoidCallback onCancel;
-  final ValueChanged<String> onRecorded;
-
-  @override
-  State<_KeysButton> createState() => _KeysButtonState();
-}
-
-class _KeysButtonState extends State<_KeysButton> {
-  final FocusNode _focus = FocusNode(debugLabel: 'keys button');
-  bool _unsupported = false;
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
-  void _start() {
-    widget.onStart();
-    setState(() => _unsupported = false);
-    _focus.requestFocus();
-  }
-
-  /// Everything but Escape is the combination, or part of it, so nothing reaches the dialog while recording.
-  KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (!widget.recording) return KeyEventResult.ignored;
-    if (event.logicalKey == LogicalKeyboardKey.escape) {
-      if (event is KeyDownEvent) widget.onCancel();
-      return KeyEventResult.handled;
-    }
-    if (event is! KeyDownEvent || isModifierKey(event.logicalKey)) return KeyEventResult.handled;
-    final keyboard = HardwareKeyboard.instance;
-    final combo = recordCombo(
-      key: event.logicalKey,
-      physical: event.physicalKey,
-      ctrl: keyboard.isControlPressed,
-      alt: keyboard.isAltPressed,
-      shift: keyboard.isShiftPressed,
-      windows: keyboard.isMetaPressed,
-      previous: widget.row.key,
-    );
-    if (combo == null) {
-      setState(() => _unsupported = true);
-    } else {
-      setState(() => _unsupported = false);
-      widget.onRecorded(combo);
-    }
-    return KeyEventResult.handled;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = ZenithPalette.of(context);
-    final loc = context.loc;
-    final text = Theme.of(context).textTheme;
-    final row = widget.row;
-    final recording = widget.recording;
-    final accent = palette.accent;
-    final was = recording ? null : row.was;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-      side: BorderSide(color: recording ? accent : palette.fieldBorder),
-    );
-    final keys = keyCaps(row.key).join(' ');
-    final semantic = recording
-        ? loc.t('mods.edit.keys_recording_aria', params: {'n': '${widget.index}'})
-        : was == null
-        ? loc.t('mods.edit.keys_aria', params: {'n': '${widget.index}', 'keys': keys})
-        : loc.t(
-            'mods.edit.keys_aria_changed',
-            params: {'n': '${widget.index}', 'keys': keys, 'was': keyCaps(was).join(' ')},
-          );
-    // On ink the recording text is the accent lifted towards white, and on paper the accent itself.
-    final onField = Theme.of(context).brightness == Brightness.dark ? palette.accentOnInk : accent;
-    return TapRegion(
-      onTapOutside: recording ? (_) => widget.onCancel() : null,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: _key,
-        onFocusChange: (focused) {
-          if (!focused && recording) widget.onCancel();
-        },
-        child: Semantics(
-          button: true,
-          label: semantic,
-          excludeSemantics: true,
-          onTap: _start,
-          child: KeyboardFocusRing(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            child: Material(
-              color: recording ? Color.lerp(palette.field, accent, 0.08) : palette.field,
-              shape: shape,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                focusNode: _focus,
-                onTap: _start,
-                hoverColor: palette.hover.withValues(alpha: 0.4),
-                child: SizedBox(
-                  height: 36,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: LayoutBuilder(
-                      builder: (context, field) => Row(
-                        spacing: 4,
-                        children: [
-                          if (recording) ...[
-                            DecoratedBox(
-                              decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-                              child: const SizedBox(width: 8, height: 8),
-                            ),
-                            Expanded(
-                              child: _unsupported
-                                  ? Text(
-                                      loc.t('mods.edit.keys_unsupported'),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.labelSmall?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                        color: palette.redText,
-                                      ),
-                                    )
-                                  : Text(
-                                      loc.t('mods.edit.keys_recording'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodyMedium?.copyWith(color: onField),
-                                    ),
-                            ),
-                          ] else ...[
-                            Expanded(child: KeycapLine(keyCaps(row.key))),
-                            // At most half the field, so the keycaps keep the rest.
-                            if (was != null)
-                              ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: field.maxWidth / 2),
-                                child: Text(
-                                  loc.t('mods.edit.keys_was', params: {'keys': keyCaps(was).join(' ')}),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.labelSmall?.copyWith(fontWeight: FontWeight.w400, color: palette.text3),
-                                ),
-                              ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// The name shown for a key's file in the footer: its name without the folders.

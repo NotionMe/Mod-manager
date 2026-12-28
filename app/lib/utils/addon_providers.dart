@@ -12,6 +12,7 @@ import '../services/addons/addon_catalog.dart';
 import '../services/addons/addon_store.dart';
 import '../services/addons/reshade/launcher_config.dart';
 import '../services/addons/reshade/reshade_files.dart';
+import '../services/addons/reshade/reshade_ini.dart';
 import '../services/addons/reshade/reshade_store.dart';
 import '../services/platform_service_factory.dart';
 import '../services/wine_runners.dart' show compareNatural;
@@ -323,6 +324,10 @@ class ReShadeState {
 
   /// The key of ReShade's menu as `ReShade.ini` has it, such as `122,0,0,0`. Null when it has none.
   final String? menuKey;
+
+  /// [menuKey] as a combination to show ([shownReShadeKey]). Before an install it is the one that comes with that.
+  String get menuCombo =>
+      shownReShadeKey(installed ? menuKey : reShadeFirstKey);
 }
 
 /// Whether the addon [id] is on. Null while it isn't installed, or nobody knows yet.

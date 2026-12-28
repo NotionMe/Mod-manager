@@ -1,8 +1,8 @@
-/// The jobs on ReShade: install, turn on or off, update, repair and uninstall. None of them asks anything.
+/// The jobs on ReShade: install, turn on or off, update, repair, set its menu key and uninstall. None of them asks anything.
 ///
 /// ReShade isn't a mod. Its files are in `ZZMI/ReShade`, and it is on while the XXMI Launcher's settings list it.
 /// None of them runs while the launcher or the game does: the launcher would write its old settings back,
-/// and ReShade's files are in use.
+/// and ReShade's files are in use. Only the menu key can be set while the launcher is open, which has no part in it.
 library;
 
 import 'dart:async';
@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../models/addon.dart';
 import '../../../utils/addon_providers.dart';
+import '../../../utils/replace_file.dart';
 import '../../../utils/state_providers.dart';
 import '../../api_service.dart';
 import '../../log/logger.dart';
@@ -26,6 +27,7 @@ import '../addon_work.dart';
 import 'launcher_config.dart';
 import 'reshade_fetch.dart';
 import 'reshade_files.dart';
+import 'reshade_ini.dart';
 import 'reshade_store.dart';
 
 final Logger _log = Logger('addons');
@@ -156,6 +158,37 @@ Future<AddonOutcome> updateReShade(
     });
   },
 );
+
+/// Has ReShade open its menu with [combo], a combination of `key_combo.dart`, from the next start of the game.
+/// Nothing is done for one that ReShade can't have ([reShadeKeyOf]).
+/// When ReShade's settings are gone, those of a first start come back with it.
+///
+/// Nothing changes while the game runs ([AddonFailure.gameRunning]), since ReShade writes the file itself then.
+Future<AddonOutcome> setReShadeKey(
+  ProviderContainer container,
+  String combo,
+) => _job(container, AddonWorkKind.saving, (setup, _) async {
+  final key = reShadeKeyOf(combo);
+  if (setup.record == null || key == null) return const AddonCancelled();
+  // Asked before the read: a game that closes in between has written newer settings by then.
+  if (await container.read(isGameRunningProvider)()) {
+    throw const AddonStop(AddonFailed(AddonFailure.gameRunning));
+  }
+  // A file that ReShade makes itself doesn't name the folders with the filters.
+  await WritesInFlight.shared.track(
+    () => addReShadeSettings(setup.folder, inUse: setup.folder),
+  );
+  final ini = File(p.join(setup.folder.path, reShadeIni));
+  final was = await ini.readAsString(encoding: latin1);
+  final next = withReShadeMenuKey(was, key);
+  if (next != was) {
+    await WritesInFlight.shared.track(
+      () => writeBytesReplacing(ini, latin1.encode(next)),
+    );
+    _log.info("ReShade's menu key changed", fields: {'key': key});
+  }
+  return const AddonDone();
+});
 
 /// How [uninstallReShade] ended.
 sealed class ReShadeUninstall {

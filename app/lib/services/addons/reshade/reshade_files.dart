@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../utils/directory_copy.dart';
 import '../../log/logger.dart';
-import '../ini_lines.dart';
+import 'reshade_ini.dart';
 
 final Logger _files = Logger('fileops');
 
@@ -56,7 +56,7 @@ Future<void> addReShadeSettings(Directory into, {Directory? inUse}) async {
   await file.writeAsString('Techniques=\r\nTechniqueSorting=\r\n');
 }
 
-/// The menu opens with F11, since many keyboards have no Home, and ReShade's tutorial counts as done.
+/// The menu opens with [reShadeFirstKey], and ReShade's tutorial counts as done.
 final _settings = [
   '[GENERAL]',
   r'EffectSearchPaths=.\reshade-shaders\Shaders\**',
@@ -65,16 +65,12 @@ final _settings = [
   r'IntermediateCachePath=.\Cache',
   '',
   '[INPUT]',
-  'KeyOverlay=122,0,0,0',
+  'KeyOverlay=$reShadeFirstKey',
   '',
   '[OVERLAY]',
   'TutorialProgress=4',
   '',
 ].join('\r\n');
-
-/// The key that opens ReShade's menu, as [ini], the text of `ReShade.ini`, has it: `122,0,0,0`.
-String? reShadeMenuKey(String ini) =>
-    iniValue(ini, 'KeyOverlay', section: 'INPUT');
 
 /// Puts back what [placeReShade] replaced. A file that can't be put back is logged.
 typedef UndoPlacing = Future<void> Function();

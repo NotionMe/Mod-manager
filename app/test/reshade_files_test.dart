@@ -81,12 +81,6 @@ void main() {
     },
   );
 
-  test('the menu key is read from its own section', () {
-    expect(reShadeMenuKey('[INPUT]\r\nKeyOverlay=36,1,0,0\r\n'), '36,1,0,0');
-    expect(reShadeMenuKey('[OTHER]\r\nKeyOverlay=36,1,0,0\r\n'), isNull);
-    expect(reShadeMenuKey(''), isNull);
-  });
-
   test('settings are only added to a folder that has none', () async {
     final made = Directory(p.join(root, 'made'))..createSync();
     writeAddonFolder(folder, {'Presets/Default.ini': 'mine'});

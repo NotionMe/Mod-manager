@@ -33,8 +33,13 @@ String? iniValue(
 }) => _valueOf(text, variable, section: section)?.value;
 
 /// [text] with the value [iniValue] reads replaced by [value], or null when there is no such line.
-String? withIniValue(String text, String variable, String value) {
-  final found = _valueOf(text, variable, section: 'Constants');
+String? withIniValue(
+  String text,
+  String variable,
+  String value, {
+  String section = 'Constants',
+}) {
+  final found = _valueOf(text, variable, section: section);
   if (found == null) return null;
   return text.replaceRange(
     found.start,

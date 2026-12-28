@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/palette.dart';
@@ -20,31 +21,44 @@ import 'agent_viewer_settings.dart';
 import 'censor_remover_settings.dart';
 import 'hide_uid_settings.dart';
 import 'rabbit_fx_settings.dart';
+import 'reshade_settings.dart';
 
 /// Opens the settings window of the addon [id], with what is on disk now. Does nothing while one is open.
 ///
-/// [urlOpener] opens Report on GitHub's link. Injected only by tests.
+/// [urlOpener] opens Report on GitHub's link, and [folderOpener] ReShade's folders. Injected only by tests.
 Future<void> showAddonSettings(
   BuildContext context,
   AddonId id, {
   NotificationUrlOpener? urlOpener,
+  NotificationFolderOpener? folderOpener,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final open = container.read(addonSettingsOpenProvider.notifier);
   if (open.state != null) return;
   open.state = id;
+  // Its card keeps ReShade's state, so that isn't read anew by itself.
+  if (id == AddonId.reShade) container.invalidate(reShadeProvider);
   // Read first and kept, so no switch is seen moving to where it belongs.
-  final settings = container.listen(addonSettingsProvider(id), (_, _) {});
+  final settings = container.listen(_onDisk(id), (_, _) {});
   try {
     try {
-      await readListened(container, addonSettingsProvider(id).future);
+      await readListened(
+        container,
+        id == AddonId.reShade
+            ? reShadeProvider.future
+            : addonSettingsProvider(id).future,
+      );
     } catch (_) {
       // The window says it.
     }
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => AddonSettingsDialog(id: id, urlOpener: urlOpener),
+      builder: (_) => AddonSettingsDialog(
+        id: id,
+        urlOpener: urlOpener,
+        folderOpener: folderOpener,
+      ),
     );
   } finally {
     settings.close();
@@ -53,15 +67,25 @@ Future<void> showAddonSettings(
   }
 }
 
+/// What is on disk for the settings of [id]: an [AddonSettingsNow], and for ReShade its [ReShadeState].
+ProviderListenable<AsyncValue<Object?>> _onDisk(AddonId id) =>
+    id == AddonId.reShade ? reShadeProvider : addonSettingsProvider(id);
+
 /// The settings of one addon, each saved as soon as it is changed.
 ///
-/// A switch shows what is on disk ([addonSettingsProvider]), so it moves only once the change is there.
+/// A switch shows what is on disk ([_onDisk]), so it moves only once the change is there.
 /// Closing the window stops nothing, since the jobs run on the app's container.
 class AddonSettingsDialog extends ConsumerWidget {
-  const AddonSettingsDialog({super.key, required this.id, this.urlOpener});
+  const AddonSettingsDialog({
+    super.key,
+    required this.id,
+    this.urlOpener,
+    this.folderOpener,
+  });
 
   final AddonId id;
   final NotificationUrlOpener? urlOpener;
+  final NotificationFolderOpener? folderOpener;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,10 +94,16 @@ class AddonSettingsDialog extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final title = addonTitle(id);
     final name = {'name': title.name};
-    final read = ref.watch(addonSettingsProvider(id));
-    final now = read.value;
+    final read = ref.watch(_onDisk(id));
+    final (AddonSettingsNow? now, ReShadeState? reShade) = switch (read.value) {
+      final ReShadeState state => (null, state),
+      final AddonSettingsNow settings => (settings, null),
+      _ => (null, null),
+    };
     final work = ref.watch(addonWorkProvider.select((work) => work[id]?.kind));
-    final canSet = now != null && now.fits && (work == null || work.isSetting);
+    final canSet =
+        (now?.fits ?? reShade?.installed ?? false) &&
+        (work == null || work.isSetting);
 
     return ZenithDialog.sectioned(
       width: 540,
@@ -114,7 +144,13 @@ class AddonSettingsDialog extends ConsumerWidget {
               AgentViewerSettings(now: now, canSet: canSet),
             ],
             AddonId.universalHideUi => const <Widget>[],
-            AddonId.reShade => notAMod(id),
+            AddonId.reShade => [
+              ReShadeSettings(
+                now: reShade,
+                canSet: canSet,
+                folderOpener: folderOpener,
+              ),
+            ],
           },
         ],
       ),
@@ -123,11 +159,11 @@ class AddonSettingsDialog extends ConsumerWidget {
           ? ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Text(
-                loc.t(
-                  id == AddonId.censorRemover
-                      ? 'addons.set.censor_remover_applies'
-                      : 'addons.set.applies',
-                ),
+                loc.t(switch (id) {
+                  AddonId.censorRemover => 'addons.set.censor_remover_applies',
+                  AddonId.reShade => 'addons.set.reshade_applies',
+                  _ => 'addons.set.applies',
+                }),
                 style: text.bodySmall?.copyWith(color: palette.text3),
               ),
             )

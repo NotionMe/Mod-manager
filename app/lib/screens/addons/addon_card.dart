@@ -14,6 +14,7 @@ import '../../services/addons/addon_copies.dart';
 import '../../services/addons/addon_versions.dart';
 import '../../services/addons/reshade/reshade_files.dart' show reShadeFolder;
 import '../../services/gamebanana/content_filter.dart';
+import '../../services/key_combo.dart' show keyCaps;
 import '../../utils/addon_providers.dart';
 import '../../utils/marketplace_providers.dart';
 import '../../utils/notification_actions.dart';
@@ -52,6 +53,15 @@ class AddonCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final (:name, :author) = addonTitle(id);
     final state = _CardState.watch(ref, id);
+    final menuKey = id == AddonId.reShade
+        ? ref.watch(
+            reShadeProvider.select(
+              (read) =>
+                  keyCaps((read.value ?? const ReShadeState()).menuCombo)
+                      .join(' '),
+            ),
+          )
+        : '';
 
     return Semantics(
       container: true,
@@ -110,17 +120,22 @@ class AddonCard extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        loc.t(switch (id) {
-                          AddonId.rabbitFx => 'addons.rabbitfx_description',
-                          AddonId.censorRemover =>
-                            'addons.censor_remover_description',
-                          AddonId.hideUid => 'addons.hideuid_description',
-                          AddonId.agentViewer =>
-                            'addons.agent_viewer_description',
-                          AddonId.universalHideUi =>
-                            'addons.universal_hide_ui_description',
-                          AddonId.reShade => 'addons.reshade_description',
-                        }),
+                        loc.t(
+                          switch (id) {
+                            AddonId.rabbitFx => 'addons.rabbitfx_description',
+                            AddonId.censorRemover =>
+                              'addons.censor_remover_description',
+                            AddonId.hideUid => 'addons.hideuid_description',
+                            AddonId.agentViewer =>
+                              'addons.agent_viewer_description',
+                            AddonId.universalHideUi =>
+                              'addons.universal_hide_ui_description',
+                            AddonId.reShade when menuKey.isEmpty =>
+                              'addons.reshade_description_no_key',
+                            AddonId.reShade => 'addons.reshade_description',
+                          },
+                          params: {'key': menuKey},
+                        ),
                         style: text.bodySmall?.copyWith(
                           color: palette.text2,
                           height: 1.55,
