@@ -121,6 +121,57 @@ final addonWorkProvider = StateProvider<Map<AddonId, AddonWork>>(
   (ref) => const {},
 );
 
+/// What the last job of an addon left for its card to say, until its next one.
+sealed class AddonTrouble {
+  const AddonTrouble();
+}
+
+/// The page or the file couldn't be fetched, and nothing changed.
+class AddonNotDownloaded extends AddonTrouble {
+  const AddonNotDownloaded();
+}
+
+/// Zenith doesn't know this version. [files] are what a report names.
+/// With [noOutlines] it is only the file of the No Outlines setting that it doesn't know.
+class AddonRefused extends AddonTrouble {
+  const AddonRefused(this.files, {required this.noOutlines});
+
+  final List<String> files;
+  final bool noOutlines;
+}
+
+/// Here rather than on the page, which is gone while the user looks at another one.
+final addonTroubleProvider = StateProvider<Map<AddonId, AddonTrouble>>(
+  (ref) => const {},
+);
+
+/// The addon whose card the Addons page has to scroll to. The page sets it back to null once it did.
+final addonInViewProvider = StateProvider<AddonId?>((ref) => null);
+
+/// Opens the Addons page, with the card of [id] in view when it is given.
+void openAddon(ProviderContainer container, AddonId? id) {
+  container.read(addonInViewProvider.notifier).state = id;
+  container.read(destinationProvider.notifier).state = AppDestination.addons;
+}
+
+/// Whether the mod library and the ZZMI folder are chosen, which every job on an addon needs.
+final addonFoldersSetProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(modsPathProvider).isNotEmpty &&
+      ref.watch(zzmiPathProvider).isNotEmpty,
+);
+
+/// Whether Check all for updates has anything to ask for: a mod that can be checked, or an addon.
+/// Not before `addons.json` is read, since an addon still counts as an ordinary mod then.
+final canCheckLibraryProvider = Provider<bool>((ref) {
+  final reading = ref.watch(
+    addonsProvider.select((read) => read.isLoading && !read.hasValue),
+  );
+  if (reading) return false;
+  return ref.watch(bulkUpdateCheckPlanProvider).hasWork ||
+      ref.watch(addonModsProvider).isNotEmpty;
+});
+
 /// The addons' pages on GameBanana, as they were last read this session.
 final addonPagesProvider = NotifierProvider<AddonPagesNotifier, AddonPages>(
   AddonPagesNotifier.new,

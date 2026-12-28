@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/addon.dart';
 import '../../models/gamebanana/gb_exceptions.dart';
+import '../../services/addons/addon_catalog.dart';
 import '../../services/bulk_update_check.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
@@ -23,10 +26,13 @@ import '../../utils/state_providers.dart';
 ///
 /// [retry] runs the check again, offered when some mods could not be reached, unless the pass was stopped by
 /// GameBanana's rate limit, which an immediate second press would only run into again.
+///
+/// [onlyAddons] is a check with no mod in it, which then says nothing about how many mods it covered.
 void showUpdateCheckOutcome(
   BuildContext context,
   BulkUpdateCheckOutcome outcome, {
   VoidCallback? retry,
+  bool onlyAddons = false,
 }) {
   final loc = context.loc;
   String plural(String key, int count) => _plural(loc, key, count);
@@ -51,7 +57,9 @@ void showUpdateCheckOutcome(
   };
   // How many mods were looked at is the half the badges cannot show, which is
   // what the body is for, unless some could not be.
-  final body = incomplete
+  final body = onlyAddons
+      ? _addonNames(ProviderScope.containerOf(context, listen: false).read(addonModsProvider).keys.toList())
+      : incomplete
       ? plural('mods.update.bulk_failed', outcome.failed.length)
       : plural('mods.update.bulk_checked', outcome.checks.length);
   final kind = switch ((found, incomplete)) {
@@ -82,6 +90,38 @@ NotificationAction reviewUpdatesAction(BuildContext context) {
     container.read(destinationProvider.notifier).state = AppDestination.updates;
   });
 }
+
+/// Says which of the addons a check found an update for, with Review to their page.
+/// A check of the library reports them on a card of their own, since the Updates page doesn't list them.
+void reportAddonUpdates(BuildContext context, List<AddonId> updates) {
+  if (updates.isEmpty) return;
+  final container = ProviderScope.containerOf(context, listen: false);
+  context.notify.updateAvailable(
+    _plural(context.loc, 'addons.updates_found', updates.length),
+    body: _addonNames(updates),
+    actions: [
+      NotificationAction(
+        context.loc.t('notifications.actions.review'),
+        () => openAddon(container, updates.first),
+      ),
+    ],
+  );
+}
+
+/// Says which addons a check couldn't reach, and offers [retry], as [showUpdateCheckOutcome] does for mods.
+void reportAddonsNotChecked(
+  AppLocalizations loc,
+  NotificationCenter notify,
+  List<AddonId> addons,
+  Object? error, {
+  required VoidCallback retry,
+}) => notify.warning(
+      _plural(loc, 'addons.not_checked', addons.length),
+      body: _addonNames(addons),
+      actions: [if (error is! GbRateLimitException) retryAction(loc, retry)],
+    );
+
+String _addonNames(List<AddonId> addons) => [for (final id in addons) addonCatalog[id]!.name].join(', ');
 
 /// What the **opt-in startup check** reports, and it reports only findings.
 ///

@@ -145,7 +145,7 @@ class _HeaderState extends ConsumerState<_Header> {
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
     final checking = ref.watch(libraryCheckRunningProvider);
-    final checkPlan = ref.watch(bulkUpdateCheckPlanProvider);
+    final canCheck = ref.watch(canCheckLibraryProvider);
     final checkedAt = ref.watch(libraryCheckedAtProvider);
 
     return Wrap(
@@ -169,7 +169,7 @@ class _HeaderState extends ConsumerState<_Header> {
           children: [
             // Working while the check it started runs; off while any other check runs.
             WorkingAction(
-              onPressed: checking || !checkPlan.hasWork
+              onPressed: checking || !canCheck
                   ? null
                   : (work) => LibraryActionsHost.of(context).checkForUpdates(work: work),
               builder: (context, onPressed) => OutlinedButton.icon(

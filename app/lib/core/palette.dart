@@ -146,6 +146,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
     required this.coverageWhich,
     required this.hatch,
     required this.infoWash,
+    required this.infoGround,
     required this.sectionSelected,
     required this.sectionHover,
     required this.grip,
@@ -393,6 +394,9 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
   /// The top of an information card's wash, fading into [card].
   final Color infoWash;
 
+  /// The ground of a question on a page that can wait, inside [badgeInfo]'s border.
+  final Color infoGround;
+
   /// The section on show in Settings' list of sections, and the one under the pointer.
   final Color sectionSelected;
   final Color sectionHover;
@@ -576,6 +580,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
       coverageWhich: const Color(0xFF3D7BC0),
       hatch: const TonePair(Color(0xFF16181B), Color(0xFF2A2D33)),
       infoWash: const Color(0xFF0D1926),
+      infoGround: const Color(0xFF0D1622),
       sectionSelected: const Color(0xFF16181C),
       sectionHover: const Color(0xFF141619),
       grip: const Color(0xFF5A5F69),
@@ -730,6 +735,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
       coverageWhich: const Color(0xFF5B93D6),
       hatch: const TonePair(Color(0xFFF2EDE7), Color(0xFFD3CBC2)),
       infoWash: const Color(0xFFE4EDF8),
+      infoGround: const Color(0xFFEEF4FB),
       sectionSelected: const Color(0xFFF8F5F1),
       sectionHover: const Color(0xFFF2EDE7),
       grip: const Color(0xFF8A847F),
@@ -826,6 +832,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
     coverageWhich: coverageWhich,
     hatch: hatch,
     infoWash: infoWash,
+    infoGround: infoGround,
     sectionSelected: sectionSelected,
     sectionHover: sectionHover,
     grip: grip,
@@ -930,6 +937,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
       coverageWhich: c(coverageWhich, other.coverageWhich),
       hatch: TonePair.lerp(hatch, other.hatch, t),
       infoWash: c(infoWash, other.infoWash),
+      infoGround: c(infoGround, other.infoGround),
       sectionSelected: c(sectionSelected, other.sectionSelected),
       sectionHover: c(sectionHover, other.sectionHover),
       grip: c(grip, other.grip),

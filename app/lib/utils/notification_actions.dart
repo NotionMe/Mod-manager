@@ -91,11 +91,23 @@ NotificationAction copyDetailsAction(
     });
 
 /// Opens the guide on a mod that can't be saved in the browser, and says so in an error card when it can't be opened.
-Future<void> openCantSaveGuide(AppLocalizations loc, NotificationCenter notify) async {
-  const url = AppConstants.cantSaveGuideUrl;
+Future<void> openCantSaveGuide(AppLocalizations loc, NotificationCenter notify) =>
+    openUrlOrReport(loc, notify, AppConstants.cantSaveGuideUrl);
+
+/// Opens a link in the browser. Production is `PlatformService.openUrlInBrowser`.
+typedef NotificationUrlOpener = Future<bool> Function(String url);
+
+/// Opens [url] in the browser, and says so in an error card when it can't be opened.
+Future<void> openUrlOrReport(
+  AppLocalizations loc,
+  NotificationCenter notify,
+  String url, {
+  NotificationUrlOpener? opener,
+}) async {
+  final open = opener ?? PlatformServiceFactory.getInstance().openUrlInBrowser;
   var ok = false;
   try {
-    ok = await PlatformServiceFactory.getInstance().openUrlInBrowser(url);
+    ok = await open(url);
   } catch (_) {}
   if (!ok) notify.error(loc.t('about.links.open_failed'), body: url);
 }

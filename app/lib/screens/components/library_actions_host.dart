@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/button_working.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/addon.dart';
 import '../../models/character_info.dart';
+import '../../services/addons/addon_versions.dart';
 import '../../services/bulk_resolution.dart';
 import '../../services/bulk_update_check.dart';
 import '../../services/origin_write.dart';
 import '../../services/update_check_run.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
 import '../dialogs/bulk_resolution_dialog.dart';
@@ -58,7 +61,7 @@ class LibraryActionsHost extends ConsumerStatefulWidget {
 
 /// What a control below [LibraryActionsHost] can ask it to do.
 abstract interface class LibraryActions {
-  /// Checks every tracked mod for updates. With mods whose tracking the results let the user sort out, opens that
+  /// Checks every tracked mod and the addons for updates. With mods whose tracking the results let the user sort out, opens that
   /// screen; otherwise reports the outcome as a notification.
   ///
   /// [work] marks the requests, so the button that asked shows them working and goes back to rest before the results
@@ -121,6 +124,8 @@ class _LibraryActionsHostState extends ConsumerState<LibraryActionsHost> impleme
   Future<void> checkMods(List<ModInfo> mods, {WorkSpan work = noWorkSpan}) =>
       _runUpdateCheck(planBulkUpdateCheck(mods), wholeLibrary: false, work: work);
 
+  /// A check of the whole library reads the addons' pages too, and runs for them alone when no mod can be checked.
+  ///
   /// [onDemand] is "sort out mod tracking" running the check first: the screen then opens for untracked mods too, since the user asked for it.
   /// A check of part of the library ([wholeLibrary] false) only reports, and doesn't count as the library checked.
   Future<void> _runUpdateCheck(
@@ -130,25 +135,31 @@ class _LibraryActionsHostState extends ConsumerState<LibraryActionsHost> impleme
     WorkSpan work = noWorkSpan,
   }) async {
     final running = ref.read(libraryCheckRunningProvider.notifier);
-    if (running.state || !plan.hasWork) return;
+    if (running.state || !(plan.hasWork || (wholeLibrary && ref.read(canCheckLibraryProvider)))) return;
     running.state = true;
     final progress = ref.read(libraryCheckProgressProvider.notifier);
     final checks = ref.read(modUpdateChecksProvider.notifier);
     final container = ProviderScope.containerOf(context, listen: false);
     final start = updateCheckStart(container);
     final BulkUpdateCheckOutcome outcome;
+    final AddonCheck? addons;
     try {
       // Shared with the opt-in startup check, so the two cannot disagree about
       // the cache or about what a pass leaves behind.
       final client = ref.read(gameBananaClientProvider);
-      outcome = await work(
-        () => runLibraryUpdateCheck(
-          plan: plan,
-          client: client,
-          fetch: widget.updateFetcher,
-          fetchUpdates: widget.updatesFetcher,
-          onProgress: (reached) => progress.state = reached,
-        ),
+      (outcome, addons) = await work(
+        () async {
+          // Side by side: neither waits for the other's requests. It never throws.
+          final addonCheck = wholeLibrary ? checkAddons(container) : null;
+          final outcome = await runLibraryUpdateCheck(
+            plan: plan,
+            client: client,
+            fetch: widget.updateFetcher,
+            fetchUpdates: widget.updatesFetcher,
+            onProgress: (reached) => progress.state = reached,
+          );
+          return (outcome, await addonCheck);
+        },
       );
       // Before the progress is cleared, so a mod the check reached never reads unchecked in between.
       checks.state = mergedChecks(checks.state, outcome, keep: changedDuringCheck(container, start));
@@ -165,7 +176,9 @@ class _LibraryActionsHostState extends ConsumerState<LibraryActionsHost> impleme
     if (wholeLibrary) {
       final records = ref.read(modUpdateRecordsProvider.notifier);
       records.state = mergedRecords(records.state, outcome);
-      if (outcome.abortedBy == null) ref.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+      if (outcome.abortedBy == null && (plan.hasWork || _installedNotChecked(addons).isEmpty)) {
+        ref.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+      }
     } else {
       // A record there means the library was checked, and the tracking screen would call every other mod unreached.
       // A page the whole check already holds is refreshed there too.
@@ -189,10 +202,15 @@ class _LibraryActionsHostState extends ConsumerState<LibraryActionsHost> impleme
     // some would get a modal after every check.
     final resolution = ref.read(bulkResolutionPlanProvider);
     if (!(onDemand ? resolution.listsAnything : resolution.hasWork)) {
-      // The whole library again, so the retry counts as the library checked and can open the tracking screen.
-      showUpdateCheckOutcome(context, outcome, retry: () {
-        if (mounted) unawaited(checkForUpdates());
-      });
+      // "No updates found" would be false beside an addon that has one, or wasn't reached.
+      final updates = addons?.updates ?? const [];
+      final quiet = outcome.updatesFound == 0 && outcome.failed.isEmpty;
+      final notReached = _installedNotChecked(addons);
+      if (!quiet || (updates.isEmpty && notReached.isEmpty)) {
+        // The whole library again, so the retry counts as the library checked and can open the tracking screen.
+        showUpdateCheckOutcome(context, outcome, retry: _checkAgain, onlyAddons: !plan.hasWork);
+      }
+      _reportAddons(addons);
       return;
     }
     await _showResolution(
@@ -202,6 +220,27 @@ class _LibraryActionsHostState extends ConsumerState<LibraryActionsHost> impleme
       // page is gone and whose patch was not reached counts once.
       unreachable: {...outcome.failed, ...resolution.goneIds}.length,
     );
+    // Not behind the screen, where nobody sees it.
+    if (mounted) _reportAddons(addons);
+  }
+
+  void _checkAgain() {
+    if (mounted) unawaited(checkForUpdates());
+  }
+
+  /// The installed addons whose page [check] couldn't read. One that isn't installed has no update to miss.
+  List<AddonId> _installedNotChecked(AddonCheck? check) {
+    final installed = ref.read(addonModsProvider);
+    return [for (final id in check?.notChecked ?? const <AddonId>[]) if (installed.containsKey(id)) id];
+  }
+
+  /// Says what [check] found for the installed addons, and which it couldn't reach.
+  void _reportAddons(AddonCheck? check) {
+    if (check == null) return;
+    reportAddonUpdates(context, check.updates);
+    final notReached = _installedNotChecked(check);
+    if (notReached.isEmpty) return;
+    reportAddonsNotChecked(context.loc, context.notify, notReached, check.error, retry: _checkAgain);
   }
 
   /// The press is the consent (`docs/update-runs.md` §3), through the one press every Update button shares.

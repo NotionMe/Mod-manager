@@ -62,7 +62,7 @@ void main() {
         launchCheckAction(
           enabled: enabled,
           windowClosed: windowClosed,
-          plan: plan ?? tracked,
+          hasWork: (plan ?? tracked).hasWork,
         );
 
     test('runs when it is switched on and there is something to ask', () {

@@ -16,6 +16,7 @@ import 'package:zenith/services/addons/addon_catalog.dart';
 import 'package:zenith/services/addons/addon_copies.dart';
 import 'package:zenith/services/addons/addon_jobs.dart';
 import 'package:zenith/services/addons/addon_switch.dart';
+import 'package:zenith/services/addons/addon_versions.dart';
 import 'package:zenith/services/api_service.dart';
 import 'package:zenith/services/backup/snapshot_service.dart';
 import 'package:zenith/services/download/download_job.dart';

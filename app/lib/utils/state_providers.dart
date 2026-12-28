@@ -281,7 +281,7 @@ final installedModsIndexProvider =
 
 /// The pages the sidebar switches between. [characters], [allMods] and [updates] are the Library's three views, one
 /// page that stays mounted between them.
-enum AppDestination { characters, allMods, updates, loadouts, browse, settings }
+enum AppDestination { characters, allMods, updates, loadouts, addons, browse, settings }
 
 /// The sections of the Settings page, in the order its side list shows them. Every section but [storage] and [about]
 /// shares one scrolling page that the list scrolls to; those two each take the page's whole width.

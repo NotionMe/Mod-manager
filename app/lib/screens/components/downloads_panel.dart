@@ -20,6 +20,7 @@ import '../../services/gamebanana/file_selection.dart';
 import '../../services/update_apply/update_run_stages.dart' show UpdateKeptOf, skipUpdateQuestion;
 import '../../services/update_apply/update_undo.dart';
 import '../../services/update_check.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/byte_format.dart';
 import '../../utils/member_names.dart' show filingName, modCharacterName;
 import '../../utils/notification_actions.dart';
@@ -232,7 +233,7 @@ class _DownloadsPanelState extends ConsumerState<DownloadsPanel> {
   /// A mod that would turn off a mod covering other members of an agent asks first, as the switch does ([turnOnAsking]).
   Future<void> _turnOn(String modId) => turnOnAsking(context, modId, enabler: widget.enabler);
 
-  /// Show: the mod in the Characters view with its details panel open, the panel closed; for a saved archive, the file selected in the file manager.
+  /// Show: the mod in the Characters view with its details panel open, or an addon's card, the panel closed; for a saved archive, the file selected in the file manager.
   Future<void> _show(DownloadJob job) async {
     final notify = context.notify;
     final loc = context.loc;
@@ -246,6 +247,9 @@ class _DownloadsPanelState extends ConsumerState<DownloadsPanel> {
     final folder =
         container.read(modsProvider).map((m) => m.id).where(job.installed.contains).firstOrNull ?? job.installed.first;
     _close();
+    // An ordinary mod that was moved to the addons since is on their page too.
+    final addon = addonOfMod(container, folder);
+    if (addon != null || job.outcome == JobOutcome.addonInstalled) return openAddon(container, addon);
     if (await showModInCharacters(container, folder) == ShowModResult.notInLibrary) {
       notify.note(loc.t('notifications.mod_gone'), body: folder);
     }

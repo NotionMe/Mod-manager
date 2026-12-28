@@ -44,7 +44,7 @@ bool _globalApplies(ProviderContainer container, PaletteActionKind kind) {
   final mods = container.read(ordinaryModsProvider);
   return switch (kind) {
     PaletteActionKind.checkAll =>
-      !container.read(libraryCheckRunningProvider) && container.read(bulkUpdateCheckPlanProvider).hasWork,
+      !container.read(libraryCheckRunningProvider) && container.read(canCheckLibraryProvider),
     PaletteActionKind.updateMods => container.read(modsToUpdateCountProvider) > 0,
     PaletteActionKind.launchGame => container.read(gameStateProvider) == GameState.closed,
     PaletteActionKind.showFavorites => mods.any((m) => m.isFavorite),

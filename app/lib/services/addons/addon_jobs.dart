@@ -13,7 +13,6 @@ import 'package:path/path.dart' as p;
 
 import '../../models/addon.dart';
 import '../../models/character_info.dart';
-import '../../models/gamebanana/gb_file.dart';
 import '../../models/mod_origin_seed.dart';
 import '../../models/origin_enums.dart';
 import '../../utils/addon_providers.dart';
@@ -40,6 +39,7 @@ import 'addon_fetch.dart';
 import 'addon_folder.dart';
 import 'addon_outcome.dart';
 import 'addon_switch.dart';
+import 'addon_versions.dart';
 import 'd3dx_user_ini.dart';
 import 'ini_lines.dart';
 
@@ -168,7 +168,10 @@ Future<AddonOutcome> restoreAddon(
 ) => _job(container, id, AddonWorkKind.restoring, (setup, _) async {
   final mod = container.read(addonModsProvider)[id];
   if (mod == null) return const AddonCancelled();
-  final previous = await _previousVersion(container, mod);
+  final previous = await readListened(
+    container,
+    previousAddonProvider(id).future,
+  );
   if (previous == null) return const AddonCancelled();
 
   final settings = setup.addons.installed[id]!.settings;
@@ -205,6 +208,27 @@ Future<AddonOutcome> restoreAddon(
     await container.read(libraryProvider.notifier).rescan();
     await kept.delete(recursive: true);
   }
+});
+
+/// Puts [saved] back, the version that was saved before a write that left the addon's folder broken.
+/// It has the settings it was saved with, which are the ones the addon has.
+Future<AddonOutcome> mendAddon(
+  ProviderContainer container,
+  AddonId id,
+  ModSnapshot saved,
+) => _job(container, id, AddonWorkKind.restoring, (setup, _) async {
+  final mod = container.read(addonModsProvider)[id];
+  if (mod == null) return const AddonCancelled();
+  final restored = await restoreSnapshotFiles(
+    container,
+    mod: mod,
+    snapshot: saved,
+  );
+  // A restore that failed may still have changed the folder.
+  await container.read(libraryProvider.notifier).rescan();
+  return restored.success
+      ? const AddonDone()
+      : AddonFailed(AddonFailure.write, restored);
 });
 
 /// Moves the addon's folder to the trash, and forgets its saved versions, its settings and what the game saved for it.
@@ -244,35 +268,6 @@ Future<DeleteOutcome?> uninstallAddon(
     return outcome;
   });
 });
-
-/// The version Go back puts in place: the newest saved one whose file is older than the installed one.
-/// Going back saves the version it replaces, so without that rule a second press would go forward again.
-///
-/// Null when the installed file isn't known, since nothing then says which saved ones are older.
-ModSnapshot? previousVersionOf(
-  int? installedFileId,
-  List<(ModSnapshot, int? fileId)> saved,
-) {
-  if (installedFileId == null) return null;
-  ModSnapshot? newest;
-  for (final (snapshot, fileId) in saved) {
-    if (fileId == null || fileId >= installedFileId) continue;
-    if (newest == null || snapshot.takenAt.isAfter(newest.takenAt)) {
-      newest = snapshot;
-    }
-  }
-  return newest;
-}
-
-/// Whether [picked], the file to install off the addon's page, is another one than [installed] has.
-/// It is when nothing says which file that is. The same file uploaded again isn't.
-bool addonHasUpdate(ModInfo installed, GbFile? picked) {
-  if (picked == null) return false;
-  final base = installed.origin?.base;
-  if (base?.fileId == picked.idRow) return false;
-  final md5 = base?.archiveMd5;
-  return md5 == null || md5.toLowerCase() != picked.md5Checksum?.toLowerCase();
-}
 
 typedef _Setup = ({AddonsData addons, String modsPath, String zzmiPath});
 
@@ -325,7 +320,28 @@ Future<T?> _working<T extends Object>(
   try {
     return await body(show);
   } finally {
+    await _settled(container, id);
     work.state = {...work.state}..remove(id);
+  }
+}
+
+/// Waits until everything the addon's card reads has followed the job.
+/// Until then the card would offer an Install or an Update that no longer applies.
+Future<void> _settled(ProviderContainer container, AddonId id) async {
+  for (final read in [
+    addonCopiesProvider.future,
+    addonFitsProvider(id).future,
+    previousAddonProvider(id).future,
+  ]) {
+    try {
+      await readListened<Object?>(container, read);
+    } catch (e) {
+      _log.warning(
+        'addon not read again after a job',
+        error: e,
+        fields: {'addon': id.key},
+      );
+    }
   }
 }
 
@@ -601,21 +617,6 @@ Future<void> _dropSavedValues(
       fields: {'addon': id.key},
     );
   }
-}
-
-Future<ModSnapshot?> _previousVersion(
-  ProviderContainer container,
-  ModInfo mod,
-) async {
-  final uid = mod.uid;
-  if (uid == null) return null;
-  return previousVersionOf(mod.origin?.base?.fileId, [
-    for (final (:snapshot, :origin) in await readListened(
-      container,
-      modSnapshotsProvider(uid).future,
-    ))
-      (snapshot, origin?.base?.fileId),
-  ]);
 }
 
 /// Puts [mod] back to [previous], then runs [settle]. When that fails the restore is taken back too.

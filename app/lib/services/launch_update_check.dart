@@ -33,9 +33,9 @@ enum LaunchCheckAction {
 /// - **[windowClosed]** — once per session, not once per scan. A favourite, an
 ///   import, a rename and a resolve each rebuild the plan; without this an
 ///   ordinary afternoon issues the batch a dozen times.
-/// - **[BulkUpdateCheckPlan.hasWork]** — the plan is derived from the scan the
+/// - **[hasWork]** — whether a mod or an addon can be checked. The plan is derived from the scan the
 ///   mods screen runs on the way in, so it is empty until that lands, and empty
-///   forever for a library with no tracked mods. Waiting on it covers both, so
+///   forever for a library with no tracked mods or addons. Waiting on it covers both, so
 ///   neither an unscanned library nor an unconfigured mods path needs a
 ///   condition of its own.
 /// - **[enabled]** — the standing rule is that a check never runs without an
@@ -51,9 +51,9 @@ enum LaunchCheckAction {
 LaunchCheckAction launchCheckAction({
   required bool enabled,
   required bool windowClosed,
-  required BulkUpdateCheckPlan plan,
+  required bool hasWork,
 }) {
-  if (windowClosed || !plan.hasWork) return LaunchCheckAction.wait;
+  if (windowClosed || !hasWork) return LaunchCheckAction.wait;
   return enabled ? LaunchCheckAction.run : LaunchCheckAction.close;
 }
 

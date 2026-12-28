@@ -7,6 +7,7 @@ import 'core/app_theme.dart';
 import 'core/app_window.dart';
 import 'core/constants.dart';
 import 'core/font_licenses.dart';
+import 'screens/addons/addons_screen.dart';
 import 'screens/mods_screen.dart';
 import 'screens/components/download_queue_host.dart';
 import 'screens/components/launch_update_check_host.dart';
@@ -329,6 +330,7 @@ class MainScreen extends ConsumerWidget {
                                 AppDestination.allMods ||
                                 AppDestination.updates => const ModsScreen(key: ValueKey('mods')),
                                 AppDestination.loadouts => const LoadoutsScreen(key: ValueKey('loadouts')),
+                                AppDestination.addons => const AddonsScreen(key: ValueKey('addons')),
                                 AppDestination.browse => const MarketplaceScreen(key: ValueKey('marketplace')),
                                 AppDestination.settings => const SettingsScreen(key: ValueKey('settings')),
                               },

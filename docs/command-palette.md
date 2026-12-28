@@ -140,7 +140,7 @@ Rejected: Space that always toggles, as the board's footer reads, since two word
 
 | Action | Listed when | Runs |
 |---|---|---|
-| Check all for updates | No check runs, and some mod can be checked | The header's check (`LibraryActionsHost.checkForUpdates`) |
+| Check all for updates | No check runs, and some mod can be checked or an addon is installed | The header's check (`LibraryActionsHost.checkForUpdates`) |
 | Update N mods | Some mod has a newer file to install, and isn't in an update run. A mod can have the Update badge without a file to install | The Update N button's list, where Update starts the run (`openUpdateList`, [`update-runs.md`](update-runs.md) §3) |
 | Launch game | The game is closed and not starting | `launchGame` |
 | Show favorite mods | Some mod is a favourite | All mods on Favorites |

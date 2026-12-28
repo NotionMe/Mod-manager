@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../services/addons/addon_versions.dart';
 import '../../services/bulk_update_check.dart';
 import '../../services/launch_update_check.dart';
 import '../../services/log/logger.dart';
 import '../../services/origin_write.dart';
 import '../../services/update_check_run.dart';
+import '../../utils/addon_providers.dart';
 import '../../utils/state_providers.dart';
 import 'update_check_feedback.dart';
 
@@ -41,7 +43,7 @@ import 'update_check_feedback.dart';
 ///
 /// **It waits for the library rather than for a timer.** The plan is derived
 /// from the scan `ModsScreen` runs on the way in, so it is empty until that
-/// lands and empty forever for a library with no tracked mods — which is why
+/// lands and empty forever for a library with no tracked mods or addons — which is why
 /// there is no "has the scan finished" condition here. The first plan with
 /// anything checkable in it is the signal — and it is also where the startup
 /// moment *ends*, including when the setting was off, so that switching it on
@@ -99,24 +101,24 @@ class _LaunchUpdateCheckHostState extends ConsumerState<LaunchUpdateCheckHost> {
     // Riverpod refuses that while the tree is building.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_maybeRun(ref.read(bulkUpdateCheckPlanProvider)));
+      unawaited(_maybeRun(ref.read(canCheckLibraryProvider)));
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<BulkUpdateCheckPlan>(
-      bulkUpdateCheckPlanProvider,
-      (_, plan) => unawaited(_maybeRun(plan)),
+    ref.listen<bool>(
+      canCheckLibraryProvider,
+      (_, hasWork) => unawaited(_maybeRun(hasWork)),
     );
     return widget.child;
   }
 
-  Future<void> _maybeRun(BulkUpdateCheckPlan plan) async {
+  Future<void> _maybeRun(bool hasWork) async {
     final action = launchCheckAction(
       enabled: ref.read(updateCheckOnLaunchProvider),
       windowClosed: _windowClosed,
-      plan: plan,
+      hasWork: hasWork,
     );
     if (action == LaunchCheckAction.wait) return;
     _windowClosed = true;
@@ -126,12 +128,16 @@ class _LaunchUpdateCheckHostState extends ConsumerState<LaunchUpdateCheckHost> {
     if (running.state) return;
 
     final BulkUpdateCheckOutcome outcome;
+    final AddonCheck addons;
+    final plan = ref.read(bulkUpdateCheckPlanProvider);
     running.state = true;
     final progress = ref.read(libraryCheckProgressProvider.notifier);
     final checks = ref.read(modUpdateChecksProvider.notifier);
     final container = ProviderScope.containerOf(context, listen: false);
     final start = updateCheckStart(container);
     try {
+      // The addons' pages side by side with the mods: neither waits for the other's requests. It never throws.
+      final addonCheck = checkAddons(container);
       outcome = await runLibraryUpdateCheck(
         plan: plan,
         client: ref.read(gameBananaClientProvider),
@@ -139,6 +145,7 @@ class _LaunchUpdateCheckHostState extends ConsumerState<LaunchUpdateCheckHost> {
         fetchUpdates: widget.updatesFetcher,
         onProgress: (reached) => progress.state = reached,
       );
+      addons = await addonCheck;
       // Before the progress is cleared, so a mod the check reached never reads unchecked in between.
       checks.state = mergedChecks(checks.state, outcome, keep: changedDuringCheck(container, start));
     } catch (e) {
@@ -159,13 +166,16 @@ class _LaunchUpdateCheckHostState extends ConsumerState<LaunchUpdateCheckHost> {
     if (!mounted) return;
     final records = ref.read(modUpdateRecordsProvider.notifier);
     records.state = mergedRecords(records.state, outcome);
-    if (outcome.abortedBy == null) ref.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+    if (outcome.abortedBy == null && (plan.hasWork || addons.notChecked.isEmpty)) {
+      ref.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+    }
     await rememberDownloadNamesFrom(ref, outcome.records, writer: widget.originWriter);
 
     // Only when it found something. The badges carry the answer either way, and
     // this pass has no press behind it to justify a card that says "nothing".
+    if (!mounted) return;
     final found = launchCheckFindings(outcome);
-    if (found == null || !mounted) return;
-    showLaunchUpdateCheckOutcome(context, outcome, found);
+    if (found != null) showLaunchUpdateCheckOutcome(context, outcome, found);
+    reportAddonUpdates(context, addons.updates);
   }
 }

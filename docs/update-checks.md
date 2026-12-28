@@ -225,7 +225,10 @@ It isn't Local. That says the mod isn't from GameBanana and silences it for good
 
 **Check all for updates runs only when pressed**, except for the opt-in check at startup ([§5.1](#51-checking-at-startup)). The code is `services/bulk_update_check.dart`.
 
-**It has two phases:**
+**It reads the addons' pages too**, side by side with the mods, and runs for an addon alone when no mod can be checked.
+Updates and unreachable pages of addons get a notification of their own, whose Review opens the Addons page. The Updates page doesn't list addons.
+
+**For the mods it has two phases:**
 
 1. **`Mod/Multi`, 50 mods per request.** An 80-mod library takes two requests.
 2. **`Mod/<id>/Updates`, one request per mod, only for the mods that were flagged.** Release groups can only take a flag away, so the rest don't need it. If a feed doesn't load, the first answer stands.
@@ -307,7 +310,7 @@ They are kept by folder name, so renaming a mod drops its verdict until the next
 
 | The check found | It shows |
 |---|---|
-| No questions about tracking | A notification |
+| No questions about tracking | A notification, and one more when there is something to say about an addon |
 | Mods whose tracking can be sorted out | The tracking screen, which has the summary itself |
 
 A window would only be in the way when there is nothing to ask, and a notification behind a window would report one press twice. The notification has Review when there are updates, is a warning when there are none and some mods couldn't be reached, and a plain note otherwise.

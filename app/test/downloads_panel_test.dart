@@ -312,6 +312,10 @@ void main() {
 
       expect(find.text('Addon installed · 2 minutes ago'), findsOneWidget);
       expect(find.text('Show'), findsOneWidget);
+
+      await t.tap(find.text('Show'));
+      await t.pump();
+      expect(container.read(destinationProvider), AppDestination.addons);
     });
 
     testWidgets("names a skipped update's mod's own member, though it wrote nothing", (t) async {

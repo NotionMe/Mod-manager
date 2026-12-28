@@ -70,6 +70,7 @@ class ZenithType extends ThemeExtension<ZenithType> {
     required this.listTitle,
     required this.lead,
     required this.watermark,
+    required this.watermarkBanner,
     required this.watermarkMedium,
     required this.watermarkLarge,
     required this.initials,
@@ -111,6 +112,9 @@ class ZenithType extends ThemeExtension<ZenithType> {
 
   /// The large initials drawn faintly behind an empty cover.
   final TextStyle watermark;
+
+  /// The same, on the banner of an addon's card.
+  final TextStyle watermarkBanner;
 
   /// The same, behind the empty gallery of a mod's page.
   final TextStyle watermarkMedium;
@@ -203,6 +207,13 @@ class ZenithType extends ThemeExtension<ZenithType> {
       height: 1,
       letterSpacing: 56 * -0.01,
     ),
+    watermarkBanner: const TextStyle(
+      fontFamily: kDisplayFont,
+      fontSize: 104,
+      fontWeight: FontWeight.w800,
+      height: 1,
+      letterSpacing: 104 * -0.02,
+    ),
     watermarkMedium: const TextStyle(
       fontFamily: kDisplayFont,
       fontSize: 120,
@@ -261,6 +272,7 @@ class ZenithType extends ThemeExtension<ZenithType> {
     TextStyle? listTitle,
     TextStyle? lead,
     TextStyle? watermark,
+    TextStyle? watermarkBanner,
     TextStyle? watermarkMedium,
     TextStyle? watermarkLarge,
     TextStyle? initials,
@@ -284,6 +296,7 @@ class ZenithType extends ThemeExtension<ZenithType> {
     listTitle: listTitle ?? this.listTitle,
     lead: lead ?? this.lead,
     watermark: watermark ?? this.watermark,
+    watermarkBanner: watermarkBanner ?? this.watermarkBanner,
     watermarkMedium: watermarkMedium ?? this.watermarkMedium,
     watermarkLarge: watermarkLarge ?? this.watermarkLarge,
     initials: initials ?? this.initials,

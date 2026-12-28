@@ -20,12 +20,13 @@ IconData destinationIcon(AppDestination destination) => switch (destination) {
   AppDestination.allMods => Icons.format_list_bulleted_rounded,
   AppDestination.updates => Icons.arrow_circle_up_rounded,
   AppDestination.loadouts => Icons.layers_outlined,
+  AppDestination.addons => Icons.extension_outlined,
   AppDestination.browse => Icons.explore_outlined,
   AppDestination.settings => Icons.tune_rounded,
 };
 
 /// The app's main navigation, down the left of every page.
-/// Characters, All mods and Updates are the Library's three views; Loadouts sits under them.
+/// Characters, All mods and Updates are the Library's three views; Loadouts and Addons sit under them.
 class AppSidebar extends ConsumerWidget {
   const AppSidebar({super.key});
 
@@ -53,6 +54,12 @@ class AppSidebar extends ConsumerWidget {
     final loadouts = stored == null ? null : stored.length + 1;
 
     final container = ProviderScope.containerOf(context, listen: false);
+    // None while nobody knows which mods are addons. One that is being updated keeps its place, though it is off meanwhile.
+    ref.watch(modWritesInProgressProvider);
+    final addons = ref.watch(addonModsProvider).values;
+    final addonsOn = scanned && ref.watch(addonsProvider).hasValue
+        ? addons.where((mod) => onAfterWrite(container, mod)).length
+        : null;
     void go(AppDestination to) => ref.read(destinationProvider.notifier).state = to;
     void goToLibrary(AppDestination view) => goToLibraryView(container, view);
 
@@ -102,6 +109,13 @@ class AppSidebar extends ConsumerWidget {
                     count: loadouts,
                     selected: destination == AppDestination.loadouts,
                     onTap: () => go(AppDestination.loadouts),
+                  ),
+                  SidebarNavItem(
+                    icon: destinationIcon(AppDestination.addons),
+                    label: loc.t('navigation.addons'),
+                    count: addonsOn,
+                    selected: destination == AppDestination.addons,
+                    onTap: () => go(AppDestination.addons),
                   ),
                   _SectionLabel(loc.t('navigation.gamebanana'), top: 18),
                   SidebarNavItem(

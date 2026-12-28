@@ -551,7 +551,7 @@ class _HeaderState extends ConsumerState<_Header> {
     final mods = widget.mods;
     final scanned = ref.watch(libraryProvider.select((l) => l.hasValue));
     final checking = ref.watch(libraryCheckRunningProvider);
-    final checkPlan = ref.watch(bulkUpdateCheckPlanProvider);
+    final canCheck = ref.watch(canCheckLibraryProvider);
     final checkedAt = ref.watch(libraryCheckedAtProvider);
     final sizesReady = ref.watch(librarySizesProvider).hasValue;
 
@@ -599,7 +599,7 @@ class _HeaderState extends ConsumerState<_Header> {
             children: [
               // Working while the check it started runs; off while any other check runs.
               WorkingAction(
-                onPressed: checking || !checkPlan.hasWork
+                onPressed: checking || !canCheck
                     ? null
                     : (work) => LibraryActionsHost.of(context).checkForUpdates(work: work),
                 builder: (context, onPressed) => OutlinedButton.icon(
