@@ -59,8 +59,9 @@ dependencies:
   nativeapi: ^0.6.3
 
   # Desktop drag and drop support
-  # Held at 0.8: 0.9 and later need cross_file 0.4, and file_picker still needs 0.3.
-  desktop_drop: ^0.8.4
+  # Exactly 0.8.0: 0.8.1 to 0.8.4 ask for a dropped file through a key that Dolphin has closed by then, so the drop comes in empty.
+  # 0.9 and later need cross_file 0.4, and file_picker still needs 0.3.
+  desktop_drop: 0.8.0
   # The dropped files' type. Follows the version desktop_drop and file_picker agree on.
   cross_file: ^0.3.5+4
 
