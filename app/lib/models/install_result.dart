@@ -2,11 +2,12 @@ import 'app_notification.dart';
 
 /// The outcome of installing an archive into the mod library.
 ///
-/// Five outcomes, not two, because "nothing was installed" is not automatically
-/// a failure: the user may have cancelled the folder-selection dialog, every
-/// folder in the archive may already exist, or the archive may hold no mod
-/// folder at all. Those deserve different words — silence, a note and a
-/// warning — and only a failure is an error.
+/// More than success and failure, because "no new mod" is not automatically a
+/// failure: the user may have cancelled the folder-selection dialog, every
+/// folder in the archive may already exist, the archive may hold no mod folder
+/// at all, or it may be a patch that went into a mod the library had. Those
+/// deserve different words — silence, a note, a warning and the patch's own
+/// line — and only a failure is an error.
 ///
 /// Lives here rather than inside a screen because both ingest entry points
 /// produce one and both need to render it identically.
@@ -19,6 +20,7 @@ class InstallResult {
     this.characterId,
     this.filed,
     this.failureSaid = false,
+    this.patched = const [],
   });
 
   /// Names of the mods that were created.
@@ -38,13 +40,16 @@ class InstallResult {
   /// wants a single fact: the mod arrived.
   final List<NotificationLines> warnings;
 
-  /// The message for an outcome that installed nothing, with [failureKind]
-  /// saying whether that is a problem or merely a note.
+  /// The message for an outcome that made no new mod, with [failureKind]
+  /// saying whether that is a problem, merely a note, or a patch that went in.
   final NotificationLines? failure;
   final NotificationKind? failureKind;
 
   /// The [failure]'s own card was already raised by the step that failed, so reporting the result raises none.
   final bool failureSaid;
+
+  /// The mods the library already had that a patch of this download went into, for an install that made no new mod.
+  final List<String> patched;
 
   /// The character every folder in this archive was filed under, when the
   /// install knew it. One archive comes from one mod page, so a result naming
@@ -65,6 +70,23 @@ class InstallResult {
         warnings: warnings,
         characterId: characterId,
         filed: filed,
+      );
+
+  /// No new mod, since every patch was for a mod the library already had. The first of [lines] is the result, and the
+  /// others go beside it. [patched] names the mods a patch went into, none when all of them failed, and [characterId]
+  /// is the first one's.
+  factory InstallResult.patchesOnly(
+    List<NotificationLines> lines, {
+    required List<String> patched,
+    String? characterId,
+  }) =>
+      InstallResult._(
+        mods: const [],
+        warnings: lines.sublist(1),
+        failure: lines.first,
+        failureKind: lines.first.kind,
+        patched: patched,
+        characterId: characterId,
       );
 
   /// Nothing installed, and nothing went wrong: every folder already exists.

@@ -430,7 +430,7 @@ Not measured: rar, passwords outside ASCII, and anything on Windows, where argum
 | `installing`, `updating` | None, as it can't be stopped safely. An update that is unpacked and waits to be written has Cancel |
 | `done`, one mod installed | Turn on, or Show once it is on |
 | `done`, several mods installed | None, since both are about one mod |
-| `done`, a named base or an addon | Show |
+| `done`, a named base, an addon or a patch put into a mod | Show |
 | `done`, a saved file | Show in folder |
 | `failed` | Try again when that can work (`offersTryAgain`), else Remove from the list. An update has both when it can be tried again, and can also have Restore and How to fix it |
 
@@ -439,6 +439,7 @@ Not measured: rar, passwords outside ASCII, and anything on Windows, where argum
 - **The row names the file and the author's variant text**, since two files of one mod have the same title.
 - **"for Ellen Joe" is only shown for a character** while downloading. Once installed, the row always says where the mod is filed, Unassigned included, since that is where to look for it.
 - **The picture is the mod page's**, or the mod's own cover for an update. One the content filter would hide is blurred, since the user asked for this mod.
+- **A patch put into a mod the user has is filed where that mod is**, whatever character its own page names. When no patch of the download went in, the download failed: its card says why, and its row has the card's title.
 - **A cancelled or declined download leaves the list**, and a failure stays, since it has something to tell.
 
 **Different from the board, on purpose:** both sizes have their unit ("900 KB of 1.2 GB"), since they can differ, and times read as in the rest of the app ("9 minutes ago").

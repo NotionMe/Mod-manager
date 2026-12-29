@@ -158,7 +158,7 @@ enum JobOutcome {
   /// An install that put nothing in, such as one whose folders were all in the library already. The row says the result's headline ([DownloadJob.headline]).
   nothingInstalled,
 
-  /// An update run placed a patch-shaped file on top of a mod.
+  /// A patch-shaped file was placed on top of a mod, by an update run or by an install that made no new mod ([DownloadJob.installed]).
   patchAdded,
 
   /// An update run wrote nothing: the user skipped it at a question, or its folder could not be written at its turn ([DownloadJob.skipReason]).
@@ -305,7 +305,7 @@ class DownloadJob {
   /// What a finished job came to.
   final JobOutcome? outcome;
 
-  /// The mod folders an install created, or an update wrote, by name.
+  /// The mod folders an install created or put a patch into, or an update wrote, by name.
   final List<String> installed;
 
   /// The character the install filed its mods under, Unknown included, which is where to look for them.

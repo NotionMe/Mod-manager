@@ -40,18 +40,28 @@ void showInstallResult(
       _reportInstalled(context, mods, installedFor: installedFor, into: into);
     },
     failed: (lines) {
+      showNotificationLines(context, result.warnings, characterId: characterId);
+      final portrait = lines.characterId ?? characterId;
       if (into != null) {
         into.update(
           kind: lines.kind,
           title: lines.title,
           body: lines.body,
-          characterId: characterId,
-          clearCharacterId: characterId == null,
+          characterId: portrait,
+          clearCharacterId: portrait == null,
           actions: lines.actions,
+          repeat: lines.repeat,
         );
         return;
       }
-      notify.show(lines.kind, lines.title, body: lines.body, characterId: characterId, actions: lines.actions);
+      notify.show(
+        lines.kind,
+        lines.title,
+        body: lines.body,
+        characterId: portrait,
+        actions: lines.actions,
+        repeat: lines.repeat,
+      );
     },
   );
 }

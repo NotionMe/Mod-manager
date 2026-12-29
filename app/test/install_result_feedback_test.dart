@@ -337,6 +337,42 @@ void main() {
     expect(raised().single.characterId, 'ellen');
   });
 
+  testWidgets('the Working card of an install that only patched a mod becomes the patch applied', (tester) async {
+    late NotificationHandle working;
+    await report(
+      tester,
+      InstallResult.patchesOnly(const [
+        NotificationLines('Patch applied', 'Into Miyabi Kimono', kind: NotificationKind.done, characterId: 'miyabi'),
+        NotificationLines('Nothing was changed', 'Into Ellen Maid', kind: NotificationKind.error),
+      ], patched: const ['Miyabi Kimono']),
+      into: () => working = center().working('Installing…', body: 'Miyabi Fix'),
+      characterId: 'ellen',
+    );
+
+    expect([for (final n in raised()) n.title], ['Nothing was changed', 'Patch applied'], reason: 'the result comes last');
+    expect(raised().last.id, working.id);
+    expect(raised().last.kind, NotificationKind.done);
+    expect(raised().last.characterId, 'miyabi', reason: "the patched mod's portrait, not the download's");
+  });
+
+  testWidgets('patches into three mods, one install after the other, count on one card', (tester) async {
+    for (final mod in ['Ellen Maid', 'Miyabi Kimono', 'Anby Suit']) {
+      await report(
+        tester,
+        InstallResult.patchesOnly([
+          NotificationLines(
+            'Patch applied',
+            mod,
+            kind: NotificationKind.done,
+            repeat: NotificationRepeat('patch-applied', subjects: [mod], body: (count) => '$count mods patched'),
+          ),
+        ], patched: [mod]),
+        into: () => center().working('Installing…', body: 'A patch'),
+      );
+    }
+    expect(raised().single.body, '3 mods patched');
+  });
+
   testWidgets('a cancelled install takes its Working card away', (tester) async {
     await report(tester, InstallResult.cancelled(),
         into: () => center().working('Installing…', body: 'Ellen Swimsuit'));

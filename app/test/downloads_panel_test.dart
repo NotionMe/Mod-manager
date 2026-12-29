@@ -790,6 +790,46 @@ void main() {
       expect(opened, [archive.path]);
     });
 
+    testWidgets('a patch put into a mod says so, with Show for that mod', (t) async {
+      final container = seeded([
+        job(
+          subject: 'Ellen Fix',
+          state: DownloadJobState.done,
+          outcome: JobOutcome.patchAdded,
+          installed: [ellen.id],
+          characterId: 'ellen',
+          finishedAt: now.subtract(const Duration(minutes: 2)),
+        ),
+      ], library: [ellen]);
+      await pumpPanel(t, container);
+
+      expect(find.text('Patch added · Ellen Joe · 2 minutes ago'), findsOneWidget);
+      expect(find.text('Show'), findsOneWidget);
+    });
+
+    testWidgets("a patch put into one member's mod names that member", (t) async {
+      final eldreda = ModInfo(
+        id: 'Eldreda Dress',
+        name: 'Eldreda Dress',
+        characterId: 'sunbringer',
+        characterMember: 'eldreda',
+        isActive: false,
+      );
+      final container = seeded([
+        job(
+          subject: 'Eldreda Fix',
+          state: DownloadJobState.done,
+          outcome: JobOutcome.patchAdded,
+          installed: [eldreda.id],
+          characterId: 'sunbringer',
+          finishedAt: now.subtract(const Duration(minutes: 2)),
+        ),
+      ], library: [eldreda]);
+      await pumpPanel(t, container);
+
+      expect(find.text('Patch added · Sunbringer · Eldreda · 2 minutes ago'), findsOneWidget);
+    });
+
     testWidgets('a failure is red, with Try again where a retry can help, else Dismiss', (t) async {
       final container = seeded([
         job(subject: 'Stalled', state: DownloadJobState.failed, error: const DownloadStalledException('no data', stallTimeout: Duration(seconds: 60))),

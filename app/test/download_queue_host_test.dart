@@ -451,6 +451,44 @@ void main() {
     }
   });
 
+  group('an install that made no new mod because its patch went into one the library had', () {
+    const applied =
+        NotificationLines('Patch applied', 'Ellen Maid', kind: NotificationKind.done, characterId: 'ellen');
+    const failed = NotificationLines('Nothing was changed', 'Ellen Maid', kind: NotificationKind.error);
+
+    testWidgets('says so and stays in the list as a patch added to that mod', (t) async {
+      final container = seeded([job(subject: 'Ellen Fix', characterId: 'miyabi')]);
+      await host(t, container);
+      gate.release(InstallEnds(InstallResult.patchesOnly(
+        const [applied],
+        patched: const ['Ellen Maid'],
+        characterId: 'ellen',
+      )));
+      await frames(t);
+
+      expect(container.read(notificationsProvider).single.title, 'Patch applied');
+      final row = jobOf(container, 1);
+      expect(row.state, DownloadJobState.done);
+      expect(row.outcome, JobOutcome.patchAdded);
+      expect(row.installed, ['Ellen Maid'], reason: 'what Show opens');
+      expect(row.characterId, 'ellen', reason: "where the patched mod is, not the patch's page");
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets("fails under the error's title when no patch went in", (t) async {
+      final container = seeded([job(subject: 'Ellen Fix')]);
+      await host(t, container);
+      gate.release(InstallEnds(InstallResult.patchesOnly(const [failed], patched: const [])));
+      await frames(t);
+
+      final card = container.read(notificationsProvider).single;
+      expect((card.kind, card.title), (NotificationKind.error, 'Nothing was changed'));
+      final row = jobOf(container, 1);
+      expect(row.state, DownloadJobState.failed);
+      expect('${row.error}', contains('Nothing was changed'));
+    });
+  });
+
   testWidgets('an empty archive is a timed warning, and its download is marked done, not failed', (t) async {
     final container = seeded([job(subject: 'Ellen Swimsuit')]);
 

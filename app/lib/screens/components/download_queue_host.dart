@@ -1515,6 +1515,13 @@ class _DownloadQueueHostState extends ConsumerState<DownloadQueueHost> {
         filedUnder: result.characterId ?? job.characterId,
         filed: result.filed,
       );
+    } else if (result.patched.isNotEmpty) {
+      queue.markDone(
+        job.seq,
+        outcome: JobOutcome.patchAdded,
+        installed: result.patched,
+        filed: (character: result.characterId, member: null),
+      );
     } else if (result.failureKind == NotificationKind.error) {
       queue.markFailed(
         job.seq,

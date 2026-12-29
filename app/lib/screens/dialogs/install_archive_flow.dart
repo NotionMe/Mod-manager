@@ -696,6 +696,7 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
     keepModPages(ref, {mod.idRow: mod});
 
     // Shared with the drag/drop import: the writes into an existing mod are update-shaped (deactivate → snapshot → place → reactivate, because this overwrites a folder the user is already using).
+    final patchedInto = <String>[];
     final patchLines = await applyPatchInstall(
       loc,
       container.read(notificationsProvider.notifier),
@@ -708,7 +709,10 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
       ),
       amend: modManager.updateModOrigin,
       onPatched: modManager.invalidateKeybinds,
-      onPatchedInto: (modId) => forgetUpdateCheck(container, modId),
+      onPatchedInto: (modId) {
+        patchedInto.add(modId);
+        forgetUpdateCheck(container, modId);
+      },
       restore: (broken) => restoreBrokenAction(container, loc, container.read(notificationsProvider.notifier), broken),
       whileWriting: (modId, write) => whilePatchingMod(container, modId, write),
       patch: patch,
@@ -726,9 +730,7 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
     }
 
     // **Only what the user has to act on**, each its own warning beside the success.
-    final warnings = <NotificationLines>[
-      ...overBase.lines,
-      ...patchLines,
+    final originLines = <NotificationLines>[
       if (originFailures.isNotEmpty)
         NotificationLines(
           loc.t('mods.snackbar.origin_write_failed_title'),
@@ -736,7 +738,20 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
         ),
     ];
 
-    return InstallEnds(InstallResult.success(newMods, warnings: warnings, characterId: filedUnder, filed: filed));
+    if (newMods.isEmpty) {
+      final into = [for (final write in decision.writes.values) write.into];
+      return InstallEnds(InstallResult.patchesOnly(
+        [...patchLines, ...overBase.lines, ...originLines],
+        patched: patchedInto,
+        characterId: into.where((mod) => patchedInto.contains(mod.modId)).firstOrNull?.characterId,
+      ));
+    }
+    return InstallEnds(InstallResult.success(
+      newMods,
+      warnings: [...overBase.lines, ...patchLines, ...originLines],
+      characterId: filedUnder,
+      filed: filed,
+    ));
   } finally {
     for (final base in fetchedBases?.fetched.values ?? const <FetchedBase>[]) {
       await base.end(const UpdateDeclined());

@@ -7,7 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
 import 'package:zenith/models/install_result.dart';
+import 'package:zenith/models/app_notification.dart';
+import 'package:zenith/screens/dialogs/import_selection_dialog.dart';
 import 'package:zenith/screens/dialogs/install_archive_flow.dart';
+import 'package:zenith/screens/dialogs/patch_install_prompt.dart';
 import 'package:zenith/services/download/download_handle.dart';
 import 'package:zenith/services/download/download_job.dart';
 import 'package:zenith/services/download/download_queue.dart';
@@ -307,6 +310,75 @@ void main() {
           containsPair('version_label', 'White hair ver.'),
         ),
       );
+    });
+  });
+
+  group('a patch into a mod the library has', () {
+    /// Installs one archive with a one-texture patch for each of [mods], in that order. Nothing can be saved about the
+    /// ones in [blocked], whose data folder is a file, so a patch can't go into them.
+    Future<InstallResult> patchInto(WidgetTester tester, List<String> mods, {Set<String> blocked = const {}}) async {
+      await mount(tester);
+      late InstallResult result;
+      await tester.runAsync(() async {
+        for (final mod in mods) {
+          temp.write(mod, '$mod.ini', '[TextureOverrideBody]\n');
+          temp.write(mod, 'Textures/Body.dds', 'v1');
+          if (blocked.contains(mod)) temp.write(mod, '.zenith', '');
+          File(p.join(downloads.path, '$mod Fix', 'Textures', 'Body.dds'))
+            ..createSync(recursive: true)
+            ..writeAsStringSync('v2');
+        }
+        final folders = [for (final mod in mods) p.join(downloads.path, '$mod Fix')];
+        final zip = zipOf(p.join(downloads.path, 'fix.zip'), 'unused');
+        final step = await runArchiveInstall(
+          context,
+          ref,
+          DownloadJob(
+            seq: 1,
+            request: DownloadRequest(url: Uri.parse('https://gamebanana.com/dl/1')),
+            intent: DownloadIntent.install,
+            subject: 'Ellen Fix',
+            file: const GbFile(idRow: 1, file: 'fix.zip'),
+            mod: const GbMod(idRow: 900040, name: 'Ellen Fix'),
+            state: DownloadJobState.installing,
+            result: DownloadResult(file: zip, totalBytes: zip.lengthSync()),
+            prepared: PreparedInstall(
+              folders: folders,
+              duplicateAnswered: true,
+              plan: ImportPlan(folders: folders, combine: false, combinedName: 'Fix'),
+              destinations: {
+                for (final mod in mods) '$mod Fix': InstallIntoMod(modId: mod, modName: mod, characterId: 'ellen'),
+              },
+            ),
+          ),
+        );
+        result = (step as InstallEnds).result;
+      });
+      await tester.pumpAndSettle();
+      return result;
+    }
+
+    testWidgets('ends with the patch applied and the mod it went into', (tester) async {
+      final result = await patchInto(tester, ['Ellen Maid']);
+      expect(temp.read('Ellen Maid', 'Textures/Body.dds'), 'v2');
+      expect(result.mods, isEmpty);
+      expect(result.patched, ['Ellen Maid']);
+      expect(result.characterId, 'ellen');
+      expect((result.failureKind, result.failure?.title), (NotificationKind.done, 'Patch applied'));
+    });
+
+    testWidgets('ends as the error when it could not go in', (tester) async {
+      final result = await patchInto(tester, ['Ellen Maid'], blocked: {'Ellen Maid'});
+      expect(temp.read('Ellen Maid', 'Textures/Body.dds'), 'v1');
+      expect(result.patched, isEmpty);
+      expect((result.failureKind, result.failure?.title), (NotificationKind.error, 'Nothing was changed'));
+    });
+
+    testWidgets('ends with the patch applied when another of its patches could not go in', (tester) async {
+      final result = await patchInto(tester, ['Ellen Suit', 'Ellen Maid'], blocked: {'Ellen Suit'});
+      expect(result.patched, ['Ellen Maid']);
+      expect(result.failure?.title, 'Patch applied');
+      expect([for (final lines in result.warnings) lines.title], ['Nothing was changed']);
     });
   });
 

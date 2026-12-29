@@ -417,11 +417,13 @@ class _RowCallbacks {
   }
 
   /// [characterOf] by name, with its member: "Sunbringer · Eldreda". An install's member is the one it files under;
-  /// an update keeps each mod's own, so its row names the first of its mods filed under that character.
+  /// an update and a patch keep each mod's own, so their row names the first of their mods filed under that character.
   String? characterNameOf(DownloadJob job, AppLocalizations loc) {
     final id = characterOf(job);
     if (id == null) return null;
-    if (job.update == null && job.characterId == id) return filingName(loc, id, job.characterMember);
+    if (job.update == null && job.outcome != JobOutcome.patchAdded && job.characterId == id) {
+      return filingName(loc, id, job.characterMember);
+    }
     for (final folder in [...job.installed, ...?job.update?.mods.map((m) => m.modId)]) {
       if (mod(folder) case final found? when found.characterId == id) return modCharacterName(found, loc);
     }
