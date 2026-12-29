@@ -7,12 +7,14 @@ import 'package:zenith/core/button_feedback.dart';
 import 'package:zenith/core/palette.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
 import 'package:zenith/screens/components/marketplace/gb_browse_view.dart';
+import 'package:zenith/screens/components/marketplace/gb_character_picker.dart';
 import 'package:zenith/screens/components/marketplace/gb_creator_view.dart';
 import 'package:zenith/screens/components/marketplace/gb_detail_view.dart';
 import 'package:zenith/screens/components/marketplace/gb_mod_card.dart';
 import 'package:zenith/screens/components/page_crumbs.dart';
 import 'package:zenith/screens/components/zenith_controls.dart';
 import 'package:zenith/screens/marketplace_screen.dart';
+import 'package:zenith/screens/shell/back_and_forward.dart';
 import 'package:zenith/services/gamebanana/content_filter.dart';
 import 'package:zenith/services/installed_mods_index.dart';
 import 'package:zenith/utils/marketplace_providers.dart';
@@ -63,7 +65,7 @@ void main() {
     const screen = MarketplaceScreen();
     await pumpLocalized(
       tester,
-      around?.call(screen) ?? screen,
+      BackAndForward(child: around?.call(screen) ?? screen),
       container: container,
       surfaceSize: const Size(1400, 1000),
     );
@@ -166,9 +168,9 @@ void main() {
     /// A mod's page with the creator's page over it, so each back has a page to leave and one to land on.
     Future<ProviderContainer> twoPages(WidgetTester tester, {Widget Function(Widget screen)? around}) async {
       final container = await pumpScreen(tester, around: around);
-      container.read(marketplaceRoutesProvider.notifier)
-        ..openFromGrid(1)
-        ..open(const MarketplaceCreatorRoute(member));
+      final navigator = container.read(marketplaceRoutesProvider.notifier)..openFromGrid(1);
+      await tester.pumpAndSettle();
+      navigator.open(const MarketplaceCreatorRoute(member));
       await tester.pumpAndSettle();
       return container;
     }
@@ -216,14 +218,35 @@ void main() {
         expect(routes(), isEmpty);
         expect(find.byType(GbBrowseView), findsOneWidget);
       });
-
-      testWidgets('$name does nothing while Browse is not the page shown', (tester) async {
-        final container = await twoPages(tester);
-        container.read(destinationProvider.notifier).state = AppDestination.settings;
-        await press(tester);
-        expect(container.read(marketplaceRoutesProvider), hasLength(2));
-      });
     }
+
+    testWidgets('Escape closes none of its pages while Browse is not the page shown', (tester) async {
+      final container = await twoPages(tester);
+      container.read(destinationProvider.notifier).state = AppDestination.settings;
+      await escape(tester);
+      expect(container.read(marketplaceRoutesProvider), hasLength(2));
+    });
+
+    testWidgets('the mouse back button over the open character popover only closes it', (tester) async {
+      final container = await pumpScreen(tester);
+      container.read(destinationProvider.notifier).state = AppDestination.settings;
+      await tester.pump();
+      container.read(destinationProvider.notifier).state = AppDestination.browse;
+      await tester.pump();
+      await tester.tap(find.byType(GbCharacterPicker));
+      await tester.pumpAndSettle();
+      expect(find.byType(HoldsBackAndForward), findsOneWidget);
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse, buttons: kBackMouseButton);
+      await gesture.down(const Offset(1390, 990));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(HoldsBackAndForward), findsNothing);
+      expect(container.read(destinationProvider), AppDestination.browse);
+
+      await mouseBack(tester);
+      expect(container.read(destinationProvider), AppDestination.settings);
+    });
 
     testWidgets('a dialog over Browse keeps Escape and Alt+Left, and its barrier the mouse back button', (
       tester,

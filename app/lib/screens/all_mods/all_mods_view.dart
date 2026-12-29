@@ -21,6 +21,7 @@ import '../../utils/categories.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
 import '../components/character_tile.dart';
+import '../components/escapable_menu_anchor.dart';
 import '../components/library_actions_host.dart';
 import '../components/mod_thumb.dart';
 import '../components/resolve/resolve_fragments.dart';
@@ -709,7 +710,7 @@ class _FilterRow extends ConsumerWidget {
           // Opens leftwards from the button's right edge: a menu too wide to open rightwards is otherwise pushed
           // flush against the window. Items of a fixed width are what let the offset put its right edge there, and
           // they fill the menu, so an item's hover reaches both sides.
-          MenuAnchor(
+          EscapableMenuAnchor(
             style: const MenuStyle(alignment: AlignmentDirectional.bottomEnd),
             alignmentOffset: const Offset(-_groupMenuWidth, 4),
             menuChildren: [

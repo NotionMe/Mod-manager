@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/app_window.dart';
 import 'package:zenith/main.dart';
 import 'package:zenith/screens/components/rescan_on_focus.dart';
+import 'package:zenith/screens/shell/back_and_forward.dart';
 import 'package:zenith/screens/shell/status_bar.dart';
 import 'package:zenith/utils/state_providers.dart';
 import 'package:window_manager/window_manager.dart';
@@ -25,7 +26,7 @@ void main() {
     expect(container.read(libraryScansProvider), before + 1);
   });
 
-  testWidgets('the app mounts it beside the status bar, above the pages', (tester) async {
+  testWidgets('the app mounts it, and going back and forward, beside the status bar, above the pages', (tester) async {
     final temp = await tester.runAsync(() => TempLibrary.create(prefix: 'zzz_rescan_on_focus_'));
     final container = testContainer(
       overrides: [libraryOf(const []), appUpdateCheckOnLaunchProvider.overrideWith((ref) => false), ...temp!.overrides],
@@ -36,5 +37,6 @@ void main() {
 
     expect(find.byType(AppStatusBar), findsOneWidget);
     expect(find.byType(RescanOnWindowFocus), findsOneWidget);
+    expect(find.byType(BackAndForward), findsOneWidget);
   });
 }

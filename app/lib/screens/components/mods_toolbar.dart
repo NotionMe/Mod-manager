@@ -8,6 +8,7 @@ import '../../utils/member_names.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart';
+import 'escapable_menu_anchor.dart';
 import 'zenith_controls.dart';
 import 'zenith_switch.dart';
 
@@ -89,7 +90,7 @@ class _ModsToolbarState extends ConsumerState<ModsToolbar> {
 
   Widget _buildSortButton() {
     final sortMode = ref.watch(modSortProvider);
-    return MenuAnchor(
+    return EscapableMenuAnchor(
       menuChildren: [
         for (final m in ModSort.values)
           MenuItemButton(

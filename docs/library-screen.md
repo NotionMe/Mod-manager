@@ -347,7 +347,7 @@ One mod with more room than the panel has (`mod_page/mod_page.dart`, `mod_page_h
 **It shows in place of the view it opened from, as state and not as a route** (`openModPageProvider`). The view stays mounted under it, so going back finds the grid scrolled where it was, or the table as it was left.
 
 - The hidden view takes no drop and no Ctrl+V: an import there would land where the user can't see it.
-- Leaving the Library and coming back shows the same mod. Back, the breadcrumb, or a Library row pressed while the Library is showing closes the page.
+- Leaving the Library and coming back shows the same mod. Back, the breadcrumb, Escape, or a Library row pressed while the Library is showing closes the page. Going back and forward with the keyboard and the mouse is in [`navigation.md`](navigation.md).
 - The page keeps the key it opened with (`ModPageRequest.pageKey`), so a rename doesn't send it back to its first tab or fetch again. A mod deleted or gone from a scan closes it.
 
 **Opening it fetches**, unlike the panel: opening this page is asking to look at the mod. It fetches the page of each download in the folder and the base mod's update posts, once, and the panel and the card can use them after.

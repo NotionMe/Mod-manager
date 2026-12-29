@@ -20,6 +20,7 @@ import 'screens/components/rescan_on_focus.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shell/app_frame.dart';
 import 'screens/shell/app_sidebar.dart';
+import 'screens/shell/back_and_forward.dart';
 import 'screens/shell/game_watch_host.dart';
 import 'screens/shell/status_bar.dart';
 import 'screens/first_run/first_run_flow.dart' show FirstRunSeams;
@@ -319,39 +320,41 @@ class MainScreen extends ConsumerWidget {
           child: LibraryActionsHost(
             child: CommandPaletteHost(
               child: ShaderRestartNoticeHost(
-                child: Scaffold(
-                  body: Column(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            const AppSidebar(),
-                            Expanded(
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 180),
-                                child: switch (destination) {
-                                  // One key for the Library's views, so moving between them keeps the page and its mod page.
-                                  AppDestination.characters ||
-                                  AppDestination.allMods ||
-                                  AppDestination.updates => const ModsScreen(key: ValueKey('mods')),
-                                  AppDestination.loadouts => const LoadoutsScreen(key: ValueKey('loadouts')),
-                                  AppDestination.addons => const AddonsScreen(key: ValueKey('addons')),
-                                  AppDestination.browse => const MarketplaceScreen(key: ValueKey('marketplace')),
-                                  AppDestination.settings => const SettingsScreen(key: ValueKey('settings')),
-                                },
+                child: BackAndForward(
+                  child: Scaffold(
+                    body: Column(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              const AppSidebar(),
+                              Expanded(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 180),
+                                  child: switch (destination) {
+                                    // One key for the Library's views, so moving between them keeps the page and its mod page.
+                                    AppDestination.characters ||
+                                    AppDestination.allMods ||
+                                    AppDestination.updates => const ModsScreen(key: ValueKey('mods')),
+                                    AppDestination.loadouts => const LoadoutsScreen(key: ValueKey('loadouts')),
+                                    AppDestination.addons => const AddonsScreen(key: ValueKey('addons')),
+                                    AppDestination.browse => const MarketplaceScreen(key: ValueKey('marketplace')),
+                                    AppDestination.settings => const SettingsScreen(key: ValueKey('settings')),
+                                  },
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      const AppStatusBar(),
-                      // Draws nothing: reads the library again on return to the window.
-                      const RescanOnWindowFocus(),
-                      // Draws nothing: looks once for a newer version of the app.
-                      const AppUpdateLaunchCheck(),
-                      // Draws nothing: looks for the game, for Launch game.
-                      const GameWatchHost(),
-                    ],
+                        const AppStatusBar(),
+                        // Draws nothing: reads the library again on return to the window.
+                        const RescanOnWindowFocus(),
+                        // Draws nothing: looks once for a newer version of the app.
+                        const AppUpdateLaunchCheck(),
+                        // Draws nothing: looks for the game, for Launch game.
+                        const GameWatchHost(),
+                      ],
+                    ),
                   ),
                 ),
               ),

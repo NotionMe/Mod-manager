@@ -14,6 +14,7 @@ This file is rules and pointers only. Every subject below has a doc in [`../docs
 | [`loadouts.md`](../docs/loadouts.md) | Saved setups of which mods are on — stored by `uid` in `loadouts.json`, never written over when unreadable; save with Undo, Apply as the whole setup, taking a character out, Add to loadout |
 | [`addons.md`](../docs/addons.md) | RabbitFX, Censor Remover, HideUID, Agent Viewer and Universal Hide UI — how the right file is known, copies already in the library, which two clash, where each setting is kept, `d3dx_user.ini` |
 | [`reshade.md`](../docs/reshade.md) | ReShade, the addon that isn't a mod — its files, the fixed versions and moving to a newer one, the four values in the XXMI Launcher's settings, Keep and Reset, what an install refuses, Repair, keeping filters off the UI, bans, `reshade.json` |
+| [`navigation.md`](../docs/navigation.md) | Going back and forward — Alt+arrows, the mouse's side buttons, Escape, what counts as a step, why a new menu uses `EscapableMenuAnchor` |
 | [`command-palette.md`](../docs/command-palette.md) | The Ctrl K palette and the title bar's search field — what it searches and in what order, why Space toggles only after an arrow key, the actions it runs and the code they share, the tag filter |
 | [`notifications.md`](../docs/notifications.md) | What the app tells the user — whether to speak at all, the two levels, the kinds, the card and the stack |
 | [`metadata-schema.md`](../docs/metadata-schema.md) | The sidecar file format |

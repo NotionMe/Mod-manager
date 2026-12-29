@@ -12,6 +12,7 @@ import '../../../utils/marketplace_providers.dart';
 import '../../../utils/member_names.dart';
 import '../../../utils/state_providers.dart';
 import '../../../utils/zzz_characters.dart';
+import '../../shell/back_and_forward.dart' show HoldsBackAndForward;
 import '../../shell/keycap.dart';
 import '../character_avatar.dart';
 import '../character_tile.dart' show elementToneOf;
@@ -320,7 +321,7 @@ class _GbCharacterPickerState extends ConsumerState<GbCharacterPicker> {
           top: top,
           width: width,
           height: height,
-          child: TapRegion(groupId: _tapGroup, onTapOutside: (_) => _close(), child: panel),
+          child: TapRegion(groupId: _tapGroup, onTapOutside: (_) => _close(), child: HoldsBackAndForward(child: panel)),
         ),
       ],
     );

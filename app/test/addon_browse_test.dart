@@ -18,6 +18,7 @@ import 'package:zenith/screens/components/marketplace/gb_mod_card.dart';
 import 'package:zenith/screens/components/marketplace/gb_top_subs_carousel.dart';
 import 'package:zenith/screens/components/marketplace/marketplace_install_flow.dart';
 import 'package:zenith/screens/marketplace_screen.dart';
+import 'package:zenith/screens/shell/back_and_forward.dart';
 import 'package:zenith/services/addons/addon_catalog.dart';
 import 'package:zenith/services/download/download_job.dart';
 import 'package:zenith/services/download/download_queue.dart';
@@ -132,7 +133,7 @@ void main() {
       Consumer(
         builder: (_, ref, _) => switch (ref.watch(destinationProvider)) {
           AppDestination.addons => const AddonsScreen(),
-          AppDestination.browse => const MarketplaceScreen(),
+          AppDestination.browse => const BackAndForward(child: MarketplaceScreen()),
           _ => const SizedBox.shrink(),
         },
       ),

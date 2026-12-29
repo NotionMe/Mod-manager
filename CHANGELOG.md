@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pictures** open in a big view that goes from one to the next, in the Library and in Browse.
 - **Mod pages** show a mod's pictures, keys, saved versions and a note of your own.
 - **Edit info** changes a mod's name, pictures and their order, author, tags, description and in-game keys in one window, and can restore the author's keys.
+- **Back and forward** work as in a web browser, with Alt+Left and Alt+Right or the mouse's side buttons.
 - **Command palette**: Ctrl K finds characters, mods, tags and pages, and can turn a mod on or off.
 - Folders and archives you drop or paste are shown for review first, so you can change a mod's name and character. A mod you already have can be updated or kept beside the new one.
 - New characters: Cecilia, Claret, Hugie, Kafka, Phoenix, Robin, Roxy, Severian and Sunbringer.

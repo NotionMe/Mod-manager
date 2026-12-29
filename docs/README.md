@@ -11,6 +11,7 @@ For people working *on* Zenith. How to use the app is in the root [`README.md`](
 | [`logging.md`](logging.md) | What the app writes to its log, and what is hidden in it |
 | [`notifications.md`](notifications.md) | When the app tells the user something, and how |
 | [`desktop-integration.md`](desktop-integration.md) | The window: its id, its icon, and the title bar that the app draws |
+| [`navigation.md`](navigation.md) | Going back and forward through the app, with the keyboard and the mouse |
 | [`command-palette.md`](command-palette.md) | The Ctrl K palette and the search field in the title bar |
 | [`first-run.md`](first-run.md) | The setup at the first start, and finding ZZMI |
 | [`launch-game.md`](launch-game.md) | Launch game, on Windows and through Wine or Proton |

@@ -93,7 +93,8 @@ Browsing, downloading and installing have been run against the real GameBanana o
 
 - **A mod opened from the grid, or from outside Browse, replaces all open pages** (`openFromGrid`).
 - **A page opened from a page goes on top**, unless it is already open. Then the user goes back to it (`open`). So going between an author and their mods never piles up pages.
-- **A page that was left by going back is thrown away.** Opened again, it starts afresh.
+- **A page that was left by going back is thrown away.** Opened again, also by going forward, it starts afresh.
+- **The keys and mouse buttons that go back** are in [`navigation.md`](navigation.md).
 - **The crumbs name the page below.** Browse goes to the grid, and the crumb after it one page back.
 - **The main picture opens in the big view** the Library uses ([`library-screen.md`](library-screen.md) §12). It loads the original there, with the copy already on the page shown until it arrives. A blurred picture opens only once it is revealed.
 - **A mod's page is keyed by mod id**, since the picture shown, the picked files and the picked character belong to that mod alone.
@@ -101,15 +102,6 @@ Browsing, downloading and installing have been run against the real GameBanana o
 - **Open on GameBanana on the Addons page keeps the open pages**, and puts the addon's page on top (`open`). The user can go there from Browse, so Back leads to where they were.
 
 **Leaving Browse for another page of the app throws its widgets away**, but not the open pages, the listing or the mods loaded. The grid also opens at the place it was left (`marketplaceGridPlaceProvider`), unless it shows another listing by then. An addon's Install leaves Browse, so the user would otherwise lose their place by pressing it.
-
-### Escape, Alt+Left and the mouse's back button
-
-**They go back one page, but only while Browse is on screen with nothing over it.** A dialog or the Downloads panel handles its own Escape.
-
-- **Whatever has the focus gets a key first** (`addLateKeyEventHandler`): a text field its Escape and Alt+Left, an open menu its Escape. A `Focus` around the screen wouldn't work, since a click on a card or a link focuses nothing and the key would never arrive.
-- **A menu takes the focus when it opens** (`_EscapableMenuAnchor`). Otherwise a menu opened by a click would leave Escape to the page, which would go back with the menu still open. It also makes Arrow Down and Arrow Up go into the menu, and not to the page behind it.
-- **While a menu is open, Alt+Left and the back button go nowhere.** A press outside closes the menu, as any click does.
-- **The back button works anywhere over Browse's pages**, but not over the sidebar or the title bar. It has been tried only in tests, and not with a real mouse.
 
 ### Two things that break silently
 
