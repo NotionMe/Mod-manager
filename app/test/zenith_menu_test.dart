@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/palette.dart';
 import 'package:zenith/screens/components/zenith_menu.dart';
+import 'package:zenith/screens/shell/app_frame.dart';
 
 import 'support/localized_harness.dart';
 
@@ -42,18 +43,32 @@ void main() {
     ),
   ];
 
-  Future<void> open(WidgetTester tester, {Offset position = const Offset(100, 100), Size size = const Size(1200, 800)}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    Offset position = const Offset(100, 100),
+    Rect? anchor,
+    Size size = const Size(1200, 800),
+    TransitionBuilder? builder,
+  }) async {
     ran = [];
     menuWasOpenWhenRun = true;
     await pumpLocalized(
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () => showZenithMenu(context, title: 'Winter Maid Uniform', subtitle: 'Ellen Joe · Local', items: items(), position: position),
+          onPressed: () => showZenithMenu(
+            context,
+            title: 'Winter Maid Uniform',
+            subtitle: 'Ellen Joe · Local',
+            items: items(),
+            position: position,
+            anchor: anchor,
+          ),
           child: const Text('open'),
         ),
       ),
       surfaceSize: size,
+      builder: builder,
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -104,6 +119,28 @@ void main() {
       await open(tester, position: const Offset(0, 0));
 
       expect(surface(tester).topLeft, const Offset(8, 8));
+    });
+
+    group('under the title bar', () {
+      Widget frame(BuildContext context, Widget? child) => AppFrame(search: false, child: child!);
+
+      testWidgets('opens at the pointer', (tester) async {
+        await open(tester, position: const Offset(300, 200), builder: frame);
+
+        expect(surface(tester).topLeft, const Offset(300, 200));
+      });
+
+      testWidgets('opens 6px under its button', (tester) async {
+        await open(tester, anchor: const Rect.fromLTWH(300, 200, 80, 30), builder: frame);
+
+        expect(surface(tester).topLeft, const Offset(300, 236));
+      });
+
+      testWidgets('flips above the pointer near the bottom', (tester) async {
+        await open(tester, position: const Offset(300, 790), builder: frame);
+
+        expect(surface(tester).bottom, 790);
+      });
     });
   });
 

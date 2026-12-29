@@ -76,24 +76,29 @@ Future<void> showZenithMenu(
 /// Shows [builder] as a popover next to [target], in the window's coordinates, without a scrim.
 ///
 /// It opens below the target and flips above when there is no room, left-aligned to the target's left edge and
-/// flipped to its right edge when it would pass the window's, and never closer than 8px to the window.
+/// flipped to its right edge when it would pass the window's, and never closer than 8px to the window or the title bar.
 /// A press outside, or Escape, closes it with a null result.
 Future<T?> showZenithPopover<T>(
   BuildContext context, {
   required Rect target,
   required WidgetBuilder builder,
   double gap = 6,
-}) => showGeneralDialog<T>(
-  context: context,
-  barrierDismissible: true,
-  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  barrierColor: Colors.transparent,
-  transitionDuration: Duration.zero,
-  pageBuilder: (context, _, _) => CustomSingleChildLayout(
-    delegate: _PopoverLayout(target, gap),
-    child: builder(context),
-  ),
-);
+}) {
+  // The navigator starts below the title bar, so its coordinates are not the window's.
+  final navigator = Navigator.of(context, rootNavigator: true).context.findRenderObject()! as RenderBox;
+  final local = target.shift(-navigator.localToGlobal(Offset.zero));
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: Colors.transparent,
+    transitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => CustomSingleChildLayout(
+      delegate: _PopoverLayout(local, gap),
+      child: builder(context),
+    ),
+  );
+}
 
 class _PopoverLayout extends SingleChildLayoutDelegate {
   _PopoverLayout(this.target, this.gap);
