@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/palette.dart';
@@ -76,6 +77,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Find ZZMI's sentence when nothing was found, with a stand-in where each link is.
+  const foundNone =
+      "We didn't find ZZMI in the usual places. Choose its folder, or install it with the \uFFFC and \uFFFC.";
+  const launcherReleases = 'https://github.com/SpectrumQT/XXMI-Launcher/releases/latest';
+
+  Finder link(String label) => find.widgetWithText(ZenithLink, label);
+
   ZzmiInstallCard card(WidgetTester tester, int index) => tester.widget<ZzmiInstallCard>(find.byType(ZzmiInstallCard).at(index));
 
   group('Find ZZMI', () {
@@ -134,6 +142,7 @@ void main() {
 
       expect(find.text("We found ZZMI here. Check it's the one the game loads."), findsOneWidget);
       expect(card(tester, 0).selected, isTrue);
+      expect(find.byType(ZenithLink), findsNothing);
       expect(find.text('Recommended'), findsNothing);
       expect(continueEnabled(tester), isTrue);
     });
@@ -158,7 +167,7 @@ void main() {
       await pumpSetup(tester, fakeSeams(FakeFirstRunPlatform(), picks: ['/games/ZZMI']));
       await pressContinue(tester);
 
-      expect(find.text("We didn't find ZZMI in the usual places. Choose its folder."), findsOneWidget);
+      expect(find.text(foundNone), findsOneWidget);
       expect(find.byType(ZzmiInstallCard), findsNothing);
       expect(continueEnabled(tester), isFalse);
 
@@ -167,6 +176,100 @@ void main() {
       expect(find.text('Chosen folder'), findsOneWidget);
       expect(card(tester, 0).selected, isTrue);
       expect(find.text('No Mods folder yet'), findsOneWidget);
+      expect(continueEnabled(tester), isTrue);
+      expect(find.text(foundNone), findsOneWidget, reason: 'the search itself still found nothing');
+    });
+
+    testWidgets('none found: the sentence links to the XXMI Launcher, and says when the link did not open', (tester) async {
+      final platform = FakeFirstRunPlatform();
+      await pumpSetup(tester, fakeSeams(platform));
+      await pressContinue(tester);
+
+      expect(find.byType(ZenithLink), findsNWidgets(2));
+      expect(find.byType(ChooseFolderCard), findsOneWidget);
+      final palette = ZenithPalette.of(tester.element(find.byType(FindZzmiStep)));
+      for (final label in ['XXMI Launcher', 'check again']) {
+        final style = tester.widget<Text>(find.descendant(of: link(label), matching: find.byType(Text))).style!;
+        expect(style.color, palette.link);
+        expect(style.decoration, TextDecoration.underline);
+      }
+
+      await pressText(tester, 'XXMI Launcher');
+      expect(platform.opened, [launcherReleases]);
+      expect(find.text("Couldn't open the link"), findsNothing);
+
+      platform.opensLinks = false;
+      await pressText(tester, 'XXMI Launcher');
+      expect(find.text("Couldn't open the link"), findsOneWidget);
+      expect(find.text(launcherReleases), findsOneWidget);
+    });
+
+    testWidgets('none found: check again finds an install made since, selected, and Continue goes on', (tester) async {
+      final platform = FakeFirstRunPlatform();
+      await pumpSetup(tester, fakeSeams(platform));
+      await pressContinue(tester);
+      expect(continueEnabled(tester), isFalse);
+
+      platform
+        ..installs = [launcherInstall]
+        ..searchLater = Completer<void>();
+      await tester.tap(find.text('check again'));
+      await tester.pump();
+      expect(find.byType(FirstRunWorking), findsOneWidget);
+      expect(find.byType(ZenithLink), findsNothing);
+
+      platform.searchLater!.complete();
+      await tester.pumpAndSettle();
+      expect(platform.zzmiSearches, 2);
+      expect(find.text("We found ZZMI here. Check it's the one the game loads."), findsOneWidget);
+      expect(find.byType(ZenithLink), findsNothing);
+      expect(card(tester, 0).selected, isTrue);
+      await pressContinue(tester);
+      expect(find.byType(LaunchStep), findsOneWidget);
+    });
+
+    testWidgets('none found: both links work with the keyboard', (tester) async {
+      final platform = FakeFirstRunPlatform();
+      await pumpSetup(tester, fakeSeams(platform));
+      await pressContinue(tester);
+
+      Future<void> tabTo(String label) async {
+        bool focused() =>
+            FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<ZenithLink>()?.label == label;
+        for (var i = 0; i < 12 && !focused(); i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        expect(focused(), isTrue, reason: 'Tab reaches "$label"');
+      }
+
+      await tabTo('XXMI Launcher');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(platform.opened, [launcherReleases]);
+
+      platform.installs = [launcherInstall];
+      await tabTo('check again');
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(card(tester, 0).selected, isTrue);
+    });
+
+    testWidgets('check again keeps a folder picked by hand, selected and listed once', (tester) async {
+      final platform = FakeFirstRunPlatform();
+      await pumpSetup(tester, fakeSeams(platform, picks: ['/games/ZZMI']));
+      await pressContinue(tester);
+      await pressText(tester, 'Choose a different folder');
+
+      await pressText(tester, 'check again');
+      expect(find.byType(ZzmiInstallCard), findsOneWidget);
+      expect(card(tester, 0).selected, isTrue);
+
+      platform.installs = [launcherInstall, zzmiInstall('/games/ZZMI')];
+      await pressText(tester, 'check again');
+      expect(find.byType(ZzmiInstallCard), findsNWidgets(2));
+      expect(card(tester, 1).install.path, '/games/ZZMI');
+      expect(card(tester, 1).selected, isTrue);
       expect(continueEnabled(tester), isTrue);
     });
 
@@ -670,6 +773,59 @@ void main() {
       await pressContinue(tester);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byType(ChooseFolderCard), findsOneWidget);
+    });
+
+    test('a second ZZMI search waits for the first, and a folder picked meanwhile stays selected', () async {
+      final platform = FakeFirstRunPlatform();
+      final model = FindZzmiModel(fakeSeams(platform, picks: ['/games/ZZMI']));
+      await model.search();
+
+      platform
+        ..installs = [launcherInstall]
+        ..searchLater = Completer<void>();
+      final searching = model.searchAgain();
+      await model.searchAgain();
+      expect(platform.zzmiSearches, 2);
+
+      await model.chooseFolder('ZZMI folder');
+      expect(model.installs, isNull, reason: 'the search still runs');
+      platform.searchLater!.complete();
+      await searching;
+      expect([for (final install in model.installs!) install.path], [zzmiPath, '/games/ZZMI']);
+      expect(model.selected, 1);
+      expect(model.chosen!.path, '/games/ZZMI');
+      model.dispose();
+    });
+
+    testWidgets('a ZZMI search left with Back shows its result on the return', (tester) async {
+      final platform = FakeFirstRunPlatform();
+      await pumpSetup(tester, fakeSeams(platform));
+      await pressContinue(tester);
+      platform
+        ..installs = [launcherInstall]
+        ..searchLater = Completer<void>();
+      await tester.tap(find.text('check again'));
+      await tester.pump();
+      expect(continueEnabled(tester), isFalse);
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      platform.searchLater!.complete();
+      await tester.pumpAndSettle();
+
+      await pressContinue(tester);
+      expect(platform.zzmiSearches, 2);
+      expect(card(tester, 0).selected, isTrue);
+    });
+
+    test('a ZZMI search that answers after the setup closed changes nothing', () async {
+      final platform = FakeFirstRunPlatform();
+      final model = FindZzmiModel(fakeSeams(platform));
+      await model.search();
+      platform.searchLater = Completer<void>();
+      final searching = model.searchAgain();
+      model.dispose();
+      platform.searchLater!.complete();
+      await searching;
     });
 
     testWidgets('a Proton scan that fails shows No Proton found with Check again', (tester) async {

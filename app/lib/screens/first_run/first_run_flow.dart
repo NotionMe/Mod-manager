@@ -233,25 +233,40 @@ class FindZzmiModel extends _StepModel with _FencedPick {
 
   final FirstRunSeams _seams;
   bool _started = false;
-  List<ZzmiInstall>? _installs;
-  int _found = 0;
-  int? _recommended;
-  int? _selected;
+  List<ZzmiInstall>? _found;
+  final List<ZzmiInstall> _picked = [];
+  ZzmiInstall? _chosen;
 
   /// The cards, the found installs first and then any folder picked; null while the search runs.
-  List<ZzmiInstall>? get installs => _installs;
+  List<ZzmiInstall>? get installs => switch (_found) {
+    final found? => [...found, ..._picked],
+    null => null,
+  };
 
   /// How many installs the search found, which picks the sentence under the heading.
-  int get foundCount => _found;
+  int get foundCount => _found?.length ?? 0;
 
-  int? get recommended => _recommended;
-  int? get selected => _selected;
-  ZzmiInstall? get chosen => _selected == null ? null : _installs![_selected!];
+  int? get recommended => recommendedZzmiInstall(_found ?? const []);
+  int? get selected => switch (installs?.indexWhere((i) => identical(i, _chosen))) {
+    null || -1 => null,
+    final index => index,
+  };
+  ZzmiInstall? get chosen => _chosen;
+
+  /// Whether Continue can be pressed: an install is selected and no search is running.
+  bool get canContinue => selected != null;
 
   /// Runs the search the first time the step opens.
   Future<void> search() async {
-    if (_started) return;
+    if (!_started) await searchAgain();
+  }
+
+  /// Runs the search, unless one is already running. Picked folders and the selection are kept.
+  Future<void> searchAgain() async {
+    if (_started && _found == null) return;
     _started = true;
+    _found = null;
+    changed();
     List<ZzmiInstall> found;
     try {
       found = DevSandbox.isActive
@@ -262,15 +277,20 @@ class FindZzmiModel extends _StepModel with _FencedPick {
       _log.warning('zzmi search failed', error: error, stack: stack);
       found = const [];
     }
-    _installs = [...found];
-    _found = found.length;
-    _recommended = recommendedZzmiInstall(found);
-    _selected = preselectedZzmiInstall(found);
+    _found = found;
+    _picked.removeWhere((i) => _at(i.path, found) != null);
+    final kept = _chosen == null ? null : _at(_chosen!.path, installs!);
+    final preselected = preselectedZzmiInstall(found);
+    _chosen = kept ?? (preselected == null ? null : found[preselected]);
     changed();
   }
 
+  /// The install of [list] at [path].
+  ZzmiInstall? _at(String path, List<ZzmiInstall> list) =>
+      list.where((i) => _seams.platform.samePath(i.path, path)).firstOrNull;
+
   void select(int index) {
-    _selected = index;
+    _chosen = installs![index];
     _refusal = null;
     changed();
   }
@@ -282,14 +302,9 @@ class FindZzmiModel extends _StepModel with _FencedPick {
       return picked == null ? null : _seams.describeChosen(picked);
     });
     if (install == null) return;
-    final list = _installs ??= [];
-    final existing = list.indexWhere((i) => _seams.platform.samePath(i.path, install.path));
-    if (existing >= 0) {
-      _selected = existing;
-    } else {
-      list.add(install);
-      _selected = list.length - 1;
-    }
+    final listed = _at(install.path, [...?_found, ..._picked]);
+    if (listed == null) _picked.add(install);
+    _chosen = listed ?? install;
     changed();
   }
 }

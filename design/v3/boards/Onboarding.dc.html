@@ -75,10 +75,12 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
         <div style="display: flex; flex-direction: column; gap: 8px">
           <span class="mono" style="color: #80858F; font-size: 12px">STEP 2 OF {{total}}</span>
           <h2 class="disp" style="font-size: 28px; font-weight: 700">Where is ZZMI?</h2>
-          <p style="color: #A9ADB5; font-size: 14px">We looked in the usual places and found two installs. Pick the one the game actually loads.</p>
+          <sc-if value="{{found}}" hint-placeholder-val="{{true}}"><p style="color: #A9ADB5; font-size: 14px">We looked in the usual places and found two installs. Pick the one the game actually loads.</p></sc-if>
+          <sc-if value="{{nothing}}" hint-placeholder-val="{{false}}"><p style="color: #A9ADB5; font-size: 14px">We didn't find ZZMI in the usual places. Choose its folder, or install it with the <a href="https://github.com/SpectrumQT/XXMI-Launcher/releases/latest">XXMI Launcher</a> and <a href="#">check again</a>.</p></sc-if>
         </div>
 
         <div role="radiogroup" aria-label="ZZMI folder" style="display: flex; flex-direction: column; gap: 10px">
+          <sc-if value="{{found}}" hint-placeholder-val="{{true}}">
           <button class="opt on" role="radio" aria-checked="true">
             <span class="radio"></span>
             <span style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0">
@@ -99,6 +101,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
               <span style="font-size: 12px; color: #80858F">Mods folder is empty · last used in March</span>
             </span>
           </button>
+          </sc-if>
           <button class="opt" style="align-items: center">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #A9ADB5"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>
             <span style="flex: 1; color: #C9CCD2">Choose a different folder</span>
@@ -109,17 +112,21 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 
       <div style="display: flex; justify-content: space-between; gap: 12px; max-width: 620px; padding-top: 24px; border-top: 1px solid #1E2024">
         <button class="btn btn-ghost"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Back</button>
-        <button class="btn btn-pri">Continue<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+        <button class="btn btn-pri" disabled="{{nothing}}" style="{{continueStyle}}">Continue<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
       </div>
     </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#A98BFF&quot;,&quot;options&quot;:[&quot;#A98BFF&quot;,&quot;#F3EFEB&quot;,&quot;#C8F031&quot;,&quot;#5FE1D9&quot;]},&quot;platform&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Linux&quot;,&quot;Windows&quot;],&quot;default&quot;:&quot;Linux&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#A98BFF&quot;,&quot;options&quot;:[&quot;#A98BFF&quot;,&quot;#F3EFEB&quot;,&quot;#C8F031&quot;,&quot;#5FE1D9&quot;]},&quot;platform&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Linux&quot;,&quot;Windows&quot;],&quot;default&quot;:&quot;Linux&quot;},&quot;scenario&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Two installs&quot;,&quot;Nothing found&quot;],&quot;default&quot;:&quot;Two installs&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 class Component extends DCLogic {
   renderVals() {
     const linux = (this.props.platform ?? 'Linux') === 'Linux';
+    const nothing = this.props.scenario === 'Nothing found';
     return {
+      nothing,
+      found: !nothing,
+      continueStyle: nothing ? 'opacity: .4; cursor: not-allowed' : '',
       accent: this.props.accent ?? '#A98BFF',
       linux,
       libNum: linux ? 4 : 3,

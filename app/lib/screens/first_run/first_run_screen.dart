@@ -210,7 +210,7 @@ class _FirstRunScreenState extends ConsumerState<FirstRunScreen> {
         model: _zzmi,
         step: number,
         total: total,
-        home: home,
+        platform: _seams.platform,
         now: _seams.now,
         onBack: () => _go(FirstRunStep.welcome),
         onContinue: () => _go(_hasLaunching ? FirstRunStep.launching : FirstRunStep.library),

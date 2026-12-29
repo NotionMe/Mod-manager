@@ -60,7 +60,7 @@ The code is in `screens/first_run/`, and in `services/zzmi_search.dart`, `wine_p
 
 ### Where it looks
 
-**A folder counts when it has a `d3dx.ini`** (`resolveZzmiFolder`, [`configuration.md`](configuration.md#picking-the-zzmi-folder)). The search only reads, looks in the places below and no deeper, and runs once, when the step opens.
+**A folder counts when it has a `d3dx.ini`** (`resolveZzmiFolder`, [`configuration.md`](configuration.md#picking-the-zzmi-folder)). The search only reads, and looks in the places below and no deeper. It runs the first time the step opens, and again when the user asks for it.
 
 | What | Where |
 |---|---|
@@ -98,6 +98,8 @@ The code is in `screens/first_run/`, and in `services/zzmi_search.dart`, `wine_p
 **Recommended is the one used last**, when at least two are found and one of them has a time. The step starts with that one selected, or with the only one. Otherwise nothing is selected, and Continue waits.
 
 **Choose a different folder** adds a card and selects it, or selects the one that is there already. It is read as in Settings, so XXMI's own folder or the `Mods` folder will do as well ([`configuration.md`](configuration.md#picking-the-zzmi-folder)). A folder without a `d3dx.ini` is accepted, with the warning that shader fixes can't be installed. A development build refuses a folder outside its sandbox.
+
+**When nothing is found, the step links to the XXMI Launcher's latest release**, since that is what installs ZZMI, and the user can check again without restarting the app. A folder picked by hand stays in the list and stays selected.
 
 **When the search fails, it counts as finding nothing.** Choosing a folder still works.
 

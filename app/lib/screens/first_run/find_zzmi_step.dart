@@ -5,12 +5,17 @@ import '../../core/type_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/platform_service.dart';
 import '../../utils/home_relative.dart';
+import '../../utils/notification_actions.dart' show openUrlOrReport;
+import '../../utils/notifications.dart';
 import '../components/question_parts.dart';
 import '../components/settings/settings_widgets.dart';
 import '../components/zenith_controls.dart';
 import '../shell/keycap.dart' show placeholderSentence;
 import 'first_run_flow.dart';
 import 'first_run_frame.dart';
+
+/// Where the XXMI Launcher, which installs ZZMI, is downloaded.
+const String xxmiLauncherReleases = 'https://github.com/SpectrumQT/XXMI-Launcher/releases/latest';
 
 /// Find ZZMI, the `Onboarding` board: the ZZMI folders found as radio cards, then Choose a different folder
 /// (`docs/first-run.md` §3).
@@ -20,7 +25,7 @@ class FindZzmiStep extends StatefulWidget {
     required this.model,
     required this.step,
     required this.total,
-    required this.home,
+    required this.platform,
     required this.now,
     required this.onBack,
     required this.onContinue,
@@ -29,9 +34,7 @@ class FindZzmiStep extends StatefulWidget {
   final FindZzmiModel model;
   final int step;
   final int total;
-
-  /// The home folder, shown as `~` in a path.
-  final String? home;
+  final PlatformService platform;
   final DateTime Function() now;
   final VoidCallback onBack;
   final VoidCallback onContinue;
@@ -46,6 +49,9 @@ class _FindZzmiStepState extends State<FindZzmiStep> {
     super.initState();
     widget.model.search();
   }
+
+  Future<void> _openLauncherPage() =>
+      openUrlOrReport(context.loc, context.notify, xxmiLauncherReleases, opener: widget.platform.openUrlInBrowser);
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +69,19 @@ class _FindZzmiStepState extends State<FindZzmiStep> {
         } else {
           lead = loc.t(model.foundCount == 1 ? 'first_run.zzmi.found_one' : 'first_run.zzmi.found_none');
         }
+        final leadStyle = firstRunLeadStyle(context);
+        InlineSpan leadLink(String key, VoidCallback onTap) =>
+            linkSpan(loc.t(key), onTap: onTap, style: leadStyle, color: ZenithPalette.of(context).link);
         final now = widget.now();
         return FirstRunPage(
           step: widget.step,
           total: widget.total,
           title: loc.t('first_run.zzmi.title'),
           lead: lead,
+          leadSpans: {
+            'launcher': leadLink('first_run.zzmi.kind_xxmi', _openLauncherPage),
+            'check': leadLink('first_run.zzmi.check_again', model.searchAgain),
+          },
           body: [
             if (installs == null)
               FirstRunWorking(loc.t('first_run.zzmi.working'))
@@ -87,7 +100,7 @@ class _FindZzmiStepState extends State<FindZzmiStep> {
                             install: installs[i],
                             selected: model.selected == i,
                             recommended: model.recommended == i,
-                            home: widget.home,
+                            home: widget.platform.homeDirectoryPath,
                             now: now,
                             onTap: () => model.select(i),
                           ),
@@ -101,7 +114,7 @@ class _FindZzmiStepState extends State<FindZzmiStep> {
           ],
           footer: FirstRunFooter(
             onBack: widget.onBack,
-            onContinue: model.chosen == null ? null : widget.onContinue,
+            onContinue: model.canContinue ? widget.onContinue : null,
           ),
         );
       },

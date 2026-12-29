@@ -2,13 +2,9 @@
 
 Work that is still to be done. Design rules and decisions live in [`docs/`](docs/README.md), never here: when an item is done, the line is removed, and anything worth keeping about it goes into the doc that owns its area.
 
-## Before v3: bugs
+## Before v3: smaller bugs
 
 "Seen" means it happens in the running app, "test" that a throwaway test shows it, and "read" that it comes from reading the code only. File paths are under `app/lib/`.
-
-- [ ] **The first-time setup can't be finished without XXMI, and doesn't say so** (seen). Someone who installs Zenith before XXMI gets "We didn't find ZZMI in the usual places. Choose its folder." with Continue greyed out. Nothing says that ZZMI comes with the XXMI Launcher or where to get that. After installing it, Back and forward still finds nothing, since the search runs once per start: only a restart or picking the folder by hand works. Say what is missing, link to the XXMI Launcher, and add Search again, like the launching step's `NoProtonCard` (`screens/first_run/find_zzmi_step.dart`, `first_run_flow.dart`).
-
-## Before v3: smaller bugs
 
 - [ ] **A notification's shadow is cut off square** (seen, clearest in the light theme). `screens/components/notification_overlay.dart`.
 - [ ] **In Ukrainian, Chinese mod names show as boxes** (seen on Linux; in English they are fine). Probably the choice of a fallback font by language.

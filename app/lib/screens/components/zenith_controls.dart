@@ -433,6 +433,18 @@ class _ZenithLinkState extends State<ZenithLink> {
   }
 }
 
+/// An underlined [ZenithLink] in [color], as a span for a sentence in [style].
+InlineSpan linkSpan(String label, {required VoidCallback onTap, required TextStyle? style, required Color color}) =>
+    WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: ZenithLink(
+        label,
+        onTap: onTap,
+        style: style?.copyWith(color: color, decoration: TextDecoration.underline, decorationColor: color),
+      ),
+    );
+
 /// [ground]'s background with a grid of dots, behind [child]: a character's header, a cover with no image.
 class DottedGround extends StatelessWidget {
   const DottedGround({super.key, required this.ground, this.spacing = 9, this.child});

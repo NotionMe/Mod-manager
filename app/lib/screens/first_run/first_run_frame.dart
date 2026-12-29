@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart' show OutsideDevSandbox;
 import '../components/detailed_logo.dart';
 import '../components/zenith_controls.dart';
+import '../shell/keycap.dart' show placeholderSentence;
 
 /// The steps of first run, in order. Set up launching is there only where the game is started through Wine
 /// (`docs/first-run.md` §1).
@@ -293,6 +294,7 @@ class FirstRunPage extends StatelessWidget {
     required this.body,
     required this.footer,
     this.lead,
+    this.leadSpans = const {},
     this.compact = false,
     this.top,
     this.gap,
@@ -307,6 +309,9 @@ class FirstRunPage extends StatelessWidget {
   final int total;
   final String title;
   final String? lead;
+
+  /// What goes where [lead] has a `{name}`, such as a link.
+  final Map<String, InlineSpan> leadSpans;
   final List<Widget> body;
   final Widget footer;
   final bool compact;
@@ -347,7 +352,11 @@ class FirstRunPage extends StatelessWidget {
                       ?.copyWith(fontWeight: FontWeight.w700, height: 1.45, color: palette.text),
                 ),
               ),
-              if (lead != null) Text(lead!, style: text.bodyLarge?.copyWith(color: palette.text2)),
+              if (lead != null)
+                Text.rich(
+                  TextSpan(children: placeholderSentence(lead!, leadSpans)),
+                  style: firstRunLeadStyle(context),
+                ),
             ],
           );
           return Column(
@@ -492,6 +501,10 @@ class OutsideSandboxText extends StatelessWidget {
     );
   }
 }
+
+/// The sentence under a step's heading.
+TextStyle? firstRunLeadStyle(BuildContext context) =>
+    Theme.of(context).textTheme.bodyLarge?.copyWith(color: ZenithPalette.of(context).text2);
 
 /// The grey 12px line of a step's notes.
 TextStyle? firstRunNoteStyle(BuildContext context) =>

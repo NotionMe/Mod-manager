@@ -52,19 +52,7 @@ class AddonLine extends StatelessWidget {
               children: [
                 TextSpan(text: link == null ? message : '$message '),
                 if (link != null)
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.baseline,
-                    baseline: TextBaseline.alphabetic,
-                    child: ZenithLink(
-                      link!,
-                      onTap: onLink!,
-                      style: style?.copyWith(
-                        color: linkInk,
-                        decoration: TextDecoration.underline,
-                        decorationColor: linkInk,
-                      ),
-                    ),
-                  ),
+                  linkSpan(link!, onTap: onLink!, style: style, color: linkInk),
               ],
             ),
             style: style,

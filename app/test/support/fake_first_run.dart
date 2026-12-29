@@ -38,12 +38,20 @@ class FakeFirstRunPlatform implements PlatformService {
   List<String> prefixes;
   final bool throughWine;
   final opened = <String>[];
+
+  /// Whether the browser opens a link.
+  bool opensLinks = true;
+
+  int zzmiSearches = 0;
   int runnerScans = 0;
   int umuChecks = 0;
 
   /// Makes the ZZMI search, or the Proton scan, throw this.
   Object? searchFails;
   Object? scanFails;
+
+  /// Holds the ZZMI search until it completes.
+  Completer<void>? searchLater;
 
   /// Holds the umu-run lookup until it completes.
   Completer<String?>? umuLater;
@@ -56,6 +64,8 @@ class FakeFirstRunPlatform implements PlatformService {
 
   @override
   Future<List<ZzmiInstall>> findZzmiInstalls() async {
+    zzmiSearches++;
+    await searchLater?.future;
     if (searchFails case final error?) throw error;
     return installs;
   }
@@ -80,7 +90,7 @@ class FakeFirstRunPlatform implements PlatformService {
   @override
   Future<bool> openUrlInBrowser(String url) async {
     opened.add(url);
-    return true;
+    return opensLinks;
   }
 
   /// What every drive holds: 212 GB free of 931 GB, as the board draws it.
