@@ -192,6 +192,29 @@ void main() {
       final listTitle = ZenithType.of(tester.element(find.byType(SizedBox))).listTitle;
       expect((listTitle.fontFamily, listTitle.fontSize, listTitle.fontWeight), (kDisplayFont, 22, FontWeight.w700));
     });
+
+    testWidgets('every style names the fonts for emoji and Chinese', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(brightness: Brightness.dark, accent: AccentChoice.violet),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  Text('role', style: Theme.of(context).textTheme.headlineMedium),
+                  Text('own style', style: ZenithType.of(context).pageTitle),
+                  FilledButton(onPressed: () {}, child: const Text('button')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final text in ['role', 'own style', 'button']) {
+        final drawn = tester.widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText)));
+        expect(drawn.text.style!.fontFamilyFallback, kFallbackFonts, reason: text);
+      }
+    });
   });
 
   group('controls', () {

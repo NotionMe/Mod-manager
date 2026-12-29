@@ -9,6 +9,17 @@ const String kUiFont = 'Geist';
 /// Geist Mono: paths, file names, keys.
 const String kMonoFont = 'Geist Mono';
 
+/// Where Linux gets emoji, Chinese and Japanese from, which the app's own fonts don't have. Left to itself, the system
+/// may answer with a bitmap font that Flutter draws as boxes (`docs/app-architecture.md` §1).
+const List<String> kFallbackFonts = [
+  // First, since the Chinese fonts have some emoji too, without colour.
+  'Noto Color Emoji',
+  'Noto Sans CJK SC',
+  'Noto Sans SC',
+  'Source Han Sans SC',
+  'WenQuanYi Zen Hei',
+];
+
 /// The app's type scale. This file is the only place a text size is set: widgets take a role from
 /// `Theme.of(context).textTheme`, or one of the [ZenithType] styles, never a `fontSize:` literal.
 /// Markdown keeps its own scale in `MarkdownScale`, built on the same 13px body.
@@ -54,7 +65,7 @@ TextTheme appTextGeometry() {
     labelLarge: ui(13, FontWeight.w500, 1.2),
     labelMedium: ui(12, FontWeight.w500, 1.2),
     labelSmall: ui(11, FontWeight.w600, 1.2, tracking: 0.02),
-  );
+  ).apply(fontFamilyFallback: kFallbackFonts);
 }
 
 /// The styles the design uses that Material has no role for. Read through [ZenithType.of].

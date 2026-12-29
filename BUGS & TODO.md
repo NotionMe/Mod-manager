@@ -6,7 +6,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 
 "Seen" means it happens in the running app, "test" that a throwaway test shows it, and "read" that it comes from reading the code only. File paths are under `app/lib/`.
 
-- [ ] **In Ukrainian, Chinese mod names show as boxes** (seen on Linux; in English they are fine). Probably the choice of a fallback font by language.
 - [ ] **The picture counter ("1 / 9") on a mod's page can't be read on a light picture** (seen).
 - [ ] **The text on a greyed-out purple button is almost unreadable** (seen, worst in the dark theme), though "Pick a file" is an instruction.
 

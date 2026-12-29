@@ -39,6 +39,7 @@ Characters, All mods and Updates are one page with three views, so moving betwee
 - `bodyMedium` is text to read, `bodySmall` explains it, and `labelSmall` is for a badge or a counter. `ZenithType` has the few styles that Material has no name for, such as file paths and keys.
 - **Text inside a button or chip uses that part's own style.** The theme's styles carry a colour of their own (`inherit: false`), so another one would replace the button's text colour.
 - **The fonts come with the app**, one file per weight. The app never fetches a font, and a variable font doesn't follow `FontWeight`. Each font's licence is registered in `core/font_licenses.dart`.
+- **Emoji, Chinese and Japanese come from the system**, by the names in `kFallbackFonts`. The emoji font is first, since the Chinese ones have some emoji without colour. With the app in Ukrainian, a Linux system may otherwise answer with an old bitmap font that Flutter draws as boxes. A system without any of these fonts still picks one itself, and so does Windows.
 - Tests draw with the app's own theme, so a layout test measures the real text.
 
 ### Colours

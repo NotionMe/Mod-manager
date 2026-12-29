@@ -90,6 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A switch pressed while another mod is being turned on or off is no longer ignored.
 - Zenith remembers the theme you pick.
 - Descriptions keep the blank lines their author put in them.
+- With Zenith in Ukrainian on Linux, Chinese mod names no longer show as boxes.
 - Mod cards no longer slide in again when you import or delete a mod, or jump when you switch one on or off.
 - Ukrainian texts with a number in them use the right form of the noun.
 - Large libraries no longer freeze the window at startup, and covers use less memory.
