@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
@@ -17,6 +18,7 @@ import 'package:zenith/screens/dialogs/import_selection_dialog.dart';
 import 'package:zenith/screens/dialogs/install_archive_flow.dart';
 import 'package:zenith/screens/dialogs/patch_install_prompt.dart';
 import 'package:zenith/screens/dialogs/window_answer.dart';
+import 'package:zenith/services/addons/addon_copies.dart' show addonFinderProvider;
 import 'package:zenith/services/patch_refusal.dart';
 import 'package:zenith/services/download/download_handle.dart';
 import 'package:zenith/services/download/download_job.dart';
@@ -26,6 +28,7 @@ import 'package:zenith/utils/zzz_characters.dart' show unknownCharacterId;
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/addon_archives.dart';
 import 'support/addon_record.dart';
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
@@ -77,7 +80,7 @@ void main() {
   late BuildContext context;
   late WidgetRef ref;
 
-  Future<void> mount(WidgetTester tester) async {
+  Future<void> mount(WidgetTester tester, {List<Override> overrides = const []}) async {
     await tester.runAsync(() async {
       temp = await TempLibrary.create();
       downloads = Directory.systemTemp.createTempSync('zzz_questions_dl_');
@@ -92,7 +95,7 @@ void main() {
           return const SizedBox.shrink();
         },
       ),
-      overrides: temp.overrides,
+      overrides: [...temp.overrides, ...overrides],
     );
   }
 
@@ -169,16 +172,18 @@ void main() {
   });
 
   group('a folder name the library has', () {
-    /// Installs an archive of [entries] with [plan] made of its folders.
+    /// Installs an archive of [entries] with [plan] made of its folders. [meanwhile] runs while the folders question waits.
     Future<InstallResult> install(
       WidgetTester tester,
       Map<String, String> entries,
-      ImportPlan Function(List<String> folders) plan,
-    ) async {
+      ImportPlan Function(List<String> folders) plan, {
+      void Function()? meanwhile,
+    }) async {
       final archive = zipOf(File(p.join(downloads.path, 'Ellen Pack.zip')), entries);
       const file = GbFile(idRow: 700002, file: 'Ellen Pack.zip', description: 'v2');
       final waits = await run(tester, jobFor(archive, file: file)) as InstallWaits;
       final folders = [...waits.prepared.folders]..sort();
+      meanwhile?.call();
       final done = await run(tester, jobFor(archive, file: file, prepared: waits.prepared.copyWith(plan: plan(folders))));
       return (done as InstallEnds).result;
     }
@@ -217,6 +222,39 @@ void main() {
       final result = await install(tester, {'Ellen/a.ini': modIni, 'RabbitFX/b.ini': modIni}, separate);
       expect(result.mods, ['Ellen'], reason: 'a second RabbitFX crashes the game');
       expect(temp.has('RabbitFX', 'b.ini'), isFalse);
+    });
+
+    testWidgets("is left out when it is an addon's that is still an ordinary mod, and another mod's isn't", (tester) async {
+      await mount(tester);
+      writeAddonFolder(temp.modFolder('RabbitFX').path, rabbitFxFiles());
+      temp.write('Ellen', 'theirs.ini', modIni);
+      final result = await install(tester, {'Ellen/a.ini': modIni, 'RabbitFX/b.ini': modIni}, separate);
+      expect(result.mods, ['Ellen (v2)']);
+      expect(temp.has('RabbitFX', 'b.ini'), isFalse);
+    });
+
+    testWidgets("is left out when the library's read that finds the addon is still running", (tester) async {
+      await mount(tester);
+      final result = await install(
+        tester,
+        {'Ellen/a.ini': modIni, 'RabbitFX/b.ini': modIni},
+        separate,
+        meanwhile: () {
+          writeAddonFolder(temp.modFolder('RabbitFX').path, rabbitFxFiles());
+          ref.invalidate(libraryProvider);
+        },
+      );
+      expect(result.mods, ['Ellen']);
+    });
+
+    testWidgets('goes in as a variant when the look for addons fails', (tester) async {
+      await mount(tester, overrides: [
+        addonFinderProvider.overrideWithValue((_) async => throw const FileSystemException('unreadable')),
+      ]);
+      temp.write('Ellen', 'theirs.ini', modIni);
+      final result = await install(tester, {'Ellen/a.ini': modIni, 'Ellen B/b.ini': modIni}, separate);
+      expect(result.mods, unorderedEquals(['Ellen (v2)', 'Ellen B']));
+      expect(result.failure, isNull);
     });
   });
 

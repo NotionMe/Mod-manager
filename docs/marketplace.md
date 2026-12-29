@@ -148,7 +148,7 @@ Browsing, downloading and installing have been run against the real GameBanana o
 **A mod whose folder name is taken goes in as `Name (variant)`, then `Name (variant) (2)`.** The variant is the file's label, else its file name, else a number. The mod that has the name is left alone. Files of one mod often hold a folder of the same name, and so do mods of different authors.
 
 - **The same archive asks first.** One that the library has already, by its md5, waits in Downloads ([`downloads.md`](downloads.md) §10). Install anyway then gives a second mod beside the first.
-- **An addon's name is left out.** A second RabbitFX would crash the game. An install that added nothing says so.
+- **An addon's name is left out**, also when the addon is still an ordinary mod ([`addons.md`](addons.md#what-counts-as-a-copy)). A second RabbitFX would crash the game. An install that added nothing says so.
 - **A patch that gets a base of its own is refused when its name is taken** ([`importing-mods.md`](importing-mods.md#the-patch-question)), except when an earlier download of the same page installed that name and its row is still in Downloads.
 
 ### Turn on after installing

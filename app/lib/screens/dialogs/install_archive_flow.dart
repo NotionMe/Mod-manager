@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
 import '../../l10n/app_localizations.dart';
+import '../../models/addon.dart';
 import '../../models/character_info.dart';
 import '../../models/gamebanana/gamebanana.dart';
 import '../../models/install_result.dart';
 import '../../models/mod_origin_seed.dart';
 import '../../models/origin_enums.dart';
+import '../../services/addons/addon_copies.dart';
 import '../../services/api_service.dart';
 import '../../services/archive_service.dart';
 import '../../services/download/download_job.dart';
@@ -30,6 +32,7 @@ import '../../utils/gamebanana_url.dart';
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
 import '../../utils/numbered_name.dart';
+import '../../utils/read_listened.dart';
 import '../../utils/state_providers.dart';
 import '../../utils/zzz_characters.dart';
 import '../components/extract_failure_message.dart';
@@ -551,12 +554,15 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
 
     // A mod goes in beside whatever has its name: authors use the same folder names, and the variants of one mod often share theirs.
     final reserved = <String>{};
+    // Read at the first taken name.
+    late final addonFolders = _addonFolders(container);
     Future<String> nameFor(String name) async {
-      // An addon's name is left to the import, which skips it: a second RabbitFX crashes the game.
-      if (addonOfMod(container, name) != null) return name;
-      final free = !reserved.contains(name) && await _isFree(modsPath, name)
-          ? name
-          : await _distinctName(modsPath, name, file, reserved);
+      var free = name;
+      if (reserved.contains(name) || !await _isFree(modsPath, name)) {
+        // An addon's name is left to the import, which skips it: a second RabbitFX crashes the game.
+        if ((await addonFolders).contains(name)) return name;
+        free = await _distinctName(modsPath, name, file, reserved);
+      }
       reserved.add(free);
       return free;
     }
@@ -802,6 +808,24 @@ Set<String> _installedFromPage(ProviderContainer container, DownloadJob job) => 
         if (other.seq != job.seq && other.mod?.idRow == job.mod?.idRow && other.outcome == JobOutcome.installed)
           ...other.installed,
     };
+
+/// The folders of the library's addons, those that are still ordinary mods included ([addonCopiesProvider]).
+/// Never fails: when the copies can't be read, only the recorded addons are in it.
+Future<Set<String>> _addonFolders(ProviderContainer container) async {
+  var copies = const <AddonId, AddonCopy>{};
+  try {
+    // Until both are read, nothing is a copy.
+    await readListened(container, libraryProvider.future);
+    await readListened(container, addonsProvider.future);
+    copies = await readListened(container, addonCopiesProvider.future);
+  } catch (error) {
+    _log.warning('addon copies not read for the names taken', error: error);
+  }
+  return {
+    for (final mod in container.read(addonModsProvider).values) mod.id,
+    for (final copy in copies.values) copy.mod.id,
+  };
+}
 
 /// Whether nothing in the library, a link included, has the name [name].
 Future<bool> _isFree(String modsPath, String name) async =>
