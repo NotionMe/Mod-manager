@@ -6,7 +6,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 
 Matters of taste, not bugs.
 
-- [ ] **The Updates bar is only half full when all 30 mods are checked**, because it always has 60 pills. It reads as half done.
 - [ ] **Going back differs:** Browse goes back with Esc, Alt+Left and the mouse's back button; a mod's page in the Library doesn't.
 - [ ] **All mods has no on/off switch in a row.**
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../models/character_info.dart';
 import '../../models/origin_enums.dart';
 import '../../services/origin_status.dart';
@@ -6,7 +8,7 @@ import '../all_mods/all_mods_rows.dart';
 
 export '../../services/newer_files.dart' show newerFilesOf;
 
-/// What the Updates page's coverage strip says about one mod, in the strip's order.
+/// What the Updates page's coverage bar says about one mod, in the bar's order.
 enum CoverageKind {
   /// Checked this session against its known file, or one worked out and accepted in the tracking screen.
   checked,
@@ -58,14 +60,14 @@ bool answeredByCheck(UpdateCheck? check) {
   return answered && !check!.layers.any((layer) => layer.check.outcome == UpdateOutcome.versionUnknown);
 }
 
-/// The library sorted into the coverage strip's cells.
+/// The library sorted into the coverage bar's groups.
 class UpdatesCoverage {
   const UpdatesCoverage({required this.cells, required this.local});
 
   /// One per mod that isn't Local, in [CoverageKind] order and by name within a kind.
   final List<(ModInfo, CoverageKind)> cells;
 
-  /// The Local mods, which have no cell.
+  /// The Local mods, which are in no group.
   final int local;
 
   int get total => cells.length;
@@ -106,58 +108,30 @@ UpdatesCoverage coverageFor(
   return UpdatesCoverage(cells: cells, local: local);
 }
 
-/// The strip's pills for [cells]: the checked mods, then empty pills up to [minimum], then the mods that can't be
-/// checked. A mod not checked yet has no pill of its own, so the strip grows a pill as the check reaches each mod
-/// once the empty ones run out. Null is an empty pill.
-List<CoverageKind?> coveragePills(List<CoverageKind> cells, {required int minimum}) {
-  bool isChecked(CoverageKind kind) => kind == CoverageKind.checked || kind == CoverageKind.datedOnly;
-  final checked = [for (final kind in cells) if (isChecked(kind)) kind];
-  final questions = [
-    for (final kind in cells)
-      if (!isChecked(kind) && kind != CoverageKind.unchecked) kind,
-  ];
-  final empty = minimum - checked.length - questions.length;
-  return [...checked, for (var i = 0; i < empty; i++) null, ...questions];
-}
-
-/// Where the question pills start in [pills]: they are the strip's tail.
-int _questionsAt(List<CoverageKind?> pills) {
-  bool isQuestion(CoverageKind? kind) =>
-      kind == CoverageKind.whichFile || kind == CoverageKind.baseUnknown || kind == CoverageKind.notTracked;
-  var start = pills.length;
-  while (start > 0 && isQuestion(pills[start - 1])) {
-    start--;
+/// Where each group is in a bar of [width], as its left edge and its width, for the size of each group in [counts].
+/// The groups fill the bar and take their share of it, but never less than a few pixels, so one mod among hundreds
+/// still shows. A size under 1 is a group coming or going, whose least width and gap grow with it.
+List<(double, double)> coverageSpans(List<double> counts, double width) {
+  const gap = 3.0;
+  const least = 6.0;
+  final total = counts.fold(0.0, (sum, count) => sum + count);
+  if (total == 0) return [for (final _ in counts) (0, 0)];
+  final shown = [for (final count in counts) count.clamp(0.0, 1.0)];
+  // The gap before each group, none before the first.
+  final gaps = <double>[];
+  var before = 0.0;
+  for (final size in shown) {
+    gaps.add(gap * math.min(before, size));
+    before = math.max(before, size);
   }
-  return start;
-}
-
-/// For each place of [after], the place in [before] it was, or null for a place the strip didn't have. Places are
-/// matched from the left up to the questions and from the right among them, so a strip that grows fills from the left
-/// and its questions keep their colours.
-List<int?> pillPlacesBefore(List<CoverageKind?> before, List<CoverageKind?> after) {
-  final oldQuestions = _questionsAt(before);
-  final newQuestions = _questionsAt(after);
-  return [
-    for (var i = 0; i < after.length; i++)
-      if (i < newQuestions)
-        i < oldQuestions ? i : null
-      else if (before.length - (after.length - i) case final j when j >= oldQuestions)
-        j
-      else
-        null,
-  ];
-}
-
-/// The pills of [after] that show something new, each with what was in its place in [before] and that place's index
-/// there (`pillPlacesBefore`): null for an empty pill, and both null for a place the strip didn't have.
-List<(int, CoverageKind?, int?)> pillChanges(List<CoverageKind?> before, List<CoverageKind?> after) {
-  final places = pillPlacesBefore(before, after);
-  final changes = <(int, CoverageKind?, int?)>[];
-  for (var i = 0; i < after.length; i++) {
-    final from = places[i];
-    final was = from == null ? null : before[from];
-    if (was != after[i]) changes.add((i, was, from));
+  final shared = [for (final size in shown) least * size, ...gaps].fold(width, (left, used) => left - used);
+  final spans = <(double, double)>[];
+  var left = 0.0;
+  for (final (i, count) in counts.indexed) {
+    left += gaps[i];
+    final size = least * shown[i] + shared * count / total;
+    spans.add((left, size));
+    left += size;
   }
-  return changes;
+  return spans;
 }
-

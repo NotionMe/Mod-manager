@@ -56,13 +56,13 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .card.blue{border-color:#1F4468;background:linear-gradient(180deg,#0D1926,#101318 70%)}
 .card.done{border-color:color-mix(in srgb,var(--ac) 40%,#23262B);background:color-mix(in srgb,var(--ac) 6%,#121316)}
 .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
-.strip{display:grid;grid-template-columns:repeat(61,minmax(0,1fr));gap:3px;height:34px}
+.strip{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden}
 .cell{border-radius:3px;transition:background-color .35s ease}
 .c-ok{background:var(--ac)}
 .c-dated{background:color-mix(in srgb,var(--ac) 50%,#1A1C20)}
 .c-which{background:#3D7BC0}
 .hatch{background:repeating-linear-gradient(135deg,#2A2D33 0 4px,#16181B 4px 8px)}
-.c-base{background:linear-gradient(var(--ac) 0 18%,#0F1012 18% 26%,#3D7BC0 26%)}
+.c-base{background:linear-gradient(var(--ac) 0 26%,#0F1012 26% 38%,#3D7BC0 38%)}
 .key i.c-base{height:12px}
 @media (prefers-reduced-motion:reduce){.cell{transition:none}}
 .key{display:inline-flex;align-items:center;gap:6px}
@@ -128,8 +128,8 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
       <section aria-labelledby="cov-h" style="display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border-radius: 16px; border: 1px solid #1E2024; background: #0F1012">
         <p id="cov-h" style="font-size: 18px; font-weight: 500; letter-spacing: -0.01em">{{coverLine}}</p>
         <div class="strip" role="img" aria-label="{{segLabel}}">
-          <sc-for list="{{cells}}" as="c" hint-placeholder-count="61">
-            <span class="{{c.cls}}" style="transition-delay: {{c.delay}}"></span>
+          <sc-for list="{{cells}}" as="c" hint-placeholder-count="4">
+            <span class="{{c.cls}}" style="flex: {{c.count}} 0 6px"></span>
           </sc-for>
         </div>
         <div style="display: flex; gap: 20px; font-size: 12px; color: #A9ADB5; flex-wrap: wrap">
@@ -293,13 +293,8 @@ class Component extends DCLogic {
     }));
     // 20 file known, 30 which file?, 2 base unknown, 9 not tracked
     const cant = marked ? 11 : 41;
-    const cells = Array.from({ length: 61 }, (_, i) => {
-      const kind = i < 20 ? 'ok' : i < 50 ? (marked ? 'dated' : 'which') : i < 52 ? 'base' : 'none';
-      return {
-        cls: kind === 'none' ? 'cell hatch' : 'cell c-' + kind,
-        delay: i >= 20 && i < 50 ? ((i - 20) * 18) + 'ms' : '0ms'
-      };
-    });
+    // Each group takes its share of the bar, so the bar is always full
+    const cells = [['cell c-ok', 20], [marked ? 'cell c-dated' : 'cell c-which', 30], ['cell c-base', 2], ['cell hatch', 9]].map(([cls, count]) => ({ cls, count }));
     return {
       accent: this.props.accent ?? '#A98BFF',
       ready,

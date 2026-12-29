@@ -507,7 +507,7 @@ A drop or paste on the table works each mod's character out from its name (§3).
 
 ### Coverage
 
-The line says "N of your M mods checked for updates". The strip under it has a pill for each checked mod and each mod that can't be checked, with empty pills between them to make 60 (`coveragePills`). A mod not checked yet has no pill of its own: once a check answers for it, it takes an empty one's place.
+The line says "N of your M mods checked for updates". The bar under it is always full, and each group of mods takes its share of it (`coverageSpans`), so a library that is all checked is one solid bar. The mods not checked yet are its grey part.
 
 - **Checked means checked this session** (`answeredByCheck`): the session holds an answer from the mod's page, which is an update, up to date, or the page being gone. Like the verdicts (§8) this is never saved, so a restart starts again.
 - **Checked is a known file**: downloaded by the app, named by the user, or worked out and accepted. The last isn't shown apart, since it changes nothing the user does.
@@ -517,7 +517,7 @@ The line says "N of your M mods checked for updates". The strip under it has a p
 - **An update from the list keeps its mod checked** (`verdictAfterTaking`). It goes back to not checked only when the next check's answer can't be told: a patch went in or came out, or another layer has an update of its own.
 - **Which file?, Base unknown and Not tracked show without a check**, since they come from the mod's tracking.
 - **Local mods aren't in M**, since they would keep the line short of all of them for good. The legend counts them separately, so M can be read against the All mods count.
-- **The strip fills as the check runs.** Pages are fetched 50 at a time, and each batch says which folders it has every page of (`libraryCheckProgressProvider`).
+- **The bar turns from grey to checked as the check runs.** Pages are fetched 50 at a time, and each batch says which folders it has every page of (`libraryCheckProgressProvider`).
 
 ### Newer files
 

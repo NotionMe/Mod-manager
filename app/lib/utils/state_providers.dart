@@ -1185,7 +1185,7 @@ final visibleModsProvider = Provider<List<ModInfo>>((ref) {
 final libraryCheckRunningProvider = StateProvider<bool>((ref) => false);
 
 /// The mods the running check has reached so far, by folder id: their pages are in hand and their verdicts are on
-/// the way. Empty while no check runs. The Updates page's coverage strip fills from it.
+/// the way. Empty while no check runs. The Updates page's coverage bar fills from it.
 final libraryCheckProgressProvider = StateProvider<Set<String>>((ref) => const {});
 
 // ── Update checks ───────────────────────────────────────────────────────────

@@ -66,7 +66,7 @@ void main() {
 
   const answered = UpdateCheck(outcome: UpdateOutcome.upToDate);
 
-  test('the strip runs checked, dated only, not checked yet, which file?, base unknown, not tracked', () {
+  test('the groups run checked, dated only, not checked yet, which file?, base unknown, not tracked', () {
     final coverage = coverageFor(
       [
         mod('untracked'),
@@ -91,50 +91,29 @@ void main() {
     expect(coverage.count(CoverageKind.whichFile), 2);
   });
 
-  group('the pills', () {
-    test('start as empty pills with the mods that can\'t be checked after them', () {
-      final pills = coveragePills(
-        [CoverageKind.unchecked, CoverageKind.unchecked, CoverageKind.whichFile],
-        minimum: 5,
-      );
-      expect(pills, [null, null, null, null, CoverageKind.whichFile]);
+  group('the bar', () {
+    test('is one solid part when every mod is checked, however few there are', () {
+      expect(coverageSpans([30, 0, 0, 0, 0, 0], 1000), [(0, 1000), ...List.filled(5, (1000, 0))]);
+      expect(coverageSpans([1, 0], 1000).first, (0, 1000));
     });
 
-    test('take an empty pill\'s place for each mod checked, then grow a pill per mod', () {
-      List<CoverageKind?> kinds(int checked) => coveragePills([
-            for (var i = 0; i < 6; i++) i < checked ? CoverageKind.checked : CoverageKind.unchecked,
-            CoverageKind.whichFile,
-          ], minimum: 5);
-      expect(kinds(2), [CoverageKind.checked, CoverageKind.checked, null, null, CoverageKind.whichFile]);
-      expect(kinds(4), [...List.filled(4, CoverageKind.checked), CoverageKind.whichFile]);
-      expect(kinds(6), [...List.filled(6, CoverageKind.checked), CoverageKind.whichFile], reason: 'past the minimum');
-    });
-  });
-
-  group('the pills that change', () {
-    const c = CoverageKind.checked;
-    const w = CoverageKind.whichFile;
-
-    test('are the places that now show something else, from the left', () {
-      expect(pillChanges([null, null, null, null, w], [c, c, null, null, w]), [(0, null, 0), (1, null, 1)]);
-      expect(pillChanges([c, c, null, null, w], [c, c, c, null, w]), [(2, null, 2)],
-          reason: "a mod sorted in among the checked ones doesn't move the colours already there");
+    test('is full with several groups, each with its share', () {
+      final spans = coverageSpans([20, 0, 0, 30, 2, 9], 1000);
+      expect(spans.last.$1 + spans.last.$2, closeTo(1000, 0.001));
+      expect(spans[3].$1, closeTo(spans[0].$2 + 3, 0.001), reason: 'a group no mod is in leaves no gap');
+      expect(spans[3].$2, greaterThan(spans[0].$2));
+      expect(spans[0].$2, greaterThan(spans[5].$2));
     });
 
-    test('as the strip grows, the new places fill and the questions keep theirs', () {
-      // Places 4 and 5 are new, so they fade from empty, not from the blue pill that sat at 4 before.
-      expect(pillChanges([c, c, c, c, w], [c, c, c, c, c, c, w]), [(4, null, null), (5, null, null)]);
+    test('still shows one mod among hundreds', () {
+      expect(coverageSpans([800, 1], 1000).last.$2, greaterThan(6));
     });
 
-    test('a question settled since leaves an empty pill, not a change', () {
-      expect(pillChanges([c, null, w], [c, null, null]), isEmpty);
-    });
-
-    test('each place is followed to where it was, so a fade keeps to its own pill', () {
-      // The strip grows by two: the questions move two places right, the rest stay.
-      expect(pillPlacesBefore([c, c, w, w], [c, c, c, c, w, w]), [0, 1, null, null, 2, 3]);
-      // And shrinks back.
-      expect(pillPlacesBefore([c, c, c, c, w, w], [c, c, w, w]), [0, 1, 4, 5]);
+    test('stays full while a group comes or goes', () {
+      for (final counts in <List<double>>[[29.6, 0.4], [0.4, 29.6], [10, 0.5, 20]]) {
+        final spans = coverageSpans(counts, 1000);
+        expect(spans.last.$1 + spans.last.$2, closeTo(1000, 0.001), reason: '$counts');
+      }
     });
   });
 

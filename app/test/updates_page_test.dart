@@ -26,7 +26,7 @@ import 'support/localized_harness.dart';
 import 'support/origin_shorthand.dart';
 import 'support/test_container.dart';
 
-/// The Library's Updates page: the coverage strip, the newer files, and the Can't be checked section.
+/// The Library's Updates page: the coverage bar, the newer files, and the Can't be checked section.
 void main() {
   late ProviderContainer container;
   final added = DateTime.utc(2026, 5, 8, 12);
@@ -98,7 +98,7 @@ void main() {
 
   const answered = UpdateCheck(outcome: UpdateOutcome.upToDate);
 
-  testWidgets('the strip counts the mods checked this session, dated only among them, and leaves Local out',
+  testWidgets('the legend counts the mods checked this session, dated only among them, and leaves Local out',
       (tester) async {
     await pumpPage(
       tester,
@@ -128,7 +128,7 @@ void main() {
     expect(find.textContaining('base unknown'), findsNothing, reason: 'a state no mod is in has no legend line');
   });
 
-  testWidgets('before a check nothing reads checked, and the strip fills as the check reaches each mod',
+  testWidgets('before a check nothing reads checked, and the line counts up as the check reaches each mod',
       (tester) async {
     await pumpPage(tester, [mod('a', tracked(OriginConfidence.exact)), mod('b', tracked(OriginConfidence.user))]);
 

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/button_working.dart';
@@ -195,7 +195,7 @@ class _HeaderState extends ConsumerState<_Header> {
   }
 }
 
-/// "N of your M mods checked for updates", over the strip and a legend.
+/// "N of your M mods checked for updates", over the bar and a legend.
 class _Coverage extends StatelessWidget {
   const _Coverage({required this.coverage});
 
@@ -242,11 +242,11 @@ class _Coverage extends StatelessWidget {
         spacing: 12,
         children: [
           Text(line, style: ZenithType.of(context).lead.copyWith(color: palette.text)),
-          // The line above and the legend below say what the strip draws.
+          // The line above and the legend below say what the bar draws.
           ExcludeSemantics(
             child: SizedBox(
-              height: 34,
-              child: _Strip(cells: [for (final (_, kind) in coverage.cells) kind], colors: colors),
+              height: 14,
+              child: _CoverageBar(coverage: coverage, colors: colors),
             ),
           ),
           Wrap(
@@ -263,12 +263,12 @@ class _Coverage extends StatelessWidget {
   }
 }
 
-/// The strip's colours, worked out from the palette.
+/// The bar's colours, worked out from the palette.
 class _CoverageColors {
   const _CoverageColors({
     required this.checked,
     required this.dated,
-    required this.empty,
+    required this.unchecked,
     required this.which,
     required this.gap,
     required this.hatch,
@@ -277,7 +277,7 @@ class _CoverageColors {
   factory _CoverageColors.of(ZenithPalette palette) => _CoverageColors(
         checked: palette.accent,
         dated: Color.lerp(palette.raised, palette.accent, 0.5)!,
-        empty: palette.raised,
+        unchecked: palette.raised,
         which: palette.coverageWhich,
         gap: palette.dialog,
         hatch: palette.hatch,
@@ -286,244 +286,126 @@ class _CoverageColors {
   final Color checked;
   final Color dated;
 
-  /// An empty pill, standing in for mods not checked yet.
-  final Color empty;
+  final Color unchecked;
   final Color which;
 
-  /// Between a base-unknown cell's checked cap and its unchecked body: the section's own ground.
+  /// Between a base-unknown group's checked cap and its unchecked body: the section's own ground.
   final Color gap;
   final TonePair hatch;
-
-  /// The fill of a one-colour pill, or null for the two drawn in parts. Null [kind] is an empty pill.
-  Color? solid(CoverageKind? kind) => switch (kind) {
-        CoverageKind.checked => checked,
-        CoverageKind.datedOnly => dated,
-        CoverageKind.unchecked || null => empty,
-        CoverageKind.whichFile => which,
-        CoverageKind.baseUnknown || CoverageKind.notTracked => null,
-      };
 }
 
-/// The strip: a pill for every mod checked this session and every mod that can't be checked, with empty pills between the two to make up [_minPills].
-/// A mod gets its pill when the check reaches it, so the empty pills turn into checked ones and, once they run out, the strip grows a pill per mod.
-///
-/// A pill that changes colour fades from the colour on screen to its new one, each a moment after the one before and a batch after the one before it (never queued far ahead),
-/// so the strip fills from the left; the pills narrow smoothly as it grows. A base-unknown or hatched pill changes at once.
-class _Strip extends StatefulWidget {
-  const _Strip({required this.cells, required this.colors});
+/// The bar: always full, with each group's share of the library in it. The mods not checked yet are its grey part, which
+/// a check turns into checked ones.
+class _CoverageBar extends StatelessWidget {
+  const _CoverageBar({required this.coverage, required this.colors});
 
-  /// Every mod's cell. The ones not checked yet have no pill of their own.
-  final List<CoverageKind> cells;
+  final UpdatesCoverage coverage;
   final _CoverageColors colors;
 
   @override
-  State<_Strip> createState() => _StripState();
-}
-
-class _StripState extends State<_Strip> with SingleTickerProviderStateMixin {
-  static const int _minPills = 60;
-  static const Duration _fade = Duration(milliseconds: 350);
-  static const Duration _stagger = Duration(milliseconds: 18);
-
-  /// The longest a whole batch takes to start fading, however many pills it adds.
-  static const Duration _staggerCap = Duration(milliseconds: 1200);
-
-  /// The furthest ahead of now a batch may be queued to start.
-  static const Duration _queueCap = Duration(milliseconds: 300);
-
-  /// Made on the first change.
-  Ticker? _ticker;
-  Duration _now = Duration.zero;
-
-  /// What each pill shows, null for an empty one.
-  late List<CoverageKind?> _pills = _pillsFor(widget.cells);
-
-  /// Per pill fading to its colour, by place: the colour it fades from, and when its fade starts.
-  final Map<int, (Color, Duration)> _fades = {};
-
-  /// How many pills the layout is sized for, from and to, while the strip grows or shrinks, and when that started.
-  (double, double, Duration)? _resize;
-
-  static List<CoverageKind?> _pillsFor(List<CoverageKind> cells) => coveragePills(cells, minimum: _minPills);
-
-  /// How far a fade that starts at [start] has gone, eased.
-  double _progress(Duration start) =>
-      Curves.easeOut.transform(((_now - start).inMicroseconds / _fade.inMicroseconds).clamp(0.0, 1.0));
-
-  /// The colour place [i] shows right now, mid-fade or not.
-  Color? _onScreen(int i) {
-    final to = widget.colors.solid(i < _pills.length ? _pills[i] : null);
-    final fade = _fades[i];
-    if (fade == null || to == null) return to;
-    return Color.lerp(fade.$1, to, _progress(fade.$2));
-  }
-
-  @override
-  void didUpdateWidget(_Strip old) {
-    super.didUpdateWidget(old);
-    final next = _pillsFor(widget.cells);
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _fades.clear();
-      _resize = null;
-      _pills = next;
-      return;
-    }
-    // Only one-colour pills fade, from one-colour pills: a base-unknown or hatched pill, or one replacing it, changes at once.
-    // A pill fades from the colour its old place shows now, mid-fade included, and a place the strip didn't have fades from empty.
-    final changed = <(int, Color)>[
-      for (final (i, was, from) in pillChanges(_pills, next))
-        if (widget.colors.solid(next[i]) != null && widget.colors.solid(was) != null)
-          (i, (from == null ? null : _onScreen(from)) ?? widget.colors.solid(was)!),
-    ];
-    final grows = next.length != _pills.length;
-    if (changed.isNotEmpty || grows) {
-      final ticker = _ticker ??= createTicker(_tick);
-      if (!ticker.isActive) {
-        _now = Duration.zero;
-        _fades.clear();
-      }
-      // A fade still running moves with its pill, whose place shifts among the questions as the strip grows or shrinks.
-      final places = pillPlacesBefore(_pills, next);
-      final moved = {
-        for (final (i, from) in places.indexed)
-          if (from != null)
-            i: ?_fades[from],
-      };
-      _fades
-        ..clear()
-        ..addAll(moved);
-      // A batch starts after the last fade still waiting, so a second batch doesn't overtake the first;
-      // but never more than [_queueCap] ahead, so batches arriving faster than they fade don't leave the strip lagging.
-      var first = _now;
-      for (final (_, start) in _fades.values) {
-        if (start > first) first = start;
-      }
-      if (first > _now + _queueCap) first = _now + _queueCap;
-      final step = _stagger * changed.length > _staggerCap ? _staggerCap ~/ changed.length : _stagger;
-      for (final (order, (i, from)) in changed.indexed) {
-        _fades[i] = (from, first + step * order);
-      }
-      if (grows) _resize = (_layoutCount, next.length.toDouble(), _now);
-      if (!ticker.isActive) unawaited(ticker.start());
-    }
-    _pills = next;
-  }
-
-  /// How many pills wide the layout is right now.
-  double get _layoutCount {
-    final resize = _resize;
-    if (resize == null) return _pills.length.toDouble();
-    final t = ((_now - resize.$3).inMicroseconds / _fade.inMicroseconds).clamp(0.0, 1.0);
-    return resize.$1 + (resize.$2 - resize.$1) * Curves.easeOut.transform(t);
-  }
-
-  void _tick(Duration elapsed) {
-    setState(() {
-      _now = elapsed;
-      _fades.removeWhere((_, fade) => _now >= fade.$2 + _fade);
-      if (_resize case final resize? when _now >= resize.$3 + _fade) _resize = null;
-    });
-    if (_fades.isEmpty && _resize == null) _ticker?.stop();
-  }
-
-  @override
-  void dispose() {
-    _ticker?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // Its own layer, so a frame of the fade repaints the strip and not the page.
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // Its own layer, so a frame of the change repaints the bar and not the page.
     return RepaintBoundary(
-      child: CustomPaint(
-        painter: _StripPainter(
-          kinds: _pills,
-          colors: widget.colors,
-          count: _layoutCount,
-          from: {
-            for (final MapEntry(key: i, value: (from, start)) in _fades.entries) i: (from, _progress(start)),
-          },
+      child: TweenAnimationBuilder(
+        tween: _CountsTween(end: _Counts([for (final kind in CoverageKind.values) coverage.count(kind).toDouble()])),
+        duration: still ? Duration.zero : const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        builder: (context, counts, _) => CustomPaint(
+          size: Size.infinite,
+          painter: _BarPainter(counts: counts, colors: colors),
         ),
       ),
     );
   }
 }
 
-/// One cell per pill, in [CoverageKind] order. Narrow cells lose their gaps, and a library too large for cells at all reads as a bar of segments.
-class _StripPainter extends CustomPainter {
-  _StripPainter({required this.kinds, required this.colors, double? count, this.from = const {}})
-    : count = count ?? kinds.length.toDouble();
+/// How many mods each [CoverageKind] has. Compared by value, so a rebuild with the same counts starts no animation.
+class _Counts {
+  const _Counts(this.values);
 
-  /// Null is an empty pill.
-  final List<CoverageKind?> kinds;
+  final List<double> values;
+
+  @override
+  bool operator ==(Object other) => other is _Counts && listEquals(other.values, values);
+
+  @override
+  int get hashCode => Object.hashAll(values);
+}
+
+class _CountsTween extends Tween<_Counts> {
+  _CountsTween({super.end});
+
+  @override
+  _Counts lerp(double t) => _Counts([
+        for (final (i, from) in begin!.values.indexed) from + (end!.values[i] - from) * t,
+      ]);
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter({required this.counts, required this.colors});
+
+  final _Counts counts;
   final _CoverageColors colors;
-
-  /// How many pills wide the layout is, which runs between two lengths while the strip grows.
-  final double count;
-
-  /// The pills fading in, by index: the colour each fades from, and how far it has gone.
-  final Map<int, (Color, double)> from;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final n = kinds.length;
-    if (n == 0) return;
-    double cellWidth(double gap) => (size.width - gap * (count - 1)) / count;
-    var gap = 3.0;
-    if (cellWidth(gap) < 4) gap = 1;
-    if (cellWidth(gap) < 2) gap = 0;
-    final width = cellWidth(gap);
-    final radius = Radius.circular(gap == 0 ? 0 : math.min(3, width / 2));
-
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(3)));
-    for (var i = 0; i < n; i++) {
-      final rect = Rect.fromLTWH(i * (width + gap), 0, width, size.height);
-      final cell = RRect.fromRectAndRadius(rect, radius);
-      final kind = kinds[i];
-      if (colors.solid(kind) case final fill?) {
-        final fading = from[i];
-        canvas.drawRRect(cell, Paint()..color = fading == null ? fill : Color.lerp(fading.$1, fill, fading.$2)!);
-        continue;
-      }
-      switch (kind) {
-        case CoverageKind.checked || CoverageKind.datedOnly || CoverageKind.unchecked || CoverageKind.whichFile || null:
-          break;
-        case CoverageKind.baseUnknown:
-          // A thin checked cap for the patch, a gap, and the unnamed base under it.
-          canvas.save();
-          canvas.clipRRect(cell);
-          final h = size.height;
-          canvas.drawRect(Rect.fromLTWH(rect.left, 0, width, h * 0.18), Paint()..color = colors.checked);
-          canvas.drawRect(Rect.fromLTWH(rect.left, h * 0.18, width, h * 0.08), Paint()..color = colors.gap);
-          canvas.drawRect(Rect.fromLTWH(rect.left, h * 0.26, width, h * 0.74), Paint()..color = colors.which);
-          canvas.restore();
-        case CoverageKind.notTracked:
-          canvas.save();
-          canvas.clipRRect(cell);
-          _hatch(canvas, rect, size.height);
-          canvas.restore();
-      }
-    }
-    canvas.restore();
-  }
-
-  /// 4px stripes 8px apart at 45°, laid from the strip's left edge so neighbouring cells line up.
-  void _hatch(Canvas canvas, Rect rect, double height) {
-    canvas.drawRect(rect, Paint()..color = colors.hatch.background);
-    final stripe = Paint()
-      ..color = colors.hatch.foreground
-      ..strokeWidth = 4;
-    const step = 8 * math.sqrt2;
-    final first = ((rect.left - height) / step).floor() * step;
-    for (var x = first; x < rect.right; x += step) {
-      canvas.drawLine(Offset(x, height), Offset(x + height, 0), stripe);
+    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.height / 2)));
+    for (final (i, (left, width)) in coverageSpans(counts.values, size.width).indexed) {
+      if (width > 0) _paintCoverage(canvas, Rect.fromLTWH(left, 0, width, size.height), CoverageKind.values[i], colors);
     }
   }
 
   @override
-  bool shouldRepaint(_StripPainter old) => true;
+  bool shouldRepaint(_BarPainter old) => old.counts != counts || old.colors != colors;
+}
+
+/// A legend line's swatch, drawn as its group is in the bar.
+class _SwatchPainter extends CustomPainter {
+  _SwatchPainter({required this.kind, required this.colors});
+
+  final CoverageKind kind;
+  final _CoverageColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) => _paintCoverage(canvas, Offset.zero & size, kind, colors);
+
+  @override
+  bool shouldRepaint(_SwatchPainter old) => old.kind != kind || old.colors != colors;
+}
+
+void _paintCoverage(Canvas canvas, Rect rect, CoverageKind kind, _CoverageColors colors) {
+  canvas.save();
+  canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(3)));
+  void fill(Color color, [double from = 0, double to = 1]) => canvas.drawRect(
+        Rect.fromLTRB(rect.left, rect.height * from, rect.right, rect.height * to),
+        Paint()..color = color,
+      );
+  switch (kind) {
+    case CoverageKind.checked:
+      fill(colors.checked);
+    case CoverageKind.datedOnly:
+      fill(colors.dated);
+    case CoverageKind.unchecked:
+      fill(colors.unchecked);
+    case CoverageKind.whichFile:
+      fill(colors.which);
+    case CoverageKind.baseUnknown:
+      // A thin checked cap for the patch, a gap, and the unnamed base under it.
+      fill(colors.checked, 0, 0.26);
+      fill(colors.gap, 0.26, 0.38);
+      fill(colors.which, 0.38);
+    case CoverageKind.notTracked:
+      // 4px stripes 8px apart at 45°.
+      fill(colors.hatch.background);
+      final stripe = Paint()
+        ..color = colors.hatch.foreground
+        ..strokeWidth = 4;
+      for (var x = rect.left - rect.height; x < rect.right; x += 8 * math.sqrt2) {
+        canvas.drawLine(Offset(x, rect.height), Offset(x + rect.height, 0), stripe);
+      }
+  }
+  canvas.restore();
 }
 
 class _LegendItem extends StatelessWidget {
@@ -537,7 +419,7 @@ class _LegendItem extends StatelessWidget {
 
   final String label;
 
-  /// Null for the Local mods, which have no cell and so no swatch.
+  /// Null for the Local mods, which are in no group and so have no swatch.
   final CoverageKind? kind;
   final String? tooltip;
   final _CoverageColors colors;
@@ -554,7 +436,7 @@ class _LegendItem extends StatelessWidget {
           SizedBox(
             width: 9,
             height: kind == CoverageKind.baseUnknown ? 12 : 9,
-            child: CustomPaint(painter: _StripPainter(kinds: [kind], colors: colors)),
+            child: CustomPaint(painter: _SwatchPainter(kind: kind, colors: colors)),
           ),
         Text(label, style: style),
       ],
@@ -1569,7 +1451,7 @@ class _MarkedCardState extends ConsumerState<_MarkedCard> {
     }
     reportSkippedWhileWriting(loc, notify, skipped);
     await container.read(libraryProvider.notifier).rescan();
-    // After the rescan, so the strip and the cards never show a mod as both put back and still marked.
+    // After the rescan, so the bar and the cards never show a mod as both put back and still marked.
     final checks = container.read(modUpdateChecksProvider.notifier);
     final next = {...checks.state};
     for (final marked in undone) {
