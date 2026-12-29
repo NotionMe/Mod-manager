@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:url_launcher/url_launcher.dart';
 import 'platform_service.dart';
@@ -260,7 +261,42 @@ class LinuxPlatformService implements PlatformService {
       return null;
     }
   }
-  
+
+  @override
+  Future<bool> openFolderInFileManager(String folderPath) async {
+    try {
+      final result = await Process.run('xdg-open', [folderPath]);
+      if (result.exitCode == 0) {
+        print('LinuxPlatformService: Папку відкрито: $folderPath');
+        return true;
+      }
+      print('LinuxPlatformService: xdg-open завершився з кодом ${result.exitCode}');
+      return false;
+    } catch (e) {
+      print('LinuxPlatformService: Помилка відкриття папки: $e');
+      return false;
+    }
+  }
+
+  /// Channel backed by the GTK clipboard reader in the Linux runner
+  /// (`linux/runner/my_application.cc`).
+  static const MethodChannel _clipboardChannel =
+      MethodChannel('mod_manager/clipboard');
+
+  @override
+  Future<String?> getClipboardHtml() async {
+    // Read the clipboard's text/html target straight from the GTK clipboard
+    // (the same way native apps do) — no external CLI tool required.
+    try {
+      final html =
+          await _clipboardChannel.invokeMethod<String>('getClipboardHtml');
+      if (html != null && html.trim().isNotEmpty) return html;
+    } catch (e) {
+      print('LinuxPlatformService: Помилка читання HTML з буфера: $e');
+    }
+    return null;
+  }
+
   // ===== Приватні методи =====
   
   Future<bool> _sendF10ViaXdotool() async {

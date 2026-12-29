@@ -6,10 +6,18 @@ on:
       - 'v*'
   workflow_dispatch:
 
+# Required so GITHUB_TOKEN can create/update the GitHub Release; without this
+# the release step fails with "Resource not accessible by integration".
+permissions:
+  contents: write
+
 jobs:
   build-windows:
-    runs-on: windows-latest
-    
+    # Pinned to 2022: windows-latest moved to a newer MSVC that turns the
+    # <experimental/coroutine> header used by flutter_inappwebview_windows into a
+    # hard error (STL1011). VS 2022's compiler still accepts it.
+    runs-on: windows-2022
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -17,7 +25,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.x'
+          flutter-version: '3.44.2'
           channel: 'stable'
       
       - name: Install dependencies
@@ -26,10 +34,15 @@ jobs:
           flutter pub get
       
       - name: Build Windows Release
+        # Belt-and-suspenders: define the macro MSVC suggests so the deprecated
+        # <experimental/coroutine> header compiles even on a newer compiler. The
+        # CL env var is read directly by cl.exe for every compilation.
+        env:
+          CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
         run: |
           cd mod_manager_flutter
           flutter build windows --release
-      
+
       - name: Create Portable ZIP
         run: |
           $version = "${{ github.ref_name }}".TrimStart("v")
@@ -52,7 +65,7 @@ jobs:
       # Опціонально: створити GitHub Release
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: windows_installer/output/*.zip
         env:

@@ -1,7 +1,7 @@
 name: mod_manager_flutter
 description: "Modern mod manager for Zenless Zone Zero using symbolic links."
 publish_to: "none"
-version: 1.0.0+1
+version: 2.2.2+1
 
 environment:
   sdk: ^3.8.1
@@ -26,6 +26,12 @@ dependencies:
   flutter_inappwebview_windows: 0.7.0-beta.2
   url_launcher: ^6.2.5
   archive: ^3.5.1
+
+  # Markdown rendering for mod descriptions (maintained successor to the
+  # discontinued flutter_markdown). `markdown` is the underlying parser, pinned
+  # directly so we can supply a custom blockquote syntax.
+  flutter_markdown_plus: ^1.0.0
+  markdown: ^7.3.1
 
   # State Management
   flutter_riverpod: ^2.6.1
@@ -55,6 +61,10 @@ dependencies:
   # Windows-specific dependencies (працюють на всіх платформах, але активні тільки на Windows)
   win32: ^5.5.0
   ffi: ^2.1.0
+
+  # Converts pasted rich text (HTML from the clipboard) into markdown so the
+  # description editors keep bold/italic/links/headers etc.
+  html2md: ^1.3.2
 
 dev_dependencies:
   flutter_test:

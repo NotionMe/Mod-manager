@@ -1,28 +1,38 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pasteboard/pasteboard.dart';
 import 'package:path/path.dart' as path;
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:cross_file/cross_file.dart';
 import '../core/constants.dart';
 import '../models/character_info.dart';
-import '../models/keybind_info.dart';
 import '../services/api_service.dart';
 import '../services/archive_service.dart';
 import '../utils/state_providers.dart';
+import '../utils/categories.dart';
 import '../utils/zzz_characters.dart';
-import '../utils/path_helper.dart';
 import '../l10n/app_localizations.dart';
 import 'components/mode_toggle_widget.dart';
 import 'components/character_cards_list_widget.dart';
 import 'components/mod_card_widget.dart';
-import 'components/keybinds_widget.dart';
+import 'components/mods_toolbar.dart';
+import 'components/mods_action_buttons.dart';
+import 'components/mods_empty_states.dart';
+import 'components/mods_grouped_view.dart';
+import 'components/own_scroll_controller.dart';
+import 'dialogs/rename_mod_dialog.dart';
+import 'dialogs/delete_mod_dialog.dart';
+import 'dialogs/import_selection_dialog.dart';
+import 'dialogs/keybinds_dialog.dart';
+import 'dialogs/mod_context_menu.dart';
+import 'dialogs/edit_mod_dialog.dart';
+import 'dialogs/mod_details_dialog.dart';
+import '../utils/url_utils.dart';
 
 class ModsScreen extends ConsumerStatefulWidget {
   const ModsScreen({super.key});
@@ -61,7 +71,10 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
 
   // Focus node для обробки клавіатури
   final FocusNode _focusNode = FocusNode();
-  late final ScrollController _modsScrollController = ScrollController();
+
+  // Mods list sorting & filtering live in providers (see state_providers.dart);
+  // the toolbar UI lives in [ModsToolbar].
+  bool get _isFiltering => ref.read(modFiltersActiveProvider);
 
   @override
   void initState() {
@@ -98,7 +111,6 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
     _rebuildDebounce?.cancel();
     _characterSelectionDebounce?.cancel();
     _focusNode.dispose();
-    _modsScrollController.dispose();
     super.dispose();
   }
 
@@ -110,8 +122,8 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
   }
 
   Future<void> _saveTag(String modId, String characterId) async {
-    final configService = await ApiService.getConfigService();
-    await configService.setModCharacterTag(modId, characterId);
+    // Writes the in-folder sidecar (rename-safe) and mirrors to config.json.
+    await ApiService.setModCharacter(modId, characterId);
     setState(() {
       modCharacterTags[modId] = characterId;
     });
@@ -137,52 +149,30 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
       final loadedMods = await ApiService.getMods();
       final configService = await ApiService.getConfigService();
       final favoriteSet = configService.favoriteMods.toSet();
-      final Map<String, List<ModInfo>> characterMods = {};
       final List<ModInfo> allMods = [];
       final List<String> validModIds = [];
 
       for (var oldMod in loadedMods) {
         validModIds.add(oldMod.id);
 
-        // Використовуємо збережений тег або автовизначення
-        String charId = modCharacterTags[oldMod.id] ?? 'unknown';
-
-        // Якщо тегу немає, пробуємо автовизначити
-        if (charId == 'unknown') {
-          for (var char in zzzCharacters) {
-            if (oldMod.id.toLowerCase().contains(char.toLowerCase()) ||
-                oldMod.name.toLowerCase().contains(char.toLowerCase())) {
-              charId = char;
-              break;
-            }
-          }
+        // characterId is resolved by the service (in-folder metadata, then the
+        // legacy config tag). Fall back to name-based auto-detection — using the
+        // shared detector (brief/real names + aliases, word-boundary aware) so
+        // names whose id differs from the spoken form (e.g. "Zhu Yuan" vs the
+        // id "zhuyuan") still resolve instead of dropping into Unknown.
+        String charId = oldMod.characterId;
+        if (charId.isEmpty || charId == 'unknown') {
+          charId = detectCharacterId(oldMod.name) ?? charId;
         }
 
-        final localImagePath = path.join(
-          PathHelper.getModImagesPath(),
-          '${oldMod.id}.png',
+        // Preserve all service-resolved metadata (image, description, url,
+        // tags, images, keybinds); only override the per-install bits here.
+        allMods.add(
+          oldMod.copyWith(
+            characterId: charId,
+            isFavorite: favoriteSet.contains(oldMod.id),
+          ),
         );
-        final localImageFile = File(localImagePath);
-        final imagePath = await localImageFile.exists()
-            ? localImagePath
-            : oldMod.imagePath;
-
-        final mod = ModInfo(
-          id: oldMod.id,
-          name: oldMod.name,
-          characterId: charId,
-          isActive: oldMod.isActive,
-          imagePath: imagePath,
-          isFavorite: favoriteSet.contains(oldMod.id),
-        );
-
-        // Додаємо в загальний список
-        allMods.add(mod);
-
-        if (!characterMods.containsKey(charId)) {
-          characterMods[charId] = [];
-        }
-        characterMods[charId]!.add(mod);
       }
 
       // Очищуємо теги для видалених модів
@@ -194,52 +184,15 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         favoriteMods = favoriteSet;
       });
 
-      // Створюємо список персонажів, додаючи "ALL" на початок
-      var characters = <CharacterInfo>[];
-
-      final favoritesList = allMods.where((mod) => mod.isFavorite).toList();
-      if (favoritesList.isNotEmpty) {
-        characters.add(
-          CharacterInfo(
-            id: 'favorites',
-            name: loc.t('mods.favorites'),
-            iconPath: null,
-            skins: favoritesList,
-          ),
-        );
-      }
-
-      // Додаємо "ALL" персонаж якщо є моди
-      if (allMods.isNotEmpty) {
-        characters.add(
-          CharacterInfo(
-            id: 'all',
-            name: loc.t('mods.all'),
-            iconPath: null, // Використаємо іконку по замовчуванню
-            skins: allMods,
-          ),
-        );
-      }
-
-      // Додаємо інших персонажів
-      characters.addAll(
-        zzzCharacters
-            .map((charId) {
-              return CharacterInfo(
-                id: charId,
-                name: getCharacterDisplayName(charId),
-                iconPath: 'assets/characters/$charId.png',
-                skins: characterMods[charId] ?? [],
-              );
-            })
-            .where((char) => char.skins.isNotEmpty)
-            .toList(),
-      );
+      // Group the flat list into the sidebar's character/category structure.
+      var characters = _buildGroups(allMods);
 
       // Збагачуємо персонажів keybinds з INI файлів
       try {
         final modManagerService = await ApiService.getModManagerService();
-        characters = await modManagerService.enrichCharactersWithKeybinds(characters);
+        characters = await modManagerService.enrichCharactersWithKeybinds(
+          characters,
+        );
       } catch (e) {
         print('Failed to load keybinds: $e');
         // Продовжуємо без keybinds у разі помилки
@@ -284,6 +237,181 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
     } finally {
       _isLoadingMods = false;
     }
+  }
+
+  /// Groups a flat mod list into the sidebar structure: an "ALL" group, the
+  /// built-in non-character categories (shown whenever any mod exists), then
+  /// each character that has at least one mod. Pure (no disk I/O), so both
+  /// [loadMods] and the targeted in-memory updates below reuse it.
+  List<CharacterInfo> _buildGroups(List<ModInfo> allMods) {
+    final Map<String, List<ModInfo>> characterMods = {};
+    for (final mod in allMods) {
+      characterMods.putIfAbsent(mod.characterId, () => []).add(mod);
+    }
+
+    final characters = <CharacterInfo>[];
+    if (allMods.isNotEmpty) {
+      characters.add(
+        CharacterInfo(
+          id: 'all',
+          name: loc.t('mods.all'),
+          iconPath: null, // Використаємо іконку по замовчуванню
+          skins: allMods,
+        ),
+      );
+      // Built-in categories (UI/Texture/Audio/Misc) always show once any mod
+      // exists — even with none assigned — so users can see where non-character
+      // mods belong. (Characters, below, only appear once they have a mod.)
+      characters.addAll(
+        builtInCategories.map(
+          (cat) => CharacterInfo(
+            id: cat.id,
+            name: categoryDisplayName(cat.id, loc),
+            icon: cat.icon,
+            skins: characterMods[cat.id] ?? [],
+          ),
+        ),
+      );
+    }
+    characters.addAll(
+      zzzCharacterIds
+          .map(
+            (charId) => CharacterInfo(
+              id: charId,
+              name: getCharacterDisplayName(charId),
+              iconPath:
+                  'assets/characters/${getCharacterAssetName(charId)}.png',
+              skins: characterMods[charId] ?? [],
+            ),
+          )
+          .where((char) => char.skins.isNotEmpty),
+    );
+    return characters;
+  }
+
+  /// The current flat mod list, recovered from the "ALL" group in
+  /// [charactersProvider]. Returns null if the list hasn't been built yet, so
+  /// callers can fall back to a full [loadMods].
+  List<ModInfo>? _currentAllMods() {
+    for (final char in ref.read(charactersProvider)) {
+      if (char.id == 'all') return List<ModInfo>.from(char.skins);
+    }
+    return null;
+  }
+
+  /// Rebuilds [charactersProvider] from an updated flat mod list without a disk
+  /// rescan, keeping the selected character where possible. Backs the targeted
+  /// editorial-action handlers (rename/edit/favorite/delete) so a single-mod
+  /// action costs O(1) instead of an O(N) rescan of every mod.
+  void _applyGroups(List<ModInfo> allMods) {
+    final characters = _buildGroups(allMods);
+
+    final previousCharacters = ref.read(charactersProvider);
+    final selectedIndex = ref.read(selectedCharacterIndexProvider);
+    String? previousSelectedId;
+    if (previousCharacters.isNotEmpty &&
+        selectedIndex >= 0 &&
+        selectedIndex < previousCharacters.length) {
+      previousSelectedId = previousCharacters[selectedIndex].id;
+    }
+
+    _lastCharactersState = List.from(characters);
+    ref.read(charactersProvider.notifier).state = characters;
+
+    if (previousSelectedId != null && characters.isNotEmpty) {
+      final newIndex =
+          characters.indexWhere((char) => char.id == previousSelectedId);
+      ref.read(selectedCharacterIndexProvider.notifier).state =
+          newIndex != -1 ? newIndex : 0;
+    } else if (characters.isNotEmpty) {
+      ref.read(selectedCharacterIndexProvider.notifier).state = 0;
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  /// Reflects a completed rename in the UI without a rescan. The folder op and
+  /// the service's state migration (active link, config keys, keybind cache)
+  /// already happened; only [charactersProvider] needs the id/name swap — plus
+  /// a rewrite of the cached image paths, which are absolute and still point at
+  /// the old folder (otherwise the thumbnail can't load until a refresh).
+  Future<void> _onModRenamed(String oldId, String newName) async {
+    final allMods = _currentAllMods();
+    final index = allMods?.indexWhere((m) => m.id == oldId) ?? -1;
+    final modsPath = (await ApiService.getModManagerService()).modsPath;
+    if (allMods == null || index == -1 || modsPath == null || !mounted) {
+      unawaited(loadMods(showLoading: false));
+      return;
+    }
+
+    // Repoint any path under the old folder (managed gallery images and shipped
+    // previews alike) at the new folder; leave anything else untouched.
+    final oldFolder = path.join(modsPath, oldId);
+    final newFolder = path.join(modsPath, newName);
+    String remap(String abs) {
+      final rel = path.relative(abs, from: oldFolder);
+      return rel.startsWith('..') ? abs : path.join(newFolder, rel);
+    }
+
+    final old = allMods[index];
+    final newImages = old.images.map(remap).toList();
+    // Rename preserves character, keybinds (the .ini is unchanged) and every
+    // metadata field; only the identity and image locations change.
+    allMods[index] = old.copyWith(
+      id: newName,
+      name: newName,
+      imagePath: newImages.isNotEmpty ? newImages.first : null,
+      images: newImages,
+    );
+    _applyGroups(allMods);
+  }
+
+  /// Reflects a saved edit in the UI without a rescan. [updated] carries the
+  /// edited fields (character, url, description, tags, images) already written
+  /// to disk; a character change moves the mod between groups via [_buildGroups].
+  void _onModEdited(ModInfo updated) {
+    final allMods = _currentAllMods();
+    final index = allMods?.indexWhere((m) => m.id == updated.id) ?? -1;
+    if (allMods == null || index == -1) {
+      unawaited(loadMods(showLoading: false));
+      return;
+    }
+    final existing = allMods[index];
+    // Normalize the character the same way loadMods does (explicit pick wins,
+    // else fall back to name-based auto-detection).
+    var charId = updated.characterId;
+    if (charId.isEmpty || charId == 'unknown') {
+      charId = detectCharacterId(updated.name) ?? charId;
+    }
+    // Rebuild explicitly (not copyWith) so cleared fields — a removed cover or
+    // emptied url/description — actually reset instead of keeping stale values.
+    allMods[index] = ModInfo(
+      id: updated.id,
+      name: updated.name,
+      characterId: charId,
+      isActive: existing.isActive,
+      imagePath: updated.images.isNotEmpty ? updated.images.first : null,
+      description: updated.description,
+      sourceUrl: updated.sourceUrl,
+      tags: updated.tags,
+      images: updated.images,
+      isFavorite: existing.isFavorite,
+      keybinds: existing.keybinds,
+    );
+    setState(() => modCharacterTags[updated.id] = charId);
+    _applyGroups(allMods);
+  }
+
+  /// Removes a deleted mod from the UI without a rescan (its folder and state
+  /// are already gone).
+  void _onModDeleted(String modId) {
+    final allMods = _currentAllMods();
+    if (allMods == null) {
+      unawaited(loadMods(showLoading: false));
+      return;
+    }
+    allMods.removeWhere((m) => m.id == modId);
+    _applyGroups(allMods);
   }
 
   Future<void> toggleMod(ModInfo mod) async {
@@ -455,7 +583,15 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         );
       }
 
-      await loadMods(showLoading: false);
+      // Targeted update: flip the one mod's favorite flag instead of rescanning.
+      final allMods = _currentAllMods();
+      final index = allMods?.indexWhere((m) => m.id == mod.id) ?? -1;
+      if (allMods != null && index != -1) {
+        allMods[index] = allMods[index].copyWith(isFavorite: !isFavorite);
+        _applyGroups(allMods);
+      } else {
+        await loadMods(showLoading: false);
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -472,6 +608,9 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
 
   Future<void> _refreshModsList() async {
     if (_isLoadingMods) return;
+    // A manual refresh re-reads everything from disk, including .ini files that
+    // may have changed outside the app.
+    await ApiService.clearKeybindCache();
     await loadMods(showLoading: false);
     if (!mounted || errorMessage != null) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -484,738 +623,78 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
     );
   }
 
-  Widget _buildAutoF10Toggle() {
-    final autoF10Enabled = ref.watch(autoF10ReloadProvider);
-
-    return Tooltip(
-      message: autoF10Enabled
-          ? loc.t('mods.tooltips.auto_f10_on')
-          : loc.t('mods.tooltips.auto_f10_off'),
-      child: GestureDetector(
-        onTap: () {
-          ref.read(autoF10ReloadProvider.notifier).state = !autoF10Enabled;
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: autoF10Enabled
-                ? const Color(0xFF10B981) // Зелений коли увімкнено
-                : const Color(0xFFEF4444), // Червоний коли вимкнено
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color:
-                    (autoF10Enabled
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFFEF4444))
-                        .withOpacity(0.4),
-                blurRadius: 12,
-                spreadRadius: 1,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Icon(
-            autoF10Enabled ? Icons.power : Icons.power_off,
-            color: Colors.white,
-            size: 20,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildF10ReloadButton() {
-    return Tooltip(
-      message: loc.t('mods.tooltips.reload'),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF0EA5E9), Color(0xFF06B6D4)],
-          ),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0EA5E9).withOpacity(0.3),
-              blurRadius: 8,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: _isOperationInProgress ? null : _reloadMods,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedRotation(
-                    turns: _isOperationInProgress ? 1 : 0,
-                    duration: const Duration(milliseconds: 1000),
-                    child: Icon(Icons.refresh, color: Colors.white, size: 18),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'F10',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRefreshModsButton() {
-    final isBusy = isLoading || _isLoadingMods;
-
-    return Tooltip(
-      message: loc.t('mods.tooltips.refresh'),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-          ),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6366F1).withOpacity(0.3),
-              blurRadius: 8,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: isBusy ? null : _refreshModsList,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(scale: animation, child: child),
-                    ),
-                    child: isBusy
-                        ? const SizedBox(
-                            key: ValueKey('loader'),
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                            ),
-                          )
-                        : const Icon(
-                            Icons.sync,
-                            key: ValueKey('icon'),
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    loc.t('mods.actions.refresh'),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pasteImageFromClipboard(ModInfo mod) async {
+  /// Renames a mod (its on-disk folder). Live-validates the new name and
+  /// delegates to [ApiService.renameMod], which also migrates the active link
+  /// and the mod's active/favorite/category state.
+  Future<void> _openModFolder(ModInfo mod) async {
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      final imageBytes = await Pasteboard.image;
-      if (imageBytes != null) {
-        // Ensure the directory exists
-        await PathHelper.ensureModImagesDirectoryExists();
-        final appDir = Directory(PathHelper.getModImagesPath());
-
-        final imagePath = path.join(appDir.path, '${mod.id}.png');
-        final file = File(imagePath);
-
-        // Видаляємо старе фото якщо існує
-        if (await file.exists()) {
-          await file.delete();
-        }
-
-        // Записуємо нове фото
-        await file.writeAsBytes(imageBytes);
-
-        // Очищаємо кеш зображення
-        if (mounted) {
-          final imageProvider = FileImage(file);
-          await imageProvider.evict();
-
-          // Очищаємо весь image cache
-          imageCache.clear();
-          imageCache.clearLiveImages();
-        }
-
-        // Оновлюємо шлях до зображення в стані без повного перезавантаження
-        if (mounted) {
-          final characters = ref.read(charactersProvider);
-          final updatedCharacters = characters.map((char) {
-            final updatedSkins = char.skins.map((skin) {
-              if (skin.id == mod.id) {
-                return skin.copyWith(imagePath: imagePath);
-              }
-              return skin;
-            }).toList();
-            return char.copyWith(skins: updatedSkins);
-          }).toList();
-
-          ref.read(charactersProvider.notifier).state = updatedCharacters;
-          _lastCharactersState = List.from(updatedCharacters);
-
-          // Форсуємо перебудову
-          setState(() {});
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(loc.t('mods.snackbar.photo_updated')),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 1),
-            ),
-          );
-        }
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(loc.t('mods.snackbar.clipboard_empty')),
-              backgroundColor: Colors.orange,
-            ),
-          );
-        }
-      }
+      final ok = await ApiService.openModFolder(mod.id);
+      if (!mounted || ok) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(loc.t('mods.snackbar.open_folder_failed')),
+          backgroundColor: Colors.red,
+        ),
+      );
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              loc.t('mods.errors.generic', params: {'message': e.toString()}),
-            ),
-            backgroundColor: Colors.red,
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            loc.t('mods.errors.generic', params: {'message': e.toString()}),
           ),
-        );
-      }
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
+  /// Confirms and permanently deletes a mod (its folder and all state). The
+  /// action is irreversible, so it requires an explicit confirmation.
   void _showEditDialog(ModInfo mod) {
-    final selectedChar = ValueNotifier<String>(mod.characterId);
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(loc.t('mods.dialog.edit_title')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              mod.name,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              loc.t('mods.dialog.character_tag'),
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 8),
-            ValueListenableBuilder<String>(
-              valueListenable: selectedChar,
-              builder: (context, value, _) {
-                return DropdownButtonFormField<String>(
-                  value: zzzCharacters.contains(value)
-                      ? value
-                      : zzzCharacters.first,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    isDense: true,
-                  ),
-                  items: zzzCharacters.map((charId) {
-                    return DropdownMenuItem(
-                      value: charId,
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.asset(
-                              'assets/characters/$charId.png',
-                              width: 24,
-                              height: 24,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Icon(
-                                Icons.person,
-                                size: 24,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(getCharacterDisplayName(charId)),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (newValue) {
-                    if (newValue != null) {
-                      selectedChar.value = newValue;
-                    }
-                  },
-                );
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(loc.t('mods.dialog.cancel')),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await _saveTag(mod.id, selectedChar.value);
-              await loadMods(showLoading: false);
-              Navigator.pop(context);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(loc.t('mods.snackbar.tag_saved')),
-                    duration: const Duration(seconds: 1),
-                  ),
-                );
-              }
-            },
-            child: Text(loc.t('mods.dialog.save')),
-          ),
-        ],
-      ),
+    showEditModDialog(
+      context,
+      mod,
+      onSaved: _onModEdited,
     );
   }
 
-  void _showEditKeybindDialog(ModInfo mod, KeybindInfo keybind) {
-    final keyController = TextEditingController(text: keybind.keyValue ?? '');
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.edit_outlined, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Edit Keybind: ${keybind.displayName}',
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Press the key combination you want to use:',
-              style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: keyController,
-              decoration: InputDecoration(
-                labelText: 'Key Combination',
-                hintText: 'e.g., VK_F1, CTRL VK_A',
-                prefixIcon: const Icon(Icons.keyboard, color: Color(0xFFFBBF24)),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFFBBF24), width: 2),
-                ),
-              ),
-              autofocus: true,
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B).withOpacity(0.5),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFF334155)),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Common keys:',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFE2E8F0),
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'VK_F1 to VK_F12, VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT\nCTRL, ALT, SHIFT, no_alt, no_shift, no_CTRL',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final newKey = keyController.text.trim();
-              if (newKey.isNotEmpty) {
-                await _saveKeybindChange(mod, keybind, newKey);
-                Navigator.pop(context);
-                // Перезавантажити моди щоб побачити зміни
-                await loadMods(showLoading: false);
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _saveKeybindChange(ModInfo mod, KeybindInfo keybind, String newKey) async {
-    try {
-      final modManagerService = await ApiService.getModManagerService();
-      final modsPath = modManagerService.modsPath;
-      
-      if (modsPath == null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Mods path not configured')),
-          );
-        }
-        return;
-      }
-
-      // Знаходимо INI файл моду
-      final modPath = path.join(modsPath, mod.id);
-      final modDir = Directory(modPath);
-      
-      if (!await modDir.exists()) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Mod directory not found')),
-          );
-        }
-        return;
-      }
-
-      // Шукаємо INI файли
-      final iniFiles = await modDir
-          .list(recursive: true)
-          .where((entity) => entity is File && entity.path.toLowerCase().endsWith('.ini'))
-          .cast<File>()
-          .toList();
-
-      if (iniFiles.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No INI file found')),
-          );
-        }
-        return;
-      }
-
-      // Читаємо і оновлюємо INI файл
-      for (final iniFile in iniFiles) {
-        String content = await iniFile.readAsString();
-        final lines = content.split('\n');
-        bool inTargetSection = false;
-        bool updated = false;
-
-        for (int i = 0; i < lines.length; i++) {
-          final line = lines[i].trim();
-          
-          // Перевіряємо чи це наша секція
-          if (line.toLowerCase() == '[${keybind.section.toLowerCase()}]') {
-            inTargetSection = true;
-            continue;
-          }
-          
-          // Перевіряємо чи почалась нова секція
-          if (line.startsWith('[') && line.endsWith(']')) {
-            inTargetSection = false;
-          }
-          
-          // Якщо ми в потрібній секції і знайшли рядок з key
-          if (inTargetSection && line.toLowerCase().startsWith('key =')) {
-            lines[i] = 'key = $newKey';
-            updated = true;
-            break;
-          }
-        }
-
-        if (updated) {
-          await iniFile.writeAsString(lines.join('\n'));
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Keybind updated: ${keybind.displayName} → $newKey'),
-                backgroundColor: const Color(0xFF10B981),
-              ),
-            );
-          }
-          break;
-        }
-      }
-    } catch (e) {
-      print('Error saving keybind: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving keybind: $e')),
-        );
-      }
-    }
-  }
-
-  void _showKeybindsDialog(ModInfo mod) {
-    if (mod.keybinds == null || mod.keybinds!.isEmpty) return;
-
-    // Фільтруємо тільки keybinds з key значенням
-    final validKeybinds = mod.keybinds!
-        .where((kb) => kb.keyValue != null && kb.keyValue!.isNotEmpty)
-        .toList();
-
-    if (validKeybinds.isEmpty) return;
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.keyboard_outlined, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Keybinds: ${mod.name}',
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
-          ],
-        ),
-        content: SizedBox(
-          width: 400,
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: validKeybinds.map((keybind) {
-                return InkWell(
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showEditKeybindDialog(mod, keybind);
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF1E293B).withOpacity(0.8),
-                          const Color(0xFF0F172A).withOpacity(0.9),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFF334155),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          keybind.displayName,
-                          style: const TextStyle(
-                            color: Color(0xFFE2E8F0),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: const Color(0xFFFBBF24).withOpacity(0.3),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Text(
-                            keybind.keyValue ?? '',
-                            style: const TextStyle(
-                              color: Color(0xFFFBBF24),
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.edit_outlined,
-                          size: 14,
-                          color: Color(0xFF94A3B8),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Закрити'),
-          ),
-        ],
-      ),
+  void _showModDetailsDialog(ModInfo mod) {
+    showModDetailsDialog(
+      context,
+      mod,
+      onEdit: () => _showEditDialog(mod),
+      onChanged: () => unawaited(loadMods(showLoading: false)),
     );
   }
 
   void _showContextMenu(BuildContext context, ModInfo mod, Offset position) {
-    showMenu(
-      context: context,
-      position: RelativeRect.fromLTRB(
-        position.dx,
-        position.dy,
-        position.dx,
-        position.dy,
+    showModContextMenu(
+      context,
+      mod,
+      position,
+      onDetails: () => _showModDetailsDialog(mod),
+      onEdit: () => _showEditDialog(mod),
+      onRename: () => showRenameModDialog(
+        context,
+        ref,
+        mod,
+        onRenamed: (newName) => unawaited(_onModRenamed(mod.id, newName)),
       ),
-      items: [
-        PopupMenuItem(
-          child: Row(
-            children: [
-              const Icon(Icons.edit, size: 18),
-              const SizedBox(width: 8),
-              Text(loc.t('mods.context_menu.edit')),
-            ],
-          ),
-          onTap: () {
-            Future.delayed(Duration.zero, () => _showEditDialog(mod));
-          },
-        ),
-        PopupMenuItem(
-          child: Row(
-            children: [
-              const Icon(Icons.image, size: 18),
-              const SizedBox(width: 8),
-              Text(loc.t('mods.context_menu.add_image')),
-            ],
-          ),
-          onTap: () {
-            Future.delayed(Duration.zero, () => _pasteImageFromClipboard(mod));
-          },
-        ),
-        // Показати keybinds якщо є
-        if (mod.keybinds != null && mod.keybinds!.isNotEmpty)
-          PopupMenuItem(
-            child: Row(
-              children: [
-                const Icon(Icons.keyboard_outlined, size: 18),
-                const SizedBox(width: 8),
-                Text('Keybinds (${mod.keybinds!.length})'),
-              ],
-            ),
-            onTap: () {
-              Future.delayed(Duration.zero, () => _showKeybindsDialog(mod));
-            },
-          ),
-        PopupMenuItem(
-          child: Row(
-            children: [
-              Icon(mod.isFavorite ? Icons.star : Icons.star_border, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                mod.isFavorite
-                    ? loc.t('mods.context_menu.favorite_remove')
-                    : loc.t('mods.context_menu.favorite_add'),
-              ),
-            ],
-          ),
-          onTap: () {
-            Future.delayed(Duration.zero, () => _toggleFavorite(mod));
-          },
-        ),
-        PopupMenuItem(
-          child: Row(
-            children: [
-              Icon(mod.isActive ? Icons.toggle_off : Icons.toggle_on, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                mod.isActive
-                    ? loc.t('mods.context_menu.deactivate')
-                    : loc.t('mods.context_menu.activate'),
-              ),
-            ],
-          ),
-          onTap: () {
-            Future.delayed(Duration.zero, () => toggleMod(mod));
-          },
-        ),
-      ],
+      onOpenFolder: () => _openModFolder(mod),
+      onOpenLink: () => openModLink(context, mod),
+      onEditKeybinds: () => showKeybindsDialog(
+        context,
+        mod,
+        onSaved: () => unawaited(loadMods(showLoading: false)),
+      ),
+      onToggleFavorite: () => _toggleFavorite(mod),
+      onDelete: () => showDeleteModDialog(
+        context,
+        mod,
+        onDeleted: () => _onModDeleted(mod.id),
+      ),
     );
   }
 
@@ -1225,6 +704,14 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
     final selectedIndex = ref.watch(selectedCharacterIndexProvider);
     final currentSkins = ref.watch(currentCharacterSkinsProvider);
     final isDarkMode = ref.watch(isDarkModeProvider);
+
+    // The aggregate "ALL" view groups its cards under per-character section
+    // headers; every other tab is a single flat grid.
+    final selectedCharacterId =
+        (selectedIndex >= 0 && selectedIndex < characters.length)
+        ? characters[selectedIndex].id
+        : null;
+    final isAllView = selectedCharacterId == 'all';
 
     if (isLoading) {
       return Center(
@@ -1368,7 +855,9 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
                           ),
                         ),
                         child: Text(
-                          '${characters.length}',
+                          // Count only real characters — exclude the synthetic
+                          // "ALL" entry and the built-in categories.
+                          '${characters.where((c) => c.id != 'all' && !isBuiltInCategory(c.id)).length}',
                           style: TextStyle(
                             fontSize: AppConstants.captionTextSize,
                             color: const Color(
@@ -1380,12 +869,12 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
                       ),
                       const Spacer(),
                       // Auto F10 toggle
-                      _buildAutoF10Toggle(),
+                      const AutoF10Toggle(),
                       const SizedBox(width: 12),
-                      _buildRefreshModsButton(),
+                      RefreshModsButton(busy: isLoading || _isLoadingMods, onRefresh: _refreshModsList),
                       const SizedBox(width: 12),
                       // F10 Reload button
-                      _buildF10ReloadButton(),
+                      F10ReloadButton(busy: _isOperationInProgress, onReload: _reloadMods),
                       const SizedBox(width: 12),
                       // Mode toggle buttons
                       ModeToggleWidget(
@@ -1419,6 +908,11 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
               ],
             ),
           ),
+          // Search / sort / tag-filter toolbar. Self-contained and
+          // provider-driven, so a keystroke or filter toggle rebuilds only the
+          // toolbar, not the whole screen.
+          if (currentSkins.isNotEmpty) const ModsToolbar(),
+
           // Counter for active mods
           if (currentSkins.isNotEmpty)
             Container(
@@ -1538,104 +1032,134 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
                       onDragDone: (details) {
                         _importModsFromFolders(details.files);
                       },
-                      child: currentSkins.isEmpty && characters.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.inbox_outlined,
-                                    size: 64,
-                                    color: Colors.grey[400],
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    loc.t('mods.empty.title'),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 24),
-                                  SizedBox(
-                                    width: 250,
-                                    height: 350,
-                                    child: _buildAddModCard(),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : AnimationLimiter(
-                              child: ScrollConfiguration(
-                                behavior: ScrollConfiguration.of(context)
-                                    .copyWith(
-                                      dragDevices: {
-                                        PointerDeviceKind.touch,
-                                        PointerDeviceKind.mouse,
-                                        PointerDeviceKind.trackpad,
-                                        PointerDeviceKind.stylus,
-                                      },
-                                      physics: const BouncingScrollPhysics(),
-                                    ),
-                                child: GridView.builder(
-                                  controller: _modsScrollController,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppConstants.smallPadding,
-                                  ),
-                                  gridDelegate:
-                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 6,
-                                        childAspectRatio: 0.7,
-                                        crossAxisSpacing: 16,
-                                        mainAxisSpacing: 16,
+                      // Scoped Consumer: the filtered/sorted list and the
+                      // empty/no-results states rebuild here on filter changes,
+                      // without rebuilding the rest of the screen.
+                      child: Consumer(
+                        builder: (context, ref, _) {
+                          final visibleSkins = ref.watch(visibleModsProvider);
+                          // Also rebuild when the active-filter flag flips (it
+                          // drives the no-results / add-card states).
+                          ref.watch(modFiltersActiveProvider);
+                          return currentSkins.isEmpty && characters.isEmpty
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.inbox_outlined,
+                                        size: 64,
+                                        color: Colors.grey[400],
                                       ),
-                                  itemCount:
-                                      currentSkins.length +
-                                      1, // +1 для кнопки "Додати"
-                                  itemBuilder: (context, index) {
-                                    // Кнопка "Додати" в кінці
-                                    if (index == currentSkins.length) {
-                                      return AnimationConfiguration.staggeredGrid(
-                                        key: const ValueKey('add_mod_card'),
-                                        position: index,
-                                        columnCount: 4,
-                                        duration: const Duration(
-                                          milliseconds: 500,
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        loc.t('mods.empty.title'),
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.grey[600],
                                         ),
-                                        child: ScaleAnimation(
-                                          scale: 0.5,
-                                          curve: Curves.easeOutBack,
-                                          child: FadeInAnimation(
-                                            curve: Curves.easeOut,
-                                            child: _buildAddModCard(),
+                                      ),
+                                      const SizedBox(height: 24),
+                                      SizedBox(
+                                        width: 250,
+                                        height: 350,
+                                        child: AddModCard(isDragging: _isDragging, onTap: _showImportDialog),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : (_isFiltering && visibleSkins.isEmpty)
+                              ? ModsNoResults(onClear: () => clearModFilters(ref))
+                              : isAllView
+                              ? ModsGroupedView(
+                                  visibleSkins: visibleSkins,
+                                  isFiltering: _isFiltering,
+                                  addModCard: AddModCard(isDragging: _isDragging, onTap: _showImportDialog),
+                                  modCardBuilder: _buildModCard,
+                                )
+                              : OwnScrollController(
+                                  builder: (context, scrollController) => AnimationLimiter(
+                                    child: ScrollConfiguration(
+                                      behavior: ScrollConfiguration.of(context)
+                                          .copyWith(
+                                            dragDevices: {
+                                              PointerDeviceKind.touch,
+                                              PointerDeviceKind.mouse,
+                                              PointerDeviceKind.trackpad,
+                                              PointerDeviceKind.stylus,
+                                            },
+                                            physics:
+                                                const BouncingScrollPhysics(),
                                           ),
+                                      child: GridView.builder(
+                                        controller: scrollController,
+                                        // Vertical padding leaves room for the cards'
+                                        // hover lift/scale so the top row isn't clipped.
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: AppConstants.smallPadding,
+                                          vertical: 14,
                                         ),
-                                      );
-                                    }
+                                        gridDelegate:
+                                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                              crossAxisCount: 6,
+                                              childAspectRatio: 0.7,
+                                              crossAxisSpacing: 16,
+                                              mainAxisSpacing: 16,
+                                            ),
+                                        // The "Add" card is hidden while filtering so
+                                        // a no-match search doesn't show just the +.
+                                        itemCount:
+                                            visibleSkins.length +
+                                            (_isFiltering ? 0 : 1),
+                                        itemBuilder: (context, index) {
+                                          // Кнопка "Додати" в кінці
+                                          if (index == visibleSkins.length) {
+                                            return AnimationConfiguration.staggeredGrid(
+                                              key: const ValueKey(
+                                                'add_mod_card',
+                                              ),
+                                              position: index,
+                                              columnCount: 4,
+                                              duration: const Duration(
+                                                milliseconds: 500,
+                                              ),
+                                              child: ScaleAnimation(
+                                                scale: 0.5,
+                                                curve: Curves.easeOutBack,
+                                                child: FadeInAnimation(
+                                                  curve: Curves.easeOut,
+                                                  child: AddModCard(isDragging: _isDragging, onTap: _showImportDialog),
+                                                ),
+                                              ),
+                                            );
+                                          }
 
-                                    final mod = currentSkins[index];
-                                    return AnimationConfiguration.staggeredGrid(
-                                      key: ValueKey(
-                                        'mod_${mod.id}_${mod.isActive}',
+                                          final mod = visibleSkins[index];
+                                          return AnimationConfiguration.staggeredGrid(
+                                            key: ValueKey(
+                                              'mod_${mod.id}_${mod.isActive}',
+                                            ),
+                                            position: index,
+                                            columnCount: 4,
+                                            duration: const Duration(
+                                              milliseconds: 500,
+                                            ),
+                                            child: ScaleAnimation(
+                                              scale: 0.5,
+                                              curve: Curves.easeOutBack,
+                                              child: FadeInAnimation(
+                                                curve: Curves.easeOut,
+                                                child: _buildModCard(mod),
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       ),
-                                      position: index,
-                                      columnCount: 4,
-                                      duration: const Duration(
-                                        milliseconds: 500,
-                                      ),
-                                      child: ScaleAnimation(
-                                        scale: 0.5,
-                                        curve: Curves.easeOutBack,
-                                        child: FadeInAnimation(
-                                          curve: Curves.easeOut,
-                                          child: _buildModCard(mod),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
+                                    ),
+                                  ),
+                                );
+                        },
+                      ),
                     );
                   },
                 ),
@@ -1643,127 +1167,6 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAddModCard() {
-    final isDarkMode = ref.watch(isDarkModeProvider);
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: _showImportDialog,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: _isDragging
-                  ? [
-                      const Color(0xFF0EA5E9).withOpacity(0.3),
-                      const Color(0xFF06B6D4).withOpacity(0.3),
-                    ]
-                  : [
-                      isDarkMode
-                          ? const Color(0xFF1F2937).withOpacity(0.5)
-                          : const Color(0xFFF9FAFB),
-                      isDarkMode
-                          ? const Color(0xFF111827).withOpacity(0.5)
-                          : const Color(0xFFF3F4F6),
-                    ],
-            ),
-            border: Border.all(
-              color: _isDragging
-                  ? const Color(0xFF0EA5E9)
-                  : isDarkMode
-                  ? Colors.white.withOpacity(0.1)
-                  : Colors.black.withOpacity(0.08),
-              width: _isDragging ? 2.5 : 2,
-              strokeAlign: BorderSide.strokeAlignInside,
-            ),
-            boxShadow: _isDragging
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFF0EA5E9).withOpacity(0.3),
-                      blurRadius: 20,
-                      spreadRadius: 2,
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: isDarkMode
-                          ? Colors.black.withOpacity(0.2)
-                          : Colors.grey.withOpacity(0.1),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
-          child: Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(19)),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: _isDragging
-                        ? const Color(0xFF0EA5E9).withOpacity(0.2)
-                        : (isDarkMode
-                              ? Colors.white.withOpacity(0.05)
-                              : Colors.black.withOpacity(0.03)),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _isDragging ? Icons.file_download : Icons.add,
-                    size: 48,
-                    color: _isDragging
-                        ? const Color(0xFF0EA5E9)
-                        : (isDarkMode
-                              ? Colors.white.withOpacity(0.6)
-                              : Colors.black.withOpacity(0.4)),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _isDragging
-                      ? loc.t('mods.empty.prompt')
-                      : loc.t('mods.empty.cta'),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: _isDragging
-                        ? const Color(0xFF0EA5E9)
-                        : (isDarkMode
-                              ? Colors.white.withOpacity(0.7)
-                              : Colors.black.withOpacity(0.6)),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    _isDragging
-                        ? loc.t('mods.empty.add_folders')
-                        : loc.t('mods.empty.drag'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDarkMode
-                          ? Colors.white.withOpacity(0.5)
-                          : Colors.black.withOpacity(0.4),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -1845,9 +1248,9 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         child: ModCardWidget(
           mod: mod,
           isDarkMode: isDarkMode,
-          modCharacterTags: modCharacterTags,
-          getCharacterName: _getCharacterName,
           onFavoriteToggle: () {},
+          onShowDetails: () {},
+          onOpenLink: () {},
         ),
       ),
       child: Tooltip(
@@ -1860,23 +1263,13 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
           child: ModCardWidget(
             mod: mod,
             isDarkMode: isDarkMode,
-            modCharacterTags: modCharacterTags,
-            getCharacterName: _getCharacterName,
             onFavoriteToggle: () => _toggleFavorite(mod),
+            onShowDetails: () => _showModDetailsDialog(mod),
+            onOpenLink: () => openModLink(context, mod),
           ),
         ),
       ),
     );
-  }
-
-  String _getCharacterName(String characterId) {
-    try {
-      final characters = ref.read(charactersProvider);
-      final character = characters.firstWhere((char) => char.id == characterId);
-      return character.name;
-    } catch (e) {
-      return loc.t('common.unknown');
-    }
   }
 
   bool _charactersActuallyChanged(List<CharacterInfo> newCharacters) {
@@ -1893,12 +1286,21 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         return true;
       }
 
-      // Check if any mod states changed
+      // Check if any mod states changed (including editable metadata, so edits
+      // to URL/description/tags/images refresh the in-memory state).
       for (int j = 0; j < newChar.skins.length; j++) {
-        if (oldChar.skins[j].id != newChar.skins[j].id ||
-            oldChar.skins[j].isActive != newChar.skins[j].isActive ||
-            oldChar.skins[j].name != newChar.skins[j].name ||
-            oldChar.skins[j].isFavorite != newChar.skins[j].isFavorite) {
+        final oldMod = oldChar.skins[j];
+        final newMod = newChar.skins[j];
+        if (oldMod.id != newMod.id ||
+            oldMod.isActive != newMod.isActive ||
+            oldMod.name != newMod.name ||
+            oldMod.isFavorite != newMod.isFavorite ||
+            oldMod.characterId != newMod.characterId ||
+            oldMod.sourceUrl != newMod.sourceUrl ||
+            oldMod.description != newMod.description ||
+            oldMod.imagePath != newMod.imagePath ||
+            !listEquals(oldMod.tags, newMod.tags) ||
+            !listEquals(oldMod.images, newMod.images)) {
           return true;
         }
       }
@@ -1950,7 +1352,10 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
       final archivesToExtract = <XFile>[];
       final successfullyExtractedArchives = <String>[];
       final tempFoldersToCleanup = <String>[];
-      
+      // Extracted-folder path -> originating archive base name, used as an extra
+      // character-detection hint (the character is often in the archive name).
+      final detectionHints = <String, String>{};
+
       for (final file in files) {
         // Перевіряємо чи це архів
         if (ArchiveService.isArchiveFile(file.path)) {
@@ -1967,31 +1372,43 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
 
       // Розархівуємо архіви
       if (archivesToExtract.isNotEmpty) {
-        print('ModsScreen: Розархівування ${archivesToExtract.length} архівів...');
-        
+        print(
+          'ModsScreen: Розархівування ${archivesToExtract.length} архівів...',
+        );
+
         for (final archiveFile in archivesToExtract) {
           final file = File(archiveFile.path);
-          
+
           if (!await file.exists()) {
             print('ModsScreen: Файл не існує: ${archiveFile.path}');
             continue;
           }
-          
-          final result = await ArchiveService.extractArchive(
-            archiveFile: file,
-          );
-          
+
+          final result = await ArchiveService.extractArchive(archiveFile: file);
+
           if (result.success && result.extractedFolders != null) {
             folderPaths.addAll(result.extractedFolders!);
             tempFoldersToCleanup.addAll(result.extractedFolders!);
             successfullyExtractedArchives.add(archiveFile.path);
-            print('ModsScreen: Розархівовано ${result.extractedFolders!.length} папок з ${archiveFile.name}');
+            final archiveBaseName = path.basenameWithoutExtension(
+              archiveFile.path,
+            );
+            for (final folder in result.extractedFolders!) {
+              detectionHints[folder] = archiveBaseName;
+            }
+            print(
+              'ModsScreen: Розархівовано ${result.extractedFolders!.length} папок з ${archiveFile.name}',
+            );
           } else {
-            print('ModsScreen: Помилка розархівування ${archiveFile.name}: ${result.error}');
+            print(
+              'ModsScreen: Помилка розархівування ${archiveFile.name}: ${result.error}',
+            );
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Помилка розархівування ${archiveFile.name}: ${result.error}'),
+                  content: Text(
+                    'Помилка розархівування ${archiveFile.name}: ${result.error}',
+                  ),
                   backgroundColor: Colors.orange,
                 ),
               );
@@ -2011,6 +1428,54 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         }
         return;
       }
+
+      // Deletes the temp extract dirs (zzz_archive_extract_*). Used both when
+      // the user cancels the selection dialog and on the normal paths below.
+      Future<void> cleanupTempFolders() async {
+        for (final tempPath in tempFoldersToCleanup) {
+          try {
+            final tempDir = Directory(tempPath);
+            if (await tempDir.exists()) {
+              final parentDir = tempDir.parent;
+              if (parentDir.path.contains('zzz_archive_extract_')) {
+                await parentDir.delete(recursive: true);
+              }
+            }
+          } catch (e) {
+            print('ModsScreen: temp cleanup error $tempPath: $e');
+          }
+        }
+      }
+
+      // Default combined name: the shared originating archive name when all
+      // folders came from one archive, else the first folder's name.
+      final hints = folderPaths.map((f) => detectionHints[f]).toSet();
+      final sharedHint =
+          (hints.length == 1 && (hints.first?.isNotEmpty ?? false))
+              ? hints.first
+              : null;
+
+      // When more than one folder would be installed, let the user choose which
+      // ones — and whether each becomes its own mod or they combine into one.
+      // Shared with the marketplace auto-install via resolveImportSelection.
+      if (!mounted) return;
+      final plan = await resolveImportSelection(
+        context,
+        folderPaths,
+        defaultCombinedName: sharedHint ?? path.basename(folderPaths.first),
+      );
+      if (plan == null) {
+        await cleanupTempFolders();
+        return;
+      }
+      folderPaths
+        ..clear()
+        ..addAll(plan.folders);
+      final combine = plan.combine;
+      final combinedName = plan.combinedName;
+      final combinedHint = sharedHint;
+
+      final expectedCount = combine ? 1 : folderPaths.length;
 
       // Показуємо діалог з прогресом
       if (mounted) {
@@ -2039,8 +1504,8 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
                     loc.t(
                       'mods.dialog.import_progress',
                       params: {
-                        'count': folderPaths.length.toString(),
-                        'plural': folderPaths.length == 1
+                        'count': expectedCount.toString(),
+                        'plural': expectedCount == 1
                             ? loc.t('mods.import.single')
                             : loc.t('mods.import.plural'),
                       },
@@ -2066,9 +1531,16 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
       final modManagerService = await ref.read(
         modManagerServiceProvider.future,
       );
-      final (importedMods, autoTags) = await modManagerService.importMods(
-        folderPaths,
-      );
+      final (importedMods, autoTags) = combine
+          ? await modManagerService.importCombinedMod(
+              folderPaths,
+              combinedName,
+              detectionHint: combinedHint,
+            )
+          : await modManagerService.importMods(
+              folderPaths,
+              detectionHints: detectionHints,
+            );
 
       // Закриваємо діалог прогресу
       if (mounted && dialogShown) {
@@ -2079,7 +1551,9 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
       if (importedMods.isEmpty) {
         // Очищаємо тимчасові папки якщо імпорт не вдався
         if (tempFoldersToCleanup.isNotEmpty) {
-          print('ModsScreen: Очищення ${tempFoldersToCleanup.length} тимчасових папок (імпорт не вдався)...');
+          print(
+            'ModsScreen: Очищення ${tempFoldersToCleanup.length} тимчасових папок (імпорт не вдався)...',
+          );
           for (final tempPath in tempFoldersToCleanup) {
             try {
               final tempDir = Directory(tempPath);
@@ -2087,15 +1561,19 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
                 final parentDir = tempDir.parent;
                 if (parentDir.path.contains('zzz_archive_extract_')) {
                   await parentDir.delete(recursive: true);
-                  print('ModsScreen: Видалено тимчасову директорію: ${parentDir.path}');
+                  print(
+                    'ModsScreen: Видалено тимчасову директорію: ${parentDir.path}',
+                  );
                 }
               }
             } catch (e) {
-              print('ModsScreen: Помилка очищення тимчасової папки $tempPath: $e');
+              print(
+                'ModsScreen: Помилка очищення тимчасової папки $tempPath: $e',
+              );
             }
           }
         }
-        
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -2116,13 +1594,8 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         return;
       }
 
-      // Зберігаємо автоматично визначені теги
-      final configService = await ApiService.getConfigService();
-      for (final entry in autoTags.entries) {
-        await configService.setModCharacterTag(entry.key, entry.value);
-      }
-
-      // Оновлюємо теги в поточному стані
+      // importMods already persisted the detected tags (sidecar + config); just
+      // mirror them into the current UI state.
       setState(() {
         modCharacterTags.addAll(autoTags);
       });
@@ -2130,9 +1603,35 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
       // Перезавантажуємо список модів
       await loadMods(showLoading: false);
 
+      // Safety net: warn about any imported mod that has no .ini at all — a
+      // strong sign the mod is incomplete (e.g. a broken multi-folder archive).
+      final modsPath = modManagerService.modsPath;
+      if (modsPath != null) {
+        final noIni = await ArchiveService.modsWithoutIni(
+          modsPath,
+          importedMods,
+        );
+        if (noIni.isNotEmpty && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                loc.t(
+                  'mods.snackbar.import_no_ini',
+                  params: {'mods': noIni.join(', ')},
+                ),
+              ),
+              backgroundColor: Colors.orange,
+              duration: const Duration(seconds: 6),
+            ),
+          );
+        }
+      }
+
       // Видаляємо успішно імпортовані архіви
       if (successfullyExtractedArchives.isNotEmpty) {
-        print('ModsScreen: Видалення ${successfullyExtractedArchives.length} архівів...');
+        print(
+          'ModsScreen: Видалення ${successfullyExtractedArchives.length} архівів...',
+        );
         for (final archivePath in successfullyExtractedArchives) {
           try {
             final archiveFile = File(archivePath);
@@ -2148,7 +1647,9 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
 
       // Очищаємо тимчасові папки після успішного імпорту
       if (tempFoldersToCleanup.isNotEmpty) {
-        print('ModsScreen: Очищення ${tempFoldersToCleanup.length} тимчасових папок...');
+        print(
+          'ModsScreen: Очищення ${tempFoldersToCleanup.length} тимчасових папок...',
+        );
         for (final tempPath in tempFoldersToCleanup) {
           try {
             final tempDir = Directory(tempPath);
@@ -2157,11 +1658,15 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
               final parentDir = tempDir.parent;
               if (parentDir.path.contains('zzz_archive_extract_')) {
                 await parentDir.delete(recursive: true);
-                print('ModsScreen: Видалено тимчасову директорію: ${parentDir.path}');
+                print(
+                  'ModsScreen: Видалено тимчасову директорію: ${parentDir.path}',
+                );
               }
             }
           } catch (e) {
-            print('ModsScreen: Помилка очищення тимчасової папки $tempPath: $e');
+            print(
+              'ModsScreen: Помилка очищення тимчасової папки $tempPath: $e',
+            );
           }
         }
       }
@@ -2318,20 +1823,20 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.add_circle_outline, color: Color(0xFF0EA5E9)),
-            SizedBox(width: 8),
-            Text('Додати моди'),
+            const Icon(Icons.add_circle_outline, color: Color(0xFF0EA5E9)),
+            const SizedBox(width: 8),
+            Text(loc.t('mods.dialog.add_mods_title')),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Перетягніть папки з модами у вікно додатку, натисніть Ctrl+V для вставки з буфера обміну, або скопіюйте їх безпосередньо в папку з модами.',
-              style: TextStyle(fontSize: 14),
+            Text(
+              loc.t('mods.dialog.add_mods_description'),
+              style: const TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 16),
             Container(
@@ -2343,18 +1848,21 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
                   color: const Color(0xFF0EA5E9).withOpacity(0.3),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.lightbulb_outline,
                     color: Color(0xFF0EA5E9),
                     size: 20,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Якщо в назві папки є ім\'я персонажа, тег буде встановлено автоматично!',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF0EA5E9)),
+                      loc.t('mods.dialog.hint'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF0EA5E9),
+                      ),
                     ),
                   ),
                 ],
@@ -2365,7 +1873,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Зрозуміло'),
+            child: Text(loc.t('mods.dialog.got_it')),
           ),
         ],
       ),
@@ -2455,272 +1963,5 @@ class _ModsScreenState extends ConsumerState<ModsScreen>
         );
       }
     }
-  }
-}
-
-class _ModCardWidget extends StatefulWidget {
-  final ModInfo mod;
-  final bool isDarkMode;
-  final Map<String, String> modCharacterTags;
-  final String Function(String) getCharacterName;
-  final LinearGradient Function(ModInfo, bool, bool) getModCardGradient;
-  final Color Function(ModInfo, bool, bool) getModCardBorderColor;
-  final List<BoxShadow> Function(ModInfo, bool, bool) getModCardShadows;
-
-  const _ModCardWidget({
-    required this.mod,
-    required this.isDarkMode,
-    required this.modCharacterTags,
-    required this.getCharacterName,
-    required this.getModCardGradient,
-    required this.getModCardBorderColor,
-    required this.getModCardShadows,
-  });
-
-  @override
-  State<_ModCardWidget> createState() => _ModCardWidgetState();
-}
-
-class _ModCardWidgetState extends State<_ModCardWidget> {
-  bool isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => isHovered = true),
-      onExit: (_) => setState(() => isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()
-          ..scale(isHovered ? 1.02 : 1.0)
-          ..translate(0.0, isHovered ? -4.0 : 0.0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: widget.getModCardGradient(
-            widget.mod,
-            widget.isDarkMode,
-            isHovered,
-          ),
-          border: Border.all(
-            color: widget.getModCardBorderColor(
-              widget.mod,
-              widget.isDarkMode,
-              isHovered,
-            ),
-            width: widget.mod.isActive ? 2.5 : (isHovered ? 2.0 : 1.2),
-          ),
-          boxShadow: widget.getModCardShadows(
-            widget.mod,
-            widget.isDarkMode,
-            isHovered,
-          ),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
-            gradient: isHovered
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color.fromRGBO(255, 255, 255, 0.05),
-                      Colors.transparent,
-                    ],
-                  )
-                : null,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Зображення моду з новим стилем
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(18),
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient:
-                          widget.mod.imagePath != null &&
-                              File(widget.mod.imagePath!).existsSync()
-                          ? null
-                          : LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                widget.isDarkMode
-                                    ? const Color(0xFF374151)
-                                    : const Color(0xFFF3F4F6),
-                                widget.isDarkMode
-                                    ? const Color(0xFF1F2937)
-                                    : const Color(0xFFE5E7EB),
-                              ],
-                            ),
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (widget.mod.imagePath != null &&
-                            File(widget.mod.imagePath!).existsSync())
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            child: Image.file(
-                              File(widget.mod.imagePath!),
-                              fit: BoxFit.cover,
-                              key: ValueKey(
-                                '${widget.mod.id}_${widget.mod.imagePath}',
-                              ),
-                              cacheWidth: null,
-                              cacheHeight: null,
-                            ),
-                          )
-                        else
-                          Center(
-                            child: Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: widget.isDarkMode
-                                    ? Color.fromRGBO(255, 255, 255, 0.05)
-                                    : Color.fromRGBO(0, 0, 0, 0.03),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.image_outlined,
-                                size: 40,
-                                color: widget.isDarkMode
-                                    ? Color.fromRGBO(255, 255, 255, 0.4)
-                                    : Color.fromRGBO(0, 0, 0, 0.4),
-                              ),
-                            ),
-                          ),
-
-                        // Градієнт оверлей для кращої читабельності
-                        if (widget.mod.imagePath != null &&
-                            File(widget.mod.imagePath!).existsSync())
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.transparent,
-                                  Color.fromRGBO(0, 0, 0, 0.1),
-                                ],
-                              ),
-                            ),
-                          ),
-
-                        // Стильний статус індикатор
-                        Positioned(
-                          top: 12,
-                          right: 12,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: widget.mod.isActive
-                                  ? const Color(0xFF10B981)
-                                  : widget.isDarkMode
-                                  ? const Color(0xFF374151)
-                                  : const Color(0xFF6B7280),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: widget.mod.isActive
-                                      ? Color.fromRGBO(16, 185, 129, 0.3)
-                                      : Color.fromRGBO(0, 0, 0, 0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              widget.mod.isActive
-                                  ? Icons.check_rounded
-                                  : Icons.close_rounded,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-
-                        // Тег персонажа з новим стилем
-                        if (widget.modCharacterTags.containsKey(widget.mod.id))
-                          Positioned(
-                            top: 12,
-                            left: 12,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0EA5E9),
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color.fromRGBO(14, 165, 233, 0.4),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Text(
-                                widget.getCharacterName(
-                                  widget.modCharacterTags[widget.mod.id]!,
-                                ),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // Назва моду з новим стилем
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(18),
-                  ),
-                  color: widget.mod.isActive
-                      ? (widget.isDarkMode
-                            ? Color.fromRGBO(14, 165, 233, 0.1)
-                            : Color.fromRGBO(14, 165, 233, 0.05))
-                      : (widget.isDarkMode
-                            ? Color.fromRGBO(255, 255, 255, 0.02)
-                            : Color.fromRGBO(0, 0, 0, 0.01)),
-                ),
-                child: Text(
-                  widget.mod.name,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                    color: widget.mod.isActive
-                        ? const Color(0xFF0EA5E9)
-                        : (widget.isDarkMode
-                              ? Color.fromRGBO(255, 255, 255, 0.9)
-                              : Color.fromRGBO(0, 0, 0, 0.8)),
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

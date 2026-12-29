@@ -126,11 +126,7 @@ class _CharacterCardsListWidgetState
   ) {
     final loc = context.loc;
     return DragTarget<ModInfo>(
-      onWillAccept: (_) => character.id != 'favorites',
       onAcceptWithDetails: (details) async {
-        if (character.id == 'favorites') {
-          return;
-        }
         // Показуємо повідомлення про початок обробки
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -276,19 +272,6 @@ class _CharacterCardsListWidgetState
                               color: Colors.white,
                             ),
                           )
-                        : character.id == 'favorites'
-                        ? Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFF97316), Color(0xFFFACC15)],
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.star,
-                              size: AppConstants.characterCardWidth * 0.5,
-                              color: Colors.white,
-                            ),
-                          )
                         : character.iconPath != null
                         ? Image.asset(
                             character.iconPath!,
@@ -300,6 +283,15 @@ class _CharacterCardsListWidgetState
                                 size: AppConstants.characterCardWidth * 0.5,
                                 color: Colors.grey[600],
                               ),
+                            ),
+                          )
+                        : character.icon != null
+                        ? Container(
+                            color: Colors.grey.withOpacity(0.15),
+                            child: Icon(
+                              character.icon,
+                              size: AppConstants.characterCardWidth * 0.5,
+                              color: Colors.grey[700],
                             ),
                           )
                         : Container(

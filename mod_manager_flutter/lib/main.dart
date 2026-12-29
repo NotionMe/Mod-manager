@@ -315,8 +315,19 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         ),
                       ],
                     ),
-                    child: Column(
-                      children: [
+                    // Scrollable so the sidebar can't overflow on a very short
+                    // window (e.g. the brief first frame before the window is
+                    // sized); the footer still pins to the bottom at normal
+                    // heights via the min-height + IntrinsicHeight pairing.
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: IntrinsicHeight(
+                            child: Column(
+                              children: [
                         const SizedBox(height: 24),
                         // Toggle button
                         Align(
@@ -486,7 +497,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                                 ),
                               ),
                               child: Text(
-                                'v1.0.0',
+                                'v2.2.2',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: Colors.grey[500],
@@ -496,6 +507,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
                             ),
                           ),
                       ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -574,6 +589,12 @@ class _MainScreenState extends ConsumerState<MainScreen>
         ),
         child: Row(
           children: [
+            // Left group (icon + title) fills the bar so the window controls
+            // pin to the far right; the title still shrinks/ellipsizes when
+            // there isn't room.
+            Expanded(
+              child: Row(
+                children: [
             const SizedBox(width: 20),
             // App icon/logo with gradient
             Container(
@@ -595,22 +616,30 @@ class _MainScreenState extends ConsumerState<MainScreen>
               child: const Icon(Icons.style, color: Colors.white, size: 14),
             ),
             const SizedBox(width: 12),
-            // App title with gradient text
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [Color(0xFF0EA5E9), Color(0xFF06B6D4)],
-              ).createShader(bounds),
-              child: Text(
-                context.loc.t('app.title'),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: 0.3,
+            // App title with gradient text. Flexible + ellipsis so a very
+            // narrow title bar (e.g. the brief first frame before the window is
+            // sized) shrinks the title instead of overflowing the Row.
+            Flexible(
+              child: ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [Color(0xFF0EA5E9), Color(0xFF06B6D4)],
+                ).createShader(bounds),
+                child: Text(
+                  context.loc.t('app.title'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
             ),
-            const Spacer(),
+                ],
+              ),
+            ),
             // Window controls
             _buildWindowButton(
               icon: Icons.remove,
