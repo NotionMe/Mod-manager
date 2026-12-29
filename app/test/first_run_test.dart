@@ -283,15 +283,16 @@ void main() {
 
     ProtonRow row(WidgetTester tester, String name) => tester.widget<ProtonRow>(find.widgetWithText(ProtonRow, name));
 
-    testWidgets('everything found: recommended builds first, the newest selected, the launcher beside ZZMI', (tester) async {
+    testWidgets('everything found: the newest build of each family, the newest of all selected, the launcher beside ZZMI', (tester) async {
       await openLaunch(tester);
 
       expect(find.text('STEP 3 OF 5'), findsOneWidget);
       final names = [for (final r in tester.widgetList<ProtonRow>(find.byType(ProtonRow))) r.runner.name];
-      expect(names, ['GE-Proton10-15', 'dwproton-11.0-5', 'proton-cachyos-10.0-20250911', 'Proton 9.0']);
+      expect(names, ['dwproton-11.0-5', 'GE-Proton10-15', 'proton-cachyos-10.0-20250911']);
       expect(row(tester, 'dwproton-11.0-5').selected, isTrue);
-      expect(find.text('Recommended'), findsNWidgets(3));
-      expect(find.descendant(of: find.widgetWithText(ProtonRow, 'Proton 9.0'), matching: find.text('Steam')), findsOneWidget);
+      expect(find.text('Recommended'), findsOneWidget);
+      expect(row(tester, 'dwproton-11.0-5').recommended, isTrue);
+      expect(find.text('Show 1 older or other build'), findsOneWidget);
       expect(find.text('DWProton'), findsOneWidget);
 
       expect(find.text('~/Games/XXMI Launcher/Resources/Bin/XXMI Launcher.exe'), findsOneWidget);
@@ -308,7 +309,52 @@ void main() {
       Material groundOf(String name) =>
           tester.widget<Material>(find.descendant(of: find.widgetWithText(ProtonRow, name), matching: find.byType(Material)).first);
       expect(groundOf('dwproton-11.0-5').color, palette.rowPicked);
-      expect(groundOf('Proton 9.0').color, Colors.transparent);
+      expect(groundOf('GE-Proton10-15').color, Colors.transparent);
+    });
+
+    testWidgets('older and other builds fold out under their family, and a picked one keeps its row', (tester) async {
+      await openLaunch(
+        tester,
+        runners: [
+          protonBuild('GE-Proton10-34'),
+          protonBuild('GE-Proton11-14', source: WineRunnerSource.heroic),
+          protonBuild('Proton 10.0'),
+          protonBuild('Proton-GE Latest', release: 'GE-Proton11-19'),
+        ],
+      );
+      List<String> names() => [for (final r in tester.widgetList<ProtonRow>(find.byType(ProtonRow))) r.runner.name];
+      Finder inRow(String name, String text) =>
+          find.descendant(of: find.widgetWithText(ProtonRow, name), matching: find.text(text));
+
+      expect(names(), ['Proton-GE Latest']);
+      expect(row(tester, 'Proton-GE Latest').selected, isTrue);
+      expect(inRow('Proton-GE Latest', 'GE-Proton11-19'), findsOneWidget);
+
+      await pressText(tester, 'Show 3 older and other builds');
+      expect(names(), ['Proton-GE Latest', 'GE-Proton11-14', 'GE-Proton10-34', 'Proton 10.0']);
+      expect(find.text('PROTON-GE'), findsOneWidget);
+      expect(find.text('OTHER'), findsOneWidget);
+      expect(find.text('DWPROTON'), findsNothing);
+      expect(inRow('GE-Proton11-14', 'Heroic'), findsOneWidget);
+      expect(find.text('Recommended'), findsOneWidget);
+
+      await pressText(tester, 'GE-Proton10-34');
+      await pressText(tester, 'Hide older and other builds');
+      expect(names(), ['Proton-GE Latest', 'GE-Proton10-34']);
+      expect(row(tester, 'GE-Proton10-34').selected, isTrue);
+      expect(inRow('GE-Proton10-34', 'Proton-GE'), findsOneWidget);
+      expect(find.text('Show 2 older and other builds'), findsOneWidget);
+
+      await pressText(tester, 'Proton-GE Latest');
+      expect(names(), ['Proton-GE Latest', 'GE-Proton10-34'], reason: 'the way back stays in view');
+    });
+
+    testWidgets('without any of the three families, the newest build is selected and nothing is recommended', (tester) async {
+      await openLaunch(tester, runners: [protonBuild('Proton 9.0'), protonBuild('Proton 10.0')]);
+      expect(row(tester, 'Proton 10.0').selected, isTrue);
+      expect(find.byType(ProtonRow), findsOneWidget);
+      expect(find.text('Recommended'), findsNothing);
+      expect(continueEnabled(tester), isTrue);
     });
 
     testWidgets('no XXMI Launcher beside ZZMI says so in amber', (tester) async {
@@ -405,11 +451,30 @@ void main() {
       await openLaunch(tester, picks: ['/opt/empty', '/opt/My-Proton'], protonFolders: {'/opt/My-Proton'});
       await pressText(tester, 'Choose a Proton folder instead');
       expect(find.text('That folder has no proton file'), findsOneWidget);
-      expect(find.byType(ProtonRow), findsNWidgets(4));
+      expect(find.byType(ProtonRow), findsNWidgets(3));
 
       await pressText(tester, 'Choose a Proton folder instead');
       expect(row(tester, 'My-Proton').selected, isTrue);
       expect(find.descendant(of: find.widgetWithText(ProtonRow, 'My-Proton'), matching: find.text('Chosen folder')), findsOneWidget);
+    });
+
+    testWidgets('a picked folder of a build that is folded away selects that build and gives it a row', (tester) async {
+      final older = protonBuild('GE-Proton10-34');
+      final folder = older.path.substring(0, older.path.length - '/proton'.length);
+      await openLaunch(
+        tester,
+        runners: [protonBuild('GE-Proton11-14'), older, protonBuild('Proton 10.0')],
+        picks: [folder],
+        protonFolders: {folder},
+      );
+      expect(find.text('Show 2 older and other builds'), findsOneWidget);
+
+      await pressText(tester, 'Choose a Proton folder instead');
+      expect(row(tester, 'GE-Proton10-34').selected, isTrue);
+      expect(find.byType(ProtonRow), findsNWidgets(2));
+
+      await pressText(tester, 'Show 1 older or other build');
+      expect(find.widgetWithText(ProtonRow, 'GE-Proton10-34'), findsOneWidget, reason: 'listed once');
     });
   });
 
@@ -420,7 +485,10 @@ void main() {
     await tester.pumpAndSettle();
     await pressContinue(tester);
 
+    await pressText(tester, 'Show 1 older or other build');
+    await tester.ensureVisible(find.widgetWithText(ProtonRow, 'Proton 9.0'));
     await tester.tap(find.widgetWithText(ProtonRow, 'Proton 9.0'));
+    await tester.ensureVisible(find.byType(ZenithSwitch));
     await tester.tap(find.byType(ZenithSwitch));
     await tester.pumpAndSettle();
     await pressText(tester, 'Back');

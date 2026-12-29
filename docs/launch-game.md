@@ -106,7 +106,7 @@ A prefix folder comes in three layouts, and a runner given the wrong one builds 
 
 ### The list of builds
 
-**The list names builds as Steam, Heroic and Lutris do** (`dwproton-11.0-5`), since people remember the version and not the folder. System Wine is first, then the Protons, then the Wines, each by name with numbers compared as numbers. The folder button picks a build from anywhere else, which is then in the list too. A chosen build that isn't found stays in the list.
+**The list names builds as Steam, Heroic and Lutris do** (`dwproton-11.0-5`), since people remember the version and not the folder. System Wine is first, then the Protons in the order of first run ([`first-run.md`](first-run.md#which-builds-are-shown)), then the Wines by name, with numbers compared as numbers. The folder button picks a build from anywhere else, which is then in the list too. A chosen build that isn't found stays in the list.
 
 `findWineRunners` (`services/wine_runners.dart`) looks each time Settings opens:
 
@@ -120,7 +120,7 @@ A prefix folder comes in three layouts, and a runner given the wrong one builds 
 
 - **A build that is found by two paths is listed once.** `~/.steam/root` usually links to `~/.local/share/Steam`.
 - **Flatpak Heroic's builds are the same as the normal ones** and run outside it. Those of Bottles from Flathub are left out, since they may need libraries that only its Flatpak has.
-- **Some builds are marked Recommended** ([`first-run.md`](first-run.md) §4).
+- **One build is marked Recommended**, the same as in first run.
 
 ### How the arguments are split
 

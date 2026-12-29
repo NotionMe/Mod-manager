@@ -165,12 +165,8 @@ class _RunnerControl extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final loc = context.loc;
     final found = ref.watch(wineRunnersProvider).value ?? const <WineRunner>[];
-    final recommended = {
-      for (final build in found)
-        if (build.isRecommended) build.path,
-      // A build picked by hand that the scan missed, by the same folder-name rule.
-      if (runner.isNotEmpty && isRecommendedRunnerPath(runner)) runner,
-    };
+    final protons = ProtonChoices.of(found);
+    final builds = [...protons.all, ...found.where((b) => b.kind == WineRunnerKind.wine)];
 
     Future<void> pick() async {
       final picked = await pickFile();
@@ -186,13 +182,13 @@ class _RunnerControl extends ConsumerWidget {
           semanticLabel: loc.t('settings.launch.runner'),
           options: [
             ('', loc.t('settings.launch.runner_default')),
-            for (final build in found) (build.path, build.name),
+            for (final build in builds) (build.path, build.name),
             if (runner.isNotEmpty && !found.any((b) => b.path == runner)) (runner, WineRunner.nameOf(runner)),
           ],
           onChanged: (value) {
             if (value != runner) write(LaunchSetting.runner, value.isEmpty ? null : value);
           },
-          badgeOf: (value) => recommended.contains(value)
+          badgeOf: (value) => value == protons.recommended?.path
               ? ZenithBadge(label: loc.t('settings.launch.recommended'), tone: ZenithPalette.of(context).badgeOn, small: true)
               : null,
         ),

@@ -308,9 +308,11 @@ class LaunchModel extends _StepModel {
   String? _launcherPicked;
 
   // Proton.
-  List<WineRunner>? _scanned;
+  ProtonChoices? _choices;
   final List<WineRunner> _picked = [];
   String? _runner;
+  WineRunner? _kept;
+  bool othersOpen = false;
 
   // umu-launcher.
   bool _umuRead = false;
@@ -333,8 +335,19 @@ class LaunchModel extends _StepModel {
   String? get launcherPicked => _launcherPicked;
   String? get launcher => _launcherPicked ?? _launcherBeside;
 
-  /// The Proton builds shown, recommended first, then any folder picked; null while the scan runs.
-  List<WineRunner>? get protons => _scanned == null ? null : [..._scanned!, ..._picked];
+  /// The Proton builds found, or null while the scan runs.
+  ProtonChoices? get choices => _choices;
+
+  /// The builds with a row above the fold: the newest of each family, an older or other one that was selected, which
+  /// has its row under its family while [othersOpen], and any folder picked.
+  List<WineRunner> get shownProtons => [...?_choices?.newest, if (!othersOpen) ?_kept, ..._picked];
+
+  /// How many builds are folded away.
+  int get hiddenProtons {
+    final others = (_choices?.others ?? const []).fold(0, (count, group) => count + group.$2.length);
+    return !othersOpen && _kept != null ? others - 1 : others;
+  }
+
   bool isPicked(WineRunner runner) => _picked.contains(runner);
   String? get runner => _runner;
 
@@ -359,7 +372,7 @@ class LaunchModel extends _StepModel {
   /// Opens the step for [zzmi]: scans for Proton and umu-run the first time, and reads the launcher and the prefix
   /// whenever the ZZMI folder is another.
   Future<void> openFor(String zzmi) async {
-    final first = _scanned == null && !_scanning;
+    final first = _choices == null && !_scanning;
     final futures = <Future<void>>[
       if (first) scanProtons(),
       if (first) checkUmu(),
@@ -405,7 +418,8 @@ class LaunchModel extends _StepModel {
   /// Settings. A scan that fails finds none, which shows No Proton found with Check again.
   Future<void> scanProtons() async {
     _scanning = true;
-    _scanned = null;
+    _choices = null;
+    _kept = null;
     changed();
     List<WineRunner> found;
     try {
@@ -415,13 +429,9 @@ class LaunchModel extends _StepModel {
       found = const [];
     }
     _scanning = false;
-    _scanned = recommendedFirst([
-      for (final runner in found)
-        if (runner.kind == WineRunnerKind.proton) runner,
-    ]);
-    final shown = protons!;
-    if (!shown.any((r) => r.path == _runner)) {
-      _runner = (newestRecommended(shown) ?? shown.firstOrNull)?.path;
+    final choices = _choices = ProtonChoices.of(found);
+    if (![...choices.all, ..._picked].any((r) => r.path == _runner)) {
+      _runner = (choices.newest.firstOrNull ?? _picked.firstOrNull)?.path;
     }
     changed();
   }
@@ -440,6 +450,9 @@ class LaunchModel extends _StepModel {
 
   void selectRunner(String path) {
     _runner = path;
+    for (final (_, builds) in _choices?.others ?? const <(ProtonFamily?, List<WineRunner>)>[]) {
+      _kept = builds.where((r) => r.path == path).firstOrNull ?? _kept;
+    }
     changed();
   }
 
@@ -453,11 +466,10 @@ class LaunchModel extends _StepModel {
     if (visit != _visit || _disposed) return null;
     if (!holds) return folder;
     final path = p.join(folder, 'proton');
-    if (!(protons ?? const []).any((r) => r.path == path)) {
+    if (![...?_choices?.all, ..._picked].any((r) => r.path == path)) {
       _picked.add(WineRunner(path: path, name: p.basename(folder), kind: WineRunnerKind.proton, source: WineRunnerSource.system));
     }
-    _runner = path;
-    changed();
+    selectRunner(path);
     return null;
   }
 
@@ -488,6 +500,11 @@ class LaunchModel extends _StepModel {
     if (prefix != shown) return;
     _layout = layout;
     _layoutOf = shown;
+    changed();
+  }
+
+  void toggleOthers() {
+    othersOpen = !othersOpen;
     changed();
   }
 

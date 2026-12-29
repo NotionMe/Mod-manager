@@ -5,6 +5,7 @@ import '../../core/button_working.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
 import '../../services/log/logger.dart';
+import '../../services/wine_runners.dart' show WineRunner;
 import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
 import '../../utils/state_providers.dart';
@@ -177,9 +178,7 @@ class _FirstRunScreenState extends ConsumerState<FirstRunScreen> {
     if (!_hasLaunching) return null;
     if (!_launchKept) return loc.t('first_run.bring_in.launch_later');
     final answers = _launch.answers();
-    final build =
-        (_launch.protons ?? const []).where((r) => r.path == answers.runner).firstOrNull?.name ?? answers.runner ?? '';
-    return [build, if (answers.useUmu) loc.t('first_run.bring_in.umu')].join(' · ');
+    return [WineRunner.nameOf(answers.runner ?? ''), if (answers.useUmu) loc.t('first_run.bring_in.umu')].join(' · ');
   }
 
   @override

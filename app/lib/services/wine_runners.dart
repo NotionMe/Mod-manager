@@ -13,7 +13,7 @@ enum WineRunnerSource { steam, heroic, lutris, bottles, system }
 
 /// A Wine or Proton build found on disk, offered in Settings › Launching › Proton. See `docs/launch-game.md`.
 class WineRunner {
-  const WineRunner({required this.path, required this.name, required this.kind, required this.source});
+  const WineRunner({required this.path, required this.name, required this.kind, required this.source, this.release});
 
   /// The `proton` script, or the build's `bin/wine`. This is what `wine_runner` stores.
   final String path;
@@ -24,6 +24,10 @@ class WineRunner {
   final WineRunnerKind kind;
 
   final WineRunnerSource source;
+
+  /// The release a Proton build says it is in its `version` file, such as `GE-Proton11-19` in a folder named
+  /// `Proton-GE Latest`; null for a Wine build and for one without the file.
+  final String? release;
 
   /// How a stored runner the scan didn't find is named: the build folder above `proton` or `bin/wine`. A system
   /// binary such as `/usr/bin/wine-staging` has no build folder, so it is named by the file itself.
@@ -76,7 +80,8 @@ Future<List<WineRunner>> findWineRunners({
       if (!await File(file).exists()) return;
       // Resolved only to spot the same build twice; the path offered is the one found.
       if (!seen.add(await File(file).resolveSymbolicLinks())) return;
-      found.add(WineRunner(path: file, name: name, kind: kind, source: source));
+      final release = kind == WineRunnerKind.proton ? await readProtonRelease(p.dirname(file)) : null;
+      found.add(WineRunner(path: file, name: name, kind: kind, source: source, release: release));
     } on FileSystemException {
       return;
     }
@@ -117,6 +122,17 @@ Future<List<WineRunner>> findWineRunners({
   return found;
 }
 
+/// The release named in the Proton build [folder]'s `version` file, which holds a time and the release's name
+/// (`1797275376 GE-Proton11-19`), or null when it can't be read.
+Future<String?> readProtonRelease(String folder) async {
+  try {
+    final text = await File(p.join(folder, 'version')).readAsString();
+    return RegExp(r'^\d+[ \t]+(\S+)').firstMatch(text)?.group(1);
+  } on FileSystemException {
+    return null;
+  }
+}
+
 /// Steam's own data folders under [home], native and Flatpak. `~/.steam/root` is usually a link to the first.
 List<String> steamRootsIn(String home) => [
       p.join(home, '.local/share/Steam'),
@@ -153,68 +169,106 @@ int compareNatural(String a, String b) {
   return left.length - right.length;
 }
 
-/// The Proton builds first run and Settings recommend: they carry the game's umu-protonfixes entry and run ZZZ with
-/// mods (`docs/first-run.md` §4, Recommended builds).
+/// The Proton families first run and Settings recommend: they carry the game's umu-protonfixes entry and run ZZZ with
+/// mods (`docs/first-run.md` §4, Which builds are shown). In the order they are listed.
 enum ProtonFamily {
-  protonGe('ge-proton'),
-  protonCachy('proton-cachyos'),
-  dwProton('dwproton');
+  protonGe(['ge-proton']),
+  dwProton(['dwproton']),
+  protonCachy(['proton-cachyos', 'cachyos-']);
 
-  const ProtonFamily(this._prefix);
+  const ProtonFamily(this._prefixes);
 
-  /// What a build's folder name starts with, in lower case.
-  final String _prefix;
+  /// What a build's folder or release name starts with, in lower case.
+  final List<String> _prefixes;
 
-  /// The family a Proton build named [name] belongs to, by its folder name in any case, or null for any other build.
+  /// The family a Proton build called [name], its folder or its release, belongs to, in any case; null for any other.
   static ProtonFamily? ofName(String name) {
     final lower = name.toLowerCase();
     for (final family in values) {
-      if (lower.startsWith(family._prefix)) return family;
+      if (family._prefixes.any(lower.startsWith)) return family;
     }
     return null;
   }
 }
 
-extension RecommendedRunner on WineRunner {
-  /// The recommended family this build belongs to; null for a Wine build or any other Proton.
-  ProtonFamily? get recommendedFamily => kind == WineRunnerKind.proton ? ProtonFamily.ofName(name) : null;
+extension ProtonBuild on WineRunner {
+  /// The family this build belongs to, by its folder's name or else its release's; null for a Wine build or any other
+  /// Proton.
+  ProtonFamily? get family => kind == WineRunnerKind.proton
+      ? ProtonFamily.ofName(name) ?? (release == null ? null : ProtonFamily.ofName(release!))
+      : null;
 
-  bool get isRecommended => recommendedFamily != null;
-}
+  /// [release] when the folder's name has no version in it, as `Proton-GE Latest` and `proton-cachyos-slr` don't.
+  String? get releaseNotInName => _versionNumbers(name).isEmpty ? release : null;
 
-/// Whether a stored runner, such as one picked by hand that no scan found, is a recommended build: a `proton` file
-/// in a folder named as a family's builds are ([WineRunner.nameOf]).
-bool isRecommendedRunnerPath(String runner) =>
-    WineRunner.isProton(runner) && ProtonFamily.ofName(WineRunner.nameOf(runner)) != null;
-
-/// [runners] with the recommended builds first, each group in the order given.
-List<WineRunner> recommendedFirst(List<WineRunner> runners) => [
-      ...runners.where((r) => r.isRecommended),
-      ...runners.where((r) => !r.isRecommended),
-    ];
-
-/// The newest recommended build in [runners], or null when none is recommended.
-///
-/// Families number their releases differently, so builds are compared by the numbers after the family's prefix,
-/// one by one (`GE-Proton10-34` is 10, 34; `dwproton-11.0-18-x86_64` is 11, 0, 18). A build with no number, such as
-/// the Arch package `proton-cachyos-slr`, is the oldest. A tie keeps the first in [runners].
-WineRunner? newestRecommended(List<WineRunner> runners) {
-  WineRunner? newest;
-  List<int>? newestVersion;
-  for (final runner in runners) {
-    final family = runner.recommendedFamily;
-    if (family == null) continue;
-    final version = _versionNumbers(runner.name.substring(family._prefix.length));
-    if (newestVersion == null || _compareVersions(version, newestVersion) > 0) {
-      newest = runner;
-      newestVersion = version;
-    }
+  /// Empty for a release that starts with a date, as Proton Hotfix's `hotfix-20261207-2` does: it has no version, and
+  /// the date would read as the highest one.
+  List<int> get _version {
+    final numbers = _versionNumbers(releaseNotInName ?? name);
+    return numbers.isNotEmpty && numbers.first > 9999 ? const [] : numbers;
   }
-  return newest;
 }
 
-List<int> _versionNumbers(String rest) => [
-      for (final match in RegExp(r'\d+').allMatches(rest.replaceAll(RegExp(r'x86[-_]64', caseSensitive: false), '')))
+/// The Proton builds found, sorted for a choice: the newest of each family, and the others by family.
+class ProtonChoices {
+  const ProtonChoices._({required this.newest, required this.others, required this.recommended});
+
+  /// Sorts [builds], leaving out Wine builds.
+  ///
+  /// Builds are compared by the numbers in their name, or in their release when the name has none: `GE-Proton10-34` is
+  /// 10, 34 and `dwproton-11.0-18-x86_64` is 11, 0, 18. Families number differently, so between them this is a rough
+  /// order. Of two folders with one release, the one without a version in its name is first, since such a folder is
+  /// kept up to date by what installed it.
+  factory ProtonChoices.of(Iterable<WineRunner> builds) {
+    final groups = <ProtonFamily?, List<WineRunner>>{
+      for (final family in [...ProtonFamily.values, null])
+        family: _newestFirst([
+          for (final build in builds)
+            if (build.kind == WineRunnerKind.proton && build.family == family) build,
+        ]),
+    };
+    final best = _newestFirst([
+      for (final family in ProtonFamily.values) ?groups[family]!.firstOrNull,
+    ]).firstOrNull;
+    final newest = best == null
+        ? groups[null]!.take(1).toList()
+        : [
+            best,
+            for (final family in ProtonFamily.values)
+              if (family != best.family) ?groups[family]!.firstOrNull,
+          ];
+    return ProtonChoices._(
+      newest: newest,
+      others: [
+        for (final MapEntry(key: family, value: group) in groups.entries)
+          if (group.where((b) => !newest.contains(b)).toList() case final rest when rest.isNotEmpty) (family, rest),
+      ],
+      recommended: best,
+    );
+  }
+
+  /// The newest build of each family, [recommended] first; without any, the newest other build.
+  final List<WineRunner> newest;
+
+  /// The builds not in [newest], newest first under their family; null holds the ones of no family, and is last.
+  final List<(ProtonFamily?, List<WineRunner>)> others;
+
+  /// The newest build of any family, or null when no family is installed.
+  final WineRunner? recommended;
+
+  /// Every build in the order shown.
+  List<WineRunner> get all => [...newest, for (final (_, builds) in others) ...builds];
+}
+
+List<WineRunner> _newestFirst(List<WineRunner> builds) => builds..sort((a, b) {
+  final byVersion = _compareVersions(b._version, a._version);
+  if (byVersion != 0) return byVersion;
+  final byRelease = (a.releaseNotInName == null ? 1 : 0) - (b.releaseNotInName == null ? 1 : 0);
+  return byRelease != 0 ? byRelease : compareNatural(a.name, b.name);
+});
+
+List<int> _versionNumbers(String name) => [
+      for (final match in RegExp(r'\d+').allMatches(name.replaceAll(RegExp(r'x86[-_]64(_v\d)?', caseSensitive: false), '')))
         int.tryParse(match.group(0)!) ?? 0,
     ];
 

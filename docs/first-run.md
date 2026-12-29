@@ -108,7 +108,7 @@ The code is in `screens/first_run/`, and in `services/zzmi_search.dart`, `wine_p
 | Row | Starts as |
 |---|---|
 | **XXMI Launcher** | The one next to the chosen ZZMI folder, which is saved as nothing, as after Settings' Reset. With none there, the launch button asks for it the first time it is pressed. A picked one is saved as `launch_target` |
-| **Proton** | The newest recommended build, or else the first. Wine builds aren't listed: they are chosen in Settings. A picked folder needs a `proton` file |
+| **Proton** | The recommended build, or else the newest of the others ([which builds are shown](#which-builds-are-shown)). Wine builds aren't listed: they are chosen in Settings. A picked folder needs a `proton` file |
 | **Use umu-launcher** | On when `umu-run` is found. Without it the switch is off and can't be used, and Proton is started directly |
 | **Wine prefix** | See below. A picked one gets the same warnings as in Settings |
 | **Launch arguments** | The default. Left like that, they are saved as nothing, which also clears a text from an earlier Continue, so the default can still change with the app |
@@ -125,13 +125,19 @@ When `drive_c` is in a `pfx` folder, the folder above `pfx` is suggested, which 
 - **Skip saves the default for every row**, which also undoes what an earlier Continue kept.
 - **A search that fails counts as finding nothing.** Without any Proton, Continue waits until Check again finds a build or the user picks a Proton folder. Skip still works.
 
-### Recommended builds
+### Which builds are shown
 
-**Proton-GE, Proton-Cachy and DWProton are recommended.** They have the fix for this game in umu-protonfixes, and run ZZZ with mods. Settings marks the same ones.
+**Only the newest build of each family has a row: Proton-GE, DWProton and Proton-Cachy.** Many systems have dozens of builds, and the older ones are rarely the right choice. The rest is folded away under one line that counts them. Folded out, they stand under their family, newest first, with Valve's own and unknown builds last under Other.
 
-- **They are known by the folder's name**, in any case: `GE-Proton…`, `proton-cachyos…` and `dwproton…`. A Wine build never is, whatever it is called.
+**One build is marked Recommended: the newest of the three.** The three families have the fix for this game in umu-protonfixes, and run ZZZ with mods. Old builds of them don't have the fix, such as GE-Proton 8. Settings marks the same one and uses the same order.
+
+- **An older build that was picked keeps its own row** when the list is folded again, also after another is picked.
+- **Without any of the three**, the newest other build has the row, and nothing is recommended.
+- **A family is known by the folder's name**, in any case: `GE-Proton…`, `dwproton…`, and `proton-cachyos…` or `cachyos-…`. For another name, such as `Proton-GE Latest`, it is the release in the build's `version` file (`1797275376 GE-Proton11-19`). A Wine build never has one, whatever it is called.
+- **The release is shown under a name without a version in it.**
+- **Of two folders with the same release, the one without a version in its name goes first**, since such a folder is kept up to date by what installed it.
 - **DWProton is among them although Twintail refuses to start XXMI on any runner with "dw" in its name.** `dwproton-11.0-15` runs ZZZ with mods.
-- **The newest has the highest numbers after the family's name**, compared one by one: `GE-Proton11-17-x86_64` is 11, 17. The families number differently, so between them this is only a rough order. A name without numbers, such as `proton-cachyos-slr`, comes last.
+- **The newest has the highest numbers in its name, or in its release when the name has none**, compared one by one: `GE-Proton11-17-x86_64` is 11, 17. The families number differently, so between them this is only a rough order. A build without a version comes last. So does Proton Hotfix, whose release starts with a date.
 
 ## 5. Pick a library folder
 

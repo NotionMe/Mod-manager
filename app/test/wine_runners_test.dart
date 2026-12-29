@@ -92,6 +92,25 @@ void main() {
     expect([for (final r in await scan()) r.name], ['GE-Proton7-20', 'GE-Proton8-28', 'GE-Proton10-34']);
   });
 
+  test("a Proton build's release is read from its version file, and one that can't be read is left out", () async {
+    void build(String name, List<int> version) {
+      file(home.path, '.local/share/Steam/compatibilitytools.d/$name/proton');
+      File(file(home.path, '.local/share/Steam/compatibilitytools.d/$name/version')).writeAsBytesSync(version);
+    }
+
+    build('Proton-GE Latest', '1797275376 GE-Proton11-19\n'.codeUnits);
+    build('broken', [0xff, 0xfe, 0x20]);
+    build('empty', const []);
+    file(home.path, '.local/share/Steam/compatibilitytools.d/none/proton');
+
+    expect({for (final r in await scan()) r.name: r.release}, {
+      'Proton-GE Latest': 'GE-Proton11-19',
+      'broken': null,
+      'empty': null,
+      'none': null,
+    });
+  });
+
   test('a stored runner the scan did not find is named by its build folder', () {
     expect(WineRunner.nameOf('/opt/proton/My-Proton/proton'), 'My-Proton');
     expect(WineRunner.nameOf('/opt/wine-tkg/bin/wine'), 'wine-tkg');

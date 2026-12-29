@@ -229,15 +229,34 @@ class _ProtonPart extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
-    final protons = model.protons;
-    if (protons == null) return FirstRunWorking(loc.t('first_run.launch.proton_searching'));
-    if (protons.isEmpty) {
+    final choices = model.choices;
+    if (choices == null) return FirstRunWorking(loc.t('first_run.launch.proton_searching'));
+    final shown = model.shownProtons;
+    if (shown.isEmpty) {
       return NoProtonCard(
         platform: platform,
         onCheckAgain: model.scanProtons,
         onChooseFolder: () => _chooseFolder(context),
       );
     }
+    ProtonRow row(WineRunner build, {bool grouped = false}) => ProtonRow(
+      key: ValueKey(build.path),
+      runner: build,
+      picked: model.isPicked(build),
+      recommended: build == choices.recommended,
+      grouped: grouped,
+      selected: model.runner == build.path,
+      onTap: () => model.selectRunner(build.path),
+    );
+    final rows = [
+      for (final build in shown) row(build),
+      if (model.hiddenProtons > 0) _OthersRow(key: const ValueKey('others'), model: model),
+      if (model.othersOpen)
+        for (final (family, builds) in choices.others) ...[
+          _FamilyHeading(loc.t(family != null ? _familyKeys[family]! : 'first_run.launch.family_other')),
+          for (final build in builds) row(build, grouped: true),
+        ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
@@ -253,14 +272,9 @@ class _ProtonPart extends StatelessWidget {
             label: loc.t('first_run.launch.proton_label'),
             spacing: 0,
             children: [
-              for (var i = 0; i < protons.length; i++) ...[
+              for (final (i, row) in rows.indexed) ...[
                 if (i > 0) Divider(height: 1, thickness: 1, color: palette.divider),
-                ProtonRow(
-                  runner: protons[i],
-                  picked: model.isPicked(protons[i]),
-                  selected: model.runner == protons[i].path,
-                  onTap: () => model.selectRunner(protons[i].path),
-                ),
+                row,
               ],
             ],
           ),
@@ -279,18 +293,97 @@ class _ProtonPart extends StatelessWidget {
   }
 }
 
-/// One Proton build: its folder name in mono, Recommended when it is, and on the right its family or where it came
-/// from.
+/// Folds the older and other builds out, and away again. Its arrow stands where the rows have their radio.
+class _OthersRow extends StatelessWidget {
+  const _OthersRow({super.key, required this.model});
+
+  final LaunchModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = context.loc;
+    final palette = ZenithPalette.of(context);
+    final open = model.othersOpen;
+    final count = model.hiddenProtons;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: model.toggleOthers,
+          hoverColor: palette.rowHover,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              spacing: 12,
+              children: [
+                SizedBox(
+                  width: 18,
+                  child: Icon(
+                    open ? Icons.expand_more_rounded : Icons.chevron_right_rounded,
+                    size: 18,
+                    color: palette.text2,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    open
+                        ? loc.t('first_run.launch.others_hide')
+                        : loc.plural('first_run.launch.others_show', count, params: {'count': '$count'}),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(color: palette.text2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A family's name over its older builds.
+class _FamilyHeading extends StatelessWidget {
+  const _FamilyHeading(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Container(
+      color: ZenithPalette.of(context).dialog,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      child: CapsLabel(name),
+    ),
+  );
+}
+
+/// One Proton build: its folder name in mono with its release under it when the name doesn't tell, Recommended when
+/// it is, and on the right its family, or where it came from when that is known already.
 ///
 /// Not `ChoiceRowFrame`: that draws each row as a card of its own, where the board's builds are rows of one card
 /// split by hairlines.
 class ProtonRow extends StatelessWidget {
-  const ProtonRow({super.key, required this.runner, required this.picked, required this.selected, required this.onTap});
+  const ProtonRow({
+    super.key,
+    required this.runner,
+    required this.picked,
+    required this.recommended,
+    required this.grouped,
+    required this.selected,
+    required this.onTap,
+  });
 
   final WineRunner runner;
 
   /// Whether the user picked its folder with Choose a Proton folder instead.
   final bool picked;
+  final bool recommended;
+
+  /// Whether the row is under its family's heading.
+  final bool grouped;
   final bool selected;
   final VoidCallback onTap;
 
@@ -298,14 +391,16 @@ class ProtonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = context.loc;
     final palette = ZenithPalette.of(context);
-    final family = runner.recommendedFamily;
+    final family = grouped ? null : runner.family;
+    final release = runner.releaseNotInName;
+    final mono = ZenithType.of(context).mono;
     final where = picked
         ? loc.t('first_run.launch.source_chosen')
         : loc.t(family != null ? _familyKeys[family]! : _sourceKeys[runner.source]!);
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
-      label: [runner.name, if (runner.isRecommended) loc.t('first_run.recommended'), where].join(', '),
+      label: [runner.name, ?release, if (recommended) loc.t('first_run.recommended'), where].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -320,17 +415,21 @@ class ProtonRow extends StatelessWidget {
               children: [
                 ChoiceRadio(selected: selected),
                 Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
                     children: [
-                      Text(
-                        runner.name,
-                        style: ZenithType.of(context).mono.copyWith(fontWeight: FontWeight.w600, color: palette.text),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(runner.name, style: mono.copyWith(fontWeight: FontWeight.w600, color: palette.text)),
+                          if (recommended)
+                            ZenithBadge(label: loc.t('first_run.recommended'), tone: palette.badgeOn),
+                        ],
                       ),
-                      if (runner.isRecommended)
-                        ZenithBadge(label: loc.t('first_run.recommended'), tone: palette.badgeOn),
+                      if (release != null) Text(release, style: mono.copyWith(color: palette.text3)),
                     ],
                   ),
                 ),

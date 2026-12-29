@@ -142,11 +142,12 @@ ZzmiInstall zzmiInstall(
   lastUsed: lastUsed,
 );
 
-WineRunner protonBuild(String name, {WineRunnerSource source = WineRunnerSource.steam}) => WineRunner(
+WineRunner protonBuild(String name, {WineRunnerSource source = WineRunnerSource.steam, String? release}) => WineRunner(
   path: '/home/al/.steam/root/compatibilitytools.d/$name/proton',
   name: name,
   kind: WineRunnerKind.proton,
   source: source,
+  release: release,
 );
 
 /// A folder in ZZMI's Mods folder named [name], detected and marked off as the service would.

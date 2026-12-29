@@ -16,10 +16,8 @@ export 'wine_runners.dart'
         WineRunnerKind,
         WineRunnerSource,
         ProtonFamily,
-        RecommendedRunner,
-        recommendedFirst,
-        newestRecommended,
-        isRecommendedRunnerPath;
+        ProtonBuild,
+        ProtonChoices;
 export 'zzmi_search.dart' show ZzmiInstall, ZzmiInstallKind, ZzmiModsFolder;
 
 final Logger _log = Logger('platform');

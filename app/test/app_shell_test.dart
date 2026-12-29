@@ -640,6 +640,12 @@ void main() {
         source: WineRunnerSource.steam,
       ),
       dwproton,
+      WineRunner(
+        path: '/home/al/.config/heroic/tools/wine/wine-11.11-staging-amd64/bin/wine',
+        name: 'wine-11.11-staging-amd64',
+        kind: WineRunnerKind.wine,
+        source: WineRunnerSource.heroic,
+      ),
     ];
 
     late ProviderContainer container;
@@ -791,30 +797,28 @@ void main() {
       expect(writes, [(LaunchSetting.runner, dwproton.path)]);
     });
 
-    testWidgets('the menu marks the recommended builds, and not System Wine', (tester) async {
+    testWidgets('the menu has the newest builds first and Wine last, and only the newest of all is marked', (tester) async {
       await pumpSection(tester);
       expect(find.text('Recommended'), findsNothing, reason: 'the marker is in the menu, not on the closed select');
       await tester.tap(find.byType(SettingsSelect<String>));
       await tester.pumpAndSettle();
 
       final items = find.byType(CheckedPopupMenuItem<String>);
-      expect(items, findsNWidgets(3));
+      expect(items, findsNWidgets(4));
       Finder badgeIn(String text) =>
           find.descendant(of: find.ancestor(of: find.text(text).last, matching: items), matching: find.text('Recommended'));
-      expect(badgeIn('GE-Proton10-34'), findsOneWidget);
       expect(badgeIn('dwproton-11.0-5'), findsOneWidget);
+      expect(badgeIn('GE-Proton10-34'), findsNothing);
+      expect(
+        [for (final item in tester.widgetList<CheckedPopupMenuItem<String>>(items)) item.value],
+        [
+          '',
+          dwproton.path,
+          '/home/al/.local/share/Steam/compatibilitytools.d/GE-Proton10-34/proton',
+          '/home/al/.config/heroic/tools/wine/wine-11.11-staging-amd64/bin/wine',
+        ],
+      );
       expect(badgeIn('System Wine (wine)'), findsNothing);
-    });
-
-    testWidgets('a stored runner the scan missed is marked by its folder name too', (tester) async {
-      await pumpSection(tester, runner: '/opt/GE-Proton11-2/proton');
-      await tester.tap(find.byType(SettingsSelect<String>));
-      await tester.pumpAndSettle();
-
-      final items = find.byType(CheckedPopupMenuItem<String>);
-      Finder badgeIn(String text) =>
-          find.descendant(of: find.ancestor(of: find.text(text).last, matching: items), matching: find.text('Recommended'));
-      expect(badgeIn('GE-Proton11-2'), findsOneWidget);
     });
 
     testWidgets('the folder button asks for a file, and a chosen file the scan missed is still listed', (tester) async {

@@ -40,6 +40,9 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid #1E2024;background:transparent;cursor:pointer;text-align:left}
 .opt:last-child{border-bottom:0}
 .opt.on{background:color-mix(in srgb,var(--ac) 8%,#121316)}
+.grp{padding:14px 14px 6px;border-bottom:1px solid #1E2024;background:#0F1012}
+.fold{color:#A9ADB5;font-weight:500}.fold:hover{color:#ECEDEE;background:#1A1C20}
+.fold .i{width:18px}
 .radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #4A4E57;flex:none;position:relative}
 .opt.on .radio{border-color:var(--ac)}
 .opt.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
@@ -110,10 +113,33 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
               <sc-for list="{{protons}}" as="p" hint-placeholder-count="4">
                 <button class="{{p.cls}}" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}">
                   <span class="radio"></span>
-                  <span style="flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span class="mono" style="font-size: 12px; font-weight: 600">{{p.name}}</span><sc-if value="{{p.rec}}" hint-placeholder-val="{{false}}"><span class="badge b-on">Recommended</span></sc-if></span>
+                  <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                    <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span class="mono" style="font-size: 12px; font-weight: 600">{{p.name}}</span><sc-if value="{{p.rec}}" hint-placeholder-val="{{false}}"><span class="badge b-on">Recommended</span></sc-if></span>
+                    <sc-if value="{{p.release}}" hint-placeholder-val="{{false}}"><span class="mono" style="font-size: 12px; color: #80858F">{{p.release}}</span></sc-if>
+                  </span>
                   <span style="font-size: 12px; color: #80858F">{{p.where}}</span>
                 </button>
               </sc-for>
+              <button class="opt fold" aria-expanded="{{moreExp}}" onClick="{{toggleMore}}">
+                <sc-if value="{{moreOpen}}" hint-placeholder-val="{{false}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if>
+                <sc-if value="{{moreClosed}}" hint-placeholder-val="{{true}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></sc-if>
+                {{moreLabel}}
+              </button>
+              <sc-if value="{{moreOpen}}" hint-placeholder-val="{{false}}">
+                <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+                  <div class="grp lbl">{{g.title}}</div>
+                  <sc-for list="{{g.builds}}" as="p" hint-placeholder-count="3">
+                    <button class="{{p.cls}}" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}">
+                      <span class="radio"></span>
+                      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                        <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span class="mono" style="font-size: 12px; font-weight: 600">{{p.name}}</span><sc-if value="{{p.rec}}" hint-placeholder-val="{{false}}"><span class="badge b-on">Recommended</span></sc-if></span>
+                        <sc-if value="{{p.release}}" hint-placeholder-val="{{false}}"><span class="mono" style="font-size: 12px; color: #80858F">{{p.release}}</span></sc-if>
+                      </span>
+                      <span style="font-size: 12px; color: #80858F">{{p.where}}</span>
+                    </button>
+                  </sc-for>
+                </sc-for>
+              </sc-if>
             </div>
             <a href="#" style="font-size: 12px; align-self: flex-start">Choose a Proton folder instead</a>
           </sc-if>
@@ -192,11 +218,11 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#A98BFF&quot;,&quot;options&quot;:[&quot;#A98BFF&quot;,&quot;#F3EFEB&quot;,&quot;#C8F031&quot;,&quot;#5FE1D9&quot;]},&quot;scenario&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Everything found&quot;,&quot;No Proton found&quot;,&quot;umu-run not installed&quot;],&quot;default&quot;:&quot;Everything found&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#A98BFF&quot;,&quot;options&quot;:[&quot;#A98BFF&quot;,&quot;#F3EFEB&quot;,&quot;#C8F031&quot;,&quot;#5FE1D9&quot;]},&quot;scenario&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Everything found&quot;,&quot;Proton list unfolded&quot;,&quot;No Proton found&quot;,&quot;umu-run not installed&quot;],&quot;default&quot;:&quot;Everything found&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { proton: 0, umu: true, adv: false };
+    this.state = { proton: 'Proton-GE Latest', kept: null, more: null, umu: true, adv: false };
   }
   renderVals() {
     const { proton, adv } = this.state;
@@ -204,20 +230,42 @@ class Component extends DCLogic {
     const noProton = scenario === 'No Proton found';
     const umuMissing = scenario === 'umu-run not installed';
     const umu = this.state.umu && !umuMissing;
-    const protons = [
-      ['GE-Proton10-15', 'Proton-GE', true],
-      ['proton-cachyos-10.0-20250911', 'Proton-Cachy', true],
-      ['dwproton-11.0-5', 'DWProton', true],
-      ['Proton 9.0', 'Steam', false]
-    ].map(([name, where, rec], i) => ({
-      name, where, rec,
-      cls: proton === i ? 'opt on' : 'opt',
-      checked: proton === i ? 'true' : 'false',
-      pick: () => this.setState({ proton: i })
-    }));
+    const more = this.state.more ?? scenario === 'Proton list unfolded';
+    // The newest build of each family, and the rest under its family, newest first: name, what its row says on the
+    // right, and the release when the name doesn't tell.
+    const newest = [
+      ['Proton-GE Latest', 'Proton-GE', 'GE-Proton11-19'],
+      ['DW-Proton Latest', 'DWProton', 'dwproton-11.0-19'],
+      ['proton-cachyos-11.0-20261203', 'Proton-Cachy']
+    ];
+    const older = [
+      ['Proton-GE', [['GE-Proton11-14', 'Steam'], ['GE-Proton10-34', 'Heroic']]],
+      ['DWProton', [['dwproton-11.0-15', 'Steam'], ['dwproton-11.0-9', 'Steam'], ['dwproton-10.0-26', 'Steam']]],
+      ['Proton-Cachy', [['proton-cachyos-slr', 'System', 'cachyos-11.0-20261015-slr']]],
+      ['Other', [['Proton - Experimental', 'Steam', 'experimental-11.0-20261209'], ['Proton 10.0', 'Steam']]]
+    ];
+    const count = older.reduce((n, [, builds]) => n + builds.length, 0);
+    const row = ([name, where, release], old) => ({
+      name, where, release,
+      rec: name === 'Proton-GE Latest',
+      cls: proton === name ? 'opt on' : 'opt',
+      checked: proton === name ? 'true' : 'false',
+      pick: () => this.setState(old ? { proton: name, kept: name } : { proton: name })
+    });
+    // An older build that was picked keeps a row of its own while the rest is folded away.
+    const kept = more ? [] : older.flatMap(([family, builds]) => builds
+      .filter(([name]) => name === this.state.kept)
+      .map(([name, where, release]) => [name, family === 'Other' ? where : family, release]));
+    const hidden = count - kept.length;
+    const protons = [...newest.map((b) => row(b, false)), ...kept.map((b) => row(b, true))];
     return {
       accent: this.props.accent ?? '#A98BFF',
       protons,
+      groups: older.map(([title, builds]) => ({ title, builds: builds.map((b) => row(b, true)) })),
+      moreOpen: more, moreClosed: !more,
+      moreExp: more ? 'true' : 'false',
+      moreLabel: more ? 'Hide older and other builds' : `Show ${hidden} older and other builds`,
+      toggleMore: () => this.setState({ more: !more }),
       hasProton: !noProton, noProton,
       umuFound: !umuMissing, umuMissing,
       umuCls: umu ? 'sw on' : 'sw',
