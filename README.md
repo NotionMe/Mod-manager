@@ -56,6 +56,9 @@ You need Zenless Zone Zero with ZZMI, the part that loads mods into the game. Th
 
 ### Windows 10 or later
 
+> [!WARNING]
+> **Zenith 3.0.0 hasn't been tested on Windows yet.** It's made to work there, but so far it has only been tried out on Linux, so you may run into problems. If you do, please [report them](https://github.com/RalkeyOfficial/zenith/issues/new).
+
 1. Download the `windows-x64` ZIP from [Releases](https://github.com/RalkeyOfficial/zenith/releases/latest).
 2. Extract it anywhere you like.
 3. Run `zenith.exe`. It doesn't need administrator rights.
