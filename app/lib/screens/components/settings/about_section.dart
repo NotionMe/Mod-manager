@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +29,9 @@ import 'settings_widgets.dart';
 /// Persists the log-file setting. Production is [ApiService].
 typedef LogSettingWriter = Future<void> Function(bool enabled);
 
+/// Persists whether the app looks for a newer version of itself at the start. Production is [ApiService].
+typedef UpdateCheckWriter = Future<void> Function(bool enabled);
+
 /// Builds the text that goes on the clipboard.
 typedef DiagnosticsBuilder = String Function();
 
@@ -39,10 +44,18 @@ typedef ClipboardWriter = Future<void> Function(String text);
 /// Each seam stands in for something a widget test must not touch: the platform opens browsers and file managers,
 /// [ApiService] writes the developer's real `config.json`, and the clipboard is shared with the machine.
 class AboutSection extends ConsumerWidget {
-  const AboutSection({super.key, this.platform, this.writer, this.buildDiagnostics, this.writeClipboard});
+  const AboutSection({
+    super.key,
+    this.platform,
+    this.writer,
+    this.updateCheckWriter,
+    this.buildDiagnostics,
+    this.writeClipboard,
+  });
 
   final PlatformService? platform;
   final LogSettingWriter? writer;
+  final UpdateCheckWriter? updateCheckWriter;
   final DiagnosticsBuilder? buildDiagnostics;
   final ClipboardWriter? writeClipboard;
 
@@ -56,6 +69,7 @@ class AboutSection extends ConsumerWidget {
       spacing: 24,
       children: [
         _Hero(platform: platform),
+        _Updates(writer: updateCheckWriter),
         _LinkCards(platform: platform),
         _BugReports(
           platform: platform,
@@ -78,6 +92,9 @@ Future<void> _openUrl(BuildContext context, PlatformService platform, String url
   final notify = context.notify;
   if (!await platform.openUrlInBrowser(url)) notify.error(loc.t('about.links.open_failed'), body: url);
 }
+
+/// The canvas's About row gives its text a 260px basis, where Settings' rows have 280.
+const double _rowTextBasis = 260;
 
 /// The width of [text] set in [style], to tell whether a button still fits beside its neighbour.
 double _textWidth(BuildContext context, String text, TextStyle? style) {
@@ -110,8 +127,9 @@ class _Hero extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final labelLarge = Theme.of(context).textTheme.labelLarge;
     final result = ref.watch(appUpdateResultProvider);
-    // The check button: 14px of padding either side, a 16px icon and the 8px between it and the label.
-    final buttonsWidth = 28 + 16 + 8 + _textWidth(context, loc.t('about.check'), labelLarge);
+    // The widest button: 14px of padding either side, a 16px icon and the 8px between it and the label.
+    final labels = ['about.check', if (result?.outcome == AppUpdateOutcome.newer) 'about.download_page'];
+    final buttonsWidth = 28 + 16 + 8 + labels.map((key) => _textWidth(context, loc.t(key), labelLarge)).reduce(math.max);
 
     // A Container, not a DecoratedBox around a clip: the border insets its child as CSS border-box does, so the ground
     // does not paint over it.
@@ -291,11 +309,18 @@ class _HeroButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = context.loc;
+    final newer = result?.outcome == AppUpdateOutcome.newer ? result : null;
     return IntrinsicWidth(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
+          if (newer != null)
+            FilledButton.icon(
+              onPressed: () => _openUrl(context, platform, newer.downloadPage),
+              icon: const Icon(Icons.open_in_new_rounded),
+              label: Text(loc.t('about.download_page')),
+            ),
           WorkingAction(
             onPressed: (work) => _check(context, work),
             builder: (context, onPressed) => OutlinedButton.icon(
@@ -304,11 +329,13 @@ class _HeroButtons extends StatelessWidget {
               label: Text(loc.t('about.check')),
             ),
           ),
-          TextButton(
-            // The newest release's own page when the check found one, otherwise the list of releases.
-            onPressed: () => _openUrl(context, platform, result?.releaseUrl ?? '${AppConstants.repositoryUrl}/releases'),
-            child: Text(loc.t('about.release_notes')),
-          ),
+          // A newer version's notes are on its download page.
+          if (newer == null)
+            TextButton(
+              // The newest release's own page when the check found one, otherwise the list of releases.
+              onPressed: () => _openUrl(context, platform, result?.releaseUrl ?? '${AppConstants.repositoryUrl}/releases'),
+              child: Text(loc.t('about.release_notes')),
+            ),
         ],
       ),
     );
@@ -321,6 +348,37 @@ class _HeroButtons extends StatelessWidget {
     final service = container.read(appUpdateServiceProvider);
     final result = await work(service.check);
     container.read(appUpdateResultProvider.notifier).state = result;
+  }
+}
+
+/// Whether the app looks for a newer version of itself at the start.
+class _Updates extends ConsumerWidget {
+  const _Updates({this.writer});
+
+  final UpdateCheckWriter? writer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loc = context.loc;
+    return SettingsSectionBlock(
+      title: loc.t('about.updates'),
+      children: [
+        SettingsRow(
+          dense: true,
+          minTextWidth: _rowTextBasis,
+          label: loc.t('about.check_on_start'),
+          description: loc.t('about.check_on_start_hint'),
+          trailing: ZenithSwitch(
+            value: ref.watch(appUpdateCheckOnLaunchProvider),
+            semanticLabel: loc.t('about.check_on_start'),
+            onChanged: (value) {
+              ref.read(appUpdateCheckOnLaunchProvider.notifier).state = value;
+              (writer ?? ApiService.setAppUpdateCheckOnLaunch)(value);
+            },
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -450,9 +508,6 @@ class _LinkCardState extends State<_LinkCard> {
 /// What to attach to a bug report: where the app keeps its data and logs, the system summary that copies out, and
 /// whether it writes a log.
 class _BugReports extends ConsumerWidget {
-  /// The canvas's About row gives its text a 260px basis, where Settings' rows have 280.
-  static const double _textBasis = 260;
-
   const _BugReports({required this.platform, this.writer, this.buildDiagnostics, this.writeClipboard});
 
   final PlatformService platform;
@@ -475,7 +530,7 @@ class _BugReports extends ConsumerWidget {
       children: [
         SettingsRow(
           dense: true,
-          minTextWidth: _textBasis,
+          minTextWidth: _rowTextBasis,
           label: loc.t('about.bug_reports.app_data'),
           description: null,
           detail: SettingsValue(homeRelative(appData, home: platform.homeDirectoryPath), top: 0),
@@ -487,7 +542,7 @@ class _BugReports extends ConsumerWidget {
         ),
         SettingsRow(
           dense: true,
-          minTextWidth: _textBasis,
+          minTextWidth: _rowTextBasis,
           label: loc.t('about.bug_reports.logs'),
           description: loc.plural(
             'about.bug_reports.logs_hint',
@@ -503,7 +558,7 @@ class _BugReports extends ConsumerWidget {
         ),
         SettingsRow(
           dense: true,
-          minTextWidth: _textBasis,
+          minTextWidth: _rowTextBasis,
           label: loc.t('about.bug_reports.system_info'),
           description: null,
           detail: SettingsValue(_summary(context, ref), top: 0, color: palette.text3),
@@ -516,7 +571,7 @@ class _BugReports extends ConsumerWidget {
         ),
         SettingsRow(
           dense: true,
-          minTextWidth: _textBasis,
+          minTextWidth: _rowTextBasis,
           label: loc.t('about.bug_reports.write_log'),
           description: loc.t('about.bug_reports.write_log_hint'),
           trailing: ZenithSwitch(

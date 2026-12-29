@@ -807,7 +807,9 @@ void main() {
 
   testWidgets('the main screen hosts it: Ctrl K opens it there', (tester) async {
     final temp = await tester.runAsync(() => TempLibrary.create(prefix: 'zzz_palette_main_'));
-    final container = testContainer(overrides: [libraryOf(const []), ...temp!.overrides]);
+    final container = testContainer(
+      overrides: [libraryOf(const []), appUpdateCheckOnLaunchProvider.overrideWith((ref) => false), ...temp!.overrides],
+    );
     addTearDown(container.dispose);
     await pumpLocalized(tester, const MainScreen(), container: container, settle: false);
     await tester.pump();

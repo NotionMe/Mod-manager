@@ -52,6 +52,7 @@ The app data folder is `~/.local/share/zenith` on Linux and `%APPDATA%\zenith` o
   "one_at_a_time_default": true,
   "snapshots_to_keep": 3,
   "remind_f10": true,
+  "app_update_check_on_launch": true,
   "file_logging": true,
   "mod_character_tags": { "Ellen Swimsuit": "ellen" },
   "first_run": false
@@ -104,6 +105,7 @@ The key is the same in both places. A mod is named by its folder in the keys abo
 | `remind_f10` | `true` | Whether turning a mod on or off while the game runs says to press F10 ([`notifications.md` §1](notifications.md#1-whether-to-raise-one-at-all)) |
 | `import_turn_on_after` | `false` | **Turn on after import**, for the mods an import creates ([`importing-mods.md`](importing-mods.md) §6) |
 | `update_check_on_launch` | `false` | Whether every mod is checked for updates at the start ([`update-checks.md` §5.1](update-checks.md#51-checking-at-startup)) |
+| `app_update_check_on_launch` | `true` | Whether the app looks for a newer version of itself at the start ([`app-updates.md`](app-updates.md) §1) |
 | `file_logging` | `true` | Whether each run writes a log ([`logging.md` §9](logging.md#9-settings)) |
 
 - **`update_check_on_launch` is off because the library is checked only when the user asks for it**, and this setting is the one way to ask in advance. It allows checking only, and never applying an update. The Addons page reads the pages of the addons without a press ([`addons.md`](addons.md#8-checking-for-updates)).
@@ -239,7 +241,7 @@ A mod's shader files follow too ([`shader-fixes.md`](shader-fixes.md)). What hap
 | **GameBanana** | Mature content |
 | **Storage** | |
 | **Appearance** | Theme, accent, language |
-| **About** | Write a log file ([`logging.md` §9](logging.md#9-settings)) |
+| **About** | Check for new versions when Zenith starts ([`app-updates.md`](app-updates.md) §1), Write a log file ([`logging.md` §9](logging.md#9-settings)) |
 
 - **Another screen opens a section with `openSettings`**, which sets `settingsSectionProvider`. The sidebar always opens the first.
 - **Every control applies at once.** It sets the provider first, so the app changes right away, and then saves. The two folders are saved first, since a pick can be refused, and only a failure is reported there ([`notifications.md`](notifications.md) §1).

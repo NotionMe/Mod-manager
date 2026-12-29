@@ -27,7 +27,9 @@ void main() {
 
   testWidgets('the app mounts it beside the status bar, above the pages', (tester) async {
     final temp = await tester.runAsync(() => TempLibrary.create(prefix: 'zzz_rescan_on_focus_'));
-    final container = testContainer(overrides: [libraryOf(const []), ...temp!.overrides]);
+    final container = testContainer(
+      overrides: [libraryOf(const []), appUpdateCheckOnLaunchProvider.overrideWith((ref) => false), ...temp!.overrides],
+    );
     addTearDown(container.dispose);
     await pumpLocalized(tester, const MainScreen(), container: container, settle: false);
     await tester.pump();

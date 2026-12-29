@@ -36,7 +36,7 @@ This file is rules and pointers only. Every subject below has a doc in [`../docs
 | [`first-run.md`](../docs/first-run.md) | The first-run setup — the steps per platform, the ZZMI search, the launching step and its Recommended builds, the library folder, bringing in mods already in ZZMI's Mods folder |
 | [`configuration.md`](../docs/configuration.md) | The app's own settings, and the Settings page's sections |
 | [`dev-sandbox.md`](../docs/dev-sandbox.md) | The development build's sandbox — its folder, settings kept only there, the fence on library and ZZMI folders, the setup scripts, the Claude Code deny rules |
-| [`app-updates.md`](../docs/app-updates.md) | The app's own update check — manual only, what it asks GitHub, what it never does |
+| [`app-updates.md`](../docs/app-updates.md) | The app's own update check — at the start and by hand, what it asks GitHub, what it never does |
 
 ## How mods work
 

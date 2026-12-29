@@ -6,11 +6,17 @@ Not here: newer versions of a mod ([`update-checks.md`](update-checks.md)), whic
 
 ---
 
-## 1. Only when the user asks
+## 1. When it checks
 
-**The app asks GitHub only when the user presses Check for updates** in Settings › About. It doesn't at the start, when About opens, or on a timer.
+**Once at the start, and whenever the user presses Check for updates** in Settings › About. It doesn't when About opens, or on a timer.
 
-The app may check for mod updates at the start, when the user has switched that on ([`update-checks.md`](update-checks.md) §5.1). That switch is about mods and GameBanana, so it doesn't cover this check.
+**The check at the start is on by default**, and **Check for new versions when Zenith starts** in About turns it off (`app_update_check_on_launch`). Without it, a user who never opens About never hears of a fix. It is one small request, with nothing in it but the app's version.
+
+- **It runs when the main screen first shows** (`AppUpdateLaunchCheck`), so not during the first-run setup.
+- **It runs once per session.** Turning the switch on works from the next start.
+- **It doesn't replace an answer to a press** that came while it ran.
+
+The check for mod updates at the start is another switch, and is off by default ([`update-checks.md`](update-checks.md) §5.1). That one asks GameBanana about the whole library.
 
 ## 2. What it calls
 
@@ -30,9 +36,13 @@ The app may check for mod updates at the start, when the user has switched that 
 | The same or a lower version, a draft, or a pre-release such as `3.0.0-beta.1` | Up to date |
 | A tag that isn't `major.minor.patch`, such as `v3` or `nightly`, or an answer that isn't a release | Couldn't check. The app doesn't guess |
 
-**Release notes opens the page that the answer names**, and only when that is an `https://github.com/` page. Before the first check, and after one that failed, it opens the list of releases.
+**The app opens the page that the answer names**, and only when that is an `https://github.com/` page. Release notes opens the list of releases when there is no such page, as before the first check and after one that failed. Open download page opens the latest release then.
 
 ## 4. What the user sees
+
+**A newer version found at the start gets a notification**, with the button **Open download page**. It comes back at every start until the user updates or turns the check off. The start says nothing when there is no newer version or when the check failed, since nobody asked and most failures are only a missing connection. About does show that answer.
+
+**In About, a newer version puts Open download page where Release notes was.** Both would open the same page, and the button says what the user goes there for.
 
 **One line in About, with the time of the check**, or with the reason when it failed: no connection, too many requests (403, 429), no release (404), or an answer that the app can't read, which is any other status too.
 
@@ -44,4 +54,4 @@ The app may check for mod updates at the start, when the user has switched that 
 
 **It never downloads or installs anything.** The user gets the new version from the release's page. Replacing a running app has risks of its own, and updating without a press is refused for the app as it is for mods ([`applying-updates.md`](applying-updates.md) §7).
 
-**It doesn't try again by itself.** After a failed check, the next one is the user's.
+**It doesn't try again by itself.** After a failed check, the next one is at the next start or the user's.

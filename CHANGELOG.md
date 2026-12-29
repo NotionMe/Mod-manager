@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zenith checks for enough disk space before it downloads, installs or updates a mod.
 - Password-protected archives can be installed. 7-Zip comes with the app, so RAR and 7z archives work right away.
 - A reminder to press F10 when you turn a mod on or off while the game runs.
-- Settings can check for a new version of Zenith.
+- Zenith checks for a new version of itself when it starts, and shows a notification with a button to the download page. You can turn that off in Settings.
 - A log file for bug reports, with your username left out.
 
 ### Changed

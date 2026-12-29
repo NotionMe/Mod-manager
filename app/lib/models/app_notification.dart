@@ -16,7 +16,7 @@ enum NotificationKind {
   /// A plain fact with nothing at risk.
   note,
 
-  /// Newer files were found.
+  /// Newer files of a mod or addon were found, or a newer version of the app.
   update,
 
   /// Something waits on a decision from the user. Stays until closed.

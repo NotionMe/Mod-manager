@@ -1,5 +1,5 @@
-/// Whether GitHub has a newer release of the app than the one running, asked only when the user presses Check for
-/// updates in Settings > About. Nothing is downloaded or installed (`docs/app-updates.md`).
+/// Whether GitHub has a newer release of the app than the one running, asked at the start and when the user presses
+/// Check for updates in Settings > About. Nothing is downloaded or installed (`docs/app-updates.md`).
 library;
 
 import 'dart:convert';
@@ -37,7 +37,7 @@ enum AppUpdateFailure {
   final String reason;
 }
 
-/// The answer to one press of Check for updates, held for the session ([appUpdateResultProvider]).
+/// The answer to one check, held for the session ([appUpdateResultProvider]).
 @immutable
 class AppUpdateResult {
   const AppUpdateResult._(
@@ -67,6 +67,9 @@ class AppUpdateResult {
 
   /// The latest release's page on GitHub, when the answer named one on github.com.
   final String? releaseUrl;
+
+  /// Where a newer version can be downloaded.
+  String get downloadPage => releaseUrl ?? '${AppConstants.repositoryUrl}/releases/latest';
 
   final AppUpdateFailure? failure;
 

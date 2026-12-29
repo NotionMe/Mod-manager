@@ -9,6 +9,7 @@ import 'core/constants.dart';
 import 'core/font_licenses.dart';
 import 'screens/addons/addons_screen.dart';
 import 'screens/mods_screen.dart';
+import 'screens/components/app_update_launch_check.dart';
 import 'screens/components/download_queue_host.dart';
 import 'screens/components/launch_update_check_host.dart';
 import 'screens/components/library_actions_host.dart';
@@ -342,6 +343,8 @@ class MainScreen extends ConsumerWidget {
                     const AppStatusBar(),
                     // Draws nothing: reads the library again on return to the window.
                     const RescanOnWindowFocus(),
+                    // Draws nothing: looks once for a newer version of the app.
+                    const AppUpdateLaunchCheck(),
                     // Draws nothing: looks for the game, for Launch game.
                     const GameWatchHost(),
                   ],

@@ -102,7 +102,7 @@ A bulk action or an install doesn't raise it, since it has a report of its own. 
 | Working | Work is running | Until that work ends it |
 | Done | Something the user asked for is finished | 5 s |
 | Note | A plain fact, with nothing at risk | 5 s |
-| Update | Newer files were found | 8 s |
+| Update | Newer files of a mod or addon were found, or a newer version of the app | 8 s |
 | Needs you | Something waits for the user's answer | Until closed |
 | Warning | It worked but not completely, or something needs attention | 8 s, or until closed ([§2](#warnings-that-stay)) |
 | Error | It didn't work | Until closed |

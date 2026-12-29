@@ -9,6 +9,7 @@ import 'package:zenith/core/button_working.dart';
 import 'package:zenith/core/constants.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/screens/components/settings/about_section.dart';
+import 'package:zenith/screens/components/settings/settings_widgets.dart' show SettingsRow;
 import 'package:zenith/screens/components/zenith_controls.dart' show DottedGround;
 import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/services/app_update_service.dart';
@@ -83,6 +84,7 @@ void main() {
     _FakePlatform? fake,
     Size surfaceSize = const Size(1200, 1600),
     LogSettingWriter? writer,
+    UpdateCheckWriter? updateCheckWriter,
     DiagnosticsBuilder? diagnostics,
     ClipboardWriter? clipboard,
     int mods = 3,
@@ -109,6 +111,7 @@ void main() {
         child: AboutSection(
           platform: fake ?? platform,
           writer: writer ?? (_) async {},
+          updateCheckWriter: updateCheckWriter ?? (_) async {},
           buildDiagnostics: diagnostics,
           writeClipboard: clipboard,
         ),
@@ -125,6 +128,12 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle(const Duration(seconds: 1));
   }
+
+  /// The switch of the row labelled [label].
+  Finder switchOf(String label) => find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.byType(SettingsRow)),
+    matching: find.byType(ZenithSwitch),
+  );
 
   group('the hero', () {
     testWidgets('names the app, its version and its platform', (tester) async {
@@ -160,15 +169,39 @@ void main() {
       expect(find.text("You're on the latest version · checked 10 minutes ago"), findsOneWidget);
     });
 
-    testWidgets('names a newer version, and Release notes opens that release', (tester) async {
+    testWidgets('names a newer version, and Open download page takes the place of Release notes', (tester) async {
       await pumpAbout(tester, current: '2.2.1');
+      expect(find.text('Open download page'), findsNothing);
+
+      await pressCheck(tester);
+      expect(find.text('Version 2.2.2 is available · checked just now'), findsOneWidget);
+      expect(find.text('Release notes'), findsNothing, reason: 'both would open the same page');
+
+      await tester.tap(find.text('Open download page'));
+      await tester.pump();
+      expect(platform.urls, [releasePage]);
+    });
+
+    testWidgets("Release notes opens the newest release's page when this is the newest", (tester) async {
+      await pumpAbout(tester);
 
       await pressCheck(tester);
       await tester.tap(find.text('Release notes'));
       await tester.pump();
 
-      expect(find.text('Version 2.2.2 is available · checked just now'), findsOneWidget);
+      expect(find.text('Open download page'), findsNothing);
       expect(platform.urls, [releasePage]);
+    });
+
+    testWidgets('a newer version whose page GitHub did not name opens the latest release', (tester) async {
+      await pumpAbout(tester);
+      container.read(appUpdateResultProvider.notifier).state = AppUpdateResult.newer(DateTime.now(), latest: '9.0.0');
+      await tester.pump();
+
+      await tester.tap(find.text('Open download page'));
+      await tester.pump();
+
+      expect(platform.urls, ['${AppConstants.repositoryUrl}/releases/latest']);
     });
 
     testWidgets('Release notes opens the list of releases before anything was checked', (tester) async {
@@ -251,6 +284,24 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(find.byType(ZenithSpinner), findsNothing);
+    });
+  });
+
+  group('updates', () {
+    testWidgets('the check at the start is on, and its switch is saved', (tester) async {
+      final written = <bool>[];
+      await pumpAbout(tester, updateCheckWriter: (value) async => written.add(value));
+
+      final toggle = switchOf('Check for new versions when Zenith starts');
+      expect(tester.widget<ZenithSwitch>(toggle).value, isTrue);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(written, [false]);
+      expect(container.read(appUpdateCheckOnLaunchProvider), isFalse);
+      expect(tester.widget<ZenithSwitch>(toggle).value, isFalse);
+      expect(transport.callCount, 0, reason: 'the switch is about the next start');
     });
   });
 
@@ -353,9 +404,10 @@ void main() {
 
       expect(find.text('Write a log file'), findsOneWidget);
       expect(find.textContaining('username is removed'), findsOneWidget);
-      expect(tester.widget<ZenithSwitch>(find.byType(ZenithSwitch)).value, isTrue);
+      final toggle = switchOf('Write a log file');
+      expect(tester.widget<ZenithSwitch>(toggle).value, isTrue);
 
-      await tester.tap(find.byType(ZenithSwitch));
+      await tester.tap(toggle);
       await tester.pumpAndSettle();
 
       expect(container.read(fileLoggingProvider), isFalse);
@@ -473,6 +525,24 @@ void main() {
         expect(find.text('Перевірити оновлення'), findsOneWidget);
         expect(find.textContaining('Новішого стабільного випуску'), findsOneWidget);
         expect(find.text('Відкрити теку журналів'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a newer version reads in Ukrainian in the ${brightness.name} theme at ${width.toInt()}px', (tester) async {
+        await loadTableFonts(tester);
+        await pumpAbout(
+          tester,
+          current: '2.2.1',
+          locale: const Locale('uk'),
+          brightness: brightness,
+          surfaceSize: Size(width, 1600),
+        );
+        await pressCheck(tester, label: 'Перевірити оновлення');
+
+        final label = find.text('Сторінка завантаження');
+        expect(label, findsOneWidget);
+        expect(tester.renderObject<RenderParagraph>(label).didExceedMaxLines, isFalse);
+        expect(tester.getSize(label).height, lessThan(24), reason: 'one line');
         expect(tester.takeException(), isNull);
       });
     }

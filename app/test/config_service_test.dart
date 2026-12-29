@@ -111,9 +111,7 @@ void main() {
   });
 
   group('update check on launch', () {
-    test('defaults to off, so no launch contacts the network', () async {
-      // The standing rule is that a check never runs unpressed. This opt-in is
-      // the only way out of it, so inheriting it would be the bug.
+    test('defaults to off, so mods are checked only when the user asks', () async {
       expect((await build()).updateCheckOnLaunch, isFalse);
     });
 
@@ -144,6 +142,19 @@ void main() {
       final next = await build();
       await next.loadFromFile();
       expect(next.updateCheckOnLaunch, isFalse);
+    });
+  });
+
+  group('app update check on launch', () {
+    test('is on until the user switches it off, and that survives a restart', () async {
+      final service = await build();
+      expect(service.appUpdateCheckOnLaunch, isTrue);
+      await service.setAppUpdateCheckOnLaunch(false);
+
+      SharedPreferences.setMockInitialValues({});
+      final next = await build();
+      await next.loadFromFile();
+      expect(next.appUpdateCheckOnLaunch, isFalse);
     });
   });
 
@@ -227,6 +238,7 @@ void main() {
     await service.setContentFilter('hide');
     await service.setMarketplaceSort('mostDownloaded');
     await service.setUpdateCheckOnLaunch(true);
+    await service.setAppUpdateCheckOnLaunch(false);
     await service.setHideEmptyCharacters(true);
     await service.setOneAtATimeDefault(false);
     await service.setSnapshotsToKeep(5);
@@ -263,6 +275,7 @@ void main() {
       'content_filter': next.contentFilter,
       'marketplace_sort': next.marketplaceSort,
       'update_check_on_launch': next.updateCheckOnLaunch,
+      'app_update_check_on_launch': next.appUpdateCheckOnLaunch,
       'hide_empty_characters': next.hideEmptyCharacters,
       'one_at_a_time_default': next.oneAtATimeDefault,
       'snapshots_to_keep': next.snapshotsToKeep,
@@ -293,6 +306,7 @@ void main() {
     }
     expect(next.updateCheckOnLaunch, isTrue,
         reason: 'update_check_on_launch did not survive the restart');
+    expect(next.appUpdateCheckOnLaunch, isFalse, reason: 'app_update_check_on_launch did not survive the restart');
     expect(next.wineUseUmu, isFalse, reason: 'wine_use_umu did not survive the restart');
     expect(next.hideEmptyCharacters, isTrue, reason: 'hide_empty_characters did not survive the restart');
     expect(next.oneAtATimeDefault, isFalse, reason: 'one_at_a_time_default did not survive the restart');
@@ -322,6 +336,7 @@ void main() {
       'one_at_a_time_default': 'no',
       'snapshots_to_keep': 'many',
       'remind_f10': 0,
+      'app_update_check_on_launch': 'never',
       'file_logging': false,
     }));
     final service = await build();
@@ -329,6 +344,7 @@ void main() {
     expect(service.oneAtATimeDefault, isTrue);
     expect(service.snapshotsToKeep, 3);
     expect(service.remindF10, isTrue);
+    expect(service.appUpdateCheckOnLaunch, isTrue);
   });
 
   test('Snapshots to keep stays between one and ten, however it is written', () async {

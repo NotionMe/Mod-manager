@@ -144,6 +144,7 @@ class ApiService {
       _container!.read(oneAtATimeDefaultProvider.notifier).state = _configService!.oneAtATimeDefault;
       _container!.read(snapshotsToKeepProvider.notifier).state = _configService!.snapshotsToKeep;
       _container!.read(remindF10Provider.notifier).state = _configService!.remindF10;
+      _container!.read(appUpdateCheckOnLaunchProvider.notifier).state = _configService!.appUpdateCheckOnLaunch;
       _container!.read(modNotesProvider.notifier).state = _configService!.modNotes;
       _container!.read(modKeysProvider.notifier).state = _configService!.modKeyLabels;
       _container!.read(oneAtATimeProvider.notifier).state = _configService!.oneAtATime;
@@ -543,6 +544,13 @@ class ApiService {
     await initialize();
     _container?.read(remindF10Provider.notifier).state = enabled;
     await _configService!.setRemindF10(enabled);
+  }
+
+  /// Persists whether the app asks GitHub at its start for a newer version of itself.
+  static Future<void> setAppUpdateCheckOnLaunch(bool enabled) async {
+    await initialize();
+    _container?.read(appUpdateCheckOnLaunchProvider.notifier).state = enabled;
+    await _configService!.setAppUpdateCheckOnLaunch(enabled);
   }
 
   /// Persists whether the Library's character list hides the rows with no mods.

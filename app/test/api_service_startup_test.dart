@@ -53,18 +53,29 @@ void main() {
     expect(container.read(localeProvider).languageCode, 'uk');
   });
 
-  test("the user's own accent survives a restart, also while another one is on", () async {
-    Future<ProviderContainer> restart() async {
-      ApiService.resetForTests();
-      ApiService.allowInitializeForTests();
-      // Only config.json is left, as after a move to another machine.
-      SharedPreferences.setMockInitialValues({});
-      final next = testContainer();
-      addTearDown(next.dispose);
-      await ApiService.initialize(container: next);
-      return next;
-    }
+  Future<ProviderContainer> restart() async {
+    ApiService.resetForTests();
+    ApiService.allowInitializeForTests();
+    // Only config.json is left, as after a move to another machine.
+    SharedPreferences.setMockInitialValues({});
+    final next = testContainer();
+    addTearDown(next.dispose);
+    await ApiService.initialize(container: next);
+    return next;
+  }
 
+  test('the check for a new version at the start stays off after a restart', () async {
+    await ApiService.initialize(container: container);
+    expect(container.read(appUpdateCheckOnLaunchProvider), isTrue);
+
+    await ApiService.setAppUpdateCheckOnLaunch(false);
+    expect(container.read(appUpdateCheckOnLaunchProvider), isFalse);
+
+    final next = await restart();
+    expect(next.read(appUpdateCheckOnLaunchProvider), isFalse);
+  });
+
+  test("the user's own accent survives a restart, also while another one is on", () async {
     const own = OwnAccent(0xFF8A5C);
     await ApiService.initialize(container: container);
     // Not waited for one by one, as while the colour is being picked.

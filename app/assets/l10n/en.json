@@ -2135,6 +2135,12 @@
     "version": "Version {version} · {platform}",
     "check": "Check for updates",
     "release_notes": "Release notes",
+    "download_page": "Open download page",
+    "updates": "Updates",
+    "check_on_start": "Check for new versions when Zenith starts",
+    "check_on_start_hint": "You get a notification when there is one. Zenith never installs it by itself.",
+    "new_version_title": "Zenith {version} is available",
+    "new_version_body": "You have version {version}.",
     "update": {
       "latest": "You're on the latest version · checked {age}",
       "latest_stable": "Nothing newer than this pre-release is published as a stable release · checked {age}",

@@ -29,8 +29,8 @@ class ModsSettingsWriters {
 
 /// Settings' **Mods** section: how turning mods on and off, saved versions and update checks behave.
 ///
-/// Every control takes effect at once. The update check is the one opt-in out of the rule that nothing reaches the
-/// network without a press, and it governs *checking* only: nothing here applies an update (`docs/applying-updates.md` §7).
+/// Every control takes effect at once. The update check governs *checking* only: nothing here applies an update
+/// (`docs/applying-updates.md` §7).
 class ModsSection extends ConsumerWidget {
   const ModsSection({super.key, this.writers = const ModsSettingsWriters(), this.autoTagRunner});
 

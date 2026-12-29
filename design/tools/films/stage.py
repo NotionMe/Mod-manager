@@ -102,6 +102,7 @@ def build(home):
         "hide_empty_characters": True,
         "content_filter": "hide",
         "file_logging": False,
+        "app_update_check_on_launch": False,
         "sort_mode": "nameAsc",
     })
 

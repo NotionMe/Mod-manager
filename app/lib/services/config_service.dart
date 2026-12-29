@@ -45,6 +45,7 @@ class ConfigService implements ModCharacterTagStore {
   static const String _keyOneAtATimeDefault = 'one_at_a_time_default';
   static const String _keySnapshotsToKeep = 'snapshots_to_keep';
   static const String _keyRemindF10 = 'remind_f10';
+  static const String _keyAppUpdateCheckOnLaunch = 'app_update_check_on_launch';
   static const String _keyMarketplaceHideInstalled = 'marketplace_hide_installed';
   static const String _keyMarketplaceTurnOnAfterInstall = 'marketplace_turn_on_after_install';
   static const String _keyImportTurnOnAfter = 'import_turn_on_after';
@@ -183,10 +184,8 @@ class ConfigService implements ModCharacterTagStore {
 
   /// Whether the whole-library update check runs on its own at startup.
   ///
-  /// **Defaults to false, and that is the setting's whole safety property.** The
-  /// rule everywhere else is that a check never runs without an explicit press —
-  /// no network on launch, ever. This is the one opt-in out of it, so turning it
-  /// on has to be a decision the user made rather than one they inherited.
+  /// **Defaults to false**: mods are checked only when the user asks for it, and
+  /// this setting is the one way to ask in advance.
   ///
   /// It governs *checking* only. Nothing in this app writes over an installed mod
   /// without the user present.
@@ -205,6 +204,9 @@ class ConfigService implements ModCharacterTagStore {
 
   /// Whether turning a mod on or off while the game runs says to press F10.
   bool get remindF10 => _prefs.getBool(_keyRemindF10) ?? true;
+
+  /// Whether the app asks GitHub at its start for a newer version of itself.
+  bool get appUpdateCheckOnLaunch => _prefs.getBool(_keyAppUpdateCheckOnLaunch) ?? true;
 
   /// Whether Browse leaves out the mods already in the library.
   bool get marketplaceHideInstalled => _prefs.getBool(_keyMarketplaceHideInstalled) ?? false;
@@ -651,6 +653,16 @@ class ConfigService implements ModCharacterTagStore {
     }
   }
 
+  Future<bool> setAppUpdateCheckOnLaunch(bool enabled) async {
+    try {
+      await _prefs.setBool(_keyAppUpdateCheckOnLaunch, enabled);
+      await _saveToFile();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Future<bool> setRemindF10(bool enabled) async {
     try {
       await _prefs.setBool(_keyRemindF10, enabled);
@@ -852,6 +864,9 @@ class ConfigService implements ModCharacterTagStore {
       if (config['remind_f10'] is bool) {
         await _prefs.setBool(_keyRemindF10, config['remind_f10']);
       }
+      if (config['app_update_check_on_launch'] is bool) {
+        await _prefs.setBool(_keyAppUpdateCheckOnLaunch, config['app_update_check_on_launch']);
+      }
       if (config['marketplace_hide_installed'] is bool) {
         await _prefs.setBool(_keyMarketplaceHideInstalled, config['marketplace_hide_installed']);
       }
@@ -929,6 +944,7 @@ class ConfigService implements ModCharacterTagStore {
         'one_at_a_time_default': oneAtATimeDefault,
         'snapshots_to_keep': snapshotsToKeep,
         'remind_f10': remindF10,
+        'app_update_check_on_launch': appUpdateCheckOnLaunch,
         'file_logging': fileLogging,
         'mod_character_tags': modCharacterTags,
         // Any save marks the setup done, unless it was reopened ([dropPathsWhere]). So a setting never written is false here, where [isFirstRun] reads it as true.

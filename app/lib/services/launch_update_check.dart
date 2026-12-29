@@ -38,9 +38,8 @@ enum LaunchCheckAction {
 ///   forever for a library with no tracked mods or addons. Waiting on it covers both, so
 ///   neither an unscanned library nor an unconfigured mods path needs a
 ///   condition of its own.
-/// - **[enabled]** — the standing rule is that a check never runs without an
-///   explicit press. This is the one opt-in out of it, and it is off by
-///   default, so the rule holds for anyone who has not asked.
+/// - **[enabled]** — mods are checked only when the user asks for it. This
+///   setting is the one way to ask in advance, and it is off by default.
 ///
 /// **The window closes whether or not the check ran**, which is the whole
 /// reason this returns three states rather than a bool. Turning the setting on

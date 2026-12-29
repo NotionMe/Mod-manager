@@ -68,7 +68,7 @@ _log.error('extraction failed', error: e, stack: s, fields: {'archive': name});
 | `install` | Installing from Browse, with its questions and Turn on. Also `character skins tree not loaded`, whoever needed the tree |
 | `update` | The update dialog, and an update run: the press (`update run pressed`), what stopped it (`update run halted`, an error with the cause), how long each stage took (`update stage ended`), and Undo (`update undone`, `update not undone`) |
 | `update.apply` | Writing into a mod's folder: an update, with the clearing of the folder before it, a dropped folder, another order of patches |
-| `update.check` | The check at the start that failed |
+| `update.check` | The check for mod updates at the start that failed |
 | `update.app` | The check for a new version of the app ([`app-updates.md`](app-updates.md)) |
 | `update.reinstall` | Reinstalling |
 | `snapshot` | Making, restoring and deleting snapshots |

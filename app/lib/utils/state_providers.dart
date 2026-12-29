@@ -1063,8 +1063,8 @@ final importTurnOnAfterProvider = StateProvider<bool>((ref) => false);
 ///
 /// Hydrated from `config.json` in `ApiService.initialize` and written through
 /// `ApiService.setUpdateCheckOnLaunch`, like the two preferences above.
-/// **Defaults to false**: the standing rule is that a check never runs without an
-/// explicit press, and this is the one opt-in out of it.
+/// **Defaults to false**: mods are checked only when the user asks for it, and
+/// this is the one way to ask in advance.
 ///
 /// It governs *checking*. Applying an update is never automated — see
 /// `docs/applying-updates.md` §7.
@@ -1167,8 +1167,8 @@ final libraryCheckProgressProvider = StateProvider<Set<String>>((ref) => const {
 
 /// What the last update check concluded, per mod folder id.
 ///
-/// **Session-scoped, and deliberately not persisted.** No check ever runs
-/// without an explicit press — no network on launch — so a verdict restored
+/// **Session-scoped, and deliberately not persisted.** Mods are checked only
+/// when the user asks for it, so a verdict restored
 /// from disk would be an assertion about a mod page nobody has looked at since,
 /// on a screen whose whole job is to say what is true now. Emptying on restart
 /// costs one press and cannot be stale.
@@ -2015,6 +2015,9 @@ final modSnapshotListProvider = FutureProvider.autoDispose.family<List<ModSnapsh
 /// Asks GitHub whether the app has a newer release. Overridden in tests with one that has no network.
 final appUpdateServiceProvider = Provider<AppUpdateService>((ref) => AppUpdateService());
 
-/// The answer to the last press of About's Check for updates, kept for the session so it survives leaving the page.
-/// Null until the first press (`docs/app-updates.md`).
+/// Whether the app asks GitHub at its start for a newer version of itself: the switch in Settings > About.
+final appUpdateCheckOnLaunchProvider = StateProvider<bool>((ref) => true);
+
+/// The answer to the last check for a newer version of the app, at the start or from About, kept for the session.
+/// Null until the first one (`docs/app-updates.md`).
 final appUpdateResultProvider = StateProvider<AppUpdateResult?>((ref) => null);

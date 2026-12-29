@@ -48,6 +48,10 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .row .t{display:flex;flex-direction:column;gap:3px;flex:1 1 260px;min-width:0}
 .row .t b{font-weight:600}
 .row .t span{font-size:12px;color:#80858F}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;border:1px solid #3A3E46;background:#22252A;cursor:pointer;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#80858F}
+.sw.on{background:var(--ac);border-color:var(--ac)}
+.sw.on::after{left:19px;background:#0B0C0E}
 .lk{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid #23262B;background:#101114;color:#ECEDEE;text-decoration:none}
 .lk:hover{border-color:#3A3E46;color:#ECEDEE}
 .lk .ico{width:34px;height:34px;border-radius:9px;background:#1A1C20;display:grid;place-items:center;color:#A9ADB5;flex:none}
@@ -114,11 +118,31 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
           <h2 class="disp" style="font-size: 28px; font-weight: 800; text-transform: uppercase; line-height: 1.05">Zenith</h2>
           <span style="color: #C9CCD2">Mod manager for Zenless Zone Zero</span>
           <span style="color: #A9ADB5">Version <span class="mono" style="color: #ECEDEE">3.0.0</span> · Linux</span>
-          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C9CCD2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac); width: 14px; height: 14px"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>You're on the latest version · checked 10 minutes ago</span>
+          <sc-if value="{{latest}}">
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C9CCD2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac); width: 14px; height: 14px"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>You're on the latest version · checked 10 minutes ago</span>
+          </sc-if>
+          <sc-if value="{{newer}}">
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C9CCD2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac); width: 14px; height: 14px"><circle cx="12" cy="12" r="9"></circle><path d="M12 16V8.5M8.5 11.5 12 8l3.5 3.5"></path></svg>Version 3.0.1 is available · checked just now</span>
+          </sc-if>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-if value="{{newer}}">
+            <a class="btn btn-pri" href="https://github.com"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H11"></path></svg>Open download page</a>
+          </sc-if>
           <button class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 11A7.5 7.5 0 0 0 5.6 7.5L4 9.5"></path><path d="M4 4.5v5h5"></path><path d="M4.5 13a7.5 7.5 0 0 0 13.9 3.5l1.6-2"></path><path d="M20 19.5v-5h-5"></path></svg>Check for updates</button>
-          <a class="btn btn-ghost" href="https://github.com">Release notes</a>
+          <sc-if value="{{latest}}">
+            <a class="btn btn-ghost" href="https://github.com">Release notes</a>
+          </sc-if>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 12px">
+        <h2 style="font-size: 15px; font-weight: 600">Updates</h2>
+        <div class="group">
+          <div class="row">
+            <div class="t"><b>Check for new versions when Zenith starts</b><span>You get a notification when there is one. Zenith never installs it by itself.</span></div>
+            <button class="sw on" aria-pressed="true" aria-label="Check for new versions when Zenith starts"></button>
+          </div>
         </div>
       </section>
 
@@ -168,10 +192,11 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"update":{"editor":"enum","options":["Latest version","New version"],"default":"Latest version"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    return { accent: this.props.accent ?? '#A98BFF' };
+    const newer = this.props.update === 'New version';
+    return { accent: this.props.accent ?? '#A98BFF', newer, latest: !newer };
   }
 }
 </script>
