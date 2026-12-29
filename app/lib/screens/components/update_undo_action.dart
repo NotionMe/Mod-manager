@@ -235,7 +235,7 @@ UpdateUndoProblem? _problemOf(UpdateApplyFailure? failure, {bool partial = false
         UpdateUndoProblem.notSaved,
       UpdateApplyFailure.modMissing => UpdateUndoProblem.folderGone,
       UpdateApplyFailure.nowAddon => UpdateUndoProblem.writtenSince,
-      UpdateApplyFailure.rolledBack || UpdateApplyFailure.copy || UpdateApplyFailure.layout || UpdateApplyFailure.baseUnderRefused => UpdateUndoProblem.partWay,
+      UpdateApplyFailure.rolledBack || UpdateApplyFailure.copy || UpdateApplyFailure.layout || UpdateApplyFailure.baseUnderRefused || UpdateApplyFailure.sourceInMod => UpdateUndoProblem.partWay,
       UpdateApplyFailure.reorderLeft => UpdateUndoProblem.reorderLeft,
       UpdateApplyFailure.unreadable => UpdateUndoProblem.notRead,
     };

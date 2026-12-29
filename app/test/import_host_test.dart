@@ -59,13 +59,22 @@ void main() {
     return container;
   }
 
-  /// Drops [file] on the page, and runs [then] before the import has read anything from the disk.
-  Future<void> drop(WidgetTester tester, File file, {void Function()? then}) async {
+  /// Drops [file], and [others] with it, on the page, and runs [then] before the import has read anything from the disk.
+  Future<void> drop(
+    WidgetTester tester,
+    FileSystemEntity file, {
+    List<FileSystemEntity> others = const [],
+    void Function()? then,
+  }) async {
     final target = tester.widgetList<DropTarget>(find.byType(DropTarget)).first;
     expect(target.enable, isTrue, reason: 'the page takes a drop');
     await tester.runAsync(() async {
       target.onDragDone?.call(
-        DropDoneDetails(files: [DropItemFile(file.path)], localPosition: Offset.zero, globalPosition: Offset.zero),
+        DropDoneDetails(
+          files: [for (final dropped in [file, ...others]) DropItemFile(dropped.path)],
+          localPosition: Offset.zero,
+          globalPosition: Offset.zero,
+        ),
       );
       then?.call();
     });
@@ -189,6 +198,41 @@ void main() {
       container.read(notificationsProvider).where((n) => n.title == 'Import failed'),
       isNotEmpty,
     );
+    await settle(tester);
+  });
+
+  testWidgets("the library's own folders are left out and named, and nothing else is said", (tester) async {
+    final container = await pumpLibrary(tester);
+    temp.write('Ellen Maid', 'ellen.ini', 'x');
+    final link = Link(p.join(temp.saveMods.path, 'Ellen Maid'))..createSync(temp.modFolder('Ellen Maid').path);
+
+    await drop(tester, temp.modFolder('Ellen Maid'), others: [temp.mods, link]);
+    await waitUntil(tester, () => container.read(importQueueProvider).isEmpty, 'the import has ended');
+
+    final said = container.read(notificationsProvider).single;
+    expect((said.kind, said.title), (NotificationKind.note, "Can't import from your own library"));
+    expect(said.body, 'Ellen Maid, library and 1 more');
+    expect(confirm, findsNothing);
+    expect(temp.read('Ellen Maid', 'ellen.ini'), 'x');
+    await settle(tester);
+  });
+
+  testWidgets("a library folder in a drop is left out, and the rest is imported", (tester) async {
+    final container = await pumpLibrary(tester);
+    temp.write('Ellen Maid', 'ellen.ini', 'x');
+
+    await drop(tester, temp.modFolder('Ellen Maid'), others: [zip('Ellen Suit')]);
+    await review(tester, 'Ellen Suit');
+    expect(find.widgetWithText(TextField, 'Ellen Maid'), findsNothing);
+    expect(
+      [for (final n in container.read(notificationsProvider)) if (n.title == "Can't import from your own library") n.body],
+      ['Ellen Maid'],
+    );
+    await import(tester);
+
+    expect(temp.has('Ellen Suit', 'Ellen Suit.ini'), isTrue);
+    expect(temp.read('Ellen Maid', 'ellen.ini'), 'x');
+    expect(temp.snapshotsOf('Ellen Maid'), isEmpty);
     await settle(tester);
   });
 

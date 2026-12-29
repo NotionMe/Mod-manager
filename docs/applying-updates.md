@@ -471,12 +471,14 @@ The folder names mean nothing to a person, so each manifest has the mod's name f
 2. **Unpack** to a temp folder, and check that it has folders. When that fails, the archive is kept and the message says where.
 3. **Preview** the layout and look for a patch. Everything that can only be asked before the wipe is found here.
 4. **Consent and questions.** The press is the consent, and the text beside the button says what an update does. Whatever only the user can answer stops the job ([`update-runs.md`](update-runs.md) §3, §6).
-5. **Check that the record can be saved, then turn off → snapshot → wipe → copy → put the patch back → turn on.**
+5. **Check where the new files are and that the record can be saved, then turn off → snapshot → wipe → copy → put the patch back → turn on.**
 6. **Prune old snapshots, record the new origin, and read the library again.**
 
 `prepareUpdate` does steps 2 and 3, and `writeUpdate` steps 5 and 6. `writeUpdate` writes the preview it is given, so a run's write stage (`writeUpdateJob`) previews the folder once more just before calling it. The named base doesn't. The code is in `services/update_apply/`. It knows nothing about dialogs, and its tests use real temp folders: the point is what happens to files, and a fake file system would only test itself.
 
-**Why step 5 checks the record first.** New files without their record are worse than no update: the mod reads as the old version, gets the same update offered again, and a patch can't be taken out properly. So a sidecar that is open elsewhere, can't be changed or has no room stops the write before the mod is turned off (`checkWritable`, `UpdateApplyFailure.recordBlocked`, `diskFull`). This holds for a patch too. The app can't clear any of these itself, so the message links to [`cant-save-a-mod.md`](cant-save-a-mod.md).
+**Why step 5 checks where the new files are.** The wipe would delete them when they are in the mod's own folder. So a source that is that folder, is in it or holds it is refused first, with links followed (`UpdateApplyFailure.sourceInMod`). Nothing is changed, not even a mod that an earlier write left broken.
+
+**Why step 5 checks the record before the mod is turned off.** New files without their record are worse than no update: the mod reads as the old version, gets the same update offered again, and a patch can't be taken out properly. So a sidecar that is open elsewhere, can't be changed or has no room stops the write before the mod is turned off (`checkWritable`, `UpdateApplyFailure.recordBlocked`, `diskFull`). This holds for a patch too. The app can't clear any of these itself, so the message links to [`cant-save-a-mod.md`](cant-save-a-mod.md).
 
 **The save in step 6 can still fail.** The message then says that the files are in but couldn't be saved, and the mod keeps its update mark. The way on is to restore the old files from History and update again. A write over a record that names the old files could take a moved patch file for a deleted one, or keep the patch's file as the mod's original. The app doesn't put anything back by itself, since that writes to the disk that just refused a write.
 

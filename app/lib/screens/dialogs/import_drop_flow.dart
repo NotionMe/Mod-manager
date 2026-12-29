@@ -13,6 +13,7 @@ import '../../services/archive_service.dart';
 import '../../services/download/download_queue.dart' show UpdateDeclined;
 import '../../services/import_result.dart';
 import '../../services/import_review.dart';
+import '../../services/import_source.dart';
 import '../../services/ingest_origin_builder.dart';
 import '../../services/log/confirmations.dart';
 import '../../services/log/logger.dart';
@@ -112,6 +113,8 @@ Future<void> importDropped(BuildContext context, WidgetRef ref, ImportRequest re
     var declinedFolders = false;
     // Each dropped item's folders: a dragged folder, or what an archive unpacked to. Each item is asked about on its own, so one item's answer never decides another's.
     final dropped = <({XFile? archive, List<String> folders})>[];
+    // The dropped folders that are the library's own, left out: Update it would write a mod from the folder it empties first.
+    final fromLibrary = <String>[];
 
     for (final file in files) {
       // Перевіряємо чи це архів
@@ -121,10 +124,19 @@ Future<void> importDropped(BuildContext context, WidgetRef ref, ImportRequest re
         // Перевіряємо чи це папка
         final dir = Directory(file.path);
         if (await dir.exists()) {
+          final library = (await container.read(modManagerServiceProvider.future)).modsPath;
+          if (library != null && await isFromLibrary(file.path, library)) {
+            fromLibrary.add(path.basename(file.path));
+            continue;
+          }
           dropped.add((archive: null, folders: [file.path]));
           originSeeds[file.path] = ModOriginSeed.importedFolder;
         }
       }
+    }
+    if (fromLibrary.isNotEmpty) {
+      _log.info('dropped folders of the library left out', fields: {'folders': fromLibrary.length});
+      notify.note(loc.t('mods.snackbar.import_from_library'), body: subjectList(loc, fromLibrary));
     }
 
     // Розархівуємо архіви
@@ -329,9 +341,9 @@ Future<void> importDropped(BuildContext context, WidgetRef ref, ImportRequest re
 
     if (folderPaths.isEmpty && combined.isEmpty) {
       await cleanupTempFolders();
-      // Nothing to say when the user just declined every duplicate, password or folders question — they were asked and answered.
+      // Nothing to say when the user just declined every duplicate, password or folders question — they were asked and answered — or when a note named the library's folders.
       // "No mod folders found" would be a different claim entirely, and a false one.
-      if (context.mounted && !declinedDuplicate && !declinedPassword && !declinedFolders) {
+      if (context.mounted && !declinedDuplicate && !declinedPassword && !declinedFolders && fromLibrary.isEmpty) {
         context.notify.note(
           loc.t('mods.snackbar.import_no_folders_title'),
           body: loc.t('mods.snackbar.import_no_folders_body'),

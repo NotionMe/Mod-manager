@@ -131,6 +131,16 @@ void main() {
       expect([for (final a in result.failures.single.actions) a.label], contains('Restore'));
     });
 
+    test("files from the mod's own folder change nothing, and the card says why", () async {
+      final result = await run([updateRow(temp.modFolder('Ellen Maid'), ellen)]);
+
+      expect(result.updated, isEmpty);
+      expect(result.failures.single.title, 'Nothing was changed');
+      expect(result.failures.single.body, 'The new files are in the folder of “Ellen Maid” itself.');
+      expect(temp.read('Ellen Maid', 'ellen.ini'), 'old ini');
+      expect(temp.snapshotsOf('Ellen Maid'), isEmpty);
+    });
+
     test('skips a mod that became busy after the review, names it, and leaves it as it was', () async {
       final row = updateRow(dropped('Ellen Maid', {'ellen.ini': 'new ini'}), ellen);
       final held = holdWrite(container, 'Ellen Maid');

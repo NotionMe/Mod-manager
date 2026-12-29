@@ -145,17 +145,10 @@ Future<LibraryOverlap?> libraryOverlap(String library, String links, {PlatformSe
   final paths = platform ?? PlatformServiceFactory.getInstance();
   final direct = _overlapOf(library, links, paths);
   if (direct != null) return direct;
-  try {
-    if (!await Directory(library).exists() || !await Directory(links).exists()) return null;
-    final resolved = _overlapOf(
-      await Directory(library).resolveSymbolicLinks(),
-      await Directory(links).resolveSymbolicLinks(),
-      paths,
-    );
-    return resolved == LibraryOverlap.same ? LibraryOverlap.leadsTo : resolved;
-  } on FileSystemException {
-    return null;
-  }
+  final real = await resolvedFolders(library, links);
+  if (real == null) return null;
+  final resolved = _overlapOf(real.$1, real.$2, paths);
+  return resolved == LibraryOverlap.same ? LibraryOverlap.leadsTo : resolved;
 }
 
 LibraryOverlap? _overlapOf(String library, String links, PlatformService paths) {
@@ -175,12 +168,8 @@ LibraryOverlap? _overlapOf(String library, String links, PlatformService paths) 
 Future<bool> isSameFolder(String a, String b, {PlatformService? platform}) async {
   final paths = platform ?? PlatformServiceFactory.getInstance();
   if (paths.samePath(a, b)) return true;
-  try {
-    if (!await Directory(a).exists() || !await Directory(b).exists()) return false;
-    return paths.samePath(await Directory(a).resolveSymbolicLinks(), await Directory(b).resolveSymbolicLinks());
-  } on FileSystemException {
-    return false;
-  }
+  final real = await resolvedFolders(a, b);
+  return real != null && paths.samePath(real.$1, real.$2);
 }
 
 class ModManagerService {

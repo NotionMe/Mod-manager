@@ -4,8 +4,8 @@ import '../../utils/notification_actions.dart';
 import '../../utils/notifications.dart';
 
 /// What a write that did not land says, by how it failed: the snapshot, a mod gone, a write that broke and was put back or could not be, a reorder left part-way,
-/// a folder that could not be read, a mod that is an addon by now, a folder whose record already has the base meant to go under it, or a layout that
-/// could not be settled. A sidecar that can't be saved and a full drive carry How to fix it on [notify]. [mod] is the mod's name.
+/// a folder that could not be read, a mod that is an addon by now, a folder whose record already has the base meant to go under it, new files that are the mod's own,
+/// or a layout that could not be settled. A sidecar that can't be saved and a full drive carry How to fix it on [notify]. [mod] is the mod's name.
 /// [restore] is Restore for a mod left broken (`restoreBrokenAction`).
 NotificationLines updateFailureMessage(
   AppLocalizations loc,
@@ -68,6 +68,11 @@ NotificationLines updateFailureMessage(
       UpdateApplyFailure.baseUnderRefused => NotificationLines(
           loc.t('mods.update_apply.base_under_refused_title'),
           loc.t('mods.update_apply.base_under_refused', params: {'mod': mod}),
+          kind: NotificationKind.error,
+        ),
+      UpdateApplyFailure.sourceInMod => NotificationLines(
+          loc.t('mods.update_apply.source_in_mod_title'),
+          loc.t('mods.update_apply.source_in_mod', params: {'mod': mod}),
           kind: NotificationKind.error,
         ),
       _ => NotificationLines(

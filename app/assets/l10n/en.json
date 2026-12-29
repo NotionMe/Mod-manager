@@ -1149,6 +1149,7 @@
       "clipboard_empty_body": "Copy an image first, then paste it here.",
       "import_no_folders_title": "Nothing to import",
       "import_no_folders_body": "Drop mod folders, or an archive that contains them.",
+      "import_from_library": "Can't import from your own library",
       "import_no_ini_title": "The mod may be incomplete",
       "import_no_ini_body": "No .ini file was found in {mods}.",
       "patch_applied_title": "Patch applied",
@@ -1912,6 +1913,8 @@
       "now_addon": "“{mod}” is an addon now, so it can only be changed on the Addons page.",
       "base_under_refused_title": "Nothing was changed",
       "base_under_refused": "“{mod}” now holds more than one mod, so nothing was put underneath it.",
+      "source_in_mod_title": "Nothing was changed",
+      "source_in_mod": "The new files are in the folder of “{mod}” itself.",
       "failed_title": "The update failed"
     },
     "backups": {

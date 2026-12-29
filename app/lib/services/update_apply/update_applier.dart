@@ -13,6 +13,7 @@ import '../../models/origin_enums.dart';
 import '../../utils/directory_copy.dart';
 import '../backup/snapshot_service.dart';
 import '../folder_contents.dart';
+import '../import_source.dart';
 import '../layer_moves.dart';
 import '../layer_records.dart';
 import '../layer_store.dart';
@@ -345,6 +346,10 @@ class UpdateApplier {
     }
     if (!await modFolder.exists()) {
       return UpdateApplyResult.failed(UpdateApplyFailure.modMissing);
+    }
+    // Before anything else, since a broken mod's repair changes the folder too.
+    for (final source in preview.sources.values) {
+      if (await foldersOverlap(source, modFolder.path)) return UpdateApplyResult.failed(UpdateApplyFailure.sourceInMod);
     }
     if (await _recordBlocked(modFolder) case final blocked?) return blocked;
     final (:ready, :turnedOff, mended: _, :broken) = await readyLayers(modName, modFolder);
@@ -1395,6 +1400,9 @@ enum UpdateApplyFailure {
 
   /// The mod has become an addon since the write was asked for, so nothing was written.
   nowAddon,
+
+  /// The new files come from the mod's own folder or from one that holds it, which the wipe would empty, so nothing was written.
+  sourceInMod,
 }
 
 /// The patch's files, out of the folder and safe in the snapshot.

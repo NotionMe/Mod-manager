@@ -710,6 +710,64 @@ void main() {
     expect(read(mod, 'ellen.ini'), 'x = 1');
   });
 
+  group("files that come from the mod's own folder", () {
+    late Directory mod;
+
+    setUp(() {
+      mod = modFolder('Ellen');
+      write(mod, 'ellen.ini', 'filename = Body.dds');
+      write(mod, 'Textures/Body.dds', 'v1');
+      activation.active.add('Ellen');
+    });
+
+    /// Writes [folders] into the mod as an Update it does, and expects a refusal that touched nothing.
+    Future<void> expectRefused(Map<String, String> folders) async {
+      final before = filesOf(mods);
+      final steps = <UpdateWriteStep>[];
+
+      final result = await applier.applyBaseThenPatch(
+        modName: 'Ellen',
+        modFolder: mod,
+        preview: await applier.previewDropped(folders),
+        patchFiles: const [],
+        onStep: steps.add,
+      );
+
+      expect(result.failure, UpdateApplyFailure.sourceInMod);
+      expect(result.snapshot, isNull);
+      expect(filesOf(mods), before);
+      expect(await snapshots.listAll(), isEmpty);
+      expect(activation.log, isEmpty);
+      expect(steps, isEmpty);
+    }
+
+    test('are refused for the folder itself, one in it and one that holds it', () async {
+      await expectRefused({mod.path: ''});
+      await expectRefused({p.join(mod.path, 'Textures'): ''});
+      await expectRefused({mods.path: ''});
+    });
+
+    test('are refused through a link', () async {
+      final link = Link(p.join(tmp.path, 'link'))..createSync(mod.path);
+      await expectRefused({link.path: ''});
+      await expectRefused({p.join(link.path, 'Textures'): ''});
+    });
+
+    test('are refused when only one of several folders is from there', () async {
+      final other = incoming('Hair');
+      write(other, 'hair.ini', 'x = 1');
+      await expectRefused({other.path: 'Hair', p.join(mod.path, 'Textures'): 'Textures'});
+    });
+
+    test('are refused for an update by layout too', () async {
+      final result = await run('Ellen', mod, [mod]);
+
+      expect(result.failure, UpdateApplyFailure.sourceInMod);
+      expect(read(mod, 'Textures/Body.dds'), 'v1');
+      expect(activation.log, isEmpty);
+    });
+  });
+
   test('a hotkey the new version moved is reported as before → after',
       () async {
     final mod = modFolder('Ellen');

@@ -19,7 +19,7 @@ Not here: installing from Browse ([`marketplace.md`](marketplace.md) §5), updat
 
 **A drop on the Library or on All mods, Ctrl+V and Add mod all go through the same steps:**
 
-1. **Collect** the folders and the `.zip`, `.7z` and `.rar` archives. Anything else is ignored.
+1. **Collect** the folders and the `.zip`, `.7z` and `.rar` archives. Anything else is ignored. The library's own folders are left out ([below](#the-librarys-own-folders)).
 2. **Passwords.** A locked archive asks for its password before anything is unpacked. Without one, that archive is left out.
 3. **Unpack** every archive to a temporary folder. A wrong password asks again. The Working card is gone before step 4.
 4. **Already installed.** An archive that the library has already, by its md5, asks whether to install it again.
@@ -44,6 +44,17 @@ Not here: installing from Browse ([`marketplace.md`](marketplace.md) §5), updat
 **Why this order:** the folders question decides how many rows the review has. The review decides each mod's final name, which the patch question then uses.
 
 **A download from Browse has no review.** The user picked the mod's page and a file, which gives the character, and the archive gives the name.
+
+### The library's own folders
+
+**A folder that is the library's own can't be imported** (`isFromLibrary`). Update it would empty a mod's folder and then copy from that same, empty folder. The rest of the drop goes on, and one card names what was left out.
+
+It is the library's own when, by its path or by where its links lead:
+
+- it is the library, is in it, or holds it; or
+- one of the entries directly in it is a link into the library. ZZMI's `Mods` folder is like that, with a link for each mod that is on.
+
+A folder that can't be read isn't left out. The write then checks its sources itself ([§5](#5-update-it)).
 
 ### The folders question
 
@@ -151,6 +162,8 @@ Whether something is a patch is read from its files (`scanPlannedMods`). When th
 6. The mod is turned on again if it was on.
 
 The mod keeps its name, favourite, note, character, cover, tags and description. Its `.ini` files are the author's again, so keys that were changed in Edit info are back to theirs, as after any update.
+
+**Files that come from the mod's own folder are refused**, with nothing changed ([`applying-updates.md`](applying-updates.md#6-the-order-and-why-it-is-the-safety-argument)).
 
 **The layout is what the user just answered**, and not the one recorded at the first install. A dropped folder has no archive to compare with that. The new layout is recorded, and a later update from GameBanana uses it.
 

@@ -896,7 +896,7 @@ UpdateFailure updateFailureOf(UpdateApplyResult result, {required String folderI
           into: into,
           broken: result.brokenMod(folderId),
         ),
-      UpdateApplyFailure.layout || UpdateApplyFailure.baseUnderRefused =>
+      UpdateApplyFailure.layout || UpdateApplyFailure.baseUnderRefused || UpdateApplyFailure.sourceInMod =>
         UpdateFailure(UpdateFailureKind.refused, cause: result.error),
       UpdateApplyFailure.reorderLeft => UpdateFailure(UpdateFailureKind.reorderLeft, cause: result.error),
       UpdateApplyFailure.unreadable => UpdateFailure(UpdateFailureKind.unreadable, cause: result.error),

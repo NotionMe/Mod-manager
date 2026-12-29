@@ -206,6 +206,16 @@ bool pathsEqual(String a, String b, {bool ignoreCase = false, p.Context? context
   return ignoreCase ? x.toLowerCase() == y.toLowerCase() : x == y;
 }
 
+/// The real paths of the folders [a] and [b], links followed, or null when either is gone or can't be read.
+Future<(String, String)?> resolvedFolders(String a, String b) async {
+  try {
+    if (!await Directory(a).exists() || !await Directory(b).exists()) return null;
+    return (await Directory(a).resolveSymbolicLinks(), await Directory(b).resolveSymbolicLinks());
+  } on FileSystemException {
+    return null;
+  }
+}
+
 /// Lists [linksFolder] and keeps the entries [isLinkEntry] calls links and whose target can't be found, each with
 /// its target as [readTarget] reads it. Shared by both platforms, which differ only in how a link shows up in a
 /// listing and how its target is read.
