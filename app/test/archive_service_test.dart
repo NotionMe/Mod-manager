@@ -202,6 +202,47 @@ void main() {
     });
   });
 
+  group('entry names with dots', () {
+    test('two dots inside a name are part of the name', () async {
+      final zip = _makeZip(path.join(tmp.path, 'Dots.zip'), {
+        'Miyabi... but cute/mod.ini': '[m]',
+        'Miyabi... but cute/Body..dds': 'x',
+      });
+
+      final folders = await extractFolders(zip);
+
+      expect(folders.map(path.basename), ['Miyabi... but cute']);
+      expect(_names(folders.single), ['Body..dds', 'mod.ini']);
+    });
+
+    for (final entry in ['../escape.txt', 'a/../../escape.txt', r'..\escape.txt', r'a\..\..\escape.txt']) {
+      test('$entry is skipped, and the good entries still come out', () async {
+        final zip = _makeZip(path.join(tmp.path, 'Bad.zip'), {
+          entry: 'out',
+          'Mod/mod.ini': '[m]',
+        });
+
+        final folders = await extractFolders(zip);
+
+        expect(folders.map(path.basename), ['Mod']);
+        expect(_names(folders.single), ['mod.ini']);
+        expect(_hasFileNamed(tmp.path, 'escape.txt'), isFalse);
+      });
+    }
+
+    test('an absolute path is skipped, and the good entries still come out', () async {
+      final zip = _makeZip(path.join(tmp.path, 'Bad.zip'), {
+        path.join(tmp.path, 'escape.txt'): 'out',
+        'Mod/mod.ini': '[m]',
+      });
+
+      final folders = await extractFolders(zip);
+
+      expect(folders.map(path.basename), ['Mod']);
+      expect(_hasFileNamed(tmp.path, 'escape.txt'), isFalse);
+    });
+  });
+
   group('deleting an unpack', () {
     test('takes the whole extraction directory, for mods that came out a level down as well', () async {
       final zip = _makeZip(path.join(tmp.path, 'jiggleforge.zip'), {

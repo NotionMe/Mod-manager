@@ -1095,7 +1095,8 @@ class ArchiveService {
 
   static String? _sanitizeArchivePath(String base, String relativePath) {
     final normalized = path.normalize(relativePath);
-    if (normalized.contains('..')) {
+    // Only a whole part climbs out: `Miyabi... but cute` is an ordinary name.
+    if (path.split(normalized).contains('..')) {
       return null;
     }
     final fullPath = path.join(base, normalized);

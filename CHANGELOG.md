@@ -79,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A mod whose link points to another folder no longer shows as on.
 - Dropping several archives at once handles each one by itself, and an archive with several variants asks which to install.
 - Zip archives made with Windows paths unpack into the right folders, and an archive that fails to unpack no longer leaves files behind.
+- Files and folders in a zip archive with two dots in a row in their name are no longer left out.
 - Zenith says why when an import fails or when a mod's folder can't be written to.
 - On Windows, mods on a network drive work in the game, or Zenith says that Developer Mode is needed.
 - On Windows, opening a folder with a comma in its path opens the right one.
