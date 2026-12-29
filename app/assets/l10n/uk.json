@@ -1225,7 +1225,6 @@
   },
   "mods": {
     "errors": {
-      "load_title": "Помилка",
       "load": "Не вдалося завантажити моди",
       "retry": "Спробувати знову",
       "generic_title": "Щось пішло не так",
@@ -1290,7 +1289,6 @@
       "import_progress_hint": "Це може зайняти деякий час",
       "import_ready": "Моди готові до використання!",
       "great": "Чудово!",
-      "move_to_character": "Прив'язано до {character}",
       "saving_tag": "Збереження тегу…"
     },
     "context_menu": {
@@ -1354,8 +1352,6 @@
       "name_desc": "Назва (Я–А)"
     },
     "import": {
-      "tag_hint": "Розпізнає {count} персонажів",
-      "auto_tag_summary": "Автоматично встановлено {count} {plural}",
       "auto_tag_and_more": "та ще {count}...",
       "success_single": "Додано {count} мод",
       "success_few": "Додано {count} моди",
@@ -2335,7 +2331,6 @@
     "misc": "Різне"
   },
   "common": {
-    "unknown": "Невідомо",
     "close": "Закрити",
     "list_and": "{list} і {last}",
     "members": {

@@ -243,6 +243,57 @@ void main() {
     expect(unresolved, isEmpty, reason: 'key-shaped strings in lib/ with nothing behind them');
   });
 
+  /// The keys of [keys] that nothing in lib/ asks for.
+  ///
+  /// A key counts as used when it is written out in the code, alone or as the base of a counted string, or when it is put together there:
+  /// `'marketplace.sort_${s.name}'` uses every key of that shape, and an ending added on its own (`'${key}_title'`, `'_undated'`) goes with the keys written in the same file.
+  List<String> unusedOf(Iterable<String> keys) {
+    final written = RegExp(r"'([a-z]\w*(?:\.\w+)+)'");
+    final interpolation = RegExp(r'\$\{[^{}]*\}|\$\w+');
+    final builtKey = RegExp(r"'([a-z]\w*\.(?:[\w.]|\$\{[^{}]*\}|\$\w+)*)'");
+    final ending = RegExp(r"['}](_[a-z0-9_]+)'");
+    final comment = RegExp(r'^\s*//');
+
+    final used = <String>{};
+    final shapes = <RegExp>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final code = entity.readAsLinesSync().where((line) => !comment.hasMatch(line)).join('\n');
+      final endings = ['', '_single', '_plural', '_few', for (final match in ending.allMatches(code)) match.group(1)!];
+      for (final match in written.allMatches(code)) {
+        used.addAll([for (final end in endings) '${match.group(1)}$end']);
+      }
+      for (final match in builtKey.allMatches(code)) {
+        final key = match.group(1)!;
+        if (!key.contains(r'$')) continue;
+        shapes.add(RegExp('^${key.splitMapJoin(interpolation, onMatch: (_) => r'\w+', onNonMatch: RegExp.escape)}\$'));
+      }
+    }
+    return [
+      for (final key in keys)
+        if (!used.contains(key) && !shapes.any((shape) => shape.hasMatch(key))) key,
+    ]..sort();
+  }
+
+  test('every key is used in lib/', () {
+    expect(unusedOf(en.keys), isEmpty, reason: 'in en.json, and nothing in lib/ asks for it');
+    expect(unusedOf(uk.keys), isEmpty, reason: 'in uk.json, and nothing in lib/ asks for it');
+  });
+
+  test('the search for unused keys finds one, and knows the ways a key is put together', () {
+    expect(unusedOf(['mods.import.nobody_asks', 'library.grid.nobody_asks_single']), hasLength(2));
+    expect(
+      unusedOf([
+        'mods.import.exists_agent_undated',
+        'mods.import.blocked_name_more',
+        'mods.import_failed.copy_title',
+        'marketplace.sort_newest',
+        'library.updates.names_more_few',
+      ]),
+      isEmpty,
+    );
+  });
+
   test('interpolated key groups are still populated', () {
     for (final prefix in interpolatedKeyPrefixes) {
       expect(en.keys.any((k) => k.startsWith(prefix)), isTrue,

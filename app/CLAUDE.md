@@ -155,7 +155,7 @@ Riverpod's own retry is off (`noProviderRetry`): a load that failed stays failed
 Custom JSON i18n (not ARB/gen-l10n). Strings live in `assets/l10n/en.json` and `uk.json` as nested objects; look up with `context.loc.t('navigation.mods')`.
 `localeProvider` holds the active locale; English and Ukrainian are supported.
 
-A missing key renders as the raw dotted path, with no exception. Both files must stay at exact parity — `test/l10n_keys_test.dart` enforces that, plus `_single`/`_plural` and `_title`/`_body` sibling pairs.
+A missing key renders as the raw dotted path, with no exception. Both files must stay at exact parity — `test/l10n_keys_test.dart` enforces that, plus `_single`/`_plural` and `_title`/`_body` sibling pairs, and fails on a key nothing in `lib/` uses.
 Keys built by interpolation are invisible to that test; register their prefix in `interpolatedKeyPrefixes`. A key picked by a ternary or held in a record is found by its scan of every key-shaped string in `lib/`.
 The test checks code against the JSON files, never the reverse: a key left behind by deleted UI passes. When removing UI, diff the files' keys against the `loc.t('…')` literals in `lib/` too.
 

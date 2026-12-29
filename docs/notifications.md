@@ -260,5 +260,5 @@ Some cards have a button of their own, made elsewhere. These three have rules to
 - **Use `pumpLocalized`** (`test/support/localized_harness.dart`), which puts the stack where the app has it. A test that reads state back passes `container:`. A `ProviderScope` of its own further down is a second queue that nobody draws, and the test would look at an empty screen.
 - **`pumpAndSettle` times out while a Working card is showing**, since its spinner never stops. Pump fixed times, raise the card after the harness has settled, or close it first. A test that leaves a Done or a Note up has to run past its clock.
 - **Check a portrait by its `assetName`, never by its pixels.** The picture loads after `pumpAndSettle` is done, so a test of the pixels passes whatever is there.
-- **`test/l10n_keys_test.dart` checks the texts:** every `_body` has its `_title`, English and Ukrainian have the same keys, and none is empty. A missing key shows up as its raw name on the screen, without an error.
+- **`test/l10n_keys_test.dart` checks the texts:** every `_body` has its `_title`, English and Ukrainian have the same keys, none is empty, and none is left that the code doesn't use. A missing key shows up as its raw name on the screen, without an error.
 - **`test/character_assets_test.dart` checks that every character has a portrait**, so one added before its picture fails there.

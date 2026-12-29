@@ -1138,7 +1138,6 @@
   },
   "mods": {
     "errors": {
-      "load_title": "Failed to load",
       "load": "Error loading mods",
       "retry": "Try again",
       "generic_title": "Something went wrong",
@@ -1199,7 +1198,6 @@
       "import_progress_hint": "This may take a moment",
       "import_ready": "Mods are ready to use!",
       "great": "Great!",
-      "move_to_character": "Assign to {character}",
       "saving_tag": "Saving tag…"
     },
     "context_menu": {
@@ -1256,8 +1254,6 @@
       "name_desc": "Name (Z–A)"
     },
     "import": {
-      "tag_hint": "Automatically tags {count} characters",
-      "auto_tag_summary": "Automatically assigned {count} {plural}",
       "auto_tag_and_more": "and {count} more...",
       "success_single": "Added {count} mod",
       "success_plural": "Added {count} mods",
@@ -2182,7 +2178,6 @@
     "misc": "Misc"
   },
   "common": {
-    "unknown": "Unknown",
     "close": "Close",
     "list_and": "{list} and {last}",
     "members": {
