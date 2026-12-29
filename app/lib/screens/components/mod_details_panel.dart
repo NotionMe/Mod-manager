@@ -22,6 +22,7 @@ import '../../utils/zzz_characters.dart';
 import 'character_tile.dart';
 import 'mod_detail_parts.dart';
 import 'mod_tags.dart';
+import 'picture_view.dart';
 import 'shader_part_summary.dart';
 import 'zenith_controls.dart';
 
@@ -299,12 +300,13 @@ class _GalleryState extends State<_Gallery> {
       children: [
         AspectRatio(
           aspectRatio: 16 / 10,
-          child: MouseRegion(
-            cursor: SystemMouseCursors.zoomIn,
-            child: GestureDetector(
-              onTap: () => showImageLightbox(context, images[index]),
-              child: frame(picture(images[index], decodeWidth: 720)),
-            ),
+          child: OpensPictureView(
+            pictures: [for (final path in images) (image: FileImage(File(path)), standIn: null)],
+            index: index,
+            onShown: (i) {
+              if (mounted) setState(() => _index = i);
+            },
+            child: frame(picture(images[index], decodeWidth: 720)),
           ),
         ),
         if (images.length > 1)

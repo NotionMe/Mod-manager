@@ -58,6 +58,10 @@ class GbThumbnail extends StatelessWidget {
   /// instantly instead of an empty frame while the 800px version downloads.
   final int? placeholderMinWidth;
 
+  /// The copy of [image] this widget draws for [minWidth], as the image cache holds it.
+  static ImageProvider provider(GbImage image, int minWidth) =>
+      ResizeImage(NetworkImage(image.urlAtLeast(minWidth)), width: minWidth);
+
   @override
   Widget build(BuildContext context) {
     final blurred = treatment == ContentTreatment.blur && !revealed;

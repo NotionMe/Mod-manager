@@ -251,6 +251,7 @@ A **Note** is free text the user writes about a mod for themselves. It is in the
 - **Check for updates can be pressed only for a mod that can be checked**, so not for a Local mod or one with no page. For those, Tracking's link is the way in.
 - **An update is ignored in the update dialog or on the Updates page (§17)**, which both show the file you have beside the newer one, so the finding is read before it is waved away ([`update-checks.md`](update-checks.md) §6).
 - **The author** is the one stored with the mod, else the submitter of the page the session holds. Every surface follows this rule.
+- **The big view is one for the whole app** (`components/picture_view.dart`). The panel, a mod's page and Browse open it on the picture they show, and keep the one it ends on. Every set of arrows goes from the last picture on to the first. A press on the picture doesn't close it, since zooming and panning would close it by accident, and each whole side is its button, so a near miss doesn't either.
 - **The path copies itself in full when pressed**, and says so, since the clipboard can't be seen.
 
 **Made of N mods** lists a folder that holds more than one download, base first and patches on top ([`origin-tracking.md`](origin-tracking.md) §10). A row's name is the page's when it is in hand, else the one saved with the layer (`ModDownload.name`), else the id. It is never the folder name for a layer with an id: a patch installed as its own folder is named after the patch's archive.

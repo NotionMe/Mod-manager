@@ -382,8 +382,6 @@
     },
     "page": {
       "back": "Back to the characters",
-      "previous_picture": "Previous picture",
-      "next_picture": "Next picture",
       "file_uploaded": "file uploaded {date}",
       "installed": "installed on {date}",
       "active_one_at_a_time": "{character} runs one mod at a time; turning this off leaves the default look.",
@@ -964,7 +962,6 @@
     "about_title": "About this mod",
     "text_source": "Text and images come from the GameBanana page.",
     "updates_title": "Updates",
-    "picture": "Picture {index} of {total}",
     "updated_ago": "updated {age}",
     "added_ago": "added {age}",
     "likes_single": "{count} like",
@@ -1133,6 +1130,11 @@
     "duplicate_archive_message": "This archive is byte-identical to the one you installed as {mods}. Install it again anyway?",
     "duplicate_archive_skip": "Don't install",
     "duplicate_archive_install": "Install anyway"
+  },
+  "picture_view": {
+    "previous": "Previous picture",
+    "next": "Next picture",
+    "position": "Picture {index} of {total}"
   },
   "mods": {
     "errors": {

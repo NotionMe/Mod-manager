@@ -16,6 +16,7 @@ import 'package:zenith/models/origin_enums.dart';
 import 'package:zenith/screens/components/character_pick.dart';
 import 'package:zenith/screens/components/marketplace/gb_detail_view.dart';
 import 'package:zenith/screens/components/page_crumbs.dart';
+import 'package:zenith/screens/components/picture_view.dart';
 import 'package:zenith/screens/components/zenith_controls.dart';
 import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/screens/dialogs/install_archive_flow.dart';
@@ -67,11 +68,12 @@ void main() {
     GbCategoryRef? superCategory = skins,
     String? text = '<p>Some description</p>',
     List<String> tags = const [],
+    GbVisibility visibility = GbVisibility.show,
   }) => GbMod(
     idRow: 700727,
     name: 'A Mod',
     text: text,
-    visibility: GbVisibility.show,
+    visibility: visibility,
     category: category,
     superCategory: superCategory,
     files: files,
@@ -94,13 +96,14 @@ void main() {
     CharacterPicker? pickCharacter,
     TurnOnAfterInstallWriter? turnOnWriter,
     VoidCallback? onBack,
+    ContentFilterMode filter = ContentFilterMode.show,
     List<Override> extra = const [],
     Future<void> Function(ProviderContainer container)? beforeMount,
   }) async {
     final container = testContainer(overrides: [
       modProfileProvider(700727).overrideWith((ref) async => readProfile?.call() ?? profile ?? mod()),
       modUpdatesProvider(700727).overrideWith((ref) => (updates ?? () async => const <GbUpdate>[])()),
-      contentFilterProvider.overrideWith((ref) => ContentFilterMode.show),
+      contentFilterProvider.overrideWith((ref) => filter),
       // Overridden rather than left to load: unoverridden it reaches for `ApiService`, which resolves to an error
       // silently, and every "no badge" assertion would then pass for the wrong reason.
       installedModsIndexProvider.overrideWith((ref) async => installed),
@@ -140,9 +143,6 @@ void main() {
   /// An icon inside the large picture, which keeps the crumbs' own back chevron out of it.
   Finder inHero(IconData icon) =>
       find.descendant(of: find.byKey(const ValueKey('gallery_hero')), matching: find.byIcon(icon));
-
-  IconButton arrow(WidgetTester tester, IconData icon) =>
-      tester.widget<IconButton>(find.ancestor(of: inHero(icon), matching: find.byType(IconButton)));
 
   Finder crumb(String label) => find.descendant(of: find.byType(PageCrumbs), matching: find.text(label));
 
@@ -212,15 +212,65 @@ void main() {
   });
 
   group('the gallery', () {
-    testWidgets('the arrows step forward and back, and clamp at both ends', (tester) async {
-      await pumpDetail(tester, profile: mod(imageCount: 2));
+    testWidgets('the arrows step forward and back, the last on to the first', (tester) async {
+      await pumpDetail(tester, profile: mod(imageCount: 3));
       expect(heroUrl(tester), contains('img0'));
-      expect(arrow(tester, Icons.chevron_left_rounded).onPressed, isNull, reason: 'nothing before the first');
+
+      await tester.tap(inHero(Icons.chevron_left_rounded));
+      await tester.pumpAndSettle();
+      expect(heroUrl(tester), contains('img2'));
 
       await tester.tap(inHero(Icons.chevron_right_rounded));
       await tester.pumpAndSettle();
+      expect(heroUrl(tester), contains('img0'));
+    });
+
+    testWidgets('a press on the main picture opens it at full size, and the page follows the big view', (tester) async {
+      await pumpDetail(tester, profile: mod(imageCount: 3));
+      final onPage = {for (final img in tester.widgetList<Image>(find.byType(Image))) img.image}.whereType<ResizeImage>();
+      for (final picture in tester.widget<OpensPictureView>(find.byType(OpensPictureView)).pictures) {
+        final standIn = picture.standIn! as ResizeImage;
+        expect(
+          onPage.any((drawn) => drawn.imageProvider == standIn.imageProvider && drawn.width == standIn.width),
+          isTrue,
+          reason: 'the copy shown first is one the page already loaded',
+        );
+      }
+
+      await tester.tap(find.byType(OpensPictureView));
+      await tester.pumpAndSettle();
+      List<String> urls() => [
+        for (final img in tester.widgetList<Image>(
+          find.descendant(of: find.byType(PictureView), matching: find.byType(Image)),
+        ))
+          switch (img.image) {
+            ResizeImage(:final NetworkImage imageProvider) => imageProvider.url,
+            final NetworkImage full => full.url,
+            _ => '',
+          },
+      ];
+      final first = mod(imageCount: 3).images.first;
+      expect(urls(), [first.urlAtLeast(800), first.fullUrl], reason: "the page's own copy, then the original");
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(urls().last, contains('img1'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(PictureView), findsNothing);
       expect(heroUrl(tester), contains('img1'));
-      expect(arrow(tester, Icons.chevron_right_rounded).onPressed, isNull, reason: 'nothing after the last');
+    });
+
+    testWidgets('a blurred picture opens large only once revealed', (tester) async {
+      await pumpDetail(
+        tester,
+        profile: mod(imageCount: 2, visibility: GbVisibility.warn),
+        filter: ContentFilterMode.blur,
+      );
+      expect(find.byType(OpensPictureView), findsNothing);
+      await tester.tap(find.text('Click to reveal'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OpensPictureView), findsOneWidget);
     });
 
     testWidgets('lays the thumbnails out six to a row at 16:10, wrapping past six', (tester) async {

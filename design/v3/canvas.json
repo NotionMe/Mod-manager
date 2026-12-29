@@ -333,6 +333,14 @@
       "w": 1440,
       "x": 3040,
       "y": -1260
+    },
+    "PictureView.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Overlay · big picture view",
+      "w": 1440,
+      "x": 12160,
+      "y": 3780
     }
   },
   "createdOnFiles": {
@@ -425,7 +433,8 @@
     "ReinstallModal.dc.html",
     "AssumeCurrentModal.dc.html",
     "Notifications.dc.html",
-    "MemberClashModal.dc.html"
+    "MemberClashModal.dc.html",
+    "PictureView.dc.html"
   ],
   "pages": [],
   "title": "Zenith v3 UI"

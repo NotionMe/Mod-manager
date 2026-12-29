@@ -426,8 +426,6 @@
     },
     "page": {
       "back": "Назад до персонажів",
-      "previous_picture": "Попереднє зображення",
-      "next_picture": "Наступне зображення",
       "file_uploaded": "файл завантажено {date}",
       "installed": "встановлено {date}",
       "active_one_at_a_time": "{character} використовує один мод за раз; якщо вимкнути цей, лишиться стандартний вигляд.",
@@ -1037,7 +1035,6 @@
     "about_title": "Про цей мод",
     "text_source": "Текст і зображення взято зі сторінки на GameBanana.",
     "updates_title": "Оновлення",
-    "picture": "Зображення {index} з {total}",
     "updated_ago": "оновлено {age}",
     "added_ago": "додано {age}",
     "likes_single": "{count} вподобання",
@@ -1220,6 +1217,11 @@
     "duplicate_archive_message": "Цей архів побайтово ідентичний тому, який ви встановили як {mods}. Все одно встановити ще раз?",
     "duplicate_archive_skip": "Не встановлювати",
     "duplicate_archive_install": "Все одно встановити"
+  },
+  "picture_view": {
+    "previous": "Попереднє зображення",
+    "next": "Наступне зображення",
+    "position": "Зображення {index} з {total}"
   },
   "mods": {
     "errors": {

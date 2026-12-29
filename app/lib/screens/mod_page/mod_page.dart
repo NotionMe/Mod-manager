@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-import '../../core/button_feedback.dart';
 import '../../core/button_working.dart';
 import '../../core/palette.dart';
 import '../../core/type_scale.dart';
@@ -33,6 +32,7 @@ import '../components/mod_detail_parts.dart';
 import '../components/mod_status_slot.dart';
 import '../components/mod_tags.dart';
 import '../components/page_crumbs.dart';
+import '../components/picture_view.dart';
 import '../components/resolve/resolve_fragments.dart' show formatResolveDate;
 import '../components/shader_part_summary.dart';
 import '../components/zenith_controls.dart';
@@ -306,29 +306,12 @@ class _CarouselState extends State<_Carousel> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     final palette = ZenithPalette.of(context);
     final images = widget.mod.images;
     final ground = palette.groundFor(elementToneOf(widget.mod.characterId));
     final index = _index.clamp(0, images.isEmpty ? 0 : images.length - 1);
 
-    Widget arrow(IconData icon, String tooltip, int to) => IconButton(
-      style: IconButton.styleFrom(
-        backgroundColor: palette.artworkScrim,
-        foregroundColor: palette.text,
-        fixedSize: const Size(36, 36),
-        minimumSize: const Size(36, 36),
-        // No ink, so the theme's press is drawn and shrinks the frame too.
-        overlayColor: Colors.transparent,
-      ).copyWith(
-        shape: pressShape(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: palette.control)),
-        ),
-      ),
-      tooltip: tooltip,
-      onPressed: () => setState(() => _index = to % images.length),
-      icon: Icon(icon),
-    );
+    void show(int to) => setState(() => _index = to % images.length);
 
     final Widget content;
     if (images.isEmpty) {
@@ -346,18 +329,19 @@ class _CarouselState extends State<_Carousel> {
       content = Stack(
         fit: StackFit.expand,
         children: [
-          MouseRegion(
-            cursor: SystemMouseCursors.zoomIn,
-            child: GestureDetector(
-              onTap: () => showImageLightbox(context, images[index]),
-              child: Image.file(
-                File(images[index]),
-                key: ValueKey(images[index]),
-                fit: BoxFit.cover,
-                cacheWidth: 1280,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => DottedGround(ground: ground),
-              ),
+          OpensPictureView(
+            pictures: [for (final path in images) (image: FileImage(File(path)), standIn: null)],
+            index: index,
+            onShown: (i) {
+              if (mounted) show(i);
+            },
+            child: Image.file(
+              File(images[index]),
+              key: ValueKey(images[index]),
+              fit: BoxFit.cover,
+              cacheWidth: 1280,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => DottedGround(ground: ground),
             ),
           ),
           if (images.length > 1) ...[
@@ -366,14 +350,16 @@ class _CarouselState extends State<_Carousel> {
               top: 0,
               bottom: 0,
               child: Center(
-                child: arrow(Icons.chevron_left_rounded, loc.t('library.page.previous_picture'), index - 1),
+                child: PictureArrow(forward: false, onPressed: () => show(index - 1)),
               ),
             ),
             Positioned(
               right: 12,
               top: 0,
               bottom: 0,
-              child: Center(child: arrow(Icons.chevron_right_rounded, loc.t('library.page.next_picture'), index + 1)),
+              child: Center(
+                child: PictureArrow(forward: true, onPressed: () => show(index + 1)),
+              ),
             ),
             Positioned(
               right: 14,

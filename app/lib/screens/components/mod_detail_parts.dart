@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,34 +91,6 @@ Widget authorLine(BuildContext context, {required String template, required Stri
       ],
     ),
     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.text2),
-  );
-}
-
-/// Opens an image large over a dark backdrop. A tap anywhere closes it.
-void showImageLightbox(BuildContext context, String imagePath) {
-  final palette = ZenithPalette.of(context);
-  showGeneralDialog(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: palette.overlay,
-    transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, _) => GestureDetector(
-      onTap: () => Navigator.of(context).pop(),
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Center(
-          child: InteractiveViewer(
-            maxScale: 5,
-            child: Image.file(
-              File(imagePath),
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Icon(Icons.broken_image_outlined, size: 64, color: palette.text3),
-            ),
-          ),
-        ),
-      ),
-    ),
   );
 }
 

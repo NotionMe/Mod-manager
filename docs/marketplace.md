@@ -94,6 +94,7 @@ Browsing, downloading and installing have been run against the real GameBanana o
 - **A page opened from a page goes on top**, unless it is already open. Then the user goes back to it (`open`). So going between an author and their mods never piles up pages.
 - **A page that was left by going back is thrown away.** Opened again, it starts afresh.
 - **The crumbs name the page below.** Browse goes to the grid, and the crumb after it one page back.
+- **The main picture opens in the big view** the Library uses ([`library-screen.md`](library-screen.md) §12). It loads the original there, with the copy already on the page shown until it arrives. A blurred picture opens only once it is revealed.
 - **A mod's page is keyed by mod id**, since the picture shown, the picked files and the picked character belong to that mod alone.
 - **`marketplaceOpenModProvider` is for callers outside Browse**, such as the update dialog. Writing an id opens that mod, and null goes to the grid.
 - **Open on GameBanana on the Addons page keeps the open pages**, and puts the addon's page on top (`open`). The user can go there from Browse, so Back leads to where they were.

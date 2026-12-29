@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Shader fixes** that come with a mod are put in ZZMI's `ShaderFixes` folder when you turn the mod on, and taken out when you turn it off.
 - **Launch game** starts the game through the XXMI Launcher. On Linux you can choose the Proton build and Wine prefix, and on Plasma, GNOME and Hyprland the screen stays on while you play.
 - **All mods** replaces the ALL tab. It lists your whole library in one table that you can search, sort and filter, and where you can turn on, update or delete several mods at once.
+- **Pictures** open in a big view that goes from one to the next, in the Library and in Browse.
 - **Mod pages** show a mod's pictures, keys, saved versions and a note of your own.
 - **Edit info** changes a mod's name, pictures and their order, author, tags, description and in-game keys in one window, and can restore the author's keys.
 - **Command palette**: Ctrl K finds characters, mods, tags and pages, and can turn a mod on or off.

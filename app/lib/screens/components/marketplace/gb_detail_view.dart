@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/button_feedback.dart';
 import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
@@ -28,6 +27,7 @@ import '../character_pick.dart';
 import '../character_tile.dart';
 import '../mod_detail_parts.dart' show SectionHeading;
 import '../page_crumbs.dart';
+import '../picture_view.dart';
 import '../zenith_controls.dart';
 import '../zenith_switch.dart';
 import 'gb_file_list.dart';
@@ -128,6 +128,9 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
   /// The width the thumbnails ask for, and therefore what the hero shows while its own copy loads: one constant, so
   /// the stand-in stays a cache hit rather than a second download.
   static const int _thumbWidth = 220;
+
+  /// The width the main picture asks for.
+  static const int _heroWidth = 800;
 
   int _galleryIndex = 0;
   bool _revealed = false;
@@ -384,30 +387,46 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
         ),
       );
     } else {
+      final picture = GbThumbnail(
+        image: images[index],
+        treatment: treatment,
+        revealed: _revealed,
+        minWidth: _heroWidth,
+        fit: BoxFit.contain,
+        // The width the thumbnails asked for, so the small copy fills the frame the instant the picture changes
+        // and the 800px one paints over it, rather than a blank frame for the length of a download.
+        placeholderMinWidth: _thumbWidth,
+      );
+      void show(int to) => setState(() => _galleryIndex = to % images.length);
       hero = Stack(
         fit: StackFit.expand,
         children: [
-          GbThumbnail(
-            image: images[index],
-            treatment: treatment,
-            revealed: _revealed,
-            minWidth: 800,
-            fit: BoxFit.contain,
-            // The width the thumbnails asked for, so the small copy fills the frame the instant the picture changes
-            // and the 800px one paints over it, rather than a blank frame for the length of a download.
-            placeholderMinWidth: _thumbWidth,
-          ),
+          // A blurred picture opens large only once it is revealed.
+          if (treatment != ContentTreatment.show && !_revealed)
+            picture
+          else
+            OpensPictureView(
+              pictures: [
+                for (final (i, image) in images.indexed)
+                  (
+                    image: NetworkImage(image.fullUrl),
+                    // The copy on this page, so it is a cache hit rather than another download.
+                    standIn: GbThumbnail.provider(image, i == index ? _heroWidth : _thumbWidth),
+                  ),
+              ],
+              index: index,
+              onShown: (i) {
+                if (mounted) show(i);
+              },
+              child: picture,
+            ),
           if (images.length > 1) ...[
             Positioned(
               left: 12,
               top: 0,
               bottom: 0,
               child: Center(
-                child: _GalleryArrow(
-                  icon: Icons.chevron_left_rounded,
-                  tooltip: loc.t('marketplace.previous'),
-                  onPressed: index > 0 ? () => setState(() => _galleryIndex = index - 1) : null,
-                ),
+                child: PictureArrow(forward: false, onPressed: () => show(index - 1)),
               ),
             ),
             Positioned(
@@ -415,11 +434,7 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
               top: 0,
               bottom: 0,
               child: Center(
-                child: _GalleryArrow(
-                  icon: Icons.chevron_right_rounded,
-                  tooltip: loc.t('marketplace.next'),
-                  onPressed: index < images.length - 1 ? () => setState(() => _galleryIndex = index + 1) : null,
-                ),
+                child: PictureArrow(forward: true, onPressed: () => show(index + 1)),
               ),
             ),
           ],
@@ -466,7 +481,7 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
                         revealed: _revealed,
                         minWidth: _thumbWidth,
                         shown: i == index,
-                        label: loc.t('marketplace.picture', params: {'index': '${i + 1}', 'total': '${images.length}'}),
+                        label: loc.t('picture_view.position', params: {'index': '${i + 1}', 'total': '${images.length}'}),
                         onTap: () => setState(() => _galleryIndex = i),
                       ),
                     ),
@@ -1083,40 +1098,6 @@ class _Thumb extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// An arrow over the gallery's picture, in the Library mod page's shape, drawn on artwork whatever the theme. Null
-/// [onPressed] disables it, which is how the ends of the gallery are shown: it clamps rather than wraps.
-class _GalleryArrow extends StatelessWidget {
-  const _GalleryArrow({required this.icon, required this.tooltip, required this.onPressed});
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = ZenithPalette.of(context);
-    return IconButton(
-      style: IconButton.styleFrom(
-        backgroundColor: palette.artworkScrim,
-        foregroundColor: palette.onArtwork,
-        disabledBackgroundColor: palette.artworkScrim,
-        disabledForegroundColor: palette.onArtwork.withValues(alpha: 0.4),
-        fixedSize: const Size(36, 36),
-        minimumSize: const Size(36, 36),
-        // No ink, so the theme's press is drawn and shrinks the frame too.
-        overlayColor: Colors.transparent,
-      ).copyWith(
-        shape: pressShape(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: palette.control)),
-        ),
-      ),
-      tooltip: onPressed == null ? null : tooltip,
-      onPressed: onPressed,
-      icon: Icon(icon),
     );
   }
 }
