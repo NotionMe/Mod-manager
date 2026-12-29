@@ -37,7 +37,7 @@ The character view has the character list, the character on screen with their mo
 
 ## 2. The character list
 
-**Every agent is listed, with or without mods**, so a character is always found in the same place and every row is somewhere to drop a mod. The four built-in categories and Unassigned come first: there are only five of them, and after the agents they would be 69 rows down.
+**Every agent is listed, with or without mods**, so a character is always found in the same place and every row is somewhere to drop a mod. The two built-in categories, UI and Misc, and Unassigned come first: there are only three of them, and after the agents they would be 69 rows down.
 
 - **A name** is the full name where that is the short name made longer ("Ellen Joe"), and the short name otherwise: "Flora" is what Seed is called in the story, not what players call her (`CharacterData.fullName`).
 - **Element, faction and role** come from the roster, `utils/zzz_characters.dart`. Sub-attributes (Frost, Honed Edge, Auric Ink) are recorded as the attribute they belong to.
@@ -182,7 +182,7 @@ For an agent with members, "the other mods" are only the ones that clash: a mod 
 
 **It belongs to the character, not to the app.** One outfit per agent is the usual case, but a category holds mods made to stack, such as a HUD mod beside a font mod. One switch for the whole app would have to be flipped on the way into every such group and back on the way out.
 
-- **The default** for agents is Settings' **One active mod per character** (`one_at_a_time_default`, on until changed). For the four built-in categories it is always off.
+- **The default** for agents is Settings' **One active mod per character** (`one_at_a_time_default`, on until changed). For the two built-in categories it is always off.
 - **Unassigned has no switch**: its mods can be for anyone, so there are no "others".
 - **One at a time never turns an addon off, and turning an addon on doesn't use it.** Addons have a rule of their own ([`addons.md`](addons.md#5-the-clash)).
 - **Stored in `config.json` as `one_at_a_time`**, a map from the character's or category's id to a bool, only for the ones the user has switched. It holds the user's explicit choice and not "differs from the default", so a default changed later leaves it meaning what it meant.

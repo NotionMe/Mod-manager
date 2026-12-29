@@ -254,16 +254,26 @@ void main() {
       expect(result!.updated.characterMember, 'eldreda');
     });
 
+    testEdit('a mod 2.2.2 filed under Audio reads Unassigned, never the id', (tester) async {
+      temp.createMod('Quiet Steps');
+      temp.write('Quiet Steps', '.zenith/metadata.json', '{"character_id": "cat_audio"}');
+      final scanned = (await tester.runAsync(temp.service.getModsInfo))!.singleWhere((m) => m.id == 'Quiet Steps');
+      await openEdit(tester, scanned);
+
+      expect(find.descendant(of: find.byType(CharacterPick), matching: find.text('Unassigned')), findsOneWidget);
+      expect(find.textContaining('cat_audio'), findsNothing);
+    });
+
     testEdit('a change of agent drops the member', (tester) async {
       await openEdit(tester, await eldredaMod(tester));
 
       await tester.tap(find.byType(CharacterPick));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Texture').last);
+      await tester.tap(find.text('Misc').last);
       await tester.pumpAndSettle();
       await pressSave(tester);
 
-      expect(sidecar('Battle Maid')['character_id'], 'cat_texture');
+      expect(sidecar('Battle Maid')['character_id'], 'cat_misc');
       expect(sidecar('Battle Maid').containsKey('character_member'), isFalse);
       expect(result!.updated.characterMember, isNull);
     });
@@ -361,7 +371,7 @@ void main() {
 
       await tester.tap(find.byType(CharacterPick));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Texture').last);
+      await tester.tap(find.text('Misc').last);
       await tester.pumpAndSettle();
       expect(find.byType(MemberChoice), findsNothing, reason: 'a type lists no members');
 

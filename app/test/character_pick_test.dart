@@ -95,10 +95,10 @@ void main() {
     testWidgets('a press on a row picks it and closes the list', (tester) async {
       await pump(tester);
       await openList(tester);
-      await tester.tap(find.text('Texture'));
+      await tester.tap(find.text('Misc'));
       await tester.pumpAndSettle();
 
-      expect(picked, 'cat_texture');
+      expect(picked, 'cat_misc');
       expect(find.byType(TextField), findsNothing);
     });
 
@@ -118,7 +118,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Hoshimi Miyabi'), findsOneWidget);
-      expect(find.text('Texture'), findsNothing);
+      expect(find.text('Misc'), findsNothing);
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(picked, 'miyabi');

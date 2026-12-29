@@ -30,8 +30,6 @@ ElementTone elementToneFor(AgentAttribute? attribute) => switch (attribute) {
 
 const Map<String, String> _groupInitials = {
   'cat_ui': 'UI',
-  'cat_texture': 'TX',
-  'cat_audio': 'AU',
   'cat_misc': 'MI',
   unknownCharacterId: '?',
 };

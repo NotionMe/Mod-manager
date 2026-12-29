@@ -44,12 +44,15 @@ void main() {
       expect(libraryGroupOf('someone_removed'), unknownCharacterId);
     });
 
+    test('a mod 2.2.2 filed under Texture or Audio falls under unknown', () {
+      expect(libraryGroupOf('cat_texture'), unknownCharacterId);
+      expect(libraryGroupOf('cat_audio'), unknownCharacterId);
+    });
+
     test('the rows are the agents, then the categories, then unknown', () {
       expect(libraryGroupIds, [
         ...zzzCharacterIds,
         'cat_ui',
-        'cat_texture',
-        'cat_audio',
         'cat_misc',
         unknownCharacterId,
       ]);
@@ -78,7 +81,7 @@ void main() {
     test('a stored choice wins over the default', () {
       expect(one(const {'ellen': false}, 'ellen'), isFalse);
       expect(one(const {'cat_ui': true}, 'cat_ui'), isTrue);
-      expect(one(const {'cat_ui': true}, 'cat_audio'), isFalse, reason: 'a choice is per group');
+      expect(one(const {'cat_ui': true}, 'cat_misc'), isFalse, reason: 'a choice is per group');
     });
 
     test('the Settings default covers only the agents the user has not switched', () {
@@ -158,7 +161,7 @@ void main() {
     });
 
     test('is the first category with a mod when no agent has one', () {
-      final container = containerWith([mod('a', 'cat_audio'), mod('b', 'cat_ui')]);
+      final container = containerWith([mod('a', 'cat_misc'), mod('b', 'cat_ui')]);
       expect(container.read(currentCharacterIdProvider), 'cat_ui');
     });
 

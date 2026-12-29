@@ -2,11 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/services/palette_search.dart';
 import 'package:zenith/utils/zzz_characters.dart';
 
-/// The four built-in categories and Unassigned, with fixed names, as the character list shows them first.
+/// The two built-in categories and Unassigned, with fixed names, as the character list shows them first.
 const _others = {
   'cat_ui': 'UI',
-  'cat_texture': 'Textures',
-  'cat_audio': 'Audio',
   'cat_misc': 'Miscellaneous',
   'unknown': 'Unassigned',
 };
@@ -373,13 +371,13 @@ void main() {
 
     test('a category or Unassigned gets Turn on and Turn off but no Find', () {
       final mods = [
-        _mod('Quiet Steps', 'cat_audio', active: true),
-        _mod('Loud Steps', 'cat_audio'),
+        _mod('Quiet Steps', 'cat_misc', active: true),
+        _mod('Loud Steps', 'cat_misc'),
         _mod('Stray', 'unknown', active: true),
         _mod('Lost', 'unknown'),
       ];
-      expect(_characterIds(_search('audio', mods)), ['cat_audio']);
-      expect(_actionKinds(_search('audio', mods)), [PaletteActionKind.turnOnFor, PaletteActionKind.turnOffFor]);
+      expect(_characterIds(_search('misc', mods)), ['cat_misc']);
+      expect(_actionKinds(_search('misc', mods)), [PaletteActionKind.turnOnFor, PaletteActionKind.turnOffFor]);
       expect(_characterIds(_search('unassigned', mods)), ['unknown']);
       expect(_actionKinds(_search('unassigned', mods)), [PaletteActionKind.turnOnFor, PaletteActionKind.turnOffFor]);
     });

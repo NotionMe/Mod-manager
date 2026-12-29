@@ -401,7 +401,7 @@ void main() {
       for (final id in ['ellen', 'miyabi', 'cat_ui']) {
         expect(anyRow(id), findsOneWidget, reason: id);
       }
-      for (final id in ['lycaon', unknownCharacterId, 'cat_audio']) {
+      for (final id in ['lycaon', unknownCharacterId, 'cat_misc']) {
         expect(anyRow(id), findsNothing, reason: id);
       }
       expect(hiddenLine(zzzCharacterIds.length - 2), findsOneWidget);
@@ -458,7 +458,7 @@ void main() {
       await pumpList(tester, library);
       container.read(hideEmptyCharactersProvider.notifier).state = true;
 
-      await tester.enterText(find.byType(TextField), 'audio');
+      await tester.enterText(find.byType(TextField), 'misc');
       await tester.pumpAndSettle();
 
       expect(find.text('No character matches'), findsNothing);
@@ -467,7 +467,7 @@ void main() {
       await tester.tap(find.byType(ZenithLink));
       await tester.pumpAndSettle();
       expect(container.read(hideEmptyCharactersProvider), isFalse);
-      expect(anyRow('cat_audio'), findsOneWidget);
+      expect(anyRow('cat_misc'), findsOneWidget);
     });
 
     testWidgets('says nothing about hidden rows until the first scan returns', (tester) async {

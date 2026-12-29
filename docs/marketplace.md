@@ -54,7 +54,7 @@ Browsing, downloading and installing have been run against the real GameBanana o
 - **Picking a character turns the type Character on**, and picking another type clears the character. Clearing the character leaves Character on.
 - **The types are the ones GameBanana lists** (`rootCategoriesProvider`). A type the app has no label for shows under its own name, after the others.
 - **The characters are GameBanana's list too**, fetched live. The app's own list has no category ids, and an id is the only thing the filter takes. The ones with a mod in the library come first.
-- **Texture, Audio and Unknown are on the board and not built.** GameBanana has no such categories, so the chips could filter nothing.
+- **Unknown is on the board and not built.** GameBanana has no such category, so the chip could filter nothing.
 
 **For an agent with members, the picker also asks whose mods to show** ([`agent-members.md`](agent-members.md) §9):
 

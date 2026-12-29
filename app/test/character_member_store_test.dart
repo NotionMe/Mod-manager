@@ -6,6 +6,7 @@ import 'package:zenith/core/constants.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/mod_origin_seed.dart';
 import 'package:zenith/models/origin_enums.dart';
+import 'package:zenith/utils/zzz_characters.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/temp_library.dart';
@@ -147,5 +148,16 @@ void main() {
     expect(sidecarOf('Beefier Eldreda')['character_member'], 'eldreda');
     expect(sidecarOf('Sunbringer Gala')['character_id'], 'sunbringer');
     expect(sidecarOf('Sunbringer Gala').containsKey('character_member'), isFalse);
+  });
+
+  test('a mod 2.2.2 filed under Texture or Audio is unassigned, and automatic tagging files it by its name', () async {
+    writeSidecar('Ellen Retexture', {'character_id': 'cat_texture'});
+    writeSidecar('Quiet Steps', {'character_id': 'cat_audio'});
+    final mod = await scan();
+    expect(mod('Ellen Retexture').characterId, unknownCharacterId);
+    expect(mod('Quiet Steps').characterId, unknownCharacterId);
+
+    expect(await temp.service.autoTagAllMods(), {'Ellen Retexture': (characterId: 'ellen', member: null)});
+    expect(sidecarOf('Ellen Retexture')['character_id'], 'ellen');
   });
 }

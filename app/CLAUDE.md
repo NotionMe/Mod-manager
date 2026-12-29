@@ -46,7 +46,7 @@ The app never removes a dead link on its own: the folder may be on an unmounted 
 
 One at a time is per character (`oneAtATimeProvider`, `isOneAtATime`, with Settings' `oneAtATimeDefaultProvider` as the default for agents): with it on, turning a mod on turns off the character's mods that clash with it (`modsToSwitchOff`). Every enable from the library goes through `ApiService.enableMod`, dry run first ([`library-screen.md`](../docs/library-screen.md) §10).
 
-Characters and built-in categories (`cat_ui`, `cat_texture`, `cat_audio`, `cat_misc`) share one id namespace, stored in `ModInfo.characterId`.
+Characters and built-in categories (`cat_ui`, `cat_misc`) share one id namespace, stored in `ModInfo.characterId`.
 Anything resolving a character from an id must handle both, plus the `unknown` placeholder.
 
 ## Development workflow

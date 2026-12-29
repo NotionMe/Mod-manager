@@ -709,8 +709,11 @@ final Map<String, CharacterData> _charactersById = {
 
 /// Superseded character ids (typo corrections, renames) mapped to their current
 /// id, so mods already tagged under the old id keep resolving to the character.
+/// A category the app doesn't have is [unknownCharacterId]: its mods are unassigned.
 const Map<String, String> _legacyCharacterIds = {
   'quinqiy': 'qingyi', // corrected misspelling of Qingyi's id
+  'cat_texture': unknownCharacterId,
+  'cat_audio': unknownCharacterId,
 };
 
 /// Normalises a possibly-legacy stored character id to the current roster id.
@@ -726,9 +729,9 @@ String canonicalCharacterId(String id) =>
 /// [storedCharacterId] before persisting anything.
 const String unknownCharacterId = 'unknown';
 
-/// True when [id] means "untagged" — null, empty, or [unknownCharacterId].
+/// True when [id] means "untagged" — null, empty, [unknownCharacterId], or a category the app doesn't have.
 bool isUnassignedCharacterId(String? id) =>
-    id == null || id.isEmpty || id == unknownCharacterId;
+    id == null || id.isEmpty || canonicalCharacterId(id) == unknownCharacterId;
 
 /// Normalises a character id **for storage**, collapsing every "untagged"
 /// spelling to null so the placeholder never round-trips onto disk.

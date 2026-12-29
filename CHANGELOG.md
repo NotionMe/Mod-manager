@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Details, Rename, Edit keybinds and Open source page from the right-click menu. A mod's details panel and Edit info have them.
 - The Source link box in the Edit window. **Update tracking…** in the right-click menu sets a mod's page. Links to other sites are no longer shown.
 - The Library's Refresh button, collapsing the sidebar, the pencil for a description in a mod's details, and the tags and ↗ button on mod cards.
+- The Texture and Audio categories. Mods in them are now listed under Unassigned.
 - `Run_As_Admin.bat` in the Windows download, since Zenith doesn't need administrator rights.
 
 ### Fixed

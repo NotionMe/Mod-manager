@@ -2177,8 +2177,6 @@
   },
   "categories": {
     "ui": "UI",
-    "texture": "Texture",
-    "audio": "Audio",
     "misc": "Misc"
   },
   "common": {

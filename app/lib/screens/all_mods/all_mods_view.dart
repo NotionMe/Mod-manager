@@ -563,7 +563,7 @@ class _HeaderState extends ConsumerState<_Header> {
     final total = mods.fold<int>(0, (sum, m) => sum + (widget.sizes[m.id] ?? 0));
     final modCount = loc.plural('library.all.mods', mods.length, params: {'count': '${mods.length}'});
     final parts = [
-      // "across 0 characters" says nothing when every mod is a UI, texture, audio or misc one.
+      // "across 0 characters" says nothing when every mod is a UI, Misc or Unassigned one.
       if (agents == 0)
         modCount
       else

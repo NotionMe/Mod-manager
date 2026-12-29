@@ -84,6 +84,10 @@ void main() {
       );
     });
 
+    test('fills the character of a mod filed under a category the app no longer has', () {
+      expect(planFor(const ModMetadata(characterId: 'cat_texture')).characterId, isNotNull);
+    });
+
     test('keeps an assigned character', () {
       expect(planFor(const ModMetadata(characterId: 'jane')).characterId, isNull);
     });

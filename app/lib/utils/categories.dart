@@ -26,16 +26,6 @@ class CategoryData {
 const List<CategoryData> builtInCategories = [
   CategoryData(id: 'cat_ui', labelKey: 'categories.ui', icon: Icons.web_asset),
   CategoryData(
-    id: 'cat_texture',
-    labelKey: 'categories.texture',
-    icon: Icons.texture,
-  ),
-  CategoryData(
-    id: 'cat_audio',
-    labelKey: 'categories.audio',
-    icon: Icons.audiotrack,
-  ),
-  CategoryData(
     id: 'cat_misc',
     labelKey: 'categories.misc',
     icon: Icons.category,
