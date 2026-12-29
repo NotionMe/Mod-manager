@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Launch game** starts the game through the XXMI Launcher. On Linux you can choose the Proton build and Wine prefix, and on Plasma, GNOME and Hyprland the screen stays on while you play.
 - **All mods** replaces the ALL tab. It lists your whole library in one table that you can search, sort and filter, and where you can turn on, update or delete several mods at once.
 - **Mod pages** show a mod's pictures, keys, saved versions and a note of your own.
-- **Edit info** changes a mod's name, cover, author, tags, description and in-game keys in one window, and can restore the author's keys.
+- **Edit info** changes a mod's name, pictures and their order, author, tags, description and in-game keys in one window, and can restore the author's keys.
 - **Command palette**: Ctrl K finds characters, mods, tags and pages, and can turn a mod on or off.
 - Folders and archives you drop or paste are shown for review first, so you can change a mod's name and character. A mod you already have can be updated or kept beside the new one.
 - New characters: Cecilia, Claret, Hugie, Kafka, Phoenix, Robin, Roxy, Severian and Sunbringer.

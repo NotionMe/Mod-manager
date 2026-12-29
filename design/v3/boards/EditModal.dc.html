@@ -62,6 +62,14 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .kb{display:grid;grid-template-columns:minmax(0,1fr) 210px 30px;gap:8px;align-items:center}
 .keys{display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border-radius:8px;border:1px solid #2F3239;background:#101114;cursor:pointer;width:100%}
 .keys.rec{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,#101114);color:color-mix(in srgb,var(--ac) 70%,#FFFFFF)}
+.pic{position:relative;aspect-ratio:1;border-radius:6px;border:0;padding:0;display:grid;place-items:center;cursor:grab}
+.pic.on{outline:2px solid var(--ac);outline-offset:-2px}
+.pic:not(.on):hover{outline:1px solid #4A4E57;outline-offset:-1px}
+.pic.slot{background:transparent;outline:1px dashed color-mix(in srgb,var(--ac) 60%,#2F3239);outline-offset:-1px}
+.covertag{position:absolute;left:5px;bottom:5px;height:20px;padding:0 7px;border-radius:6px;border:1px solid #2A2D33;display:flex;align-items:center;background:rgba(11,12,14,.75);color:#C9CCD2;font-size:11px;font-weight:600}
+.onpic{position:absolute;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid #2A2D33;background:rgba(11,12,14,.75);color:#C9CCD2;font-size:12px;font-weight:500;cursor:pointer}
+.onpic:hover{background:#24272C}
+.lift{position:absolute;left:46%;top:14%;width:calc((100% - 12px) / 3);aspect-ratio:1;border-radius:6px;display:grid;place-items:center;outline:2px solid var(--ac);outline-offset:-2px;box-shadow:0 14px 30px rgba(0,0,0,.6);transform:rotate(-2deg)}
 .recdot{width:8px;height:8px;border-radius:50%;background:var(--ac)}
 </style>
 </helmet>
@@ -99,17 +107,20 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
   <div style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; overflow: auto">
     <div style="flex: 0 0 260px; padding: 20px 0 20px 24px; display: flex; flex-direction: column; gap: 18px">
       <div class="fl">
-        <span class="name">Cover</span>
+        <span class="name">Pictures</span>
         <div class="{{tCls}}" style="position: relative; aspect-ratio: 4 / 3; border-radius: 10px; border: 1px solid #23262B">
-          <span class="mono" style="position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: rgba(255,255,255,.4)">[cover]</span>
+          <span class="mono" style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 11px; color: rgba(255,255,255,.4)">[{{bigName}}]</span>
+          <sc-if value="{{canCover}}"><button class="onpic" onClick="{{makeCover}}" style="left: 8px; bottom: 8px; padding: 0 10px 0 8px; gap: 6px"><svg class="i" style="width: 14px; height: 14px" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"></path></svg>Make cover</button></sc-if>
+          <button class="onpic" aria-label="Remove picture {{bigNumber}}" onClick="{{removeBig}}" style="right: 8px; bottom: 8px; width: 30px; padding: 0"><svg class="i" style="width: 14px; height: 14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
-          <button class="{{tCls}}" aria-label="Use screenshot 1 as cover" style="aspect-ratio: 1; border-radius: 6px; border: 0; outline: 2px solid var(--ac); outline-offset: -2px; cursor: pointer"></button>
-          <button class="{{tCls}}" aria-label="Use screenshot 2 as cover" style="aspect-ratio: 1; border-radius: 6px; border: 0; opacity: .55; cursor: pointer"></button>
-          <button class="{{tCls}}" aria-label="Use screenshot 3 as cover" style="aspect-ratio: 1; border-radius: 6px; border: 0; opacity: .55; cursor: pointer"></button>
+        <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{pics}}" as="p">
+            <button class="{{p.cls}}" aria-label="{{p.label}}" aria-pressed="{{p.on}}" onClick="{{p.pick}}"><span class="mono" style="{{p.nameStyle}}">[{{p.name}}]</span><sc-if value="{{p.isCover}}"><span class="covertag">Cover</span></sc-if></button>
+          </sc-for>
           <button aria-label="Choose an image file" style="aspect-ratio: 1; border-radius: 6px; border: 1px dashed #3A3E46; background: transparent; color: #A9ADB5; display: grid; place-items: center; cursor: pointer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          <sc-if value="{{dragging}}"><div class="{{liftCls}}" aria-hidden="true"><span class="mono" style="font-size: 10px; color: rgba(255,255,255,.5)">[back]</span></div></sc-if>
         </div>
-        <span style="font-size: 12px; color: #80858F">Pick a screenshot or drop an image here.</span>
+        <span style="font-size: 12px; color: #80858F">Drag to sort. The first one is the cover.</span>
       </div>
 
       <div class="fl">
@@ -224,11 +235,11 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"character":{"editor":"enum","default":"Ellen Joe","options":["Ellen Joe","Sunbringer"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"character":{"editor":"enum","default":"Ellen Joe","options":["Ellen Joe","Sunbringer"]},"pictures":{"editor":"enum","default":"Cover shown","options":["Cover shown","Another picture shown","Dragging to sort"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tags: null, who: null };
+    this.state = { tags: null, who: null, order: null, sel: null };
   }
   renderVals() {
     // Sunbringer: an agent with members. GameBanana filed Knight Armor Recolor under Sunbringer itself (all three),
@@ -240,7 +251,33 @@ class Component extends DCLogic {
     const who = this.state.who ?? 'el';
     const members = [['all', 'All three', null], ['el', 'Eldreda', 'EL'], ['li', 'Lindverne', 'LI'], ['dr', 'Dracaene', 'DR']];
     const whoName = members.find((m) => m[0] === who)[1];
+    // Pictures: the first is the cover. A click only shows a picture large; dragging sorts.
+    const look = this.props.pictures ?? 'Cover shown';
+    const dragging = look === 'Dragging to sort';
+    const order = this.state.order ?? (dragging ? ['front', 'back', 'detail', 'in game'] : ['front', 'detail', 'in game', 'back']);
+    const sel = this.state.sel ?? (look === 'Cover shown' ? order[0] : 'back');
+    const at = order.indexOf(sel);
+    const tone = sun ? 't-elec' : 't-ice';
     return {
+      dragging,
+      liftCls: tone + ' lift',
+      bigName: sel, bigNumber: at + 1, canCover: at > 0,
+      makeCover: () => this.setState({ order: [sel, ...order.filter((n) => n !== sel)], sel }),
+      removeBig: () => {
+        if (order.length < 2) return;
+        const left = order.filter((n) => n !== sel);
+        this.setState({ order: left, sel: left[Math.min(at, left.length - 1)] });
+      },
+      pics: order.map((name, i) => {
+        const slot = dragging && name === sel;
+        return {
+          name, isCover: i === 0, on: name === sel ? 'true' : 'false',
+          label: 'Picture ' + (i + 1) + (i === 0 ? ', the cover' : ''),
+          cls: slot ? 'pic slot' : tone + ' pic' + (name === sel ? ' on' : ''),
+          nameStyle: 'font-size: 10px; color: rgba(255,255,255,.4)' + (slot ? '; visibility: hidden' : ''),
+          pick: () => this.setState({ sel: name })
+        };
+      }),
       subtitle: sun ? 'Knight Armor Recolor · Sunbringer, all three' : 'Winter Maid Uniform · Ellen Joe',
       tCls: sun ? 't-elec' : 't-ice',
       file: sun ? 'KnightArmor_Recolor.zip' : 'WinterMaid_v1.4.zip',

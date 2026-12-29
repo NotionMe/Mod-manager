@@ -41,8 +41,8 @@ import '../member_clash_modal.dart' show MemberClashAnswer;
 import '../member_move_flow.dart';
 import '../mod_name_text.dart';
 import '../resolve_origin_dialog.dart';
-import 'edit_cover.dart';
 import 'edit_keys.dart';
+import 'edit_pictures.dart';
 
 final Logger _log = Logger('mods');
 
@@ -104,7 +104,7 @@ class _EditModDialogState extends ConsumerState<EditModDialog> {
   late final EditKeysModel _keys;
   final GlobalKey<TagsFieldState> _tagsKey = GlobalKey();
   final GlobalKey _keysAnchor = GlobalKey();
-  final FocusNode _coverFocus = FocusNode(debugLabel: 'cover', skipTraversal: true);
+  final FocusNode _picturesFocus = FocusNode(debugLabel: 'pictures area', skipTraversal: true);
   String _typedTag = '';
   bool _saving = false;
 
@@ -146,7 +146,7 @@ class _EditModDialogState extends ConsumerState<EditModDialog> {
     _name.dispose();
     _author.dispose();
     _description.dispose();
-    _coverFocus.dispose();
+    _picturesFocus.dispose();
     _keys.dispose();
     super.dispose();
   }
@@ -249,7 +249,7 @@ class _EditModDialogState extends ConsumerState<EditModDialog> {
   }
 
   Future<void> _pickImages() async {
-    final picked = await FilePicker.pickFiles(dialogTitle: context.loc.t('mods.edit.cover_add'), type: FileType.image);
+    final picked = await FilePicker.pickFiles(dialogTitle: context.loc.t('mods.edit.picture_add'), type: FileType.image);
     if (!mounted) return;
     final added = [
       for (final file in picked)
@@ -526,19 +526,18 @@ class _EditModDialogState extends ConsumerState<EditModDialog> {
         : _nameError(loc, name);
     final canSave = !_saving && !writing && name.isNotEmpty && nameError == null && _changed;
 
-    final cover = EditCover(
+    final pictures = EditPictures(
       modName: _mod.name,
       characterId: _characterId,
       images: _images,
       onPick: _pickImages,
-      onSetCover: (image) => setState(() => _images = [image, ..._images.where((e) => e != image)]),
-      onRemove: (image) => setState(() => _images = _images.where((e) => e != image).toList()),
+      onChanged: (images) => setState(() => _images = images),
       onDrop: (dropped) {
         if (dropped.isNotEmpty) setState(() => _images = [..._images, ...dropped]);
       },
-      focusNode: _coverFocus,
+      focusNode: _picturesFocus,
     );
-    final left = [cover, EditTrackingBox(mod: live, onUpdateTracking: _updateTracking)];
+    final left = [pictures, EditTrackingBox(mod: live, onUpdateTracking: _updateTracking)];
     final right = _fields(context, loc, palette, text, nameError, live);
 
     return Focus(

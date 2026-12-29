@@ -285,14 +285,17 @@ Some older ones are still a plain `AlertDialog`, such as a restore's confirmatio
 
 ### Edit info
 
-`dialogs/edit_mod/` is the one window for a mod's name, cover, author, character, description, tags and in-game keys. **Nothing is written until Save**, and the whole save holds the mod's folder as an update does.
+`dialogs/edit_mod/` is the one window for a mod's name, pictures, author, character, description, tags and in-game keys. **Nothing is written until Save**, and the whole save holds the mod's folder as an update does.
 
 - **The rename runs last**, after every other edit is written. So a rename that fails leaves those edits saved and the folder where it was, and says why. The name is checked as it is typed, against what a folder can't be called and the names other mods have in any letter case.
+- **Dragging sorts the pictures, and the first is the cover.** The order is the one the details panel and the mod's page show. A click only shows a picture large, so looking at one never changes the order.
+- **A drag can be taken back.** Escape or a drop away from the pictures leaves the order as it was, and that Escape doesn't close the window.
+- **The pictures are one stop for Tab.** The arrows go from picture to picture, Ctrl with an arrow moves the one shown, and Delete takes it out.
 - **A picture taken out is deleted only when it is a copy the app made** in `.zenith/images/`. A `Preview.png` the mod shipped only leaves the gallery.
 - **Author stores only a changed value**, so saving copies nothing from a page. Emptied, it is removed from the sidecar.
 - **Use GameBanana text** puts the page's description back, for a tracked mod with a base mod page. The page's text is converted the way an install converts it, so an untouched description compares equal and isn't marked Edited. When the page can't be fetched, the button and the mark stay away and nothing is raised.
 - **In-game keys** are [`key-editing.md`](key-editing.md).
-- **A drop on the cover is taken by Edit info alone.** Every enabled drop target receives every drop, so the Library page's own is off while a dialog or menu is over it.
+- **A file dropped on the pictures is taken by Edit info alone.** Every enabled drop target receives every drop, so the Library page's own is off while a dialog or menu is over it.
 
 **Changes** picks the member, for an agent with members (§18). It starts on what the mod records, and picking another character goes back to the whole agent.
 

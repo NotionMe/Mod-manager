@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenith/core/button_feedback.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
 import 'package:zenith/models/keybind_info.dart';
@@ -21,8 +22,8 @@ import 'package:zenith/screens/components/character_pick.dart';
 import 'package:zenith/screens/components/member_choice.dart';
 import 'package:zenith/screens/components/tags_field.dart';
 import 'package:zenith/screens/components/zenith_dialog.dart';
-import 'package:zenith/screens/dialogs/edit_mod/edit_cover.dart' show droppedImages;
 import 'package:zenith/screens/dialogs/edit_mod/edit_mod_dialog.dart';
+import 'package:zenith/screens/dialogs/edit_mod/edit_pictures.dart';
 import 'package:zenith/screens/dialogs/member_clash_modal.dart';
 import 'package:zenith/screens/shell/keycap.dart';
 import 'package:zenith/services/gamebanana/gamebanana_client.dart';
@@ -208,7 +209,7 @@ void main() {
     testEdit('is two columns in a wide window and one in a narrow one', (tester) async {
       temp.createMod('Winter Maid');
       await openEdit(tester, mod('Winter Maid'));
-      final wideCover = tester.getTopLeft(find.text('Cover'));
+      final wideCover = tester.getTopLeft(find.text('Pictures'));
       final wideName = tester.getTopLeft(find.text('Name'));
       expect(wideName.dy, lessThan(wideCover.dy + 40), reason: 'the form beside the cover');
       expect(wideName.dx, greaterThan(wideCover.dx + 200));
@@ -219,7 +220,7 @@ void main() {
       temp.createMod('Winter Maid');
       await openEdit(tester, mod('Winter Maid'), surfaceSize: const Size(700, 900));
 
-      final cover = tester.getTopLeft(find.text('Cover'));
+      final cover = tester.getTopLeft(find.text('Pictures'));
       final name = tester.getTopLeft(find.text('Name'));
       expect(name.dy, greaterThan(cover.dy + 100), reason: 'the form under the cover');
       expect(name.dx, cover.dx);
@@ -1083,7 +1084,7 @@ void main() {
     });
   });
 
-  group('Cover', () {
+  group('Pictures', () {
     test('a drop takes the pictures and leaves other files, whatever the case of the extension', () {
       final dropped = droppedImages(['/a/1.png', '/a/2.JPG', '/a/3.jpeg', '/a/4.webp', '/a/5.gif', '/a/6.bmp', '/a/mod.ini', '/a/png']);
       expect([for (final image in dropped) image.pickedPath], ['/a/1.png', '/a/2.JPG', '/a/3.jpeg', '/a/4.webp', '/a/5.gif', '/a/6.bmp']);
@@ -1102,10 +1103,10 @@ void main() {
       temp.createMod('Winter Maid');
       await openEdit(tester, mod('Winter Maid'));
 
-      expect(find.text('Cover'), findsOneWidget);
-      expect(find.text('Pick a screenshot or drop an image here.'), findsOneWidget);
+      expect(find.text('Pictures'), findsOneWidget);
+      expect(find.text('Drop an image here, or paste one with Ctrl+V.'), findsOneWidget);
       expect(find.bySemanticsLabel('Choose an image file'), findsWidgets);
-      expect(find.bySemanticsLabel(RegExp('Use screenshot')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('^Picture ')), findsNothing);
     });
 
     testEdit('a picture picked, one dropped and one pasted join the gallery and are imported on Save', (tester) async {
@@ -1124,7 +1125,7 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Choose an image file').first);
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Use screenshot 1 as cover'), findsOneWidget);
+      expect(find.bySemanticsLabel('Picture 1, the cover'), findsOneWidget);
 
       final target = tester.widgetList<DropTarget>(find.byType(DropTarget)).single;
       target.onDragDone?.call(
@@ -1135,24 +1136,23 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.bySemanticsLabel('Use screenshot 2 as cover'), findsOneWidget);
-      expect(find.bySemanticsLabel('Use screenshot 3 as cover'), findsNothing, reason: 'a text file is not a picture');
+      expect(find.bySemanticsLabel('Picture 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Picture 3'), findsNothing, reason: 'a text file is not a picture');
 
       // Ctrl+V with focus on a button, not in a text field.
-      await tester.tap(find.bySemanticsLabel('Use screenshot 2 as cover'));
+      await tester.tap(find.bySemanticsLabel('Picture 2'));
       await tester.pump();
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
-      expect(find.bySemanticsLabel('Use screenshot 3 as cover'), findsOneWidget);
+      expect(find.bySemanticsLabel('Picture 3'), findsOneWidget);
 
       await pressSave(tester);
 
       final images = (sidecar('Winter Maid')['images'] as List).cast<String>();
       expect(images, hasLength(3));
-      // Pressing the second picture made it the cover, so it is first.
       expect(images.first, startsWith('.zenith/images/'));
       for (final image in images) {
         expect(temp.has('Winter Maid', image), isTrue, reason: image);
@@ -1160,9 +1160,315 @@ void main() {
       expect(result?.updated.imagePath, p.join(temp.modFolder('Winter Maid').path, images.first));
     });
 
-    testEdit('pressing a picture makes it the cover, and the × takes it out, deleting only a managed copy', (
-      tester,
-    ) async {
+    group('sorting', () {
+      /// Winter Maid with [count] pictures of its own: 01.png, 02.png and so on.
+      Future<void> openWith(WidgetTester tester, int count) async {
+        temp.createMod('Winter Maid');
+        final folder = temp.modFolder('Winter Maid').path;
+        final images = <String>[];
+        for (var i = 1; i <= count; i++) {
+          temp.write('Winter Maid', '0$i.png', '$i');
+          images.add(p.join(folder, '0$i.png'));
+        }
+        await openEdit(tester, mod('Winter Maid', images: images));
+      }
+
+      /// The picture in place [n], counted from 1. The first is the cover and says so.
+      Finder at(int n) => find.bySemanticsLabel(n == 1 ? 'Picture 1, the cover' : 'Picture $n');
+
+      /// The number of the picture shown large, by its remove button.
+      int shown(WidgetTester tester) {
+        for (var n = 1; n < 12; n++) {
+          if (find.widgetWithIcon(EditPictureButton, Icons.close_rounded).evaluate().isEmpty) return 0;
+          final button = tester.widget<EditPictureButton>(find.widgetWithIcon(EditPictureButton, Icons.close_rounded));
+          if (button.label == 'Remove picture $n') return n;
+        }
+        return 0;
+      }
+
+      Future<List<Object?>> saved(WidgetTester tester) async {
+        await pressSave(tester);
+        return sidecar('Winter Maid')['images'] as List;
+      }
+
+      Future<TestGesture> lift(WidgetTester tester, int n) async {
+        final gesture = await tester.startGesture(tester.getCenter(at(n)), kind: PointerDeviceKind.mouse);
+        await gesture.moveBy(const Offset(10, 0));
+        await tester.pump();
+        return gesture;
+      }
+
+      Future<void> key(WidgetTester tester, LogicalKeyboardKey key, {bool control = false}) async {
+        if (control) await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(key);
+        if (control) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+      }
+
+      testEdit('a press shows a picture large and leaves the order alone', (tester) async {
+        await openWith(tester, 3);
+        expect(shown(tester), 1);
+        expect(find.text('Make cover'), findsNothing, reason: 'the cover is already first');
+
+        await tester.tap(at(3));
+        await tester.pumpAndSettle();
+        expect(shown(tester), 3);
+        expect(find.text('Make cover'), findsOneWidget);
+        expect(saveEnabled(tester), isFalse, reason: 'nothing changed');
+      });
+
+      testEdit('Make cover puts the picture shown first', (tester) async {
+        await openWith(tester, 3);
+        await tester.tap(at(3));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Make cover'));
+        await tester.pumpAndSettle();
+        expect(shown(tester), 1);
+        expect(await saved(tester), ['03.png', '01.png', '02.png']);
+      });
+
+      testEdit('a picture dragged back lands where it is let go', (tester) async {
+        await openWith(tester, 5);
+        final target = tester.getCenter(at(2));
+        final gesture = await lift(tester, 5);
+        await gesture.moveTo(target);
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(shown(tester), 2, reason: 'the picture dragged is the one shown');
+        expect(await saved(tester), ['01.png', '05.png', '02.png', '03.png', '04.png']);
+      });
+
+      testEdit('a picture dragged forward onto the add cell goes last', (tester) async {
+        await openWith(tester, 4);
+        final target = tester.getCenter(find.bySemanticsLabel('Choose an image file').first);
+        final gesture = await lift(tester, 1);
+        await gesture.moveTo(target);
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(await saved(tester), ['02.png', '03.png', '04.png', '01.png']);
+      });
+
+      testEdit('the others move aside before the drop', (tester) async {
+        await openWith(tester, 3);
+        final first = tester.getCenter(at(1));
+        final second = tester.getCenter(at(2));
+        final gesture = await lift(tester, 3);
+        await gesture.moveTo(first);
+        await tester.pumpAndSettle();
+        final firstPicture = find.byWidgetPredicate(
+          (w) => w is Image && w.image is ResizeImage && '${(w.image as ResizeImage).imageProvider}'.contains('01.png'),
+        );
+        expect(tester.getCenter(firstPicture).dx, closeTo(second.dx, 1));
+        expect(
+          find.descendant(of: find.byType(EditPictures), matching: find.text('Cover')),
+          findsNothing,
+          reason: 'the empty place is the cover\'s now',
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(find.text('Cover'), findsOneWidget);
+      });
+
+      testEdit('a press that slips a few pixels is still a press', (tester) async {
+        await openWith(tester, 3);
+        final gesture = await tester.startGesture(tester.getCenter(at(2)), kind: PointerDeviceKind.mouse);
+        await gesture.moveBy(const Offset(5, 0));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(shown(tester), 2);
+        expect(saveEnabled(tester), isFalse);
+      });
+
+      testEdit('let go away from the pictures, it goes back', (tester) async {
+        await openWith(tester, 3);
+        final gesture = await lift(tester, 3);
+        await gesture.moveTo(tester.getCenter(at(1)));
+        await tester.pumpAndSettle();
+        await gesture.moveTo(tester.getCenter(nameField()));
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(saveEnabled(tester), isFalse);
+      });
+
+      testEdit('Escape puts a dragged picture back and leaves the window open', (tester) async {
+        await openWith(tester, 3);
+        final gesture = await lift(tester, 3);
+        await gesture.moveTo(tester.getCenter(at(1)));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.escape);
+        await gesture.moveBy(const Offset(4, 4));
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(find.byType(EditModDialog), findsOneWidget);
+        expect(saveEnabled(tester), isFalse);
+
+        await key(tester, LogicalKeyboardKey.escape);
+        expect(find.byType(EditModDialog), findsNothing, reason: 'with nothing dragged it closes as before');
+      });
+
+      testEdit('a picture dropped in from outside during a drag is kept', (tester) async {
+        await openWith(tester, 3);
+        final target = tester.getCenter(at(1));
+        final gesture = await lift(tester, 3);
+        await gesture.moveTo(target);
+        await tester.pumpAndSettle();
+        tester
+            .widgetList<DropTarget>(find.byType(DropTarget))
+            .single
+            .onDragDone
+            ?.call(
+              DropDoneDetails(
+                files: [DropItemFile(picture('new.png').path)],
+                localPosition: Offset.zero,
+                globalPosition: Offset.zero,
+              ),
+            );
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        final images = await saved(tester);
+        expect(images.take(3), ['03.png', '01.png', '02.png']);
+        expect(images, hasLength(4));
+      });
+
+      testEdit('the arrows go from picture to picture, and with Ctrl they move it', (tester) async {
+        await openWith(tester, 5);
+        await tester.tap(at(1));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(shown(tester), 1, reason: 'nothing before the first');
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(shown(tester), 2);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(shown(tester), 5);
+        expect(saveEnabled(tester), isFalse);
+
+        await key(tester, LogicalKeyboardKey.arrowUp, control: true);
+        expect(shown(tester), 2);
+        await key(tester, LogicalKeyboardKey.arrowLeft, control: true);
+        expect(shown(tester), 1);
+        expect(await saved(tester), ['05.png', '01.png', '02.png', '03.png', '04.png']);
+      });
+
+      testEdit('Delete takes out the picture shown and shows the next, the one before at the end', (tester) async {
+        await openWith(tester, 3);
+        await tester.tap(at(2));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.delete);
+        expect(shown(tester), 2);
+        await key(tester, LogicalKeyboardKey.delete);
+        expect(shown(tester), 1);
+        await key(tester, LogicalKeyboardKey.delete);
+        expect(shown(tester), 0);
+        expect(find.bySemanticsLabel(RegExp('^Picture ')), findsNothing);
+        expect(await saved(tester), isEmpty);
+      });
+
+      testEdit('the keys work after any press on the pictures', (tester) async {
+        await openWith(tester, 5);
+        final remove = find.widgetWithIcon(EditPictureButton, Icons.close_rounded);
+        await tester.tap(remove, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.delete);
+        expect(at(4), findsNothing, reason: 'the × took out one of the five and Delete another');
+
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(shown(tester), 2);
+        await tester.tap(find.text('Make cover'), kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(shown(tester), 2);
+      });
+
+      testEdit('after the last picture is deleted Ctrl+V still adds one', (tester) async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('pasteboard'),
+          (call) async => call.method == 'image' ? Uint8List.fromList(List.generate(32, (i) => i)) : null,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('pasteboard'), null),
+        );
+        await openWith(tester, 1);
+        // Reached with Tab, so nothing but the grid has had the keyboard here.
+        for (var i = 0; i < 40 && FocusManager.instance.primaryFocus?.debugLabel != 'pictures'; i++) {
+          await key(tester, LogicalKeyboardKey.tab);
+        }
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'pictures');
+        await key(tester, LogicalKeyboardKey.delete);
+        expect(at(1), findsNothing);
+        await key(tester, LogicalKeyboardKey.keyV, control: true);
+        await settleIo(tester);
+        expect(at(1), findsOneWidget);
+      });
+
+      testEdit('the keyboard outlines the picture, not the whole grid', (tester) async {
+        await openWith(tester, 3);
+        await tester.tap(at(1));
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        final rings = find.descendant(of: find.byType(EditPictures), matching: find.byType(KeyboardFocusRing));
+        expect(find.descendant(of: rings, matching: at(2)), findsNothing);
+      });
+
+      testEdit('Escape held through its repeats only puts the picture back', (tester) async {
+        await openWith(tester, 3);
+        final gesture = await lift(tester, 3);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(find.byType(EditModDialog), findsOneWidget);
+      });
+
+      testEdit('the first of the pictures added is the one shown', (tester) async {
+        await openWith(tester, 2);
+        tester.widgetList<DropTarget>(find.byType(DropTarget)).single.onDragDone?.call(
+          DropDoneDetails(
+            files: [DropItemFile(picture('a.png').path), DropItemFile(picture('b.png', seed: 3).path)],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(at(4), findsOneWidget);
+        expect(shown(tester), 3);
+      });
+
+      testEdit('the Cover label fits on a thumbnail in every language', (tester) async {
+        await openWith(tester, 2);
+        final label = find.text('Cover');
+        final style = tester.widget<Text>(label).style;
+        // The label's room is the thumbnail less the 5px either side of the badge and the 8px either side inside it.
+        final room = tester.getSize(at(1)).width - 26;
+        for (final language in ['en', 'uk']) {
+          final strings = jsonDecode(File('assets/l10n/$language.json').readAsStringSync()) as Map<String, dynamic>;
+          final word = ((strings['mods'] as Map)['edit'] as Map)['cover_badge'] as String;
+          final painter = TextPainter(text: TextSpan(text: word, style: style), textDirection: TextDirection.ltr)
+            ..layout();
+          expect(painter.width, lessThanOrEqualTo(room), reason: '$language: $word');
+          painter.dispose();
+        }
+      });
+
+      testEdit('Delete in a text field leaves the pictures alone', (tester) async {
+        await openWith(tester, 2);
+        await tester.tap(at(2));
+        await tester.pumpAndSettle();
+        await tester.tap(nameField());
+        await tester.pumpAndSettle();
+        await key(tester, LogicalKeyboardKey.delete);
+        expect(at(2), findsOneWidget);
+      });
+    });
+
+    testEdit('the × on a picture takes it out, deleting only a managed copy', (tester) async {
       temp.createMod('Winter Maid');
       temp.write('Winter Maid', '.zenith/images/01.png', 'a');
       temp.write('Winter Maid', '.zenith/images/02.png', 'b');
@@ -1175,25 +1481,20 @@ void main() {
       ];
       await openEdit(tester, mod('Winter Maid', images: images));
 
-      await tester.tap(find.bySemanticsLabel('Use screenshot 3 as cover'));
-      await tester.pump();
-      expect(find.bySemanticsLabel('Use screenshot 3 as cover'), findsOneWidget);
-
       // The × shows while the pointer is over a picture.
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await gesture.addPointer(location: Offset.zero);
       addTearDown(gesture.removePointer);
-      expect(find.bySemanticsLabel('Remove screenshot 3'), findsNothing, reason: 'only on hover or focus');
-      await gesture.moveTo(tester.getCenter(find.bySemanticsLabel('Use screenshot 3 as cover')));
+      expect(find.bySemanticsLabel('Remove picture 2'), findsNothing, reason: 'only on hover');
+      await gesture.moveTo(tester.getCenter(find.bySemanticsLabel('Picture 2')));
       await tester.pump();
-      await tester.tap(find.bySemanticsLabel('Remove screenshot 3'));
-      await tester.pump();
-      expect(find.bySemanticsLabel('Use screenshot 3 as cover'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Remove picture 2'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Picture 3'), findsNothing);
 
       await pressSave(tester);
 
-      // Preview.png first (the cover now), then 01.png; 02.png was a managed copy and is gone.
-      expect(sidecar('Winter Maid')['images'], ['Preview.png', '.zenith/images/01.png']);
+      expect(sidecar('Winter Maid')['images'], ['.zenith/images/01.png', 'Preview.png']);
       expect(temp.has('Winter Maid', '.zenith/images/02.png'), isFalse);
       expect(temp.has('Winter Maid', '.zenith/images/01.png'), isTrue);
     });
@@ -1207,9 +1508,9 @@ void main() {
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await gesture.addPointer(location: Offset.zero);
       addTearDown(gesture.removePointer);
-      await gesture.moveTo(tester.getCenter(find.bySemanticsLabel('Use screenshot 1 as cover')));
+      await gesture.moveTo(tester.getCenter(find.bySemanticsLabel('Picture 1, the cover')));
       await tester.pump();
-      await tester.tap(find.bySemanticsLabel('Remove screenshot 1'));
+      await tester.tap(find.bySemanticsLabel('Remove picture 1').last);
       await tester.pump();
       await pressSave(tester);
 
@@ -1229,7 +1530,7 @@ void main() {
       final container = await openEdit(tester, mod('Winter Maid'));
 
       // A press anywhere on the cover puts the keyboard there, off the Name field that had it.
-      await tester.tap(find.text('Pick a screenshot or drop an image here.'));
+      await tester.tap(find.text('Drop an image here, or paste one with Ctrl+V.'), kind: PointerDeviceKind.mouse);
       await tester.pump();
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
@@ -1238,7 +1539,7 @@ void main() {
       await tester.pump();
 
       expect(container.read(notificationsProvider).single.title, 'Clipboard is empty');
-      expect(find.bySemanticsLabel(RegExp('Use screenshot')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('^Picture ')), findsNothing);
     });
   });
 
