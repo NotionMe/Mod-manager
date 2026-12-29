@@ -278,6 +278,107 @@ void main() {
     expect(origin.base?.fileId, 5000);
   });
 
+  group('an archive whose only folder is a pack of variants', () {
+    /// `Ellen bikini.zip`, run up to its question.
+    Future<(File, InstallWaits)> waiting(WidgetTester tester) async {
+      await mount(tester);
+      final archive = zipOf(File(p.join(downloads.path, 'Ellen bikini.zip')), {
+        'Ellen bikini/White/white.ini': modIni,
+        'Ellen bikini/Black/black.ini': modIni,
+        'Ellen bikini/readme.txt': 'read me',
+      });
+      return (archive, await run(tester, jobFor(archive)) as InstallWaits);
+    }
+
+    testWidgets('waits for which variants to install, and installs the one picked', (tester) async {
+      final (archive, waits) = await waiting(tester);
+      expect((waits.wait.question, waits.wait.folderCount), (InstallQuestion.severalFolders, 2));
+      expect(temp.mods.listSync(), isEmpty);
+
+      final white = waits.prepared.folders.firstWhere((f) => p.basename(f) == 'White');
+      final done = await run(
+        tester,
+        jobFor(archive, prepared: waits.prepared.copyWith(plan: ImportPlan(folders: [white], combine: false, combinedName: ''))),
+      ) as InstallEnds;
+
+      expect(done.result.mods, ['White']);
+      expect(File(p.join(temp.mods.path, 'White', 'white.ini')).existsSync(), isTrue);
+      expect(temp.originOf('White')?.ingest?.folders, ['White'], reason: 'an update takes the same variant');
+      expect(Directory(p.dirname(p.dirname(white))).existsSync(), isFalse, reason: 'the whole temp folder goes');
+    });
+
+    testWidgets('a variant whose name the library has needs another name, and is not left out', (tester) async {
+      final (archive, waits) = await waiting(tester);
+      temp.write('White', 'other.ini', modIni);
+      InstallAnswer? answer;
+      await pumpLocalized(
+        tester,
+        Consumer(
+          builder: (c, r, _) {
+            context = c;
+            ref = r;
+            return TextButton(
+              onPressed: () async =>
+                  answer = await answerInstallQuestion(c, r, jobFor(archive, prepared: waits.prepared, wait: waits.wait)),
+              child: const Text('answer'),
+            );
+          },
+        ),
+        overrides: temp.overrides,
+      );
+      await tapWithIo(tester, find.text('answer'));
+      await tapWithIo(tester, find.text('White/'));
+      await tapWithIo(tester, find.text('Black/'));
+      expect(find.text('You already have a mod with this name.'), findsOneWidget);
+      await tapWithIo(tester, find.text('Install 2 mods'));
+      expect(answer, isNull, reason: 'the window waits for another name');
+
+      await tester.enterText(find.widgetWithText(TextField, 'White'), 'Ellen white');
+      await tester.pump();
+      expect(find.text('You already have a mod with this name.'), findsNothing);
+      await tapWithIo(tester, find.text('Install 2 mods'));
+      final done = await run(tester, jobFor(archive, prepared: (answer! as AnswerGiven).prepared)) as InstallEnds;
+
+      expect(done.result.mods, unorderedEquals(['Ellen white', 'Black']));
+      expect(temp.originOf('Ellen white')?.ingest?.folders, ['White']);
+    });
+
+    testWidgets('One mod with every variant ticked installs the whole folder', (tester) async {
+      final (archive, waits) = await waiting(tester);
+      InstallAnswer? answer;
+      await pumpLocalized(
+        tester,
+        Consumer(
+          builder: (c, r, _) {
+            context = c;
+            ref = r;
+            return TextButton(
+              onPressed: () async =>
+                  answer = await answerInstallQuestion(c, r, jobFor(archive, prepared: waits.prepared, wait: waits.wait)),
+              child: const Text('answer'),
+            );
+          },
+        ),
+        overrides: temp.overrides,
+      );
+      await tapWithIo(tester, find.text('answer'));
+      await tapWithIo(tester, find.text('White/'));
+      await tapWithIo(tester, find.text('Black/'));
+      await tapWithIo(tester, find.text('One mod'));
+      await tapWithIo(tester, find.text('Install 1 mod'));
+      expect(answer, isA<AnswerGiven>());
+
+      final done =
+          await run(tester, jobFor(archive, prepared: (answer! as AnswerGiven).prepared)) as InstallEnds;
+      expect(done.result.mods, ['Ellen bikini']);
+      final mod = p.join(temp.mods.path, 'Ellen bikini');
+      expect(File(p.join(mod, 'White', 'white.ini')).existsSync(), isTrue);
+      expect(File(p.join(mod, 'Black', 'black.ini')).existsSync(), isTrue);
+      expect(File(p.join(mod, 'readme.txt')).existsSync(), isTrue, reason: 'the files beside the variants come too');
+      expect(temp.originOf('Ellen bikini')?.ingest?.folders, ['Ellen bikini']);
+    });
+  });
+
   testWidgets('a closed folder picker keeps the download waiting at that question', (tester) async {
     await mount(tester);
     final archive = zipOf(File(p.join(downloads.path, 'Pack.zip')), {'A/a.ini': modIni, 'B/b.ini': modIni});

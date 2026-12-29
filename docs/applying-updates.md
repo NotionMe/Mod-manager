@@ -207,6 +207,13 @@ Working out which files were the old version's, from the `.ini` files or anythin
 - **A combined install keeps its recorded subfolder names**, since the mod's `.ini` paths were written against them.
 - **Folders that aren't part of this mod are named on the finished row**, such as `previews/` or another mod's.
 
+**When the archive's only folder is a pack of variants, the table is about the variants inside** (`variantFoldersOf`: no `.ini` at its top, and two or more folders that each have one). Otherwise the pack would pass for the mod's own folder with a new name, and every variant would land in a mod made from one.
+
+- **A mod that is the whole pack keeps taking the whole folder.** The app sees that from the mod's own folder, which then holds several variants too. A reinstall also goes by the recorded name, since the mod's folder may be damaged.
+- **Variants the user turned off with `DISABLED` don't count.** With one left on, the update asks, since taking the whole pack would turn the others back on.
+- **An author who turns one mod into a pack is asked about**, since nothing says which variant the user wants.
+- **Ticking every variant takes the whole folder**, with the files next to them, and records it as the whole pack.
+
 **A stop asks once, in the folders window** (`pickUpdateFolders`). It shows what the mod has now and the archive's folders.
 
 - One ticked folder becomes the mod itself. Several become subfolders with their own names, as in a combined install (`ingestFromPick`).

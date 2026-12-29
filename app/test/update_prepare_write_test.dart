@@ -87,6 +87,7 @@ void main() {
     bool flattensPatch = false,
     bool placeAsPatch = false,
     bool previewSiblings = false,
+    bool reinstall = false,
     Set<String> siblingsToPreview = const {},
     int remoteModId = 100,
     int fileId = 2,
@@ -101,6 +102,7 @@ void main() {
         placeAsPatch: placeAsPatch,
         asCompanion: placeAsPatch,
         previewSiblings: previewSiblings,
+        reinstall: reinstall,
         siblingsToPreview: siblingsToPreview,
       );
 
@@ -385,6 +387,152 @@ void main() {
         final again = await prepare(request, File('unused.zip'), foldersAnswer: both);
         expect((again as UpdateAsks).question, isA<FoldersQuestion>());
       });
+    });
+  });
+
+  group('an archive whose only folder is a pack of variants', () {
+    /// `Ellen bikini.zip`: one outer folder, by default with White and Black in it.
+    File pack({String outer = 'Ellen bikini', List<String> variants = const ['White', 'Black']}) => zip('pack.zip', {
+          '$outer/preview.png': 'png',
+          for (final name in variants) ...{'$outer/$name/$name.ini': ini, '$outer/$name/Body.dds': '$name v2'},
+        });
+
+    /// The mod [id] recorded as made from [folders], holding [files] on disk.
+    Future<ModInfo> mod({
+      String id = 'White',
+      List<String>? folders,
+      IngestMode mode = IngestMode.separate,
+      String? group,
+      List<String> files = const [''],
+    }) async {
+      for (final inside in files) {
+        temp.write(id, p.join(inside, 'mod.ini'), ini);
+        temp.write(id, p.join(inside, 'Body.dds'), 'v1');
+      }
+      final origin = originFixture(
+        modId: 100,
+        modIdConfidence: OriginConfidence.exact,
+        fileId: 1,
+        versionConfidence: OriginConfidence.exact,
+        ingest: folders == null ? null : ModIngest(mode: mode, folders: folders, siblingGroup: group),
+      );
+      await temp.writeOrigin(id, origin);
+      return ModInfo(id: id, name: id, characterId: 'ellen', isActive: false, origin: origin);
+    }
+
+    /// Where each folder of the archive goes in the mod, empty for the mod folder itself.
+    Map<String, String> mapped(UpdatePrepareResult result) => {
+          for (final mapping in (result as PreparedFolders).primary.preview.layout.mappings) mapping.source: mapping.targetSubPath,
+        };
+
+    FoldersQuestion asked(UpdatePrepareResult result) => (result as UpdateAsks).question as FoldersQuestion;
+
+    test('updates a mod made from one variant with that variant alone, and asks nothing', () async {
+      final white = await mod(folders: ['White']);
+      final result = await prepare(requestFor(white), pack());
+
+      expect(mapped(result), {'White': ''});
+      final prepared = result as PreparedFolders;
+      expect(prepared.primary.preview.layout.unused, ['Black'], reason: 'the finished row names it');
+      await writeUpdate(container, prepared, targets: [prepared.primary]);
+
+      expect(temp.read('White', 'Body.dds'), 'White v2');
+      expect(Directory(p.join(temp.mods.path, 'White', 'Black')).existsSync(), isFalse);
+      expect(Directory(p.join(temp.mods.path, 'White', 'White')).existsSync(), isFalse);
+      expect(temp.originOf('White')?.ingest?.folders, ['White'], reason: 'the next update does the same');
+    });
+
+    test('asks when no variant has the recorded name, and one picked becomes the mod', () async {
+      final white = await mod(folders: ['White']);
+      final archive = pack(variants: ['White v2', 'Black v2']);
+      final question = asked(await prepare(requestFor(white), archive));
+
+      expect(question.problem, UpdateLayoutProblem.layoutChanged);
+      expect(question.choices.map((c) => c.name), unorderedEquals(['White v2', 'Black v2']));
+
+      final picked = question.choices.firstWhere((c) => c.name == 'White v2').path;
+      final answered = await prepare(requestFor(white), archive, foldersAnswer: question.answer([picked]));
+      expect(mapped(answered), {'White v2': ''});
+      expect(unpacks, hasLength(1));
+    });
+
+    test('asks for a mod nothing is recorded about', () async {
+      final question = asked(await prepare(requestFor(await mod()), pack()));
+
+      expect(question.problem, UpdateLayoutProblem.layoutUnknown);
+      expect(question.choices, hasLength(2));
+    });
+
+    test('picking every variant writes the whole folder, with the files beside them', () async {
+      final ellen = await mod(id: 'Ellen');
+      final archive = pack();
+      final question = asked(await prepare(requestFor(ellen), archive));
+      final answered = await prepare(
+        requestFor(ellen),
+        archive,
+        foldersAnswer: question.answer([for (final choice in question.choices) choice.path]),
+      ) as PreparedFolders;
+      await writeUpdate(container, answered, targets: [answered.primary]);
+
+      expect(temp.read('Ellen', 'White/Body.dds'), 'White v2');
+      expect(temp.read('Ellen', 'Black/Body.dds'), 'Black v2');
+      expect(temp.read('Ellen', 'preview.png'), 'png');
+      expect(temp.originOf('Ellen')?.ingest?.folders, ['Ellen bikini']);
+    });
+
+    for (final (name, folders) in [
+      ('recorded under that name', ['Ellen bikini']),
+      ('recorded under the name it had before', ['Ellen bikini v1']),
+      ('with nothing recorded', null),
+    ]) {
+      test('updates a mod that holds the whole pack, $name, and asks nothing', () async {
+        final ellen = await mod(id: 'Ellen', folders: folders, files: ['White', 'Black']);
+        expect(mapped(await prepare(requestFor(ellen), pack())), {'Ellen bikini': ''});
+      });
+    }
+
+    test('asks for a whole pack with all but one variant turned off', () async {
+      final ellen = await mod(id: 'Ellen', folders: ['Ellen bikini'], files: ['White', 'DISABLED Black']);
+      expect(asked(await prepare(requestFor(ellen), pack())).choices, hasLength(2));
+    });
+
+    test('asks when the author made a pack of what was one mod', () async {
+      final ellen = await mod(id: 'Ellen', folders: ['Ellen bikini']);
+      expect(asked(await prepare(requestFor(ellen), pack())).choices, hasLength(2));
+    });
+
+    test('is reinstalled whole for a mod recorded as the whole pack, whatever its folder holds now', () async {
+      final ellen = await mod(id: 'Ellen', folders: ['Ellen bikini']);
+      expect(mapped(await prepare(requestFor(ellen, reinstall: true), pack())), {'Ellen bikini': ''});
+    });
+
+    group('and a mod made of some of its variants together', () {
+      Future<ModInfo> both() =>
+          mod(id: 'Ellen', folders: ['White', 'Black'], mode: IngestMode.combined, files: ['White', 'Black']);
+
+      test('takes those variants, each into its own subfolder', () async {
+        final result = await prepare(requestFor(await both()), pack(variants: ['White', 'Black', 'Red']));
+        expect(mapped(result), {'White': 'White', 'Black': 'Black'});
+      });
+
+      test('asks when one of them is gone', () async {
+        final result = await prepare(requestFor(await both()), pack(variants: ['White', 'Red']));
+        expect(asked(result).problem, UpdateLayoutProblem.layoutChanged);
+      });
+    });
+
+    test('updates the mods made from its variants together, each from its own', () async {
+      final white = await mod(folders: ['White'], group: 'g1');
+      await mod(id: 'Black', folders: ['Black'], group: 'g1');
+      final prepared = await prepare(
+        requestFor(white, previewSiblings: true, siblingsToPreview: {'Black'}, dateAdded: DateTime(2026)),
+        pack(),
+      ) as PreparedFolders;
+      expect(prepared.group.refused, isEmpty);
+      await writeUpdate(container, prepared, targets: [prepared.primary, ...prepared.group.targets]);
+
+      expect(temp.read('White', 'Body.dds'), 'White v2');
+      expect(temp.read('Black', 'Body.dds'), 'Black v2');
     });
   });
 

@@ -59,6 +59,7 @@ final class FoldersInstall extends FoldersContext {
     this.characterId,
     this.filingOf,
     this.takenNames = const <String>{},
+    this.variants = false,
   });
 
   /// The name One mod starts with.
@@ -71,8 +72,12 @@ final class FoldersInstall extends FoldersContext {
   final FolderFiling Function(String? folder)? filingOf;
 
   /// The library's folder names in lower case. A name typed in the window that is one of them is refused; a folder's own
-  /// name is left for the install to report.
+  /// name is left for the install to report, unless they are [variants].
   final Set<String> takenNames;
+
+  /// The folders are the variants of one pack. Their own names are refused as well when the library has them:
+  /// names such as White or SFW recur between packs, and the install would leave that variant out.
+  final bool variants;
 }
 
 /// An update of [mod]: the ticked folders replace what it has, together, or for a [patch] over it the one picked replaces the patch.
@@ -202,8 +207,8 @@ class _FoldersModalState extends State<FoldersModal> {
     if (isInvalidModName(name)) return invalidModNameText(loc, name);
     final folded = name.toLowerCase();
     if (rows.where((other) => other.name.text.trim().toLowerCase() == folded).length > 1) return loc.t('mods.import.twin');
-    final taken = (widget.question as FoldersInstall).takenNames.contains(folded);
-    return taken && name != row.own ? loc.t('mods.folders.name_taken') : null;
+    final FoldersInstall(:takenNames, :variants) = widget.question as FoldersInstall;
+    return takenNames.contains(folded) && (variants || name != row.own) ? loc.t('mods.folders.name_taken') : null;
   }
 
   void _confirm() {

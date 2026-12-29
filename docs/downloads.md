@@ -268,7 +268,7 @@ An install has no such window. It runs in the background, and a window opening m
 |---|---|---|
 | Password | The archive is encrypted, seen before anything is unpacked (§12) | Enter password |
 | Already installed | The library has a mod from an archive with the same md5 | Install anyway, on the row itself |
-| Several folders | More than one mod folder came out of the archive. With an `.ini` beside the folders, the whole archive is one mod | Pick folders… |
+| Several folders | More than one mod folder came out of the archive, or its only folder holds variants ([`importing-mods.md`](importing-mods.md#the-folders-question)). With an `.ini` beside the folders, the whole archive is one mod | Pick folders… |
 | A patch | A folder looks like a patch for another mod (`scanPlannedMods`) | Choose… |
 
 **Don't install ends any of them.** It deletes what was kept and removes the row. For a password the row has Open mod page instead, since authors put it there, and Don't install is in the window.

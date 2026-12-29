@@ -10,7 +10,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 ## Fix
 
 - [ ] **The translation test misses keys that nothing uses any more.** `test/l10n_keys_test.dart` checks that every key the code uses exists in `en.json` and `uk.json`, but not the other way round, so a key left behind by deleted UI passes. Its header comment claims it catches those. The fix: add the reverse check, or correct the comment.
-- [ ] **Updating one variant of a pack writes the whole pack into it.** Drop "Ellen bikini.zip" holding `Ellen bikini/White/` and `Ellen bikini/Black/`, each with an `.ini`, and install only White. Its record says it came from folder `White`. Link it to its GameBanana page and update it: the new download holds one top folder, `Ellen bikini`, so `planUpdateLayout` (`services/update_apply/update_layout.dart`) takes it for White renamed upstream and writes White and Black into the White mod without asking. An install or update whose download holds more than one mod must always ask. The fix: have the update look inside a lone top folder as the drop does (`variantFoldersOf`) and ask with its variants, in the single-mod update and in the grouped update (`sibling_group.dart`), and let the answer map a folder nested inside the archive.
 
 ## Before the v3 release
 

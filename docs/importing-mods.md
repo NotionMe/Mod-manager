@@ -43,7 +43,7 @@ Not here: installing from Browse ([`marketplace.md`](marketplace.md) §5), updat
 **It is asked for each dropped item, and only when that item holds more than one mod:**
 
 - an archive that unpacks to more than one mod folder. One with an `.ini` at its top is one mod, whatever folders are next to it; or
-- a folder of variants: no `.ini` that ZZMI loads at its top, and two or more folders in it that each have one. Those folders are what the window offers. This goes for a dragged folder and for the only folder in a dropped archive. A download isn't asked in this case.
+- a folder of variants: no `.ini` that ZZMI loads at its top, and two or more folders in it that each have one. Those folders are what the window offers. This goes for a dragged folder and for the only folder in an archive, dropped or downloaded. One mod split into parts, such as body and hair, looks the same, so it is asked about too.
 
 Any other folder is one mod. Each answer is about its own item, so one drop can make one mod out of several folders and separate mods as well.
 
@@ -52,7 +52,7 @@ Any other folder is one mod. Each answer is about its own item, so one drop can 
 - **It also asks each new mod's name and character.** The name starts as the folder's, or as the archive's for One mod. The character starts as the page's for a download, and as the review's guess for a drop.
 - **On a drop, the review starts with these answers.** A character that the window showed stays when the name is changed. Where it showed none, the review guesses from the new name.
 - **On a download these answers are final**, since no review follows.
-- **An empty name, a name that isn't allowed, and the same name twice are refused.** A download also refuses a typed name that the library has. A folder whose own name is taken is left out by the install, which says so only when nothing else was installed. When it comes from a page that a mod of that name was installed from in this session, it goes in as `Name (variant)`.
+- **An empty name, a name that isn't allowed, and the same name twice are refused.** A download also refuses a typed name that the library has, and for a pack of variants the folder's own name too, since names such as White or SFW recur between packs. Any other folder whose own name is taken is left out by the install, which says so only when nothing else was installed. When it comes from a page that a mod of that name was installed from in this session, it goes in as `Name (variant)`.
 
 ### The patch question
 

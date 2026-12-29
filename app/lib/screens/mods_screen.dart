@@ -1215,6 +1215,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
           context,
           folders,
           defaultCombinedName: combinedDefault,
+          pack: pack,
           shaderSources: shaderSources,
           archiveName: item.archive?.name,
           filingOf: (folder) {
@@ -1238,13 +1239,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
         }
         if (item.archive case final archive?) successfullyExtractedArchives.add(archive.path);
         final key = item.archive?.path ?? item.folders.single;
-        if (pack != null && plan.combine && plan.folders.length == folders.length) {
-          // Every variant ticked with One mod: install their whole folder, so the files beside the variants come too.
-          folderPaths.add(pack);
-          itemOf[pack] = key;
-          if (plan.combinedName != path.basename(pack)) defaultNames[pack] = plan.combinedName;
-          if (plan.oneMod case final mod?) asked[pack] = (mod: mod, shown: shown[null]);
-        } else if (plan.combine) {
+        if (plan.combine) {
           combined.add((folders: plan.folders, name: plan.combinedName));
           if (plan.oneMod case final mod?) asked[plan.folders.first] = (mod: mod, shown: shown[null]);
         } else {
@@ -1252,7 +1247,8 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
           defaultNames.addAll(plan.names);
           for (final folder in plan.folders) {
             itemOf[folder] = key;
-            if (plan.modOf(folder) case final mod?) asked[folder] = (mod: mod, shown: shown[folder]);
+            // A pack taken whole was shown as the One mod.
+            if (plan.modOf(folder) case final mod?) asked[folder] = (mod: mod, shown: shown[folder == pack ? null : folder]);
           }
         }
       }

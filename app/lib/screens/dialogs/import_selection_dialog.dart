@@ -68,6 +68,8 @@ class ImportPlan {
 ///
 /// [shaderSources] is the extraction's `ArchiveExtractionResult.shaderSources`, shown under each folder it names.
 /// [archiveName] and [characterId] are for the window's header.
+/// [pack] is the folder that holds [folderPaths] when they are its variants (`variantFoldersOf`):
+/// One mod with all of them ticked is that folder whole, so the files beside the variants come too.
 ///
 /// Keeping this in one place is deliberate: the multi-folder branch was once
 /// added to the mods screen but forgotten in the marketplace, so both paths now
@@ -81,6 +83,7 @@ Future<WindowAnswer<ImportPlan>?> resolveImportSelection(
   String? characterId,
   FolderFiling Function(String? folder)? filingOf,
   Set<String> takenNames = const <String>{},
+  String? pack,
 }) async {
   if (folderPaths.length <= 1) {
     // Return a copy, never the caller's own list: both call sites do
@@ -98,7 +101,7 @@ Future<WindowAnswer<ImportPlan>?> resolveImportSelection(
   final summaries = await summariseFolders(folderPaths);
 
   if (!context.mounted) return null;
-  return showFoldersModal(
+  final answer = await showFoldersModal(
     context,
     question: FoldersInstall(
       archiveName: archiveName,
@@ -106,10 +109,15 @@ Future<WindowAnswer<ImportPlan>?> resolveImportSelection(
       characterId: characterId,
       filingOf: filingOf,
       takenNames: takenNames,
+      variants: pack != null,
     ),
     choices: choices,
     summaries: {for (final summary in summaries) summary.path: summary},
   );
+  if (answer?.given case final plan? when pack != null && plan.combine && plan.folders.length == folderPaths.length) {
+    return WindowAnswer(ImportPlan(folders: [pack], combine: false, combinedName: '', mods: plan.mods));
+  }
+  return answer;
 }
 
 /// [folderPaths] as the folders window offers them, in the order given.

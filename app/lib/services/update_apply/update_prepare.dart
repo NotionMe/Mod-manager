@@ -20,6 +20,7 @@ import '../../models/gamebanana/gamebanana.dart';
 import '../../models/installed_file.dart';
 import '../../models/mod_download.dart';
 import '../../models/mod_ingest.dart';
+import '../../models/origin_enums.dart';
 import '../../utils/state_providers.dart';
 import '../api_service.dart';
 import '../archive_service.dart';
@@ -30,6 +31,7 @@ import '../log/logger.dart';
 import '../mod_manager_service.dart';
 import '../patch_detection.dart';
 import '../patch_placement.dart';
+import '../variant_folders.dart';
 import 'mod_activation_port.dart';
 import 'sibling_group.dart';
 import 'update_applier.dart';
@@ -343,16 +345,16 @@ Future<UpdatePrepareResult> prepareUpdate(
     onUnpacked?.call(unpack);
   }
 
-  final folders = unpack.folders;
-  if (folders.isEmpty) return UpdateNothingToInstall(unpack);
+  if (unpack.folders.isEmpty) return UpdateNothingToInstall(unpack);
 
   if (request.placeAsPatch) {
     if (foldersAnswer == null) onPreviewing?.call();
-    return _preparePatch(request, unpack, folders: foldersAnswer?.folders ?? folders);
+    return _preparePatch(request, unpack, folders: foldersAnswer?.folders ?? unpack.folders);
   }
 
   final services = await updateServicesFor(container);
   if (foldersAnswer == null) onPreviewing?.call();
+  final (:folders, picked: pickedFolders) = await _incomingFolders(request, unpack, foldersAnswer?.folders);
   final applier = services.applier;
   Future<UpdatePreview> previewWith(ModIngest? ingest) => applier.preview(
         modFolder: request.modFolder,
@@ -363,14 +365,14 @@ Future<UpdatePrepareResult> prepareUpdate(
   // Asked once, whatever else the caller skips: which folder is the mod is a question nobody has asked, and the answer is recorded after the write so the next update replays it.
   ModIngest? picked;
   UpdatePreview preview;
-  if (foldersAnswer != null) {
-    picked = ingestFromPick([for (final folder in foldersAnswer.folders) path.basename(folder)]);
+  if (pickedFolders != null) {
+    picked = ingestFromPick([for (final folder in pickedFolders) path.basename(folder)]);
     preview = await previewWith(picked);
   } else {
     preview = await previewWith(request.mod.origin?.ingest);
     final problem = preview.layout.problem;
     if (problem == UpdateLayoutProblem.layoutUnknown || problem == UpdateLayoutProblem.layoutChanged) {
-      return UpdateAsks(_foldersQuestion(problem!, unpack));
+      return UpdateAsks(_foldersQuestion(problem!, unpack, folders));
     }
   }
 
@@ -397,10 +399,42 @@ Future<UpdatePrepareResult> prepareUpdate(
   );
 }
 
-FoldersQuestion _foldersQuestion(UpdateLayoutProblem problem, UpdateUnpacked unpacked) => FoldersQuestion(
+/// The folders the mod is looked for among, and the user's pick of them: the archive's top-level ones,
+/// or the variants inside when there is one and it is a pack ([variantFoldersOf]).
+///
+/// A mod that is the whole pack keeps taking the whole folder: one whose own folder holds several variants, whatever the outer folder is called now,
+/// and a reinstall of one recorded under the outer folder's name.
+/// Every variant picked is the whole folder too, so the files beside them come along.
+Future<({List<String> folders, List<String>? picked})> _incomingFolders(
+  UpdateRequest request,
+  UpdateUnpacked unpacked,
+  List<String>? picked,
+) async {
+  final top = unpacked.folders;
+  if (top.length != 1 || (picked != null && picked.every(top.contains))) return (folders: top, picked: picked);
+  final variants = await variantFoldersOf(top.single);
+  if (variants == null) return (folders: top, picked: picked);
+  if (picked != null) {
+    return picked.toSet().containsAll(variants) ? (folders: top, picked: top) : (folders: variants, picked: picked);
+  }
+
+  final ingest = request.mod.origin?.ingest;
+  final underOuterName = ingest?.mode != IngestMode.combined &&
+      ingest?.folders.singleOrNull?.toLowerCase() == path.basename(top.single).toLowerCase();
+  final named = planUpdateLayout(ingest: ingest, incomingFolders: [for (final folder in variants) path.basename(folder)]);
+  if (named.canProceed && !underOuterName) return (folders: variants, picked: null);
+
+  final holdsPack =
+      ingest?.mode != IngestMode.combined && await variantFoldersOf(request.modFolder.path) != null;
+  final whole = holdsPack || (request.reinstall && underOuterName && !named.canProceed);
+  return (folders: whole ? top : variants, picked: null);
+}
+
+FoldersQuestion _foldersQuestion(UpdateLayoutProblem problem, UpdateUnpacked unpacked, List<String> folders) =>
+    FoldersQuestion(
       problem: problem,
       choices: [
-        for (final folder in unpacked.folders) UpdateFolderChoice(path: folder, name: path.basename(folder)),
+        for (final folder in folders) UpdateFolderChoice(path: folder, name: path.basename(folder)),
       ],
       unpacked: unpacked,
     );
@@ -412,7 +446,9 @@ Future<UpdatePrepareResult> _preparePatch(
   UpdateUnpacked unpacked, {
   required List<String> folders,
 }) async {
-  if (folders.length != 1) return UpdateAsks(_foldersQuestion(UpdateLayoutProblem.layoutUnknown, unpacked));
+  if (folders.length != 1) {
+    return UpdateAsks(_foldersQuestion(UpdateLayoutProblem.layoutUnknown, unpacked, unpacked.folders));
+  }
   final source = Directory(folders.single);
   final incoming = await readFolderContents(source);
   final existing = await readFolderContents(request.modFolder);

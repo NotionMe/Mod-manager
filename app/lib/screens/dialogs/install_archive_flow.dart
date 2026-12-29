@@ -24,6 +24,7 @@ import '../../services/patch_scan.dart';
 import '../../services/update_apply/mod_activation_port.dart';
 import '../../services/update_apply/update_applier.dart';
 import '../../services/update_check.dart' show dismissalAfterTaking;
+import '../../services/variant_folders.dart';
 import '../../utils/addon_providers.dart';
 import '../../utils/gamebanana_url.dart';
 import '../../utils/notification_actions.dart';
@@ -52,6 +53,7 @@ final _log = Logger('install');
 class PreparedInstall {
   const PreparedInstall({
     this.folders = const <String>[],
+    this.pack,
     this.archiveMd5,
     this.shaderSources = const <String, String>{},
     this.duplicateAnswered = false,
@@ -63,8 +65,11 @@ class PreparedInstall {
     this.patchRefusals = const <String, PatchRefused>{},
   });
 
-  /// The unpacked folders in their `zzz_archive_extract_*` directory. Empty while the archive waits for its password.
+  /// The unpacked folders in their `zzz_archive_extract_*` directory, or the variants in the only one ([pack]). Empty while the archive waits for its password.
   final List<String> folders;
+
+  /// The archive's only folder when it is a pack of variants, which [folders] then are.
+  final String? pack;
 
   final String? archiveMd5;
   final Map<String, String> shaderSources;
@@ -103,6 +108,7 @@ class PreparedInstall {
   }) =>
       PreparedInstall(
         folders: folders,
+        pack: pack,
         archiveMd5: archiveMd5,
         shaderSources: shaderSources,
         duplicateAnswered: duplicateAnswered ?? this.duplicateAnswered,
@@ -250,8 +256,10 @@ Future<InstallStep> runArchiveInstall(BuildContext context, WidgetRef ref, Downl
         loc.t('marketplace.install_empty_body'),
       ));
     }
+    final variants = folders.length == 1 ? await variantFoldersOf(folders.single) : null;
     prepared = PreparedInstall(
-      folders: folders,
+      folders: variants ?? folders,
+      pack: variants == null ? null : folders.single,
       archiveMd5: extraction.archiveMd5 ?? job.result?.md5,
       shaderSources: extraction.shaderSources,
     );
@@ -356,6 +364,7 @@ Future<InstallAnswer> answerInstallQuestion(
         context,
         prepared.folders,
         defaultCombinedName: path.basenameWithoutExtension(archiveName ?? job.subject),
+        pack: prepared.pack,
         shaderSources: prepared.shaderSources,
         archiveName: archiveName,
         characterId: job.characterId,

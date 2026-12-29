@@ -369,20 +369,21 @@ void main() {
       await tester.tap(find.text('Black/'));
       await tester.tap(find.text('One mod'));
       await tester.pump();
-      await tester.enterText(find.widgetWithText(TextField, 'Ellen bikini'), 'Ellen beach');
+      await tester.enterText(find.widgetWithText(TextField, 'Ellen bikini'), 'Nicole beach');
       await tester.pump();
       await tester.tap(find.text('Install 1 mod'));
       await tester.pump();
 
       await waitFor(tester, confirm);
       expect(reviewRows, findsOneWidget);
-      await importAndWait(tester, ['Ellen beach']);
+      await importAndWait(tester, ['Nicole beach']);
       await waitForDeletion(tester, [archive]);
-      expect(library(), ['Ellen beach'], reason: 'named as One mod named it');
-      expect(temp.read('Ellen beach', 'White/x.ini'), ini);
-      expect(temp.read('Ellen beach', 'Black/x.ini'), ini);
-      expect(temp.read('Ellen beach', 'preview.png'), 'png');
-      expect(temp.read('Ellen beach', 'Shared/body.dds'), 'dds');
+      expect(library(), ['Nicole beach'], reason: 'named as One mod named it');
+      expect(sidecar('Nicole beach')['character_id'], 'ellen', reason: 'the character the window showed');
+      expect(temp.read('Nicole beach', 'White/x.ini'), ini);
+      expect(temp.read('Nicole beach', 'Black/x.ini'), ini);
+      expect(temp.read('Nicole beach', 'preview.png'), 'png');
+      expect(temp.read('Nicole beach', 'Shared/body.dds'), 'dds');
       await settle(tester);
     });
 
