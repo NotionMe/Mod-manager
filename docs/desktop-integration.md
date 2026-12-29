@@ -99,11 +99,17 @@ GTK draws the edge that one resizes by, and only for a window that is *decorated
 
 **`AppWindow.open` sets `TitleBarStyle.hidden`, which hides Windows' title bar and keeps its edge on every side.** At the top that edge lies over the app's own bar and its buttons, about 8 px high, so a press on the top pixels of Close resizes the window. A maximised window has no edge, and Close works up to the corner. This comes from reading the source of `window_manager`.
 
+**The window opens no larger than the screen's work area**, the screen without the taskbar (`sizeWithin`). A 1080p screen at 125% has room for 1536×816, less than the 1400×900 the app asks for, and a centred window that is too high has its title bar above the top of the screen.
+
+- **Only Windows does this** (`PlatformService.opensOnPrimaryScreen`), since the runner always makes the window on the primary screen there. On Wayland the desktop picks the screen and tells the app afterwards, so the app could size the window for the wrong one.
+- **A work area that can't be read, or is smaller than the smallest size the window can have, is ignored.** The window then opens at 1400×900.
+- **`workArea`, `setSize` and the app's own sizes are all in logical pixels**, so nothing is converted. This comes from reading the source of `nativeapi`, the package under `window_manager`.
+
 The bar also has a strip of 4 px along the top that resizes (`startResizing`). It is for Linux, next to GTK's edge, and stops before the buttons.
 
 ### One class owns the window
 
-**`AppWindow` (`core/app_window.dart`) is the only code that calls `window_manager`.** It sizes and shows the window, and tells the rest of the app when the focus comes back, when the window is maximised and when it is asked to close. In a widget test it does nothing, and `test/support/fake_app_window.dart` records what is called on it.
+**`AppWindow` (`core/app_window.dart`) is the only code that calls `window_manager` and `nativeapi`.** It sizes and shows the window, and tells the rest of the app when the focus comes back, when the window is maximised and when it is asked to close. In a widget test it does nothing, and `test/support/fake_app_window.dart` records what is called on it.
 
 - **A close is refused and handed to `CloseWaitsForWrites`**, which waits for the writes in flight and then ends the app itself.
 - **The window menu opens on the press of the right button, not on its release.** Wayland opens it only while a button is down.

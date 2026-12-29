@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/app_window.dart';
 import 'package:window_manager/window_manager.dart';
@@ -51,5 +53,30 @@ void main() {
     AppWindow().handleEvent(WindowCloseRequestedEvent(windowId: 1, request: request));
 
     expect(request.cancelled, isFalse);
+  });
+
+  group('the size it opens with', () {
+    const asked = Size(1400, 900);
+    const minimum = Size(800, 500);
+    Size open(Size? workArea) => sizeWithin(workArea, asked: asked, minimum: minimum);
+
+    test('is the asked one on a screen with room for it', () {
+      expect(open(const Size(1920, 1032)), asked);
+      expect(open(asked), asked);
+    });
+
+    test('is at most the work area of a smaller screen, on each side', () {
+      expect(open(const Size(1536, 816)), const Size(1400, 816), reason: '1080p at 125%');
+      expect(open(const Size(1280, 672)), const Size(1280, 672), reason: '1080p at 150%');
+      expect(open(const Size(1080, 1872)), const Size(1080, 900), reason: 'a screen on its side');
+      expect(open(minimum), minimum);
+    });
+
+    test('is the asked one when the work area is missing or smaller than the minimum size', () {
+      expect(open(null), asked);
+      expect(open(Size.zero), asked);
+      expect(open(const Size(799, 1000)), asked);
+      expect(open(const Size(1000, 499)), asked);
+    });
   });
 }

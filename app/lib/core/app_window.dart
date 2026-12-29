@@ -1,9 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
+import 'package:nativeapi/nativeapi.dart' show DisplayManager;
 import 'package:window_manager/window_manager.dart';
 
 import '../services/log/logger.dart';
 
 final _log = Logger('window');
+
+/// [asked], with each side at most that of [workArea], the screen without its taskbar. A [workArea] smaller than [minimum] can't be right and is ignored, as is a missing one.
+Size sizeWithin(Size? workArea, {required Size asked, required Size minimum}) {
+  if (workArea == null || workArea.width < minimum.width || workArea.height < minimum.height) return asked;
+  return Size(math.min(asked.width, workArea.width), math.min(asked.height, workArea.height));
+}
 
 /// The app's one window: what moves, sizes, watches and closes it. See `docs/desktop-integration.md` §4.
 ///
@@ -31,7 +40,14 @@ class AppWindow {
   ///
   /// Linux leaves it unset, since the runner has hidden the bar already and `TitleBarStyle.hidden` there also takes
   /// away the edge outside the window that resizes it.
-  void open({required Size size, required Size minimumSize, required bool hideTitleBar}) {
+  ///
+  /// With [fitToScreen] the window is no larger than the primary screen's work area ([sizeWithin]).
+  void open({
+    required Size size,
+    required Size minimumSize,
+    required bool hideTitleBar,
+    required bool fitToScreen,
+  }) {
     final window = WindowManager.instance.getCurrent();
     if (window == null) {
       _log.error('window not found, it keeps the desktop\'s own title bar and size');
@@ -41,7 +57,14 @@ class AppWindow {
     window.addListener(handleEvent);
     // On Windows this drops the caption and keeps the border.
     if (hideTitleBar) window.titleBarStyle = TitleBarStyle.hidden;
-    window.setSize(size.toNative(), false);
+    // Both are in logical pixels.
+    final workArea = fitToScreen ? DisplayManager.instance.getPrimary()?.workArea : null;
+    final fitting = sizeWithin(
+      workArea == null ? null : Size(workArea.width, workArea.height),
+      asked: size,
+      minimum: minimumSize,
+    );
+    window.setSize(fitting.toNative(), false);
     window.minimumSize = minimumSize.toNative();
     window.center();
     window.show();

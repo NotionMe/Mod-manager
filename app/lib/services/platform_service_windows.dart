@@ -425,6 +425,10 @@ class WindowsPlatformService implements PlatformService {
   @override
   bool get runnerHidesTitleBar => false;
 
+  // The runner makes it at (10, 10), and the primary screen starts at (0, 0).
+  @override
+  bool get opensOnPrimaryScreen => true;
+
   @override
   Future<List<WineRunner>> findWineRunners() async => const [];
 

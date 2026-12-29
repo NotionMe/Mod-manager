@@ -354,6 +354,10 @@ class LinuxPlatformService implements PlatformService {
   @override
   bool get runnerHidesTitleBar => true;
 
+  // On Wayland the desktop picks the screen, and GTK doesn't say which one is primary.
+  @override
+  bool get opensOnPrimaryScreen => false;
+
   @override
   Future<List<WineRunner>> findWineRunners() async {
     final home = homeDirectoryPath;

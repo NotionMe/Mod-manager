@@ -82,6 +82,7 @@ Future<void> _startUp() async {
     size: Size(AppConstants.defaultWindowWidth.toDouble(), AppConstants.defaultWindowHeight.toDouble()),
     minimumSize: Size(AppConstants.minWindowWidth.toDouble(), AppConstants.minWindowHeight.toDouble()),
     hideTitleBar: !PlatformServiceFactory.getInstance().runnerHidesTitleBar,
+    fitToScreen: PlatformServiceFactory.getInstance().opensOnPrimaryScreen,
   );
 
   registerFontLicenses();

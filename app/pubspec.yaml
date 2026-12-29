@@ -55,6 +55,8 @@ dependencies:
 
   # Window management
   window_manager: ^0.7.2
+  # The screen's work area. window_manager is built on it but doesn't export its displays.
+  nativeapi: ^0.6.3
 
   # Desktop drag and drop support
   # Held at 0.8: 0.9 and later need cross_file 0.4, and file_picker still needs 0.3.

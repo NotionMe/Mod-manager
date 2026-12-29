@@ -84,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zenith says why when an import fails or when a mod's folder can't be written to.
 - On Windows, mods on a network drive work in the game, or Zenith says that Developer Mode is needed.
 - On Windows, opening a folder with a comma in its path opens the right one.
+- On Windows, the window no longer opens larger than the screen.
 - A mod can no longer get a name that Windows refuses, or one that puts its files somewhere else.
 - Keys from `.ini` files that the game ignores are no longer shown or changed. A key you change shows right away, and keys and controller buttons are named as on the keyboard or pad, such as Page Up and LS.
 - A switch pressed while another mod is being turned on or off is no longer ignored.

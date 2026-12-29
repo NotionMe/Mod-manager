@@ -8,7 +8,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 
 - [ ] **In Ukrainian, Chinese mod names show as boxes** (seen on Linux; in English they are fine). Probably the choice of a fallback font by language.
 - [ ] **In Ukrainian, two titles break in the middle of a word** (seen): "Налаштування" on the Settings page and "Подробиці" in the details panel.
-- [ ] **On Windows the window can be larger than the screen** (read; nothing here is tried on Windows). It always opens at 1400×900, so on a 1080p laptop at 125% or 150% the title bar is partly above the top edge. Limit the size to the screen, or maximise when it doesn't fit (`core/app_window.dart`). KDE maximises it by itself.
 - [ ] **The picture counter ("1 / 9") on a mod's page can't be read on a light picture** (seen).
 - [ ] **The text on a greyed-out purple button is almost unreadable** (seen, worst in the dark theme), though "Pick a file" is an instruction.
 - [ ] **Browse names some characters differently from the Library** (seen): "Luciana de Montefio" and "Yuzuha Ukinami" in Browse, "Lucy" and "Ukinami Yuzuha" in the Library.
