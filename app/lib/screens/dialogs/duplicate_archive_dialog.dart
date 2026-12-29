@@ -61,7 +61,7 @@ Future<List<String>> installsOfArchiveNow(WidgetRef ref, String? archiveMd5) asy
 /// **The wording is the whole point.** A hash match is a *matching key*, never an
 /// integrity or authenticity claim: it says these bytes are the bytes you already
 /// unpacked, and nothing about whether either copy is safe or intact. So this says
-/// "byte-identical to", and there is no checkmark, no shield, and no "verified".
+/// "exactly the same as", and there is no checkmark, no shield, and no "verified".
 ///
 /// Installing anyway is a legitimate choice, which is why this is a question and
 /// not a refusal: the same archive genuinely can become a second mod folder, and

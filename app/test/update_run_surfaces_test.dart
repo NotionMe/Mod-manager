@@ -159,7 +159,7 @@ void main() {
       expect(find.widgetWithText(OutlinedButton, 'Choose…'), findsOneWidget);
       expect(
         find.text('This folder holds a patch as well, and nothing records which files came from it. '
-            'Updating removes the patch from the folder, and the saved copy keeps it.'),
+            'Updating removes the patch from the folder, and the snapshot keeps it.'),
         findsOneWidget,
       );
       expect(find.widgetWithText(OutlinedButton, 'Update anyway'), findsOneWidget,
@@ -179,7 +179,7 @@ void main() {
 
       expect(
         find.text('This folder holds a patch as well, and nothing records which files came from it. '
-            'Reinstalling removes the patch from the folder, and the saved copy keeps it.'),
+            'Reinstalling removes the patch from the folder, and the snapshot keeps it.'),
         findsOneWidget,
       );
       expect(find.text('The file has 2 folders. Pick the ones that replace the mod.'), findsOneWidget);

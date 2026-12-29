@@ -175,7 +175,7 @@ class _MenuKeySettingState extends State<_MenuKeySetting> {
               ? loc.t('addons.set.menu_key_recording')
               : loc.t(
                   'addons.set.menu_key_label',
-                  params: {'keys': keyCaps(widget.combo).join(' ')},
+                  params: {'keys': keyCaps(widget.combo, loc.t).join(' ')},
                 ),
           recording: _recording,
           accepts: (combo) => reShadeKeyOf(combo) != null,

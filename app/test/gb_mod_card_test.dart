@@ -294,7 +294,7 @@ void main() {
         onOpen: () => opened++,
       );
       expect(find.text('Mature content'), findsOneWidget);
-      expect(find.text('Blurred in Settings'), findsOneWidget);
+      expect(find.text('Blurred by your settings'), findsOneWidget);
 
       await tester.tap(find.text('Mature content'));
       await tester.pumpAndSettle();

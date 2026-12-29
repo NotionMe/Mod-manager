@@ -66,7 +66,7 @@ Checked in widget tests and renders, not yet in the running app.
 |---|---|
 | **Installed from GameBanana** | Its category's. A mod under "Eldreda Sunbringer" gets Eldreda, and one under "Sunbringer" gets the whole agent. Install for on the mod's page can change it. An author who files it wrong gets it filed wrong, and the user moves it |
 | **Dropped or pasted** | The tile or tab it was dropped on, or the member in its name. When neither says, the review waits for the user ([`importing-mods.md`](importing-mods.md#which-member-it-changes)) |
-| **Automatic tagging in Settings**, for mods in Unassigned, and **mods brought in on first run** | The member in the name. A name with only the agent gives the whole agent. These can't ask, and that choice clashes too much rather than too little |
+| **Find characters in Settings**, for mods in Unassigned, and **mods brought in on first run** | The member in the name. A name with only the agent gives the whole agent. These can't ask, and that choice clashes too much rather than too little |
 | **Linked to its page later** | Its category's, and only when the mod had no character ([`metadata-autofill.md`](metadata-autofill.md)) |
 
 **A mod's category is looked up in a tree of Character Skins** (`CharacterSkinsTree`): its children, one per agent, and the member categories below an agent that has them. One level isn't enough: "Eldreda Sunbringer" is below "Sunbringer", which is below Character Skins. A member's category is matched by name to the agent's members, and one that the roster doesn't know gives the whole agent. What happens without the tree is in [`marketplace.md`](marketplace.md) §5.
@@ -99,7 +99,7 @@ The popup names the mods that go off, and shows what each member wears now and a
 | Where | A mod that would ask |
 |---|---|
 | **Turn on after installing**, which runs in the background | Stays off, and turns nothing off. A note with Turn on asks ([`marketplace.md`](marketplace.md) §5) |
-| **Enable for many mods** | Stays off, and a warning names it. A list of what was left off is better than a popup halfway ([`library-screen.md`](library-screen.md) §16) |
+| **Turn on for many mods** | Stays off, and a warning names it. A list of what was left off is better than a popup halfway ([`library-screen.md`](library-screen.md) §16) |
 | **Add to loadout**, which turns nothing on | Is left out of the loadout, and a warning names it ([`loadouts.md`](loadouts.md) §6) |
 | **Applying a loadout** | Is turned on. This puts back a set that the user saved, and turns off everything else ([`loadouts.md`](loadouts.md) §5.2) |
 

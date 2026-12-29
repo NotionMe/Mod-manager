@@ -110,7 +110,7 @@ void main() {
     expect(find.text('installed'), findsNothing);
     expect(
       find.byTooltip(
-        'Byte-identical to the archive you installed as Ellen Swimsuit',
+        'Exactly the same as the archive you installed as Ellen Swimsuit',
       ),
       findsOneWidget,
     );

@@ -110,7 +110,7 @@ void main() {
         await tester.enterText(find.byType(TextField), 'alpha');
         await tester.pumpAndSettle();
         expect(find.text('1 selected'), findsOneWidget);
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect(linked('Alpha'), isFalse);
         expect(linked('Bravo'), isTrue);
@@ -128,7 +128,7 @@ void main() {
 
         await tester.tap(find.widgetWithText(ZenithChip, 'Favorites'));
         await tester.pumpAndSettle();
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect(linked('Alpha'), isFalse);
         expect(linked('Bravo'), isTrue);
@@ -149,7 +149,7 @@ void main() {
         await tester.tap(find.byType(AnimatedRotation).at(1));
         await tester.pumpAndSettle();
         expect(find.text('Bravo'), findsNothing);
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect(linked('Alpha'), isFalse);
         expect(linked('Bravo'), isTrue);
@@ -175,7 +175,7 @@ void main() {
       });
     });
 
-    group('Enable', () {
+    group('Turn on', () {
       testWidgets('leaves a mod whose folder is being written, turns the rest on, and names it', (tester) async {
         installMod('Ellen School');
         installMod('Miyabi Kimono');
@@ -186,7 +186,7 @@ void main() {
         writing(container, 'Miyabi Kimono');
         await tick(tester, ['Ellen School', 'Miyabi Kimono']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Ellen School'), isTrue);
         expect(linked('Miyabi Kimono'), isFalse);
@@ -221,7 +221,7 @@ void main() {
         if (readOff) container.read(libraryProvider.notifier).put([mod('Ellen School'), mod('Ellen Maid')]);
         await tick(tester, ['Ellen Maid']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
         expect(linked('Ellen Maid'), isTrue);
 
         await tester.runAsync(() async {
@@ -245,7 +245,7 @@ void main() {
         await tick(tester, ['Ellen School', 'Miyabi Kimono']);
         final scans = container.read(libraryScansProvider);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Ellen School'), isTrue);
         expect(linked('Miyabi Kimono'), isTrue);
@@ -263,7 +263,7 @@ void main() {
         await tick(tester, ['Ellen School', 'Miyabi Kimono']);
         final working = workingCards(container);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect([for (final n in working) (n.title, n.body)], [('Turning on 2 mods…', 'Ellen School and Miyabi Kimono')]);
         expect(working.single.characterId, isNull, reason: 'a card about several mods has no portrait');
@@ -279,7 +279,7 @@ void main() {
         await tick(tester, ['Ellen School', 'Ghost']);
         final working = workingCards(container);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         final error = container.read(notificationsProvider).single;
         expect((error.kind, error.title, error.body), (NotificationKind.error, "Couldn't turn on 1 mod", 'Ghost'));
@@ -293,7 +293,7 @@ void main() {
         final container = await pumpTable(tester, [mod('Ellen School', active: true), mod('Ellen Maid')]);
         await tick(tester, ['Ellen Maid']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Ellen Maid'), isTrue);
         expect(linked('Ellen School'), isFalse);
@@ -315,7 +315,7 @@ void main() {
         await tick(tester, ['Ellen Maid', 'Ellen Beach', 'Miyabi Kimono']);
         final scans = container.read(libraryScansProvider);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Ellen Maid'), isFalse);
         expect(linked('Ellen Beach'), isFalse);
@@ -342,7 +342,7 @@ void main() {
         ]);
         await tick(tester, ['Eldreda Maid', 'Ellen Maid', 'Ellen Beach']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Eldreda Maid'), isFalse);
         expect(linked('Gala Night'), isTrue, reason: 'turning it off would need asking first');
@@ -375,7 +375,7 @@ void main() {
         writing(container, 'Gala Night');
         await tick(tester, ['Eldreda Maid']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Eldreda Maid'), isFalse);
         expect(notified(container), [
@@ -396,7 +396,7 @@ void main() {
         await tick(tester, ['Jiggle']);
         final scans = container.read(libraryScansProvider);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Jiggle'), isFalse);
         expect(linked('Ellen School'), isTrue);
@@ -420,7 +420,7 @@ void main() {
         final container = await pumpTable(tester, [mod('Jiggle'), mod('Wobble', characterId: 'miyabi')]);
         await tick(tester, ['Jiggle', 'Wobble']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(notified(container), [
           (
@@ -441,14 +441,14 @@ void main() {
         ]);
         await tick(tester, ['Ellen School', 'Ghost']);
 
-        await pressBulk(tester, container, barButton('Enable'));
+        await pressBulk(tester, container, barButton('Turn on'));
 
         expect(linked('Ellen School'), isTrue);
         expect(notified(container), [("Couldn't turn on 1 mod", 'Ghost')]);
       });
     });
 
-    group('Disable', () {
+    group('Turn off', () {
       testWidgets('turns each ticked mod off, says nothing, and reads the library again', (tester) async {
         await installActive(tester, 'Ellen School');
         await installActive(tester, 'Miyabi Kimono');
@@ -459,7 +459,7 @@ void main() {
         await tick(tester, ['Ellen School', 'Miyabi Kimono']);
         final scans = container.read(libraryScansProvider);
 
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect(linked('Ellen School'), isFalse);
         expect(linked('Miyabi Kimono'), isFalse);
@@ -474,7 +474,7 @@ void main() {
         await tick(tester, ['Ellen School']);
         final working = workingCards(container);
 
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect([for (final n in working) (n.title, n.body, n.characterId)], [('Turning off 1 mod…', 'Ellen School', 'ellen')]);
         expect(notified(container), isEmpty);
@@ -491,7 +491,7 @@ void main() {
         await tick(tester, ['Ellen School', 'Unlinked']);
         final scans = container.read(libraryScansProvider);
 
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect(linked('Ellen School'), isFalse);
         expect(notified(container), [("Couldn't turn off 1 mod", 'Unlinked')]);
@@ -508,7 +508,7 @@ void main() {
         writing(container, 'Miyabi Kimono');
         await tick(tester, ['Ellen School', 'Miyabi Kimono']);
 
-        await pressBulk(tester, container, barButton('Disable'));
+        await pressBulk(tester, container, barButton('Turn off'));
 
         expect(linked('Ellen School'), isFalse);
         expect(linked('Miyabi Kimono'), isTrue);

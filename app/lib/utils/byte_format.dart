@@ -5,6 +5,8 @@
 /// so none of them has to import from another's file.
 library;
 
+import '../l10n/app_localizations.dart';
+
 /// Formats a byte count for display, e.g. `21.9 MB`.
 String formatBytes(int bytes) {
   if (bytes < 1024) return '$bytes B';
@@ -21,11 +23,15 @@ String formatBytes(int bytes) {
 /// Formats a remaining time coarsely — a download with 8 minutes left does not
 /// benefit from second-level precision, and a jittering countdown reads as
 /// instability.
-String formatDuration(Duration duration) {
+String formatDuration(AppLocalizations loc, Duration duration) {
   if (duration.inHours >= 1) {
-    final minutes = duration.inMinutes.remainder(60);
-    return '${duration.inHours}h ${minutes}m';
+    return loc.t(
+      'common.duration.hours',
+      params: {'hours': '${duration.inHours}', 'minutes': '${duration.inMinutes.remainder(60)}'},
+    );
   }
-  if (duration.inMinutes >= 1) return '${duration.inMinutes}m';
-  return '${duration.inSeconds}s';
+  if (duration.inMinutes >= 1) {
+    return loc.t('common.duration.minutes', params: {'minutes': '${duration.inMinutes}'});
+  }
+  return loc.t('common.duration.seconds', params: {'seconds': '${duration.inSeconds}'});
 }

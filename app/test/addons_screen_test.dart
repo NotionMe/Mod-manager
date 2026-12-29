@@ -459,7 +459,7 @@ void main() {
       );
       expect(
         find.text(
-          'RabbitFX and Censor Remover were installed as ordinary mods. Moved here, Zenith sets them up and keeps '
+          'RabbitFX and Censor Remover were installed as ordinary mods. Move them here, and Zenith sets them up and keeps '
           'them apart from what clashes. RabbitFX stays on and Censor Remover goes off, because the two can’t run '
           'together.',
         ),
@@ -499,7 +499,7 @@ void main() {
       );
       expect(
         find.text(
-          'Censor Remover was installed as an ordinary mod. Moved here, Zenith sets it up and keeps it apart from '
+          'Censor Remover was installed as an ordinary mod. Move it here, and Zenith sets it up and keeps it apart from '
           'what clashes. It stays on or off as it is.',
         ),
         findsOneWidget,

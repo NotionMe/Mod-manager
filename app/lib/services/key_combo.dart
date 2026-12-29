@@ -297,9 +297,10 @@ bool sameCombo(String a, String b) => normalizeCombo(a) == normalizeCombo(b);
 /// The keycaps for a combination: a key by what is printed on it, a controller button by its pad name, and any other
 /// token without `VK_` and with a capital.
 /// The `no_` tokens are left out, since they name a key that must not be held (a modifier or a controller button).
-List<String> keyCaps(String raw) => [
+/// [t] looks up a mouse button's name, the only one that is translated.
+List<String> keyCaps(String raw, String Function(String key) t) => [
   for (final token in raw.split(RegExp(r'\s+')))
-    if (token.isNotEmpty && !token.toLowerCase().startsWith('no_')) _keycap(token),
+    if (token.isNotEmpty && !token.toLowerCase().startsWith('no_')) _keycap(token, t),
 ];
 
 /// 3DMigoto's controller buttons, `XB_` or `XB1_` to `XB4_` for one controller, by what the pad prints on them.
@@ -368,18 +369,21 @@ const _printedKeys = {
   'oem_5': r'\',
   'oem_6': ']',
   'oem_7': "'",
-  'lbutton': 'Left mouse',
-  'rbutton': 'Right mouse',
-  'mbutton': 'Middle mouse',
-  'xbutton1': 'Mouse 4',
-  'xbutton2': 'Mouse 5',
+};
+
+const _mouseButtons = {
+  'lbutton': 'common.mouse.left',
+  'rbutton': 'common.mouse.right',
+  'mbutton': 'common.mouse.middle',
+  'xbutton1': 'common.mouse.fourth',
+  'xbutton2': 'common.mouse.fifth',
 };
 
 final _numpadToken = RegExp(r'^numpad(\d)$');
 
 final _padToken = RegExp(r'^xb[1-4]?_(.+)$');
 
-String _keycap(String token) {
+String _keycap(String token, String Function(String key) t) {
   final lower = token.toLowerCase();
   final button = _padButtons[_padToken.firstMatch(lower)?.group(1)];
   if (button != null) return button;
@@ -387,6 +391,7 @@ String _keycap(String token) {
   final name = bare.toLowerCase();
   final digit = _numpadToken.firstMatch(name)?.group(1);
   if (digit != null) return 'Num $digit';
+  if (_mouseButtons[name] case final key?) return t(key);
   return _printedKeys[name] ?? _cap(bare);
 }
 

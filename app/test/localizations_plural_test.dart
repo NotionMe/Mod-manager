@@ -90,7 +90,7 @@ void main() {
       'mods.update.bulk_found',
       'mods.update.launch_checked',
       'downloads.update.reinstall_done_many',
-      'settings.auto_tag.tag',
+      'settings.auto_tag.summary',
     ];
     for (final loc in [en, uk]) {
       for (final base in bases) {

@@ -185,10 +185,10 @@ a.badge{text-decoration:none}a.badge.b-up:hover{background:#4A360F;color:#FFD99A
     </div>
 
     <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
-      <div role="toolbar" aria-label="Selection actions" style="position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 16px; border-radius: 14px; background: #1E2125; border: 1px solid #353941; box-shadow: 0 16px 48px rgba(0,0,0,.55)">
+      <div role="toolbar" aria-label="Selection actions" style="position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 16px; border-radius: 14px; background: #1E2125; border: 1px solid #353941; box-shadow: 0 16px 48px rgba(0,0,0,.55)">
         <span style="font-weight: 600; margin-right: 8px">{{selCount}} selected</span>
-        <button class="btn btn-sm">Enable</button>
-        <button class="btn btn-sm">Disable</button>
+        <button class="btn btn-sm">Turn on</button>
+        <button class="btn btn-sm">Turn off</button>
         <button class="btn btn-sm">Check for updates</button>
         <sc-if value="{{selWhich}}" hint-placeholder-val="{{true}}"><a class="btn btn-sm" href="AssumeCurrentModal.dc.html">{{selMarkLbl}}</a></sc-if>
         <button class="btn btn-sm">Add to loadout</button>

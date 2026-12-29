@@ -373,7 +373,7 @@ void main() {
 
   group('handles', () {
     test('update rewrites in place, keeping the id', () {
-      final handle = center().working('Saving tag…', body: 'Ellen Swimsuit');
+      final handle = center().working('Moving…', body: 'Ellen Swimsuit');
       handle.update(title: 'Still saving…');
       expect(state().single.id, handle.id);
       expect(state().single.title, 'Still saving…');

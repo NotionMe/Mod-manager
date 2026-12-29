@@ -177,7 +177,7 @@ class _KeyComboButtonState extends State<KeyComboButton> {
                               ),
                             ] else ...[
                               Expanded(
-                                child: KeycapLine(keyCaps(widget.combo)),
+                                child: KeycapLine(keyCaps(widget.combo, loc.t)),
                               ),
                               // At most half the field, so the keycaps keep the rest.
                               if (was != null)
@@ -188,7 +188,7 @@ class _KeyComboButtonState extends State<KeyComboButton> {
                                   child: Text(
                                     loc.t(
                                       'mods.edit.keys_was',
-                                      params: {'keys': keyCaps(was).join(' ')},
+                                      params: {'keys': keyCaps(was, loc.t).join(' ')},
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

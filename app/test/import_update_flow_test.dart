@@ -230,7 +230,7 @@ void main() {
       final result = await run([row], noLibrary: true);
 
       expect(result.updated, isEmpty);
-      expect(result.failures.map((lines) => lines.title), ['No mods folder is set']);
+      expect(result.failures.map((lines) => lines.title), ['No mod library is set']);
       expect(temp.read('Ellen Maid', 'ellen.ini'), 'old ini');
     });
 

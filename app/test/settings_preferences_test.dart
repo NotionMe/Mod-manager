@@ -302,11 +302,11 @@ void main() {
         'Snapshots to keep',
         'Check for mod updates',
         'Remind me to press F10',
-        'Automatic tagging',
+        'Find characters',
       ]) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
-      expect(find.text('Only mods installed from GameBanana can be checked.'), findsOneWidget);
+      expect(find.text('Only mods linked to a GameBanana page can be checked.'), findsOneWidget);
     });
 
     testWidgets('starts on the defaults: one active on, three snapshots, check by press, reminder on', (tester) async {
@@ -365,8 +365,8 @@ void main() {
 
       await tester.tap(find.byTooltip('Keep fewer'));
       await tester.pumpAndSettle();
-      expect(find.text('Older saved versions will be cleared'), findsOneWidget);
-      expect(find.textContaining('cut down to 3 saved versions'), findsOneWidget);
+      expect(find.text('Older snapshots will be cleared'), findsOneWidget);
+      expect(find.textContaining('cut down to 3 snapshots'), findsOneWidget);
     });
 
     testWidgets('the note names the count in the singular at one', (tester) async {
@@ -376,7 +376,7 @@ void main() {
       await tester.tap(find.byTooltip('Keep fewer'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('cut down to 1 saved version.'), findsOneWidget);
+      expect(find.textContaining('cut down to 1 snapshot.'), findsOneWidget);
     });
 
     testWidgets('the note is in Ukrainian, with the form the count asks for', (tester) async {
@@ -391,8 +391,8 @@ void main() {
       await tester.tap(find.byTooltip('Зберігати менше'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Старіші збережені версії буде очищено'), findsOneWidget);
-      expect(find.textContaining('залишиться 2 збережені версії'), findsOneWidget);
+      expect(find.text('Старіші знімки буде очищено'), findsOneWidget);
+      expect(find.textContaining('залишиться 2 знімки'), findsOneWidget);
     });
 
     testWidgets('the update check is chosen from a menu, and writes through', (tester) async {
@@ -432,10 +432,10 @@ void main() {
     testWidgets('a pass that tagged nothing says so', (tester) async {
       await pumpLocalized(tester, AutoTagRow(runner: _tagsNothing), container: container);
 
-      await tester.tap(find.text('Detect tags for all mods'));
+      await tester.tap(find.text('Find characters for all mods'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Nothing to tag'), findsOneWidget);
+      expect(find.text('Nothing to sort'), findsOneWidget);
     });
 
     testWidgets('a pass that tagged mods lists them by character', (tester) async {
@@ -450,10 +450,10 @@ void main() {
         container: container,
       );
 
-      await tester.tap(find.text('Detect tags for all mods'));
+      await tester.tap(find.text('Find characters for all mods'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Automatically assigned 2 tags'), findsOneWidget);
+      expect(find.text('Found a character for 2 mods'), findsOneWidget);
       expect(find.textContaining('Ellen_Summer → Ellen Joe'), findsOneWidget);
       expect(find.textContaining('Miyabi_Kimono → Hoshimi Miyabi'), findsOneWidget);
     });
@@ -470,7 +470,7 @@ void main() {
         container: container,
       );
 
-      await tester.tap(find.text('Detect tags for all mods'));
+      await tester.tap(find.text('Find characters for all mods'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Beefier Eldreda → Sunbringer · Eldreda'), findsOneWidget);
@@ -492,7 +492,7 @@ void main() {
         container: container,
       );
 
-      await tester.tap(find.text('Detect tags for all mods'));
+      await tester.tap(find.text('Find characters for all mods'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Ellen_C'), findsOneWidget);
@@ -513,9 +513,9 @@ void main() {
         settle: false,
       );
 
-      await tester.tap(find.text('Detect tags for all mods'));
+      await tester.tap(find.text('Find characters for all mods'));
       await tester.pump();
-      await tester.tap(find.text('Detect tags for all mods'), warnIfMissed: false);
+      await tester.tap(find.text('Find characters for all mods'), warnIfMissed: false);
       await tester.pump();
 
       expect(runs, 1);
@@ -533,13 +533,13 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
       await pumpLocalized(tester, AutoTagRow(runner: () async => throw Exception('read-only')), container: container);
 
-      await tester.tap(find.text('Detect tags for all mods'));
+      await tester.tap(find.text('Find characters for all mods'));
       await tester.pumpAndSettle();
-      expect(find.text('Auto-tagging failed'), findsOneWidget);
+      expect(find.text('Finding characters failed'), findsOneWidget);
       await tester.tap(find.text('Copy details'));
       await tester.pumpAndSettle();
 
-      expect(copied, 'Auto-tagging failed\nException: read-only');
+      expect(copied, 'Finding characters failed\nException: read-only');
       await tester.pump(const Duration(seconds: 6));
     });
   });

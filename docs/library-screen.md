@@ -461,14 +461,14 @@ One mod with more room than the panel has (`mod_page/mod_page.dart`, `mod_page_h
 
 The bar shows labels or icons depending on the window and on how many mods are shown, not on what is ticked, so it doesn't change shape while ticking.
 
-- **Enable** turns each mod on as its switch would (§10), with two exceptions, each with a warning of its own:
+- **Turn on** turns each mod on as its switch would (§10), with two exceptions, each with a warning of its own:
   - **Two or more ticked mods that clash under One at a time are all left off.** Turning them on in turn would leave whichever came last, which is the app choosing.
   - **A mod whose switch would ask first is left off** ([`agent-members.md`](agent-members.md) §6.2). This is checked again at each mod's turn.
 - **Check for updates** checks only the ticked mods (`LibraryActions.checkMods`). It never opens the tracking screen, and its pages go to `fetchedModPagesProvider` and not to the check's records (§8): a record there means the whole library was checked.
 - **Mark N as current** is §9. **Add to loadout** is [`loadouts.md`](loadouts.md) §6.
 - **Delete** asks first, and can take the mods' snapshots too, which is ticked by default. Each mod goes to the system trash as a single delete does ([`deleting-mods.md`](deleting-mods.md)). A mod the trash can't take stays and is named; Delete for good isn't offered in bulk.
 
-**Enable, Disable and Delete report only what didn't happen**, since the table shows the rest ([`notifications.md`](notifications.md) §1). The others report their outcome. Enable, Disable, Delete and Mark N as current show a Working card while they run.
+**Turn on, Turn off and Delete report only what didn't happen**, since the table shows the rest ([`notifications.md`](notifications.md) §1). The others report their outcome. Enable, Disable, Delete and Mark N as current show a Working card while they run.
 
 **A page already held is replaced by a fetched one unless the fetched one is older**, by its newest file or last update. This holds for every page the app fetches: most read through the response cache, which the whole-library check skips, so a page fetched later can still be the older one.
 

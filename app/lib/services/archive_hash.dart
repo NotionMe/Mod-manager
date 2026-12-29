@@ -10,8 +10,8 @@
 /// costs nothing here precisely because a match grants no trust: it sets a
 /// version label, skips no security check, and doesn't change what gets
 /// extracted — the user already supplied the file. Never render a match as
-/// "verified" or with a shield icon; the honest phrasing is "byte-identical to
-/// file X on the mod page". Integrity is what [sha256OfFile] is for.
+/// "verified" or with a shield icon; the honest phrasing is "exactly the same
+/// as file X on the mod page". Integrity is what [sha256OfFile] is for.
 ///
 /// **Timing matters more than it looks.** The archive is deleted once extracted,
 /// and a zip cannot be reproduced byte-for-byte from its extracted contents. The

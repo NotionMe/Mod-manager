@@ -344,12 +344,12 @@ void main() {
         mods: [mod('Ellen'), mod('Nicole')],
       );
 
-      expect(find.text('Storage used by the manager'.toUpperCase()), findsOneWidget);
+      expect(find.text('Storage used by Zenith'.toUpperCase()), findsOneWidget);
       // 2048 + 1024 mods, 100 sidecar, 700 downloads, 10 logs, 300 leftovers.
       expect(find.text('4.1 KB'), findsOneWidget);
       expect(find.text('212 GB free'), findsOneWidget);
       expect(find.text('Measured just now'), findsOneWidget);
-      expect(find.text('Only counts what the manager stores. ZZMI itself and the game are not included.'), findsOneWidget);
+      expect(find.text('Only counts what Zenith stores. ZZMI itself and the game are not included.'), findsOneWidget);
     });
 
     testWidgets('two disks are two lines, each named by what it holds', (tester) async {
@@ -432,7 +432,7 @@ void main() {
     testWidgets('every category is named and says what it holds, measured or not', (tester) async {
       await mount(tester, scannerOver(rootsOver()), warm: false);
 
-      for (final label in ['Installed mods', 'Saved versions', 'Leftovers', 'Downloads', 'Covers & metadata', 'Logs']) {
+      for (final label in ['Installed mods', 'Snapshots', 'Leftovers', 'Downloads', 'Covers & metadata', 'Logs']) {
         expect(find.text(label), findsWidgets, reason: '$label has no row');
       }
       expect(
@@ -711,7 +711,7 @@ void main() {
         ReclaimSkipReason.libraryUnreadable,
         ReclaimTarget.legacyImages,
         leftoversButton,
-        'Left the old images alone — your mods folder could not be read.',
+        'Left the old images alone — your mod library could not be read.',
       ),
       (
         ReclaimSkipReason.libraryHasDeadLink,
@@ -736,7 +736,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text(text), findsOneWidget);
-        expect(find.textContaining('Left the saved versions'), findsNothing, reason: 'not a store of this button');
+        expect(find.textContaining('Left the snapshots'), findsNothing, reason: 'not a store of this button');
         expect(find.text('There was no leftover data to remove.'), findsNothing, reason: 'the refusal is the reason');
       });
     }
@@ -753,12 +753,12 @@ void main() {
       await tester.tap(inRow(StorageCategoryId.savedVersions, find.widgetWithText(OutlinedButton, 'Manage')));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Clear versions of mods you no longer have'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Clear snapshots of mods you no longer have'));
       await tester.pumpAndSettle();
-      await tester.tap(dialogButton('Clear versions'));
+      await tester.tap(dialogButton('Clear snapshots'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Left the saved versions alone — your mods folder could not be read.'), findsOneWidget);
+      expect(find.text('Left the snapshots alone — your mod library could not be read.'), findsOneWidget);
       expect(find.textContaining('old images'), findsNothing);
     });
 
@@ -954,7 +954,7 @@ void main() {
       await confirmAndWait(tester, dialogButton('Clean up'));
 
       expect(File(path.join(roots.legacyImages.path, 'Gone.png')).existsSync(), isTrue);
-      expect(find.textContaining('your mods folder could not be read'), findsOneWidget);
+      expect(find.textContaining('your mod library could not be read'), findsOneWidget);
     });
 
     testWidgets('Logs never takes this run\'s file', (tester) async {
@@ -1021,13 +1021,13 @@ void main() {
       await tester.tap(inRow(StorageCategoryId.savedVersions, find.widgetWithText(OutlinedButton, 'Manage')));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Clear versions of mods you no longer have'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Clear snapshots of mods you no longer have'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Deleted saved versions cannot be fetched again.'), findsOneWidget);
+      expect(find.text('Deleted snapshots cannot be fetched again.'), findsOneWidget);
       expect(asked, isNull);
 
-      await tester.tap(dialogButton('Clear versions'));
+      await tester.tap(dialogButton('Clear snapshots'));
       await tester.pumpAndSettle();
 
       expect(asked, {ReclaimTarget.unclaimedSnapshots});
@@ -1042,7 +1042,7 @@ void main() {
       await tester.tap(inRow(StorageCategoryId.savedVersions, find.widgetWithText(OutlinedButton, 'Manage')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Clear versions of mods you no longer have'), findsNothing);
+      expect(find.text('Clear snapshots of mods you no longer have'), findsNothing);
     });
 
     testWidgets('with no measured library nothing is tagged and nothing offers to clear', (tester) async {
@@ -1057,7 +1057,7 @@ void main() {
 
       expect(inRow(StorageCategoryId.savedVersions, find.text('Deleted mod')), findsOneWidget);
       expect(find.textContaining('No longer in your library'), findsNothing);
-      expect(find.text('Clear versions of mods you no longer have'), findsNothing);
+      expect(find.text('Clear snapshots of mods you no longer have'), findsNothing);
     });
 
     testWidgets('the fold never hides a group the Clear button would take', (tester) async {
@@ -1108,8 +1108,8 @@ void main() {
       );
       await tester.tap(inRow(StorageCategoryId.savedVersions, find.widgetWithText(OutlinedButton, 'Manage')));
       await tester.pumpAndSettle();
-      await tapWithIo(tester, find.widgetWithText(OutlinedButton, 'Clear versions of mods you no longer have'));
-      await confirmAndWait(tester, dialogButton('Clear versions'));
+      await tapWithIo(tester, find.widgetWithText(OutlinedButton, 'Clear snapshots of mods you no longer have'));
+      await confirmAndWait(tester, dialogButton('Clear snapshots'));
 
       expect(Directory(path.join(roots.backups.path, 'u-gone')).existsSync(), isFalse);
       expect(Directory(path.join(roots.backups.path, 'u-ellen')).existsSync(), isTrue);
@@ -1126,9 +1126,9 @@ void main() {
       ]);
 
       expect(find.text('Largest mods'), findsOneWidget);
-      expect(find.text('Installed version plus its saved versions'), findsOneWidget);
-      expect(find.text('Ellen Joe · no saved versions'), findsOneWidget);
-      expect(find.text('Nicole Demara · 1 saved version'), findsOneWidget);
+      expect(find.text('Installed version plus its snapshots'), findsOneWidget);
+      expect(find.text('Ellen Joe · no snapshots'), findsOneWidget);
+      expect(find.text('Nicole Demara · 1 snapshot'), findsOneWidget);
       // Nicole: 1024 installed + 1124 in her saved version (the folder and its sidecar) beats Ellen's 2048.
       final names = find.descendant(of: find.byType(InkWell), matching: find.textContaining(RegExp('Maid|Kimono')));
       expect(
@@ -1142,7 +1142,7 @@ void main() {
       final roots = rootsOver(library: stockedLibrary());
       await mount(tester, scannerOver(roots), mods: [mod('Ellen', character: 'unknown'), mod('Nicole')]);
 
-      expect(find.textContaining('Unassigned · no saved versions'), findsOneWidget);
+      expect(find.textContaining('Unassigned · no snapshots'), findsOneWidget);
     });
 
     testWidgets('a mod that is a link says so, and never 0 B', (tester) async {
@@ -1382,7 +1382,7 @@ void main() {
         StorageCategoryId.leftovers: ('Leftovers', find.widgetWithText(FilledButton, 'Clean up')),
         StorageCategoryId.downloads: ('Downloads', find.widgetWithText(OutlinedButton, 'Clear')),
         StorageCategoryId.logs: ('Logs', find.widgetWithText(OutlinedButton, 'Clear')),
-        StorageCategoryId.savedVersions: ('Saved versions', find.widgetWithText(OutlinedButton, 'Manage')),
+        StorageCategoryId.savedVersions: ('Snapshots', find.widgetWithText(OutlinedButton, 'Manage')),
         StorageCategoryId.mods: ('Installed mods', null),
         StorageCategoryId.sidecars: ('Covers & metadata', null),
       };

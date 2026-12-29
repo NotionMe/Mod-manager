@@ -1,9 +1,19 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenith/l10n/app_localizations.dart';
 import 'package:zenith/services/key_combo.dart';
 
 /// **A recorded key is written the way 3DMigoto spells it** (`docs/key-editing.md` §3).
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final en = AppLocalizations(const Locale('en'));
+  final uk = AppLocalizations(const Locale('uk'));
+  setUpAll(() => Future.wait([en.load(), uk.load()]));
+
+  List<String> caps(String raw) => keyCaps(raw, en.t);
+
   String? record(
     LogicalKeyboardKey key, {
     PhysicalKeyboardKey? physical,
@@ -131,58 +141,59 @@ void main() {
     });
 
     test('the keycaps drop VK_ and the no_ tokens and capitalise', () {
-      expect(keyCaps('ctrl no_shift VK_UP'), ['Ctrl', 'Up']);
-      expect(keyCaps('alt 1'), ['Alt', '1']);
-      expect(keyCaps('h'), ['H']);
-      expect(keyCaps('VK_F1'), ['F1']);
-      expect(keyCaps(''), isEmpty);
+      expect(caps('ctrl no_shift VK_UP'), ['Ctrl', 'Up']);
+      expect(caps('alt 1'), ['Alt', '1']);
+      expect(caps('h'), ['H']);
+      expect(caps('VK_F1'), ['F1']);
+      expect(caps(''), isEmpty);
     });
 
     test('a key reads as what is printed on it, with or without VK_ and in any case', () {
-      expect(keyCaps('VK_PRIOR'), ['Page Up']);
-      expect(keyCaps('next'), ['Page Down']);
-      expect(keyCaps('ctrl vk_snapshot'), ['Ctrl', 'Print Screen']);
-      expect(keyCaps('VK_CAPITAL VK_BACK VK_RETURN VK_ESCAPE'), ['Caps Lock', 'Backspace', 'Enter', 'Esc']);
-      expect(keyCaps('VK_OEM_1 VK_OEM_PLUS VK_OEM_5 vk_oem_comma'), [';', '=', r'\', ',']);
-      expect(keyCaps('VK_NUMPAD5 VK_ADD numpad0'), ['Num 5', 'Num +', 'Num 0']);
+      expect(caps('VK_PRIOR'), ['Page Up']);
+      expect(caps('next'), ['Page Down']);
+      expect(caps('ctrl vk_snapshot'), ['Ctrl', 'Print Screen']);
+      expect(caps('VK_CAPITAL VK_BACK VK_RETURN VK_ESCAPE'), ['Caps Lock', 'Backspace', 'Enter', 'Esc']);
+      expect(caps('VK_OEM_1 VK_OEM_PLUS VK_OEM_5 vk_oem_comma'), [';', '=', r'\', ',']);
+      expect(caps('VK_NUMPAD5 VK_ADD numpad0'), ['Num 5', 'Num +', 'Num 0']);
       // Written as the character, 3DMigoto takes these three as the numpad's.
-      expect(keyCaps('- + *'), ['Num -', 'Num +', 'Num *']);
-      expect(keyCaps('VK_CONTROL VK_MENU VK_SHIFT VK_UP'), ['Ctrl', 'Alt', 'Shift', 'Up']);
-      expect(keyCaps('VK_LBUTTON RBUTTON VK_XBUTTON1'), ['Left mouse', 'Right mouse', 'Mouse 4']);
+      expect(caps('- + *'), ['Num -', 'Num +', 'Num *']);
+      expect(caps('VK_CONTROL VK_MENU VK_SHIFT VK_UP'), ['Ctrl', 'Alt', 'Shift', 'Up']);
+      expect(caps('VK_LBUTTON RBUTTON VK_XBUTTON1'), ['Left mouse', 'Right mouse', 'Mouse 4']);
+      expect(keyCaps('ctrl VK_LBUTTON VK_XBUTTON1', uk.t), ['Ctrl', 'ЛКМ', 'Миша 4']);
     });
 
     test('every key that can be recorded has a readable name', () {
       for (var code = 0; code < 256; code++) {
         final name = keyOfVirtualKey(code);
         if (name == null) continue;
-        final cap = keyCaps(name).single;
+        final cap = caps(name).single;
         expect(cap, isNot(contains('_')), reason: name);
         expect(cap, matches(RegExp(r'^(.|F\d+|[A-Z][a-z]+( .+)?)$')), reason: name);
       }
     });
 
     test('a key with no name of its own keeps its token', () {
-      expect(keyCaps('VK_OEM_102'), ['OEM_102']);
+      expect(caps('VK_OEM_102'), ['OEM_102']);
     });
 
     test('controller keys read as the pad\'s buttons, in any case and for any controller number', () {
-      expect(keyCaps('XB_LEFT_THUMB XB_DPAD_DOWN'), ['LS', 'D-pad ↓']);
-      expect(keyCaps('XB_A XB_RIGHT_SHOULDER XB_LEFT_TRIGGER XB_GUIDE'), ['A', 'RB', 'LT', 'Guide']);
-      expect(keyCaps('xb_dpad_left Xb_Start xb_y'), ['D-pad ←', 'Start', 'Y']);
-      expect(keyCaps('XB2_A xb4_dpad_right XB1_BACK'), ['A', 'D-pad →', 'Back']);
-      expect(keyCaps('ctrl XB_RIGHT_THUMB'), ['Ctrl', 'RS']);
+      expect(caps('XB_LEFT_THUMB XB_DPAD_DOWN'), ['LS', 'D-pad ↓']);
+      expect(caps('XB_A XB_RIGHT_SHOULDER XB_LEFT_TRIGGER XB_GUIDE'), ['A', 'RB', 'LT', 'Guide']);
+      expect(caps('xb_dpad_left Xb_Start xb_y'), ['D-pad ←', 'Start', 'Y']);
+      expect(caps('XB2_A xb4_dpad_right XB1_BACK'), ['A', 'D-pad →', 'Back']);
+      expect(caps('ctrl XB_RIGHT_THUMB'), ['Ctrl', 'RS']);
     });
 
     test('a controller key with no pad name keeps its token, and NO_XB_ tokens are left out', () {
-      expect(keyCaps('xb_paddle1'), ['Xb_paddle1']);
-      expect(keyCaps('XB5_A'), ['XB5_A']);
-      expect(keyCaps('NO_XB_LEFT_THUMB NO_XB_RIGHT_THUMB XB_DPAD_UP'), ['D-pad ↑']);
+      expect(caps('xb_paddle1'), ['Xb_paddle1']);
+      expect(caps('XB5_A'), ['XB5_A']);
+      expect(caps('NO_XB_LEFT_THUMB NO_XB_RIGHT_THUMB XB_DPAD_UP'), ['D-pad ↑']);
     });
 
     test('what is recorded reads back as the same keycaps', () {
       final combo = record(LogicalKeyboardKey.arrowDown, ctrl: true, alt: true)!;
 
-      expect(keyCaps(combo), ['Ctrl', 'Alt', 'Down']);
+      expect(caps(combo), ['Ctrl', 'Alt', 'Down']);
       expect(sameCombo(combo, 'alt ctrl VK_DOWN'), isTrue);
     });
   });

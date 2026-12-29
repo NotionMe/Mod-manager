@@ -96,7 +96,7 @@ void main() {
     );
     await tick(tester, ['Ellen School', 'Miyabi Kimono']);
 
-    await pressBulk(tester, container, barButton('Enable'));
+    await pressBulk(tester, container, barButton('Turn on'));
 
     expect(
       [for (final n in container.read(notificationsProvider)) (n.title, n.body)],

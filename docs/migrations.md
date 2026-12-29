@@ -75,8 +75,8 @@ Most of them are in `ModMetadataRepository.loadOrMigrate()`, which runs for each
 | A key in `config.json` that is missing or not known | A missing one keeps what `SharedPreferences` has, or its default when that has nothing. An unknown one is left out at the next save |
 | A sidecar without a `character_member` | The mod is for the whole agent. The user can move it ([`agent-members.md`](agent-members.md) §4) |
 | A `character_member` that the agent doesn't have | Read as the whole agent (`storedMember`). It leaves the file at the next save of what the user can edit. One that isn't text leaves at any save |
-| A mod that 2.2.2 filed under Texture or Audio | It has no character, and is in **Unassigned** (`_legacyCharacterIds`). Automatic tagging and the fill from a mod page can give it one, as for any other. The old id leaves the file at the next save of what the user can edit. The app has no such categories: nobody makes texture mods, and audio is modded in a way it doesn't support |
-| A mod without a saved character | It is in **Unassigned**. 2.2.2 guessed one from the folder's name at each scan. Settings › Automatic tagging does that for all of them at once and saves it ([`library-screen.md`](library-screen.md#2-the-character-list)) |
+| A mod that 2.2.2 filed under Texture or Audio | It has no character, and is in **Unassigned** (`_legacyCharacterIds`). Find characters and the fill from a mod page can give it one, as for any other. The old id leaves the file at the next save of what the user can edit. The app has no such categories: nobody makes texture mods, and audio is modded in a way it doesn't support |
+| A mod without a saved character | It is in **Unassigned**. 2.2.2 guessed one from the folder's name at each scan. Settings › Find characters does that for all of them at once and saves it ([`library-screen.md`](library-screen.md#2-the-character-list)) |
 
 ## Cleanups
 

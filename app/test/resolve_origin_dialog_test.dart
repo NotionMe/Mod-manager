@@ -377,9 +377,9 @@ void main() {
           origin: tracked(archiveMd5: '18b741db96df8c640d7c897681c5e478'),
         ),
       );
-      expect(find.text('byte-identical to your archive'), findsOneWidget);
+      expect(find.text('exactly the same as your archive'), findsOneWidget);
       // Phrased as a match, never as verification: md5 is a matching key only.
-      expect(find.textContaining('byte-identical to this file'), findsOneWidget);
+      expect(find.textContaining('exactly the same as this file'), findsOneWidget);
       expect(find.textContaining('verified'), findsNothing);
     });
 
@@ -759,7 +759,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('You have it since 2026-06-29'), findsOneWidget);
+      expect(find.text("You've had it since 2026-06-29"), findsOneWidget);
       expect(find.text('No file is recorded, only this date. Anything uploaded after it shows up as an update.'),
           findsOneWidget);
       expect(find.text('Updates uploaded after 2026-06-29 are found with the rest of your library.'), findsOneWidget);
@@ -782,7 +782,7 @@ void main() {
           origin: tracked(baselineRemoteDate: DateTime.utc(2019, 1, 1), versionConfidence: OriginConfidence.assumedLatest),
         ),
       );
-      expect(find.textContaining('You have it since 2024-07-'), findsOneWidget);
+      expect(find.textContaining("You've had it since 2024-07-"), findsOneWidget);
       expect(find.textContaining('2019-01-01'), findsNothing);
     });
 
@@ -1705,7 +1705,7 @@ void main() {
       for (final chip in const [
         'matches your folder name',
         'newest file that existed when you installed this',
-        'byte-identical to your archive',
+        'exactly the same as your archive',
       ]) {
         expect(find.text(chip), findsNothing, reason: chip);
       }

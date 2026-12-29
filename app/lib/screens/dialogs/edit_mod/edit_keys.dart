@@ -363,11 +363,11 @@ class _EditKeysSectionState extends State<EditKeysSection> {
   String _keysLabel(KeyRow row, int n) {
     final loc = context.loc;
     if (identical(_recording, row)) return loc.t('mods.edit.keys_recording_aria', params: {'n': '$n'});
-    final keys = keyCaps(row.key).join(' ');
+    final keys = keyCaps(row.key, loc.t).join(' ');
     final was = row.was;
     return was == null
         ? loc.t('mods.edit.keys_aria', params: {'n': '$n', 'keys': keys})
-        : loc.t('mods.edit.keys_aria_changed', params: {'n': '$n', 'keys': keys, 'was': keyCaps(was).join(' ')});
+        : loc.t('mods.edit.keys_aria_changed', params: {'n': '$n', 'keys': keys, 'was': keyCaps(was, loc.t).join(' ')});
   }
 
   /// A row of the canvas's grid: the label, the keys, and a 30px column for the X.

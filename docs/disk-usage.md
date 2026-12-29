@@ -23,7 +23,7 @@ The code is in `services/storage/` and `screens/components/storage/`.
 |---|---|---|
 | Mods | `<modsPath>/<mod>/`, without the sidecar | A walk through the library |
 | Covers & metadata | `<modsPath>/<mod>/.zenith/` | The same walk |
-| Saved versions | `<appData>/backups/` | Adding up the manifests (§5) |
+| Snapshots | `<appData>/backups/` | Adding up the manifests (§5) |
 | Downloads | `<appData>/downloads/` | The size of each file |
 | Logs | `<appData>/logs/` | The size of each file |
 | Leftovers | `<appData>/mod_images/` and `<systemTemp>/zzz_archive_extract_*` | The size of each file, and a walk for each folder |
@@ -87,7 +87,7 @@ The code is in `services/storage/` and `screens/components/storage/`.
 | Leftovers: Clean up | Images in `mod_images` that no mod uses, since the mod is gone or has its own sidecar, and folders that archives were unpacked to |
 | Downloads: Clear | Finished archives, and partial downloads that are broken or untouched for a week |
 | Logs: Clear | Every log but the running one |
-| Saved versions: Manage, Clear versions of mods you no longer have | Saved versions without a mod (§9) |
+| Snapshots: Manage, Clear snapshots of mods you no longer have | Saved versions without a mod (§9) |
 
 - **The library and the sidecars aren't in the list of targets** (`ReclaimTarget`), so no button can reach them. Covers & metadata therefore has no Clear: a sidecar has the mod's origin and the user's own covers, which can't be fetched again.
 - **A button touches only its own stores**, and the rules below hold whichever button asks.

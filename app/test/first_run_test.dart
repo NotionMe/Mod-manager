@@ -935,7 +935,7 @@ void main() {
       await pumpSetup(tester, fakeSeams(FakeFirstRunPlatform(installs: [launcherInstall], runners: builds)));
       await pressContinue(tester);
       expect(FirstRunFrame.panelWidth(1440), closeTo(637.4, 0.1));
-      expect(find.text('SET UP IN\nUNDER A MINUTE'), findsOneWidget);
+      expect(find.text('SET UP IN\nABOUT A MINUTE'), findsOneWidget);
       expect(find.text('Set up launching'), findsOneWidget);
       expect(find.byIcon(Icons.check_rounded), findsWidgets);
       expect(tester.getTopLeft(find.text('STEP 2 OF 5')).dx, closeTo(637.4 + 64, 0.5));
@@ -943,7 +943,7 @@ void main() {
 
     testWidgets('below 900px the panel is hidden', (tester) async {
       await pumpSetup(tester, fakeSeams(FakeFirstRunPlatform(installs: [launcherInstall])), size: const Size(880, 700));
-      expect(find.text('SET UP IN\nUNDER A MINUTE'), findsNothing);
+      expect(find.text('SET UP IN\nABOUT A MINUTE'), findsNothing);
       expect(find.text('Here’s what you’re getting'), findsOneWidget);
     });
   });

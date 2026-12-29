@@ -131,7 +131,7 @@
       "patches_plural": "{count} patches",
       "base_line_single": "Zenith doesn't know which mod it patches.",
       "base_line_plural": "Zenith doesn't know which mod they patch.",
-      "origin_footer": "Link each to its GameBanana page, or mark your own mods as Local.",
+      "origin_footer": "Link each to its GameBanana page, or say it's your own.",
       "sort_out": "Sort out tracking…",
       "run_line_single": "{done} of {count} updated",
       "run_line_plural": "{done} of {count} updated",
@@ -200,8 +200,8 @@
       "selection_actions": "Selection actions",
       "selected_single": "{count} selected",
       "selected_plural": "{count} selected",
-      "enable": "Enable",
-      "disable": "Disable",
+      "enable": "Turn on",
+      "disable": "Turn off",
       "check": "Check for updates",
       "delete": "Delete",
       "clear_selection": "Clear selection",
@@ -388,7 +388,7 @@
       "active_one_at_a_time_member": "{member} wears one mod at a time; turning this off leaves {member} on the default look.",
       "active_one_at_a_time_whole": "{names} each wear one mod at a time; turning this off leaves them on the default look.",
       "mod_page": "Mod page",
-      "check_update": "Check for update",
+      "check_update": "Check for updates",
       "tab_overview": "Overview",
       "tab_history": "History",
       "about": "About this mod",
@@ -676,8 +676,8 @@
       "region": "Addons already in your library",
       "title_single": "{count} of these is already in your library",
       "title_plural": "{count} of these are already in your library",
-      "one": "{name} was installed as an ordinary mod. Moved here, Zenith sets it up and keeps it apart from what clashes.",
-      "several": "{names} were installed as ordinary mods. Moved here, Zenith sets them up and keeps them apart from what clashes.",
+      "one": "{name} was installed as an ordinary mod. Move it here, and Zenith sets it up and keeps it apart from what clashes.",
+      "several": "{names} were installed as ordinary mods. Move them here, and Zenith sets them up and keeps them apart from what clashes.",
       "one_as_is": "It stays on or off as it is.",
       "several_as_is": "They stay on or off as they are.",
       "censor_remover_off": "RabbitFX stays on and Censor Remover goes off, because the two can’t run together.",
@@ -801,8 +801,8 @@
     }
   },
   "storage": {
-    "hero_label": "Storage used by the manager",
-    "only_counts": "Only counts what the manager stores. ZZMI itself and the game are not included.",
+    "hero_label": "Storage used by Zenith",
+    "only_counts": "Only counts what Zenith stores. ZZMI itself and the game are not included.",
     "by_category": "Storage by category",
     "meter_label": "Storage breakdown: {parts}",
     "tip_share": "{percent} of the total",
@@ -826,7 +826,7 @@
       "clean_up": "Clean up",
       "clear": "Clear",
       "manage": "Manage",
-      "clear_versions": "Clear versions of mods you no longer have"
+      "clear_versions": "Clear snapshots of mods you no longer have"
     },
     "confirm": {
       "leftovers_title": "Clean up leftovers?",
@@ -840,10 +840,10 @@
       "logs_title": "Clear old logs?",
       "logs_body": "This deletes every log file except this run's.",
       "logs_confirm": "Clear logs",
-      "versions_title": "Clear saved versions of mods you no longer have?",
-      "versions_body": "This deletes the saved versions of mods that are no longer in your library. Saved versions of mods you still have are not touched.",
-      "versions_note": "Deleted saved versions cannot be fetched again.",
-      "versions_confirm": "Clear versions"
+      "versions_title": "Clear snapshots of mods you no longer have?",
+      "versions_body": "This deletes the snapshots of mods that are no longer in your library. Snapshots of mods you still have are not touched.",
+      "versions_note": "Deleted snapshots cannot be fetched again.",
+      "versions_confirm": "Clear snapshots"
     },
     "rows": {
       "mods_single": "{count} mod in your library",
@@ -861,8 +861,8 @@
     },
     "largest": {
       "title": "Largest mods",
-      "subtitle": "Installed version plus its saved versions",
-      "no_versions": "no saved versions"
+      "subtitle": "Installed version plus its snapshots",
+      "no_versions": "no snapshots"
     },
     "reclaim": {
       "failed_title": "Couldn't free the space",
@@ -877,14 +877,14 @@
       "skipped_waiting": "Left the unpacked files alone — a download is waiting for your answer in Downloads.",
       "skipped_downloads_install": "Left your downloads alone — an install is in progress.",
       "skipped_dead_link_images": "Left the old images alone — a mod in your library is linked to a folder that is missing.",
-      "skipped_dead_link_versions": "Left the saved versions alone — a mod in your library is linked to a folder that is missing.",
-      "skipped_library_images": "Left the old images alone — your mods folder could not be read.",
-      "skipped_library_versions": "Left the saved versions alone — your mods folder could not be read."
+      "skipped_dead_link_versions": "Left the snapshots alone — a mod in your library is linked to a folder that is missing.",
+      "skipped_library_images": "Left the old images alone — your mod library could not be read.",
+      "skipped_library_versions": "Left the snapshots alone — your mod library could not be read."
     },
     "categories": {
       "mods": "Installed mods",
       "mods_hint": "Your mod folders, without their covers and metadata.",
-      "saved_versions": "Saved versions",
+      "saved_versions": "Snapshots",
       "saved_versions_hint": "What each mod looked like before an update.",
       "downloads": "Downloads",
       "downloads_hint": "Archives waiting to be installed, and partly-fetched ones.",
@@ -910,8 +910,8 @@
     "item": {
       "linked": "Linked elsewhere",
       "orphan": "No longer in your library",
-      "versions_single": "{count} saved version",
-      "versions_plural": "{count} saved versions"
+      "versions_single": "{count} snapshot",
+      "versions_plural": "{count} snapshots"
     }
   },
   "marketplace": {
@@ -930,7 +930,7 @@
     "install_success_title_single": "Mod installed",
     "install_success_title_plural": "Mods installed",
     "install_success_default": "mod",
-    "install_missing_path_title": "Mods folder is not set",
+    "install_missing_path_title": "No mod library is set",
     "install_missing_path_body": "Choose it in Settings before installing.",
     "extract_failed_title": "Couldn't extract the archive",
     "extract_failed_body": "The file is still at {path}, so you can extract it by hand.",
@@ -1020,7 +1020,7 @@
     "content_reveal": "Click to reveal",
     "content_warning": "This mod is flagged as adult content",
     "mature_content": "Mature content",
-    "mature_blurred": "Blurred in Settings",
+    "mature_blurred": "Blurred by your settings",
     "mature_blur_hint": "Thumbnails blurred, still listed",
     "mature_show_hint": "Listed like any other mod",
     "mature_hide_hint": "Left out of Browse",
@@ -1125,9 +1125,9 @@
     "badge_file_installed": "installed",
     "file_installed_as": "This is the file you installed as {mods}",
     "badge_file_same": "you have this",
-    "file_same_as": "Byte-identical to the archive you installed as {mods}",
+    "file_same_as": "Exactly the same as the archive you installed as {mods}",
     "duplicate_archive_title": "You already have this archive",
-    "duplicate_archive_message": "This archive is byte-identical to the one you installed as {mods}. Install it again anyway?",
+    "duplicate_archive_message": "This archive is exactly the same as the one you installed as {mods}. Install it again anyway?",
     "duplicate_archive_skip": "Don't install",
     "duplicate_archive_install": "Install anyway"
   },
@@ -1153,9 +1153,9 @@
       "import_no_ini_title": "The mod may be incomplete",
       "import_no_ini_body": "No .ini file was found in {mods}.",
       "patch_applied_title": "Patch applied",
-      "patch_applied_body": "{mod} now has this patch over it. A copy of the folder was saved first, so you can put it back from the mod's backups.",
-      "patch_applied_many_single": "{count} mod now has this patch over it. A copy of its folder was saved first, so you can put it back from its backups.",
-      "patch_applied_many_plural": "{count} mods now have this patch over them. A copy of each folder was saved first, so you can put them back from their backups.",
+      "patch_applied_body": "{mod} now has this patch over it. A snapshot of the folder was saved first, so you can put it back from the mod's History.",
+      "patch_applied_many_single": "{count} mod now has this patch over it. A snapshot of its folder was saved first, so you can put it back from its History.",
+      "patch_applied_many_plural": "{count} mods now have this patch over them. A snapshot of each folder was saved first, so you can put them back from their History.",
       "patch_not_asked_title_single": "Not installed: {count} mod looks like a patch",
       "patch_not_asked_title_plural": "Not installed: {count} mods look like patches",
       "patch_not_asked_body_single": "{mods}. Drop it again to choose what it patches.",
@@ -1199,7 +1199,7 @@
       "import_progress_hint": "This may take a moment",
       "import_ready": "Mods are ready to use!",
       "great": "Great!",
-      "saving_tag": "Saving tag…"
+      "saving_tag": "Moving…"
     },
     "context_menu": {
       "open_folder": "Open in file explorer",
@@ -1275,7 +1275,7 @@
       "keep_both": "Keep both",
       "update_note": "A copy of the current mod is saved first, then its files are replaced with these.",
       "update_busy": "{name} is being changed right now, so it can't be updated. Keep both, or import again once that's done.",
-      "update_flattens": "A patch is on this mod and nothing records which files are its, so it goes with the old files. The saved copy has it.",
+      "update_flattens": "A patch is on this mod and nothing records which files are its, so it goes with the old files. The snapshot has it.",
       "patch_note": "This looks like a patch, so it won't replace {name}. After Import, Zenith asks which mod it goes into.",
       "addon_note": "{name} is an addon, so it isn't imported here. Update it on the Addons page.",
       "addon_left_out_title": "Not imported",
@@ -1306,12 +1306,12 @@
       "applying_patch_many_plural": "Applying the patch to {count} mods…"
     },
     "import_failed": {
-      "no_space_title": "Not enough space in your mods folder",
+      "no_space_title": "Not enough space in your mod library",
       "no_space_body": "Installing needs {required} and only {available} is free. Nothing was installed.",
-      "library_title": "No mods folder is set",
+      "library_title": "No mod library is set",
       "library_body": "Choose where your mods live in Settings, then install again.",
       "copy_title": "The mod couldn't be copied in",
-      "copy_body": "Nothing was installed. Check that your mods folder is writable.",
+      "copy_body": "Nothing was installed. Check that your mod library is writable.",
       "nothing_title": "Nothing was installed",
       "nothing_body": "None of the folders could be read."
     },
@@ -1422,7 +1422,7 @@
       "step3_busy_reinstall": "Zenith is reinstalling this mod. Save works again once that's done.",
       "step3_busy_patch_install": "Zenith is installing a patch into this mod. Save works again once that's done.",
       "step3_busy_take_out": "Zenith is taking a patch out of this mod. Save works again once that's done.",
-      "step3_busy_restore": "Zenith is restoring a saved version of this mod. Save works again once that's done.",
+      "step3_busy_restore": "Zenith is restoring a snapshot of this mod. Save works again once that's done.",
       "step3_busy_reorder": "Zenith is changing the order of this mod's patches. Save works again once that's done.",
       "step3_one_mod_staged": "Saving takes {mod} off the record, and this folder is tracked as one mod.",
       "step3_one_mod_keep": "Keep it",
@@ -1452,8 +1452,8 @@
       "load_failed": "Couldn't reach GameBanana. Check your connection and try again.",
       "file_heading": "Which file do you have?",
       "no_files": "This mod page publishes no files.",
-      "settled": "Matched exactly: the archive you installed is byte-identical to this file.",
-      "reason_hash": "byte-identical to your archive",
+      "settled": "It's a match: the archive you installed is exactly the same as this file.",
+      "reason_hash": "exactly the same as your archive",
       "reason_folder": "matches your folder name",
       "reason_date": "newest file that existed when you installed this",
       "reason_only": "the only file published",
@@ -1463,7 +1463,7 @@
       "pick_file_instead": "Pick a file instead",
       "dated_as_of_title": "You have it as of {date}",
       "dated_as_of_body": "Anything uploaded to this page after that day shows up as an update. What was there by then counts as what you have.",
-      "dated_since_title": "You have it since {date}",
+      "dated_since_title": "You've had it since {date}",
       "dated_since_body": "No file is recorded, only this date. Anything uploaded after it shows up as an update.",
       "not_gamebanana": "Not from GameBanana, or it's my own",
       "not_gamebanana_hint": "Stops asking about this mod. You can turn it back on here later.",
@@ -1483,7 +1483,7 @@
       "save_order_unfinished": "\"{mod}\" — files from an earlier change to the patch order still couldn't be put back, so the mod is left off. Press Save to try again.",
       "save_order_unreadable": "\"{mod}\" — its folder couldn't be read, so the patches stay in their old order.",
       "tracked_file_downloaded": "the file you downloaded",
-      "tracked_file_hash": "byte-identical to the archive you installed",
+      "tracked_file_hash": "exactly the same as the archive you installed",
       "tracked_file_chosen": "the file you chose",
       "tracked_file_guessed": "our best guess, not confirmed",
       "tracked_file_date_only": "No file recorded — anything published after {date} counts as an update.",
@@ -1807,7 +1807,7 @@
       "guess_caveat": "Update checks are a best guess, not a guarantee — GameBanana publishes no comparable version numbers, so this rests on file labels and upload dates.",
       "obsolete": "The author has flagged this mod as superseded. It still exists and still downloads.",
       "untracked_hint": "Link this mod to a mod page first — use “Update tracking” from its right-click menu.",
-      "version_unknown_hint": "Record which file you installed and this check can judge what comes back.",
+      "version_unknown_hint": "Say which file you have, and Zenith can tell whether a newer one is out.",
       "check_failed": "Couldn't reach GameBanana. Check your connection and try again.",
       "not_checked": "This mod hasn't been checked yet.",
       "patch_facts": "Updating the patch keeps the folder as it is now as a snapshot, then puts the patch's new version in place of the old one. The mod under it stays as it is.",
@@ -1886,7 +1886,7 @@
       "action": "Update",
       "cancel": "Cancel",
       "mod_missing_title": "The mod is no longer there",
-      "mod_missing": "“{mod}” is no longer in your mods folder.",
+      "mod_missing": "“{mod}” is no longer in your mod library.",
       "snapshot_failed_title": "Nothing was changed",
       "snapshot_failed": "Couldn't save a copy of “{mod}” first, so nothing was changed. Check that there's free space and that the app data folder is writable.",
       "rolled_back_title": "Nothing was changed",
@@ -2041,13 +2041,13 @@
       "one_at_a_time_hint": "Turning a mod on turns that character's other mods off. Each character can override this.",
       "snapshots": "Snapshots to keep",
       "snapshots_hint": "An update keeps the folder it replaces so you can roll back.",
-      "snapshots_lowered_title": "Older saved versions will be cleared",
-      "snapshots_lowered_body_single": "The next time a saved version is made, every mod is cut down to {count} saved version.",
-      "snapshots_lowered_body_plural": "The next time a saved version is made, every mod is cut down to {count} saved versions.",
+      "snapshots_lowered_title": "Older snapshots will be cleared",
+      "snapshots_lowered_body_single": "The next time a snapshot is made, every mod is cut down to {count} snapshot.",
+      "snapshots_lowered_body_plural": "The next time a snapshot is made, every mod is cut down to {count} snapshots.",
       "snapshots_fewer": "Keep fewer",
       "snapshots_more": "Keep more",
       "update_check": "Check for mod updates",
-      "update_check_hint": "Only mods installed from GameBanana can be checked.",
+      "update_check_hint": "Only mods linked to a GameBanana page can be checked.",
       "update_check_start": "When the app starts",
       "update_check_press": "Only when I press Check",
       "remind_f10": "Remind me to press F10",
@@ -2122,15 +2122,14 @@
       "recommended": "Recommended"
     },
     "auto_tag": {
-      "title": "Automatic tagging",
-      "description": "Gives a mod its character when its folder name names one, such as Ellen_Summer. New imports are tagged on their own; this goes through the mods you already have.",
-      "run_action": "Detect tags for all mods",
-      "no_mods_title": "Nothing to tag",
+      "title": "Find characters",
+      "description": "Gives a mod its character when its folder name names one, such as Ellen_Summer. New imports get theirs on their own; this goes through the mods you already have.",
+      "run_action": "Find characters for all mods",
+      "no_mods_title": "Nothing to sort",
       "no_mods_body": "Every mod already has a character, or your library is empty.",
-      "summary": "Automatically assigned {count} {plural}",
-      "tag_single": "tag",
-      "tag_plural": "tags",
-      "error_title": "Auto-tagging failed"
+      "summary_single": "Found a character for {count} mod",
+      "summary_plural": "Found a character for {count} mods",
+      "error_title": "Finding characters failed"
     }
   },
   "about": {
@@ -2213,6 +2212,18 @@
       "aria": "{character}, {who}",
       "changes": "Changes",
       "picker_title": "Members"
+    },
+    "duration": {
+      "hours": "{hours}h {minutes}m",
+      "minutes": "{minutes}m",
+      "seconds": "{seconds}s"
+    },
+    "mouse": {
+      "left": "Left mouse",
+      "right": "Right mouse",
+      "middle": "Middle mouse",
+      "fourth": "Mouse 4",
+      "fifth": "Mouse 5"
     }
   },
   "notifications": {
@@ -2256,7 +2267,7 @@
   },
   "first_run": {
     "panel": {
-      "title": "Set up in\nunder a minute",
+      "title": "Set up in\nabout a minute",
       "body": "Mods stay in your own library folder. Turning one on puts a link to it in ZZMI, so nothing is copied and turning it off never touches the files."
     },
     "steps": {
@@ -2392,7 +2403,7 @@
       "umu_hint": "Runs Proton the way Steam does, including its per-game fixes.",
       "umu_found": "umu-run is installed",
       "umu_missing": "umu-run isn't installed",
-      "umu_direct":"Zenith will start Proton directly, which works for most setups. Install umu-launcher from your distribution's packages to use it.",
+      "umu_direct": "Zenith will start Proton directly, which works for most setups. Install umu-launcher from your distribution's packages to use it.",
       "prefix_label": "Wine prefix",
       "prefix_holds_zzmi": "The prefix your ZZMI folder is in",
       "prefix_game_ran": "The game last ran here {when}",
@@ -2619,8 +2630,8 @@
       "answer_folders": "Pick folder…",
       "unrecorded": {
         "title": "{mod} holds a patch as well",
-        "body": "Nothing records which files came from the patch, so updating removes it from the folder. The saved copy keeps it.",
-        "body_reinstall": "Nothing records which files came from the patch, so reinstalling removes it from the folder. The saved copy keeps it."
+        "body": "Nothing records which files came from the patch, so updating removes it from the folder. The snapshot keeps it.",
+        "body_reinstall": "Nothing records which files came from the patch, so reinstalling removes it from the folder. The snapshot keeps it."
       },
       "question": {
         "folders_single": "This update has {count} folder. Pick the ones that replace the mod.",
@@ -2631,8 +2642,8 @@
         "reinstall_folders_plural": "The file has {count} folders. Pick the ones that replace the mod.",
         "patch_shaped": "This update looks like a patch. Choose what it should do.",
         "reinstall_patch_shaped": "This file looks like a patch. Choose what it should do.",
-        "unrecorded_patch": "This folder holds a patch as well, and nothing records which files came from it. Updating removes the patch from the folder, and the saved copy keeps it.",
-        "reinstall_unrecorded_patch": "This folder holds a patch as well, and nothing records which files came from it. Reinstalling removes the patch from the folder, and the saved copy keeps it."
+        "unrecorded_patch": "This folder holds a patch as well, and nothing records which files came from it. Updating removes the patch from the folder, and the snapshot keeps it.",
+        "reinstall_unrecorded_patch": "This folder holds a patch as well, and nothing records which files came from it. Reinstalling removes the patch from the folder, and the snapshot keeps it."
       },
       "patch_added": "Patch added",
       "patch_on_top": "Patch added on top",
@@ -2667,7 +2678,7 @@
         "not_saved": "the folder couldn't be saved as a snapshot first, so nothing was changed",
         "record_not_removed": "the patch's files were already gone and its record couldn't be removed; no file was moved",
         "record_kept": "the patch's files were taken out, but its record couldn't be saved, so the mod still lists it",
-        "part_way": "it stopped halfway, so the mod may be broken; restore a saved version from its History",
+        "part_way": "it stopped halfway, so the mod may be broken; restore a snapshot from its History",
         "reorder_left": "files from an earlier change to the patch order couldn't be put back, so nothing was changed and the mod is left off"
       },
       "skipped": "Skipped",
@@ -2757,7 +2768,7 @@
     "question": {
       "password": "The archive asks for a password. Authors usually put it in the mod description.",
       "password_wrong": "That password didn't open the archive.",
-      "already_installed": "This archive is byte-identical to the one you installed as {mods}.",
+      "already_installed": "This archive is exactly the same as the one you installed as {mods}.",
       "several_folders_single": "The archive has {count} folder. Pick which to install and how.",
       "several_folders_plural": "The archive has {count} folders. Pick which to install and how.",
       "patch": "Looks like a patch for another mod. Choose what it should patch.",

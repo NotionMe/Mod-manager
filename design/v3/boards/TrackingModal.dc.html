@@ -102,7 +102,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
   </div>
 
   <div style="flex: 1; min-height: 0; overflow: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 22px">
-    <sc-if value="{{fresh}}" hint-placeholder-val="{{true}}"><p style="color: #A9ADB5">Tell the manager where this mod came from, so it can check for updates and update it like a mod installed from Browse.</p></sc-if>
+    <sc-if value="{{fresh}}" hint-placeholder-val="{{true}}"><p style="color: #A9ADB5">Tell Zenith where this mod came from, so it can check for updates and update it like a mod installed from Browse.</p></sc-if>
 
     <section class="step">
       <div class="h"><span class="n ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span><b>GameBanana page</b></div>
@@ -278,7 +278,7 @@ class Component extends DCLogic {
       chooseDk: () => set({ dk: true, picked: [] }),
       undoDk: () => set({ dk: false }),
       calM: day[0], calD: day[1], calY: day[2],
-      cardTitle: later ? 'You have it since 2026-11-14' : 'You have it as of today',
+      cardTitle: later ? 'You\u2019ve had it since 2026-11-14' : 'You have it as of today',
       cardBody: later
         ? 'No file is recorded, only this date. Anything uploaded after it shows up as an update.'
         : 'Anything uploaded to this page after today shows up as an update. What’s there now counts as what you have.',

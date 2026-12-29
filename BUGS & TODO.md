@@ -2,38 +2,6 @@
 
 Work that is still to be done. Design rules and decisions live in [`docs/`](docs/README.md), never here: when an item is done, the line is removed, and anything worth keeping about it goes into the doc that owns its area.
 
-## Before v3: English texts
-
-Keys are in `app/assets/l10n/en.json`. Each change needs its Ukrainian text too.
-
-- [ ] **"Other" in the setup is a group that doesn't exist**; the Library calls it "Unassigned". `first_run.bring_in.unknown_sub` and `first_run.bring_in.other`.
-- [ ] **The patch message points to "backups"**, which the app doesn't have. It should say the mod's History. `mods.snackbar.patch_applied_body`, `patch_applied_many_single` and `_plural`.
-- [ ] **"Mods folder" is used for the library**, but it is the name of ZZMI's folder. Say "Mod library". `marketplace.install_missing_path_title`, `mods.import_failed.library_title`, `no_space_title` and `copy_body`, `mods.update_apply.mod_missing`, `storage.reclaim.skipped_library_images` and `skipped_library_versions`.
-- [ ] **The setup promises update checks that are off by default.** `first_run.welcome.updates` → "One press checks every mod's GameBanana page for a newer file. Settings can do it at every start." The README says something similar under "Updates that can't ruin your day".
-- [ ] **"Automatic tagging" gives mods a character, not tags**, and v3 has real tags too. `settings.auto_tag`: `title` → "Sort mods by name", `run_action` → "Detect characters for all mods", and the same for `summary`, `no_mods_title` and `error_title`. `mods.dialog.saving_tag` → "Moving…". `CHANGELOG.md` and `docs/migrations.md` use the old name.
-- [ ] **`settings.auto_tag.no_mods_body` is often untrue**: it says every mod has a character, also when some don't and their names just say nothing. → "No mod without a character has a name that says who it's for."
-- [ ] **The Proton setting describes something else than its list**, which also holds Wine and builds from Heroic, Lutris and Bottles. `settings.launch.runner` → "Wine or Proton"; `runner_hint` and `runner_hint_umu` to match.
-- [ ] **"Local" is not an option anywhere.** `library.updates.origin_footer` tells the user to mark a mod as Local, but the choice reads "Not from GameBanana, or it's my own" (`mods.resolve.not_gamebanana`). → "Local: not from GameBanana, or my own"
-- [ ] **"no variant text" means nothing to a user.** `library.history.no_variant` and `marketplace.file_no_variant`. → "no description"
-- [ ] **Small wrong claims:** `settings.mods.update_check_hint` → "Only mods linked to a GameBanana page can be checked."; `settings.mods.update_check_press` → "Only when I press Check for updates"; `marketplace.mature_blurred` → "Blurred by your settings", since blur is the default.
-- [ ] **One name for each thing:**
-  - Snapshot, saved version, saved copy → Snapshot, the most used.
-  - Enable and Disable (`library.all.enable`, `disable`) → Turn on, Turn off.
-  - "One active mod per character" (`settings.mods.one_at_a_time`) → One at a time.
-  - "Needs attention" (`library.grid.needs_attention`) → Can't be checked, as in All mods.
-  - Remove patch and Take out → pick one.
-  - Hotkey (`downloads.update.hotkeys_*`) → Key.
-  - "the manager" (`storage.hero_label`, `storage.only_counts`) → Zenith.
-  - "Check for update" (`library.page.check_update`) → Check for updates.
-  - "Resolve…" (`mods.bulk_resolve.untracked_resolve`) → Update tracking…
-  - "under a minute" and "about a minute" in the setup → pick one.
-- [ ] **Sentences that read wrong:**
-  - `mods.resolve.dated_since_title` → "You've had it since {date}"
-  - `addons.adopt.one` and `several` → "Move it here, and Zenith sets it up and keeps it apart from what clashes."
-  - `mods.update.version_unknown_hint` → "Say which file you have, and Zenith can tell whether a newer one is out."
-  - "byte-identical", in five texts → "exactly the same".
-- [ ] **Text that is always English:** the time left ("1h 5m", `utils/byte_format.dart`) and the mouse buttons in a mod's keys (`services/key_combo.dart`).
-
 ## Before v3: Ukrainian texts
 
 Keys are in `app/assets/l10n/uk.json`. A native speaker should look at these, above all the first.

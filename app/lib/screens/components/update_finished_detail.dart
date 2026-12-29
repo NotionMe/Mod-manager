@@ -108,9 +108,9 @@ class UpdateFinishedDetail extends StatelessWidget {
 }
 
 /// The keys of [change] as they are shown ([keyCaps]), or as the `.ini` has them when only its `no_` tokens changed.
-({String before, String? after}) _shownKeys(KeybindChange change) {
-  final before = keyCaps(change.before).join(' ');
-  final after = change.after == null ? null : keyCaps(change.after!).join(' ');
+({String before, String? after}) _shownKeys(KeybindChange change, AppLocalizations loc) {
+  final before = keyCaps(change.before, loc.t).join(' ');
+  final after = change.after == null ? null : keyCaps(change.after!, loc.t).join(' ');
   return before == after ? (before: change.before, after: change.after) : (before: before, after: after);
 }
 
@@ -145,7 +145,7 @@ Future<void> showHotkeyChanges(
                   ),
                 ),
             ]),
-            for (final (change, keys) in changes.map((c) => (c, _shownKeys(c))))
+            for (final (change, keys) in changes.map((c) => (c, _shownKeys(c, loc))))
               TableRow(children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

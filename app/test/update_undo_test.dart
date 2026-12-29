@@ -679,7 +679,7 @@ void main() {
           reason: 'the character the user chose stays');
     });
 
-    test("Settings' Automatic tagging counts as a write, so Undo is not offered over the tag it wrote", () async {
+    test("Settings' Find characters counts as a write, so Undo is not offered over the tag it wrote", () async {
       await plainUpdate();
       expect(await offered(modName), isNull);
       final before = container.read(modWritesStartedProvider)[modName];

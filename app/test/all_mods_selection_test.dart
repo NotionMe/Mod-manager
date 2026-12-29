@@ -158,9 +158,9 @@ void main() {
       expect(reachedShownDelete, isTrue, reason: "the shown bar's Delete is reachable");
     });
 
-    // Labelled, the bar is 687.2px wide in English and 857.8px in Ukrainian with this one mod, and it needs 24px to spare each side: labels from a page of 736px in English and 906px in Ukrainian, icons a pixel below.
+    // Labelled, the bar is 690.8px wide in English and 857.8px in Ukrainian with this one mod, and it needs 24px to spare each side: labels from a page of 739px in English and 906px in Ukrainian, icons a pixel below.
     // The page is the window less the 216px sidebar.
-    for (final (width, labelled) in [(736.0, true), (735.0, false)]) {
+    for (final (width, labelled) in [(739.0, true), (738.0, false)]) {
       testWidgets('in English is ${labelled ? 'labelled' : 'icons'} on a page ${width.round()}px wide', (tester) async {
         await pumpAllModsTable(tester, library, surfaceSize: Size(width, 600));
         await tick(tester, ['asks']);

@@ -237,7 +237,7 @@ A mod's shader files follow too ([`shader-fixes.md`](shader-fixes.md)). What hap
 |---|---|
 | **Game & folders** | The ZZMI folder, the Mod library |
 | **Launching** | XXMI Launcher, Launch arguments, and on Linux Use umu-launcher, Proton and Wine prefix |
-| **Mods** | One active mod per character, Snapshots to keep, Check for mod updates, Remind me to press F10, Automatic tagging |
+| **Mods** | One active mod per character, Snapshots to keep, Check for mod updates, Remind me to press F10, Find characters |
 | **GameBanana** | Mature content |
 | **Storage** | |
 | **Appearance** | Theme, accent, language |
@@ -264,7 +264,7 @@ Anything that asks whether the app is dark asks `isDarkModeProvider`. The theme 
 
 **What takes long shows it where it was started.** The rest of the page stays as it is, since its values are there already.
 
-Automatic tagging is the example. Its button shows the Working state ([`app-architecture.md`](app-architecture.md#a-button-that-is-waiting) §1), though it is usually done too soon for that: a scan of the same kind takes 30 ms for 23 mods ([`origin-tracking.md` §3](origin-tracking.md#3-the-offline-backfill)). It finishes even when the user leaves the page, and says which mods it tagged and where they went. Each tag counts as a change to that folder, so that Undo isn't offered on an update made before it ([`update-runs.md`](update-runs.md) §8).
+Find characters is the example. Its button shows the Working state ([`app-architecture.md`](app-architecture.md#a-button-that-is-waiting) §1), though it is usually done too soon for that: a scan of the same kind takes 30 ms for 23 mods ([`origin-tracking.md` §3](origin-tracking.md#3-the-offline-backfill)). It finishes even when the user leaves the page, and says which mods it moved and where they went. Each move counts as a change to that folder, so that Undo isn't offered on an update made before it ([`update-runs.md`](update-runs.md) §8).
 
 **Mature content is in two places on purpose**: in Browse, where the user meets it, and here, where they look for it later. Both use `contentFilterProvider` and so always agree.
 

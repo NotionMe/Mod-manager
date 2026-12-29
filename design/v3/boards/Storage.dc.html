@@ -114,14 +114,14 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
       <section style="display: flex; flex-direction: column; gap: 16px; padding: 22px 22px 18px; border-radius: 16px; border: 1px solid #23262B; background: #121316">
         <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
           <div style="display: flex; flex-direction: column; gap: 4px">
-            <span class="lbl">Storage used by the manager</span>
+            <span class="lbl">Storage used by Zenith</span>
             <span style="display: flex; align-items: baseline; gap: 10px"><span class="disp" style="font-size: 40px; font-weight: 700; line-height: 1">9.9 GB</span><span style="color: #A9ADB5">of 222 GB on this drive · 212 GB free</span></span>
           </div>
           <button class="btn btn-sm btn-ghost"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 11A7.5 7.5 0 0 0 5.6 7.5L4 9.5"></path><path d="M4 4.5v5h5"></path><path d="M4.5 13a7.5 7.5 0 0 0 13.9 3.5l1.6-2"></path><path d="M20 19.5v-5h-5"></path></svg>Measured just now</button>
         </div>
 
         <div style="position: relative">
-          <div class="meter" role="img" aria-label="Storage breakdown: installed mods 7.9 GB, saved versions 1.1 GB, leftovers 618 MB, downloads 412 MB, covers and metadata 86 MB, logs 12 MB">
+          <div class="meter" role="img" aria-label="Storage breakdown: installed mods 7.9 GB, snapshots 1.1 GB, leftovers 618 MB, downloads 412 MB, covers and metadata 86 MB, logs 12 MB">
             <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
               <button class="{{c.segCls}}" style="{{c.segStyle}}" aria-label="{{c.name}}, {{c.size}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{leave}}" onFocus="{{c.enter}}" onBlur="{{leave}}"></button>
             </sc-for>
@@ -133,7 +133,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
             </div>
           </sc-if>
         </div>
-        <p style="font-size: 12px; color: #80858F">Only counts what the manager stores. ZZMI itself and the game are not included.</p>
+        <p style="font-size: 12px; color: #80858F">Only counts what Zenith stores. ZZMI itself and the game are not included.</p>
       </section>
 
       <section class="group" aria-label="Storage by category">
@@ -162,7 +162,7 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
       <section style="display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
           <h2 style="font-size: 15px; font-weight: 600">Largest mods</h2>
-          <span style="font-size: 12px; color: #80858F">Installed version plus its saved versions</span>
+          <span style="font-size: 12px; color: #80858F">Installed version plus its snapshots</span>
         </div>
         <div class="group">
           <sc-for list="{{big}}" as="b" hint-placeholder-count="5">
@@ -198,7 +198,7 @@ class Component extends DCLogic {
   renderVals() {
     const data = [
       ['Installed mods', '61 mods in your library', 7900, '#3987E5', 'Move library…'],
-      ['Saved versions', '23 snapshots kept by updates, across 14 mods', 1100, '#D95926', 'Manage'],
+      ['Snapshots', '23 snapshots kept by updates, across 14 mods', 1100, '#D95926', 'Manage'],
       ['Leftovers', 'Unpacked copies from past installs and covers from older versions. Nothing uses them.', 618, '#199E70', null],
       ['Downloads', '2 archives waiting to install, 1 partly downloaded', 412, '#C98500', 'Clear'],
       ['Covers & metadata', 'Thumbnails and mod details from GameBanana. Fetched again when needed.', 86, '#D55181', 'Clear'],
@@ -231,11 +231,11 @@ class Component extends DCLogic {
     });
     const tip = h >= 0 ? cats[h] : null;
     const big = [
-      ['Crimson Kimono', 'Hoshimi Miyabi', '2 saved versions', 699],
-      ['Winter Maid Uniform', 'Ellen Joe', '2 saved versions', 547],
-      ['Office Attire', 'Tsukishiro Yanagi', '1 saved version', 312],
-      ['Pastel Burnice', 'Burnice White', 'no saved versions', 121],
-      ['Track Suit', 'Anby Demara', 'no saved versions', 110]
+      ['Crimson Kimono', 'Hoshimi Miyabi', '2 snapshots', 699],
+      ['Winter Maid Uniform', 'Ellen Joe', '2 snapshots', 547],
+      ['Office Attire', 'Tsukishiro Yanagi', '1 snapshot', 312],
+      ['Pastel Burnice', 'Burnice White', 'no snapshots', 121],
+      ['Track Suit', 'Anby Demara', 'no snapshots', 110]
     ].map(([name, char, snaps, mb]) => ({
       name, char, snaps, size: fmt(mb),
       barStyle: 'width: ' + Math.round(mb / 699 * 100) + '%'

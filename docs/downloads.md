@@ -275,7 +275,7 @@ An install has no such window. It runs in the background, and a window opening m
 
 An update run's questions wait in the same group ([`update-runs.md`](update-runs.md) §6). Their "no" is Skip update, which keeps the row as skipped.
 
-- **Already installed is asked and never decided.** Saying no for the user makes a download disappear, and installing the same archive again is a way to repair a mod. The words are "byte-identical", never "verified".
+- **Already installed is asked and never decided.** Saying no for the user makes a download disappear, and installing the same archive again is a way to repair a mod. The words are "exactly the same", never "verified".
 - **The folders window ticks nothing.** It says what each folder holds, and hints at one with only images. Several folders are each a mod by default, or one mod together, and the window also asks names and characters ([`importing-mods.md`](importing-mods.md) §1).
 - **Versions of one patch can't be ticked together** (`patchVersionsOf`): when no folder in the archive has an `.ini`, folders that hold a file of the same name. One would overwrite the other.
 - **A patch goes into a mod the user has, or becomes a new mod with its base named** ([`patch-destinations.md`](patch-destinations.md)). A patch is only installed over its base ([`origin-tracking.md`](origin-tracking.md) §10).

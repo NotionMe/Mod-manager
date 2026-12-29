@@ -32,7 +32,7 @@
 /// A Working card has no clock and a bar. Its handle turns it into its result in place:
 ///
 /// ```dart
-/// final saving = context.notify.working('Saving tag…', body: mod.name);
+/// final saving = context.notify.working('Moving…', body: mod.name);
 /// await save();
 /// saving.update(kind: NotificationKind.error, title: 'Couldn\'t save the tag');
 /// // …or saving.dismiss();

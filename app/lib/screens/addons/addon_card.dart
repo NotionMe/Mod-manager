@@ -58,7 +58,7 @@ class AddonCard extends ConsumerWidget {
         ? ref.watch(
             reShadeProvider.select(
               (read) =>
-                  keyCaps((read.value ?? const ReShadeState()).menuCombo)
+                  keyCaps((read.value ?? const ReShadeState()).menuCombo, loc.t)
                       .join(' '),
             ),
           )

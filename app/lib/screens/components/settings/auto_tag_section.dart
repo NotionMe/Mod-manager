@@ -16,7 +16,7 @@ import 'settings_widgets.dart';
 /// pass rewrites sidecars in whatever library is mounted, and a test that merely pressed the button must not reach one.
 typedef AutoTagRunner = Future<Map<String, ({String characterId, String? member})>> Function();
 
-/// The Mods section's **Automatic tagging** row. The pass tags mods on another page, so it is a change the user can't
+/// The Mods section's **Find characters** row. The pass files mods on another page, so it is a change the user can't
 /// see and says what it did.
 class AutoTagRow extends StatelessWidget {
   const AutoTagRow({super.key, this.runner});
@@ -61,10 +61,7 @@ class AutoTagRow extends StatelessWidget {
           ? '\n${loc.t('mods.import.auto_tag_and_more', params: {'count': '${tagged.length - _named}'})}'
           : '';
       notify.done(
-        loc.t(
-          'settings.auto_tag.summary',
-          params: {'count': '${tagged.length}', 'plural': loc.plural('settings.auto_tag.tag', tagged.length)},
-        ),
+        loc.plural('settings.auto_tag.summary', tagged.length, params: {'count': '${tagged.length}'}),
         body: '$named$more',
       );
     } catch (e) {

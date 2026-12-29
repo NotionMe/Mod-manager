@@ -290,7 +290,7 @@ class ModKeysList extends StatelessWidget {
                             spacing: 4,
                             runSpacing: 4,
                             alignment: WrapAlignment.end,
-                            children: [for (final cap in keyCaps(keys[i].$2)) Keycap(cap)],
+                            children: [for (final cap in keyCaps(keys[i].$2, loc.t)) Keycap(cap)],
                           ),
                         ),
                       ],

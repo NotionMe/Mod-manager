@@ -547,7 +547,7 @@ void main() {
       await pumpPanel(t, container);
 
       expect(find.text('The archive has 3 folders. Pick which to install and how.'), findsOneWidget);
-      expect(find.text('This archive is byte-identical to the one you installed as Ellen Swimsuit.'), findsOneWidget);
+      expect(find.text('This archive is exactly the same as the one you installed as Ellen Swimsuit.'), findsOneWidget);
       expect(find.text('The archive asks for a password. Authors usually put it in the mod description.'), findsOneWidget);
       expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
       expect(find.byIcon(Icons.copy_rounded), findsOneWidget);

@@ -137,7 +137,7 @@ OriginSummary summarizeDownload(
     OriginConfidence.user => VersionSummary.chosen,
     // Both routes to `exact` record a file id, and they are different facts:
     // we fetched it, or its bytes matched. Provenance is what separates them,
-    // and the wording has to as well — "byte-identical to your archive" is a
+    // and the wording has to as well — "exactly the same as your archive" is a
     // claim about a match, not about having obtained the file ourselves.
     //
     // **A layer's own archive hash is the better witness where it has one.**

@@ -1088,7 +1088,7 @@ void main() {
       expect(find.text('Crimson Kimono holds a patch as well'), findsOneWidget);
       expect(
         find.text('Nothing records which files came from the patch, so updating removes it from the folder. '
-            'The saved copy keeps it.'),
+            'The snapshot keeps it.'),
         findsOneWidget,
       );
       expect(find.textContaining('holds a patch as well,'), findsNothing, reason: 'the body does not repeat the title');

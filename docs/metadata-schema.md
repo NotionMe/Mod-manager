@@ -219,7 +219,7 @@ It is on the folder and not on a download, since the layout is what the mod's ow
 
 **It is a key to look a file up by, never a check that a file is safe or genuine.** GameBanana publishes an md5 for each file, so an archive from the user's own disk can be matched to the exact file on the page.
 
-md5 is broken, and two files with the same one can be made on purpose. That does no harm here, since a match only says which file this is. It makes the version `exact`, and it skips no security check and changes nothing about what is unpacked. So never show a match as "verified" or with a shield; the honest words are "byte-identical to file X on the mod page". If a real check is ever wanted, add a sha256 next to it, and don't give this field a new meaning.
+md5 is broken, and two files with the same one can be made on purpose. That does no harm here, since a match only says which file this is. It makes the version `exact`, and it skips no security check and changes nothing about what is unpacked. So never show a match as "verified" or with a shield; the honest words are "exactly the same as file X on the mod page". If a real check is ever wanted, add a sha256 next to it, and don't give this field a new meaning.
 
 ### `role` is written from the position, and loses to it on read
 

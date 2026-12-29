@@ -722,8 +722,8 @@ class Component extends DCLogic {
     const names = copies.map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
     const clash = this.settle(st) !== st ? 'RabbitFX stays on and Censor Remover goes off, because the two can’t run together.' : '';
     const ad = copies.length === 1
-      ? { title: '1 of these is already in your library', go: 'Move it here', body: names + ' was installed as an ordinary mod. Moved here, Zenith sets it up and keeps it apart from what clashes. ' + (clash || 'It stays on or off as it is.') }
-      : { title: copies.length + ' of these are already in your library', go: 'Move them here', body: names + ' were installed as ordinary mods. Moved here, Zenith sets them up and keeps them apart from what clashes. ' + (clash || 'They stay on or off as they are.') };
+      ? { title: '1 of these is already in your library', go: 'Move it here', body: names + ' was installed as an ordinary mod. Move it here, and Zenith sets it up and keeps it apart from what clashes. ' + (clash || 'It stays on or off as it is.') }
+      : { title: copies.length + ' of these are already in your library', go: 'Move them here', body: names + ' were installed as ordinary mods. Move them here, and Zenith sets them up and keeps them apart from what clashes. ' + (clash || 'They stay on or off as they are.') };
 
     return {
       accent: this.props.accent ?? '#A98BFF',

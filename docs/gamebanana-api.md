@@ -638,7 +638,7 @@ So:
 
 - **Don't sort files by version.** The date is no substitute, since it picks the demo when that was uploaded last.
 - **Never pick a file for the user when there are several.** No combination of fields tells which is the main one.
-- **An md5 match says which file it is, and not that it is safe.** md5 is broken as a security check, so don't call a match "verified". Say "byte-identical to file X on the mod page". `_sAvResult` is the field that says something about safety.
+- **An md5 match says which file it is, and not that it is safe.** md5 is broken as a security check, so don't call a match "verified". Say "exactly the same as file X on the mod page". `_sAvResult` is the field that says something about safety.
 
 ---
 

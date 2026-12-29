@@ -140,7 +140,7 @@ class ProgressModal extends StatelessWidget {
     final eta = value.eta;
     if (eta != null && eta > Duration.zero) {
       parts.add(loc.t('marketplace.download_eta',
-          params: {'time': formatDuration(eta)}));
+          params: {'time': formatDuration(loc, eta)}));
     }
 
     return parts.join(' · ');
