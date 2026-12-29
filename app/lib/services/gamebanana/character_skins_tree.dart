@@ -2,7 +2,8 @@ import '../../models/gamebanana/gamebanana.dart';
 import '../../utils/zzz_characters.dart';
 import 'remote_mod_metadata.dart';
 
-/// Where a mod is filed: a roster agent, and the member of it, or null for the whole agent.
+/// Where a mod is filed: a roster agent, and the member of it, or null for the whole agent. Or a built-in category,
+/// which has no members.
 typedef ModFiling = ({String characterId, String? member});
 
 /// Character Skins two levels deep: its children, one per agent, and the children of an agent with members, one per

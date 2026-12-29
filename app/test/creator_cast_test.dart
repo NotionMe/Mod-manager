@@ -93,9 +93,10 @@ void main() {
     for (final mod in mods) {
       expect(creatorGroupOf(mod).characterId, isNull, reason: 'mod ${mod.idRow}');
       expect(creatorGroupOf(mod).key, 'type:${mod.typeCategoryId}', reason: 'mod ${mod.idRow}');
-      // The mod page and the install read the same.
-      expect(RemoteModMetadata.characterIdForMod(mod, tree: CharacterSkinsTree.empty), isNull, reason: 'mod ${mod.idRow}');
-      expect(RemoteModMetadata.fromMod(mod, tree: CharacterSkinsTree.empty).characterId, isNull, reason: 'mod ${mod.idRow}');
+      // The mod page and the install read the same: a UI mod is the app's UI category, a Bangboo mod is nobody's.
+      final filed = mod.typeCategoryId == kUiCategoryId ? 'cat_ui' : null;
+      expect(RemoteModMetadata.characterIdForMod(mod, tree: CharacterSkinsTree.empty), filed, reason: 'mod ${mod.idRow}');
+      expect(RemoteModMetadata.fromMod(mod, tree: CharacterSkinsTree.empty).characterId, filed, reason: 'mod ${mod.idRow}');
     }
   });
 
@@ -114,7 +115,7 @@ void main() {
       superCategory: GbCategoryRef(idRow: kUiCategoryId, name: 'UI'),
     );
     expect(mod.typeCategoryId, kUiCategoryId);
-    expect(RemoteModMetadata.characterIdForMod(mod, tree: CharacterSkinsTree.empty), isNull);
+    expect(RemoteModMetadata.characterIdForMod(mod, tree: CharacterSkinsTree.empty), 'cat_ui');
   });
 
   test("a category's character is worked out once, however many mods and builds ask", () {

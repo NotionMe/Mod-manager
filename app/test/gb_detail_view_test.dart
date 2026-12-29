@@ -467,7 +467,7 @@ void main() {
         idRow: 700727,
         name: 'Zhao Nicole',
         visibility: GbVisibility.show,
-        category: GbCategoryRef(idRow: 29874, name: 'Other/Misc'),
+        category: GbCategoryRef(idRow: kBangbooSkinsCategoryId, name: 'Bangboo Skins'),
         files: [file],
       );
       await pumpDetail(tester, profile: page);
@@ -516,6 +516,31 @@ void main() {
       final character = (jsonDecode(sidecar!) as Map<String, dynamic>)['character_id'] as String?;
       expect(isUnassignedCharacterId(character), isTrue, reason: 'not $character');
     });
+
+    for (final (category, parent, id, name) in const [
+      (GbCategoryRef(idRow: 30396, name: 'Character UI'), GbCategoryRef(idRow: kUiCategoryId, name: 'UI'), 'cat_ui', 'UI'),
+      (GbCategoryRef(idRow: kMiscCategoryId, name: 'Other/Misc'), null, 'cat_misc', 'Misc'),
+    ]) {
+      testWidgets('a mod of ${category.name} installs under $name, without waiting for the category tree', (tester) async {
+        await pumpDetail(
+          tester,
+          profile: mod(
+            files: const [GbFile(idRow: 11, file: 'only.zip')],
+            category: category,
+            superCategory: parent,
+          ),
+          extra: [characterSkinsTreeProvider.overrideWith((ref) => Completer<CharacterSkinsTree>().future)],
+        );
+        final card = find.byKey(const ValueKey('install_for'));
+        // The tile draws UI's name as its initials too.
+        expect(find.descendant(of: card, matching: find.text(name)), findsWidgets);
+        expect(find.descendant(of: card, matching: find.text('Unassigned')), findsNothing);
+        expect(find.descendant(of: card, matching: find.text('Picked from the GameBanana category')), findsOneWidget);
+        await tester.tap(find.text('Install 1 file'));
+        expect(queued.single.$2, id);
+        expect(queued.single.$4, isNull);
+      });
+    }
 
     testWidgets("a Bangboo category whose name holds an agent's term installs under Unassigned, not that agent", (
       tester,

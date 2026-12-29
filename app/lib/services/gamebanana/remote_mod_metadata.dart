@@ -36,7 +36,7 @@ class RemoteModMetadata {
   /// [_creditTagTitle].
   final List<String> tags;
 
-  /// The character this mod is filed under upstream, as a roster id.
+  /// What this mod is filed under upstream: a roster id, or a built-in category's id for a UI or Misc mod.
   final String? characterId;
 
   /// The member of [characterId]'s agent the mod is filed under upstream, or null for the whole agent.
@@ -91,22 +91,25 @@ class RemoteModMetadata {
   /// [filingForMod].
   static String? characterIdForCategory(String? name) => storedCharacterId(detectCharacterId(name ?? ''));
 
-  /// The agent and member [mod] is filed under, or null.
+  /// The agent and member, or the built-in category, [mod] is filed under, or null.
   ///
   /// The mod's own category is looked up in [tree], which knows every agent's category and every member's. Without
   /// it, the type decides: only a Character Skins mod is an agent's, mapped from its category's name, with no member.
-  /// A Bangboo, UI or Other/Misc child category whose name holds an agent's term is that type, never the agent, so it
-  /// maps to nothing and installs under Unassigned, and so does a record that names no type.
+  /// A UI or Other/Misc mod is the app's own UI or Misc, even when its category's name holds an agent's term.
+  /// A Bangboo mod, which the app has no category for, and a record that names no type map to nothing and install under
+  /// Unassigned.
   static ModFiling? filingForMod(GbMod mod, {required CharacterSkinsTree tree}) {
     if (tree.filingOf(mod.displayCategory?.idRow) case final filing?) return filing;
-    if (mod.typeCategoryId != kCharacterSkinsCategoryId) return null;
-    return switch (characterIdForCategory(mod.displayCategory?.name)) {
-      final characterId? => (characterId: characterId, member: null),
-      null => null,
+    final id = switch (mod.typeCategoryId) {
+      kCharacterSkinsCategoryId => characterIdForCategory(mod.displayCategory?.name),
+      kUiCategoryId => 'cat_ui',
+      kMiscCategoryId => 'cat_misc',
+      _ => null,
     };
+    return id == null ? null : (characterId: id, member: null);
   }
 
-  /// The roster id of the agent [mod] is filed under, or null ([filingForMod]).
+  /// The id of the agent or built-in category [mod] is filed under, or null ([filingForMod]).
   static String? characterIdForMod(GbMod mod, {required CharacterSkinsTree tree}) =>
       filingForMod(mod, tree: tree)?.characterId;
 

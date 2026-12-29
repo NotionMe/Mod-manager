@@ -22,7 +22,7 @@ class CategoryData {
 }
 
 /// The fixed set of non-character categories. Unlike characters these have no
-/// auto-detection aliases — they are only ever assigned manually.
+/// auto-detection aliases: a name never gives one. The user assigns them, or the GameBanana page of a UI or Misc mod.
 const List<CategoryData> builtInCategories = [
   CategoryData(id: 'cat_ui', labelKey: 'categories.ui', icon: Icons.web_asset),
   CategoryData(

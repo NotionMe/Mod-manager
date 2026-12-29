@@ -91,10 +91,16 @@ void main() {
     ],
   );
 
-  ModInfo libraryMod(String name, {String? versionLabel, String? imagePath, String? author}) => ModInfo(
+  ModInfo libraryMod(
+    String name, {
+    String? versionLabel,
+    String? imagePath,
+    String? author,
+    String characterId = 'ellen',
+  }) => ModInfo(
         id: name,
         name: name,
-        characterId: 'ellen',
+        characterId: characterId,
         isActive: false,
         imagePath: imagePath,
         author: author,
@@ -501,6 +507,18 @@ void main() {
       expect(find.descendant(of: find.widgetWithText(PickRow, 'Ellen Bikini'), matching: find.text('Same character')),
           findsOneWidget);
       expect(rows(tester), ['Ellen School', 'Ellen Bikini'], reason: 'a hint never reorders anything');
+    });
+
+    testWidgets('a mod of the same built-in category is not said to be of the same character', (tester) async {
+      await openRanked(
+        tester,
+        characterId: 'cat_misc',
+        mods: [libraryMod('Photo Mode', characterId: 'cat_misc')],
+        ranks: const [],
+      );
+
+      expect(rows(tester), ['Photo Mode']);
+      expect(find.text('Same character'), findsNothing);
     });
 
     testWidgets('the top of the list is not an answer', (tester) async {

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
 import 'package:zenith/services/gamebanana/character_skins_tree.dart';
 import 'package:zenith/services/gamebanana/remote_mod_metadata.dart';
+import 'package:zenith/utils/categories.dart';
 import 'package:zenith/utils/zzz_characters.dart';
 
 import '../support/fixtures.dart';
@@ -119,10 +120,8 @@ void main() {
           'jane');
     });
 
-    test('is null for a mod filed under a non-character category', () {
-      // "Other/Misc" — a real profile, and the case that must not guess.
-      expect(RemoteModMetadata.fromMod(profile('mod_profile_531649'), tree: tree).characterId,
-          isNull);
+    test("is the app's own Misc category for a mod filed under Other/Misc", () {
+      expect(RemoteModMetadata.fromMod(profile('mod_profile_531649'), tree: tree).characterId, 'cat_misc');
     });
 
     test('every live character category maps to a roster id', () {
@@ -170,16 +169,27 @@ void main() {
       }
     });
 
-    test('Bangboo and UI mods stay unfiled', () {
-      final others = [
-        ...listing('mod_index_submitter_2307694').where((m) => m.typeCategoryId == kBangbooSkinsCategoryId),
-        ...listing('mod_index_submitter_3549585').where((m) => m.typeCategoryId == kUiCategoryId),
-        profile('mod_profile_531649'),
-      ];
-      expect(others, hasLength(5));
-      for (final mod in others) {
-        expect(RemoteModMetadata.filingForMod(mod, tree: tree), isNull, reason: 'mod ${mod.idRow}');
-        expect(RemoteModMetadata.filingForMod(mod, tree: CharacterSkinsTree.empty), isNull, reason: 'mod ${mod.idRow}');
+    test("UI and Misc mods file under the app's own categories, and Bangboo mods stay unfiled", () {
+      final ofSubmitter = listing('mod_index_submitter_3549585');
+      final expected = <GbMod, String?>{
+        for (final mod in listing('mod_index_submitter_2307694'))
+          if (mod.typeCategoryId == kBangbooSkinsCategoryId) mod: null,
+        for (final mod in ofSubmitter)
+          if (mod.typeCategoryId == kUiCategoryId) mod: 'cat_ui' else if (mod.typeCategoryId == kMiscCategoryId) mod: 'cat_misc',
+        profile('mod_profile_531649'): 'cat_misc',
+        // A child of UI, as a profile names it.
+        const GbMod(
+          idRow: 1,
+          category: GbCategoryRef(idRow: 30396, name: 'Character UI'),
+          superCategory: GbCategoryRef(idRow: kUiCategoryId, name: 'UI'),
+        ): 'cat_ui',
+      };
+      expect(expected, hasLength(11));
+      for (final MapEntry(key: mod, value: id) in expected.entries) {
+        final filing = id == null ? null : (characterId: id, member: null);
+        expect(RemoteModMetadata.filingForMod(mod, tree: tree), filing, reason: 'mod ${mod.idRow}');
+        expect(RemoteModMetadata.filingForMod(mod, tree: CharacterSkinsTree.empty), filing, reason: 'mod ${mod.idRow}');
+        if (id != null) expect(isBuiltInCategory(id), isTrue, reason: id);
       }
     });
 

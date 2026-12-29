@@ -67,7 +67,7 @@ So:
 - **Every mod is in the list, also those without any match.** Only addons ([`addons.md`](addons.md)) aren't, since nothing but the Addons page writes into their folders. A mod that became one after the answer is left alone too. Nothing else is filtered out. If there is ever a filter, it is one that the user sees and can switch off.
 - **Nothing is selected for the user**, and the button waits for a choice. A wrong first row would otherwise go through unseen.
 - **A row at the top says why it is there**, as what was seen and not as a verdict: "Holds 2 of the 3 files this patch replaces". Other rows say nothing, or the reason would mean nothing.
-- **"Same author" and "Same character" are hints that never change the order.** The second is shown only on a row that has nothing else.
+- **"Same author" and "Same character" are hints that never change the order.** The second is shown only on a row that has nothing else, and never for UI, Misc or another category, which aren't characters.
 - **A mod that can't take the patch is grey, with the reason, and never hidden**: a mod recorded as a patch without its base, or one that has this same file already. A missing row would look like the app doesn't know the mod.
 - **In an install and in Make this a patch for…, a choice is checked at once.** When no file fits, or a file fits in two places, the reason shows under the list and the button stays off. An update's window doesn't check it, and the update then fails ([`update-runs.md`](update-runs.md) §6).
 - **A mod with a patch from the same page already says so**: the new one goes on top, and neither can be updated while both are there.

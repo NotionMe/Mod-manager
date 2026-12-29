@@ -37,6 +37,7 @@ Not here: what the fields look like in the sidecar ([`metadata-schema.md`](metad
 
 **The category is where the author filed the mod, picked from a list. A folder's name is a guess.** A Zhao skin called "Zhao Nicole" reads as Nicole by its name.
 
+- **A UI mod goes under UI and an Other/Misc mod under Misc**, the app's own categories. A Bangboo mod gets nothing, since the app has no category for those.
 - **All 67 categories under Character Skins give a character, and none of the 4 main categories or the 22 for Bangboo does.** A test checks the 67 and the 4 against a saved copy of GameBanana's lists. When that copy is renewed, it names a character that the app doesn't know.
 - **A category of a member** ("Eldreda Sunbringer") gives the agent and the member, and the agent's own gives the whole agent. The app looks it up in the tree of categories ([`gamebanana-api.md`](gamebanana-api.md) §9).
 - **When that tree can't be loaded, there is no member.** A mod in an agent's own category still gets the agent by its name. One in a member's category gets nothing from its page, and only the agent from a list.

@@ -209,7 +209,7 @@ class LibraryModPicker extends StatelessWidget {
       ];
 
   /// What puts a row where it is, in order: the author's own requirement, the files it holds, the same author; the same
-  /// character only when nothing else is said.
+  /// character only when nothing else is said, and never for a built-in category or Unassigned.
   List<String> _hints(AppLocalizations loc, ModInfo mod, DestinationRank? rank) {
     final author = this.author;
     final hints = <String>[
@@ -224,7 +224,7 @@ class LibraryModPicker extends StatelessWidget {
         loc.t('mods.patch_modal.hint_same_author'),
     ];
     final character = characterId;
-    if (hints.isEmpty && character != null && character != unknownCharacterId && character == mod.characterId) {
+    if (hints.isEmpty && character != null && character == mod.characterId && characterById(character) != null) {
       hints.add(loc.t('mods.patch_modal.hint_same_character'));
     }
     return hints;

@@ -135,7 +135,7 @@ Browsing, downloading and installing have been run against the real GameBanana o
 
 **The category's character comes from GameBanana's tree of character categories** (`RemoteModMetadata.filingForMod`, `characterSkinsTreeProvider`). A mod under "Eldreda Sunbringer" is Sunbringer's, for Eldreda, and one under "Sunbringer" is for the whole agent.
 
-- **A category that isn't in the tree counts only for a Character Skins mod**, by its name. A Bangboo or UI mod whose category holds an agent's name goes under Unassigned, and so does one whose type is unknown.
+- **A category that isn't in the tree counts only for a Character Skins mod**, by its name. A UI or Other/Misc mod goes under the app's own UI or Misc, whatever its category is called. A Bangboo mod goes under Unassigned, since the app has no category for it, and so does one whose type is unknown.
 - **Without the tree, a member's mod can't be filed fully**: from a list it finds the agent and no member, and from its page neither. The next mod page, card Install, Refresh or Try again asks for the tree again.
 
 ### A file that isn't the newest
@@ -269,11 +269,11 @@ These four keep it working:
 **What you can do:**
 
 - **In your library** shows when a folder of the mod is there, with Show, and Update when there is a confirmed newer file.
-- **Install for** is the character the mod will get (§5), with Change. The pick holds as long as the page is open, and picking what the category says counts as going back to it.
+- **Install for** is the character or category the mod will get (§5), with Change. The pick holds as long as the page is open, and picking what the category says counts as going back to it.
 - **Files** has one row per current file. **One is only ticked beforehand when it is the only one.** Older files are behind a link and can be picked too. A picked one stays in sight when they are hidden again, since Install counts it. A virus scan is mentioned only when it isn't clean.
 - **Turn on after installing**, **Install** and **Save to Downloads folder**.
 
-**While the category tree loads, or is asked for again, Install and Change wait**, except for an ordinary agent's mod. Without the tree a member's mod maps to no agent, or to its agent without the member, and would be filed there. So any mod without a known agent waits, a Bangboo or UI mod too. Save to Downloads folder never waits, since it files nothing.
+**While the category tree loads, or is asked for again, Install and Change wait**, except for an ordinary agent's mod and a UI or Misc one. Without the tree a member's mod maps to no agent, or to its agent without the member, and would be filed there. So any mod that files under nothing yet waits, a Bangboo mod too. Save to Downloads folder never waits, since it files nothing.
 
 **Change opens the character picker, Unassigned included.** For an agent with members it also has a step for the member ([`agent-members.md`](agent-members.md) §9):
 
