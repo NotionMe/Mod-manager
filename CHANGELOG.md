@@ -91,7 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ukrainian texts with a number in them use the right form of the noun.
 - Large libraries no longer freeze the window at startup, and covers use less memory.
 - Mod images that old versions left behind are cleaned up, which can free hundreds of megabytes.
-- The app shows its own icon and name in the taskbar, and no longer has two title bars on Wayland. For the icon on Wayland, run `packaging/install-desktop-entry.sh` once.
+- The app shows its own icon and name in the taskbar, and no longer has two title bars on Wayland. On some Wayland desktops, such as GNOME, the icon needs `packaging/install-desktop-entry.sh` once.
 
 ## [2.2.2] - 2026-07-19
 

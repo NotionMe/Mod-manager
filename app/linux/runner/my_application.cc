@@ -7,6 +7,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "wayland_icon.h"
 
 struct _MyApplication
 {
@@ -74,32 +75,12 @@ static void clipboard_method_call_cb(FlMethodChannel *channel,
     g_warning("Failed to respond to clipboard method call: %s", error->message);
 }
 
-// Gives the window an icon, by whichever of two unrelated mechanisms applies.
-//
-// **On Wayland neither of these is what the taskbar reads.** There is no
-// per-window icon in xdg-shell at all: the compositor matches the surface's app
-// id to `<app id>.desktop` and takes `Icon=` from there, so an installed desktop
-// entry is the only thing that can put an icon on a Wayland window — see
-// `linux/packaging/`. On X11 the icon travels with the window in `_NET_WM_ICON`,
-// which is what a pixbuf set here becomes.
-//
-// The theme name is tried first because that is the mechanism an installed build
-// is meant to use, and it scales. The file beside the executable is the fallback
-// for a portable build that was never installed, and it is resolved from
-// `/proc/self/exe` rather than as a relative path: a relative path resolves only
-// when the app happens to be launched from inside its own bundle directory,
-// which is true under `flutter run` and false for every shipped build.
-static void set_window_icon(GtkWindow *window)
+// The app's icon, from the file beside the executable. Found through `/proc/self/exe`, since a relative path resolves only when the app is started from its own folder.
+static GdkPixbuf *load_icon()
 {
-  if (gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), APPLICATION_ID))
-  {
-    gtk_window_set_default_icon_name(APPLICATION_ID);
-    return;
-  }
-
   g_autofree gchar *exe = g_file_read_link("/proc/self/exe", nullptr);
   if (exe == nullptr)
-    return;
+    return nullptr;
 
   g_autofree gchar *dir = g_path_get_dirname(exe);
   g_autofree gchar *path = g_build_filename(
@@ -108,14 +89,27 @@ static void set_window_icon(GtkWindow *window)
   g_autoptr(GError) error = nullptr;
   GdkPixbuf *icon = gdk_pixbuf_new_from_file(path, &error);
   if (icon == nullptr)
-  {
     g_warning("No window icon: %s", error->message);
-    return;
-  }
+  return icon;
+}
 
-  gtk_window_set_icon(window, icon);
-  gtk_window_set_default_icon(icon);
-  g_object_unref(icon);
+// Gives the window its icon, on Wayland and on X11. See docs/desktop-integration.md §2.
+static void set_window_icon(GtkWindow *window)
+{
+  g_autoptr(GdkPixbuf) icon = load_icon();
+  if (icon != nullptr)
+    wayland_icon_attach(window, icon);
+
+  // The rest is for X11. The installed icon goes first, since it scales with the theme.
+  if (gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), APPLICATION_ID))
+  {
+    gtk_window_set_default_icon_name(APPLICATION_ID);
+  }
+  else if (icon != nullptr)
+  {
+    gtk_window_set_icon(window, icon);
+    gtk_window_set_default_icon(icon);
+  }
 }
 
 // Implements GApplication::activate.

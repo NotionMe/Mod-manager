@@ -8,12 +8,7 @@ set(BINARY_NAME "zenith")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 #
-# **This is the app's identity to the desktop, not a cosmetic string.** A
-# Wayland compositor has no per-window icon to read: it takes the surface's app
-# id, looks for `<app id>.desktop`, and takes `Icon=` from there. So this value,
-# the installed desktop entry's filename and the installed icon's filename must
-# be the same three strings or the window gets a generic placeholder icon and an
-# anonymous taskbar entry. See `linux/packaging/`.
+# This is the app's identity to the desktop: it finds the installed desktop entry by it. This value and the filenames of the entry and its icon must be the same. See docs/desktop-integration.md §1.
 set(APPLICATION_ID "io.github.ralkeyofficial.Zenith")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
@@ -60,6 +55,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
@@ -112,6 +108,12 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endforeach(bundled_library)
+
+# The desktop entry and the script that installs it, which the user runs from the bundle. Not a ready-to-use entry: `Exec` has to name the folder the bundle ends up in.
+install(FILES "packaging/${APPLICATION_ID}.desktop"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/packaging" COMPONENT Runtime)
+install(PROGRAMS "packaging/install-desktop-entry.sh"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/packaging" COMPONENT Runtime)
 
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")

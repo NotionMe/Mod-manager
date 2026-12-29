@@ -66,7 +66,7 @@ You need Zenless Zone Zero with ZZMI, the part that loads mods into the game. Th
 2. Extract it anywhere you like.
 3. Run `zenith`.
 
-To add Zenith to your application menu, and to give its window an icon on Wayland, run this once from the extracted folder:
+To add Zenith to your application menu, run this once from the extracted folder. On some Wayland desktops, such as GNOME, it also gives the window its icon.
 
 ```bash
 ./packaging/install-desktop-entry.sh --menu

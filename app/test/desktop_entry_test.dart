@@ -4,19 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The application id, spelled in several files that must agree.
 ///
-/// A Wayland compositor reads no icon from the window: it matches the surface's
-/// app id to `<app id>.desktop` and takes `Icon=` from there. So the id, the
-/// desktop entry's **filename** and the installed icon's **filename** are one
-/// string, and if any of them drifts the window silently loses its icon and its
-/// name in the taskbar. Nothing about that failure shows up at build time, in
-/// the analyzer, or anywhere in the app — which is what this test is for.
+/// Wayland desktops without `xdg-toplevel-icon-v1` match the window's app id to `<app id>.desktop` and take `Icon=` from there.
+/// So the id, the desktop entry's **filename** and the installed icon's **filename** are one string. If any of them drifts, the window silently loses its icon and its name in the taskbar there.
+/// Nothing about that failure shows up at build time, in the analyzer, or anywhere in the app, which is what this test is for.
 ///
 /// See [`docs/desktop-integration.md`](../../docs/desktop-integration.md).
 void main() {
   // Tests run from `app/`.
   final cmakeLists = File('linux/CMakeLists.txt');
   final packaging = Directory('linux/packaging');
-  final workflow = File('../.github/workflows/build-linux.yml');
 
   /// The one value everything else is checked against.
   String readAppId() {
@@ -31,8 +27,8 @@ void main() {
     final id = readAppId();
 
     // `com.example.…` is what `flutter create` writes. It matches no desktop
-    // entry anyone would install, so a build carrying it cannot have an icon on
-    // Wayland however the rest of the packaging is arranged.
+    // entry anyone would install, so a build carrying it has no icon on a Wayland
+    // desktop that goes by the entry.
     expect(id, isNot(startsWith('com.example.')));
     expect(id.split('.').length, greaterThanOrEqualTo(3),
         reason: 'an application id is reverse-DNS');
@@ -43,7 +39,7 @@ void main() {
     final entry = File('${packaging.path}/$id.desktop');
 
     expect(entry.existsSync(), isTrue,
-        reason: 'a Wayland compositor looks up exactly "$id.desktop"');
+        reason: 'a desktop that goes by the entry looks up exactly "$id.desktop"');
 
     // Every `.desktop` in the folder should be that one: a leftover under the
     // old name would install alongside the right one and show up twice in the
@@ -85,8 +81,10 @@ void main() {
         File('${packaging.path}/install-desktop-entry.sh').readAsStringSync();
     expect(installer, contains("APP_ID='$id'"));
 
-    // And the workflow that puts both of those in the tarball.
-    expect(workflow.readAsStringSync(), contains('$id.desktop'));
+    // And the build that puts both of those in the bundle, where the README tells the user to run it.
+    final build = cmakeLists.readAsStringSync();
+    expect(build, contains(r'install(FILES "packaging/${APPLICATION_ID}.desktop"'));
+    expect(build, contains('install(PROGRAMS "packaging/install-desktop-entry.sh"'));
   });
 
   test('the window stays decorated behind the drawn title bar', () {
@@ -96,5 +94,11 @@ void main() {
     final runner = File('linux/runner/my_application.cc').readAsStringSync();
     expect(runner, contains('gtk_window_set_titlebar(window, header_bar)'));
     expect(runner, isNot(contains('gtk_window_set_decorated(window, FALSE)')));
+  });
+
+  test('the runner sends its own icon on Wayland', () {
+    // Without either of these the app builds and runs, but has no icon.
+    expect(File('linux/runner/wayland_icon.cc').readAsStringSync(), contains('int wl_proxy_add_listener('));
+    expect(File('linux/runner/my_application.cc').readAsStringSync(), contains('wayland_icon_attach(window, icon)'));
   });
 }

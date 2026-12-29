@@ -29,7 +29,7 @@ This file is rules and pointers only. Every subject below has a doc in [`../docs
 | [`patch-destinations.md`](../docs/patch-destinations.md) | Which mod folder a patch goes into — the signals and their measurements; ranked, never narrowed or preselected |
 | [`logging.md`](../docs/logging.md) | What the app records about itself — levels, tags, the rotating file, redaction |
 | [`mod-reload.md`](../docs/mod-reload.md) | Why the app does not press F10 for you — what was measured, and why the feature is removed rather than fixed |
-| [`desktop-integration.md`](../docs/desktop-integration.md) | The window itself — the application id, the desktop entry and the icon that depends on it, and the drawn title bar and what keeps the window resizable |
+| [`desktop-integration.md`](../docs/desktop-integration.md) | The window itself — the application id, the desktop entry, where the icon comes from, and the drawn title bar and what keeps the window resizable |
 | [`launch-game.md`](../docs/launch-game.md) | The sidebar's Launch game button — the XXMI Launcher and its arguments, how each platform starts it (Wine or Proton on Linux), what it refuses, the locks that keep the screen awake while the game runs, how the app knows that the game runs, and the launch log |
 | [`disk-usage.md`](../docs/disk-usage.md) | What the app is keeping on disk — Settings' Storage section's categories, apparent size vs free space, the shared directory walk, and what the reclaim may delete |
 | [`deleting-mods.md`](../docs/deleting-mods.md) | Deleting a mod — the system trash on each platform, the order of the steps, the saved-versions checkbox, what happens when the trash can't take it, and the bulk Delete |
@@ -65,7 +65,7 @@ Mod metadata/scan logic lives in services held as singletons via `ApiService`; c
 
 `flutter doctor`: only Flutter and Linux toolchain matter here; the Android toolchain and Chrome/web ✗ marks are expected.
 
-System dependencies (Linux dev): the C++ toolchain (`clang`, `cmake`, `ninja`, `pkg-config`) + `gtk3`, `libx11` and `libxi` for building; and `7z` (Arch: `7zip`, not the older `p7zip` port) for archive imports. `7za` and `7zr` are found as a fallback but cannot read `.rar`.
+System dependencies (Linux dev): the C++ toolchain (`clang`, `cmake`, `ninja`, `pkg-config`) + `gtk3`, `wayland`, `libx11` and `libxi` for building; and `7z` (Arch: `7zip`, not the older `p7zip` port) for archive imports. `7za` and `7zr` are found as a fallback but cannot read `.rar`.
 
 Clipboard HTML (paste-as-markdown) is read natively: Linux via the GTK clipboard in the runner (`linux/runner/my_application.cc`, channel `zenith/clipboard`), Windows via `pasteboard`. No external CLI tool.
 

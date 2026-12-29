@@ -13,7 +13,7 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 
 ## 1. One id in several places
 
-**`io.github.ralkeyofficial.Zenith` must be the same in all of these. Otherwise the window loses its icon and its name in the taskbar**, and nothing in the app can notice or repair that:
+**`io.github.ralkeyofficial.Zenith` must be the same in all of these. Otherwise a desktop that goes by the desktop entry shows no icon and no name in the taskbar**, and nothing in the app can notice or repair that:
 
 | Where | As |
 |---|---|
@@ -21,33 +21,52 @@ How the app looks to the desktop it runs on: its application id, its icon, and t
 | `app/linux/packaging/<id>.desktop` | The file's name, and `Icon=` and `StartupWMClass=` in it |
 | The installed icon, `icons/hicolor/256x256/apps/<id>.png` | The file's name |
 
-`linux/packaging/install-desktop-entry.sh` and the Linux build workflow name it too. `test/desktop_entry_test.dart` checks them all.
+`linux/packaging/install-desktop-entry.sh` names it too. `test/desktop_entry_test.dart` checks them all.
 
 **The runner puts the id on the window** (`g_set_prgname` in `linux/runner/my_application.cc`), on Wayland as well as on X11.
 
 ## 2. Where the icon comes from
 
-**On X11 the window carries its icon. On Wayland it doesn't**: the desktop takes the window's id, looks for `<id>.desktop`, and uses the `Icon=` in there. So on Wayland, a build without an installed desktop entry has no icon and no name, whatever the app does.
+**The window brings its own icon, on X11 and on every Wayland desktop that supports it. The rest of Wayland needs the installed desktop entry.**
 
-`set_window_icon()` tries two things:
+| Desktop | Where its icon comes from |
+|---|---|
+| X11 | The window |
+| Wayland with `xdg-toplevel-icon-v1`: KDE, labwc, Cinnamon | The window |
+| Wayland without it: GNOME, Hyprland, Sway, niri, COSMIC | `<id>.desktop`, found by the window's id. Without that file there is no icon and no name |
 
-1. **The icon theme, by the id.** That works once the desktop entry is installed, and gives the right size.
-2. **The file next to the program**, for a portable build. That helps only on X11. It is found through `/proc/self/exe`, since a relative path would work only when the app is started from its own folder, as `flutter run` does.
+The Wayland rows come from the [list of compositors](https://wayland.app/protocols/xdg-toplevel-icon-v1). Only KDE has been tried.
+
+`set_window_icon()` in `linux/runner/my_application.cc` reads `assets/icon.png` next to the program. It is found through `/proc/self/exe`, since a relative path would work only when the app is started from its own folder, as `flutter run` does. On X11 the installed icon goes first, since it has the right size.
+
+### The icon on Wayland
+
+**GTK 3 doesn't speak `xdg-toplevel-icon-v1`, so `linux/runner/wayland_icon.cc` does.** It sends the icon in four sizes each time the window is shown, since hiding a window makes the desktop forget its icon.
+
+- **The protocol needs the window's `xdg_toplevel`, which GTK 3.24.52 and older keep to themselves.** The runner has its own `wl_proxy_add_listener`, which stands in front of libwayland's. GTK calls it for each new window, and the runner remembers the `xdg_toplevel` it is given.
+- **GTK calls the runner's version because the program exports it.** Linkers do that by themselves while GTK's libraries are linked in, and an option in `linux/runner/CMakeLists.txt` makes sure of it.
+- **When GTK has `gdk_wayland_window_get_xdg_toplevel()`, that is used instead.** It is in GTK's code for 3.24.53.
+- **When something is missing, nothing is sent**, and the desktop looks for the desktop entry.
+- **The protocol file `xdg-toplevel-icon-v1.xml` is a copy in the runner's folder**, since the `wayland-protocols` package of some distributions is too old to have it. The build makes code from it with `wayland-scanner`.
+
+Rejected:
+
+- **Running through X11 on Wayland**: the window can be blurry on a scaled screen.
+- **GTK 4, which speaks the protocol**: Flutter uses GTK 3.
 
 ## 3. The two ways to run it
 
-| | Desktop entry and icon | Icon on Wayland |
+| | Desktop entry | Icon on Wayland |
 |---|---|---|
-| The portable archive | Installed by `packaging/install-desktop-entry.sh`, which the user runs once | After that |
-| `flutter run` | None | No, unless the entry above is installed |
+| The portable archive | Only after `packaging/install-desktop-entry.sh` | At once where the desktop supports it, elsewhere after the script |
+| `flutter run` | None | Where the desktop supports it |
 
-**The archive needs a script because the entry has to name the folder it was unpacked to.** The script fills in `Exec=`, writes in the user's own folders, and `--uninstall` undoes it.
+**The archive has a script because the entry has to name the folder it was unpacked to.** The script fills in `Exec=`, writes in the user's own folders, and `--uninstall` undoes it.
 
+- **Every build has it in its `packaging` folder**, put there by `linux/CMakeLists.txt`.
 - **It keeps the app out of the application menu** (`NoDisplay=true`). The desktop still finds the entry by its id, and that is all the icon needs. With `--menu` the app is in the menu as well.
-- **After a change to `assets/icon.png`, run it again.** The installed icon is a copy, and goes before the app's own file, also under `flutter run`. KDE shows the new one only after logging in again.
+- **After a change to `assets/icon.png`, run it again.** The installed icon is a copy. KDE shows the new one only after logging in again.
 - **`flutter run` installs nothing**, since a development build doesn't belong in the user's menu.
-
-**Rejected for now: `xdg-toplevel-icon-v1`**, with which a window on Wayland can bring its own icon as plain pixels, without any installed file. KWin 6 has it, but GTK 3 doesn't, and that is what Flutter uses. GTK 3 only gets maintenance, so that won't change. We would have to speak the protocol ourselves in `linux/runner/`: code made with `wayland-scanner`, `wayland-protocols` as a new package to build with, the window's surface from `gdk_wayland_window_get_wl_surface()`, and the icon in `wl_shm` buffers. It would save portable users the script. The desktop entry would still be needed for desktops without it.
 
 ## 4. The app draws its own title bar
 

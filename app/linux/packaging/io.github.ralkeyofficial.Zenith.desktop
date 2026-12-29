@@ -12,7 +12,5 @@ Terminal=false
 Categories=Game;
 Keywords=game;mod;zenless;zone;zero;zzz;
 StartupNotify=true
-# What a Wayland compositor matches the surface's app id against. Without it the
-# window gets a placeholder icon and an anonymous taskbar entry even when this
-# file is installed.
+# Ties the window to this entry by its app id, for desktops that take the icon and name from here.
 StartupWMClass=io.github.ralkeyofficial.Zenith

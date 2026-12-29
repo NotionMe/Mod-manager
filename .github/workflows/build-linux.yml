@@ -68,18 +68,6 @@ jobs:
           mkdir -p "output/$NAME/tools"
           cp -r app/build/linux/x64/release/bundle/* "output/$NAME/"
           install -m755 /tmp/7z/7zzs "output/$NAME/tools/7zzs"
-          # The desktop entry and its installer. A Wayland compositor takes the
-          # window's icon from `<app id>.desktop`, never from the window itself,
-          # so without these an extracted tarball can only ever show a
-          # placeholder icon and an anonymous taskbar entry. The tarball cannot
-          # ship a ready-to-use entry because `Exec` has to name wherever the
-          # user extracted it, which is why this is a script and not a file.
-          install -Dm644 \
-            app/linux/packaging/io.github.ralkeyofficial.Zenith.desktop \
-            "output/$NAME/packaging/io.github.ralkeyofficial.Zenith.desktop"
-          install -Dm755 \
-            app/linux/packaging/install-desktop-entry.sh \
-            "output/$NAME/packaging/install-desktop-entry.sh"
           install -m644 LICENSE "output/$NAME/LICENSE.txt"
           install -m644 THIRD_PARTY_NOTICES.md "output/$NAME/"
           # LGPL, so the licence travels with the binary.
