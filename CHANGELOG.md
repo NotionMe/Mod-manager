@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29
+
 ### Added
 
 - **Browse**: a built-in GameBanana browser on Linux and Windows. Search and filter mods, look at their pages and authors, and install them. Mature content can be shown, blurred or hidden.
