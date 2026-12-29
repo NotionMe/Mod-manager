@@ -148,13 +148,10 @@ class ZenithDialog extends StatelessWidget {
     );
     // The same widgets whether or not a line shows under the card and Enter submits, so a field in the body keeps its
     // state and its focus while those change.
-    final content = CallbackShortcuts(
-      bindings: onSubmit == null
-          ? const {}
-          : {
-              const SingleActivator(LogicalKeyboardKey.enter): _submitFromTextField,
-              const SingleActivator(LogicalKeyboardKey.numpadEnter): _submitFromTextField,
-            },
+    final content = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
       child: SizedBox(
         width: width,
         child: Column(
@@ -201,11 +198,22 @@ class ZenithDialog extends StatelessWidget {
     );
   }
 
-  /// Enter inside a multi-line field is a new line and on a button is that button's press, so only a field of one
-  /// line submits.
-  void _submitFromTextField() {
+  static const _enterKeys = [
+    SingleActivator(LogicalKeyboardKey.enter),
+    SingleActivator(LogicalKeyboardKey.numpadEnter),
+  ];
+
+  /// Enter submits from a field of one line. Anywhere else it is left alone: in a field of several lines it is a new
+  /// line, and on a button it is that button's press.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final submit = onSubmit;
+    if (submit == null || !_enterKeys.any((key) => key.accepts(event, HardwareKeyboard.instance))) {
+      return KeyEventResult.ignored;
+    }
     final field = FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>();
-    if (field != null && field.maxLines == 1) onSubmit?.call();
+    if (field == null || field.maxLines != 1) return KeyEventResult.ignored;
+    submit();
+    return KeyEventResult.handled;
   }
 
   Widget _sectioned(BuildContext context, ZenithPalette palette) {

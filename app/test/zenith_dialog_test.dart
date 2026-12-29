@@ -175,6 +175,31 @@ void main() {
       expect(await pressEnterIn(tester, maxLines: 3), 0);
     });
 
+    testWidgets('in a field of several lines is left for the field to type', (tester) async {
+      await open(tester, (_) => sectioned(onSubmit: () {}, body: const TextField(autofocus: true, maxLines: 3)));
+      // The desktop embedders type a key only when nothing in the app has taken it.
+      expect(await tester.sendKeyEvent(LogicalKeyboardKey.enter), isFalse);
+    });
+
+    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, LogicalKeyboardKey.space]) {
+      testWidgets('${key.keyLabel.trim().isEmpty ? 'Space' : key.keyLabel} on a button presses it and not the primary action', (
+        tester,
+      ) async {
+        var submitted = 0;
+        var pressed = 0;
+        await open(
+          tester,
+          (_) => sectioned(
+            onSubmit: () => submitted++,
+            body: TextButton(autofocus: true, onPressed: () => pressed++, child: const Text('Browse')),
+          ),
+        );
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        expect((pressed, submitted), (1, 0));
+      });
+    }
+
     testWidgets('does nothing while there is no primary action to press', (tester) async {
       expect(await pressEnterIn(tester, wired: false), 0);
     });
