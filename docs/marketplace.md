@@ -143,11 +143,13 @@ Browsing, downloading and installing have been run against the real GameBanana o
 
 **It is installed with the newer ones marked as ignored.** The user saw them listed and chose this one, so the next check shouldn't report it. The mod records `updates_dismissed_until` as the newest upload date on the page ([`update-checks.md`](update-checks.md) §4). Anything newer is flagged as usual, and the mod's History has Stop ignoring. This goes for a patch put into a mod too, on the patch's own layer.
 
-### Several files of one mod
+### A folder name that is taken
 
-**Files of one mod often hold a folder of the same name, and must not collide.** When an earlier download of the same page installed that name, and its row is still in Downloads, the next goes in as `Name (variant)`, then `Name (variant) (2)`. The variant is the file's label, else its file name, else a number.
+**A mod whose folder name is taken goes in as `Name (variant)`, then `Name (variant) (2)`.** The variant is the file's label, else its file name, else a number. The mod that has the name is left alone. Files of one mod often hold a folder of the same name, and so do mods of different authors.
 
-A name taken by anything else is skipped, as in any install. An install that added nothing says so.
+- **The same archive asks first.** One that the library has already, by its md5, waits in Downloads ([`downloads.md`](downloads.md) §10). Install anyway then gives a second mod beside the first.
+- **An addon's name is left out.** A second RabbitFX would crash the game. An install that added nothing says so.
+- **A patch that gets a base of its own is refused when its name is taken** ([`importing-mods.md`](importing-mods.md#the-patch-question)), except when an earlier download of the same page installed that name and its row is still in Downloads.
 
 ### Turn on after installing
 

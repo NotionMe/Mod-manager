@@ -71,12 +71,12 @@ final class FoldersInstall extends FoldersContext {
   /// What the mod of the folder at a path starts filed under; the path is null for the one mod of One mod.
   final FolderFiling Function(String? folder)? filingOf;
 
-  /// The library's folder names in lower case. A name typed in the window that is one of them is refused; a folder's own
-  /// name is left for the install to report, unless they are [variants].
+  /// The library's folder names in lower case. A name typed in the window that is one of them is refused; for a folder's own
+  /// name the install finds a free one, unless they are [variants].
   final Set<String> takenNames;
 
   /// The folders are the variants of one pack. Their own names are refused as well when the library has them:
-  /// names such as White or SFW recur between packs, and the install would leave that variant out.
+  /// names such as White or SFW recur between packs, and say nothing about the mod.
   final bool variants;
 }
 

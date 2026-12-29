@@ -70,7 +70,7 @@ Any other folder is one mod. Each answer is about its own item, so one drop can 
 - **It also asks each new mod's name and character.** The name starts as the folder's, or as the archive's for One mod. The character starts as the page's for a download, and as the review's guess for a drop.
 - **On a drop, the review starts with these answers.** A character that the window showed stays when the name is changed. Where it showed none, the review guesses from the new name.
 - **On a download these answers are final**, since no review follows.
-- **An empty name, a name that isn't allowed, and the same name twice are refused.** A download also refuses a typed name that the library has, and for a pack of variants the folder's own name too, since names such as White or SFW recur between packs. Any other folder whose own name is taken is left out by the install, which says so only when nothing else was installed. When it comes from a page that a mod of that name was installed from in this session, it goes in as `Name (variant)`.
+- **An empty name, a name that isn't allowed, and the same name twice are refused.** A download also refuses a typed name that the library has, and for a pack of variants the folder's own name too, since names such as White or SFW recur between packs and say nothing about the mod. Any other folder whose own name is taken goes in as `Name (variant)` ([`marketplace.md`](marketplace.md#a-folder-name-that-is-taken)).
 
 ### The patch question
 

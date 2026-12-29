@@ -372,6 +372,31 @@ void main() {
     expect(temp.has('Ellen Fix', 'fix.ini'), isFalse);
   });
 
+  testWidgets("a name an earlier file of the same page took is made over its base under that file's variant", (tester) async {
+    await mount(tester);
+    temp.write('Ellen Fix', 'fix.ini', 'the first file');
+    container.read(downloadQueueProvider.notifier).state = [
+      DownloadJob(
+        seq: 90,
+        request: DownloadRequest(url: Uri.parse('https://gamebanana.com/dl/90')),
+        intent: DownloadIntent.install,
+        subject: 'Ellen Fix',
+        file: const GbFile(idRow: 90, file: 'first.zip'),
+        mod: page,
+        state: DownloadJobState.done,
+        outcome: JobOutcome.installed,
+        installed: const ['Ellen Fix'],
+      ),
+    ];
+    final base = serveBase(zipBytes({'Ellen Maid/Ellen Maid.ini': modIni, 'Ellen Maid/Hair.dds': 'base hair'}));
+    final job = await answered(tester, patchArchive(), newMod(base));
+
+    final step = await finish(tester, job);
+
+    expect((step as InstallEnds).result.mods, ['Ellen Fix (Ellen Fix)']);
+    expect(temp.read('Ellen Fix', 'fix.ini'), 'the first file');
+  });
+
   testWidgets('a write that fails after the base came has its own card, with Copy details, and leaves no folder',
       (tester) async {
     await mount(tester);

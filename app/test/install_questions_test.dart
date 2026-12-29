@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
+import 'package:zenith/models/install_result.dart';
 import 'package:zenith/models/mod_download.dart';
 import 'package:zenith/models/mod_origin.dart';
 import 'package:zenith/models/origin_enums.dart';
@@ -25,6 +26,7 @@ import 'package:zenith/utils/zzz_characters.dart' show unknownCharacterId;
 import 'package:zenith/utils/state_providers.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/addon_record.dart';
 import 'support/localized_harness.dart';
 import 'support/temp_library.dart';
 
@@ -162,6 +164,60 @@ void main() {
 
     final done = await run(tester, jobFor(again, prepared: prepared));
     expect(done, isA<InstallEnds>(), reason: 'the answered question is not asked again');
+    expect((done as InstallEnds).result.mods, ['Ellen Swimsuit (Ellen Swimsuit (2))'], reason: 'a second mod beside the first');
+    expect(temp.has('Ellen Swimsuit', 'mod.ini'), isTrue);
+  });
+
+  group('a folder name the library has', () {
+    /// Installs an archive of [entries] with [plan] made of its folders.
+    Future<InstallResult> install(
+      WidgetTester tester,
+      Map<String, String> entries,
+      ImportPlan Function(List<String> folders) plan,
+    ) async {
+      final archive = zipOf(File(p.join(downloads.path, 'Ellen Pack.zip')), entries);
+      const file = GbFile(idRow: 700002, file: 'Ellen Pack.zip', description: 'v2');
+      final waits = await run(tester, jobFor(archive, file: file)) as InstallWaits;
+      final folders = [...waits.prepared.folders]..sort();
+      final done = await run(tester, jobFor(archive, file: file, prepared: waits.prepared.copyWith(plan: plan(folders))));
+      return (done as InstallEnds).result;
+    }
+
+    ImportPlan separate(List<String> folders) => ImportPlan(folders: folders, combine: false, combinedName: '');
+
+    testWidgets('is not used for One mod either', (tester) async {
+      await mount(tester);
+      temp.write('Ellen Pack', 'theirs.ini', modIni);
+      final result = await install(
+        tester,
+        {'Ellen A/a.ini': modIni, 'Ellen B/b.ini': modIni},
+        (folders) => ImportPlan(folders: folders, combine: true, combinedName: 'Ellen Pack'),
+      );
+      expect(result.mods, ['Ellen Pack (v2)']);
+      expect(result.failure, isNull);
+      expect(temp.has('Ellen Pack (v2)', 'Ellen A/a.ini'), isTrue);
+      expect(temp.has('Ellen Pack (v2)', 'Ellen B/b.ini'), isTrue);
+      expect(temp.has('Ellen Pack', 'theirs.ini'), isTrue);
+      expect(temp.has('Ellen Pack', 'Ellen A/a.ini'), isFalse);
+    });
+
+    testWidgets('gives a name no other folder of the archive has', (tester) async {
+      await mount(tester);
+      temp.write('Ellen', 'theirs.ini', modIni);
+      final result = await install(tester, {'Ellen/a.ini': modIni, 'Ellen (v2)/b.ini': modIni}, separate);
+      expect(result.mods, hasLength(2));
+      expect({for (final mod in result.mods) ...temp.modFolder(mod).listSync().map((e) => p.basename(e.path))},
+          containsAll(['a.ini', 'b.ini']));
+    });
+
+    testWidgets("is left out when it is an addon's, and the rest goes in", (tester) async {
+      await mount(tester);
+      temp.write('RabbitFX', 'RabbitFX.ini', modIni);
+      await tester.runAsync(() => recordAsAddon(ProviderScope.containerOf(context, listen: false), 'RabbitFX'));
+      final result = await install(tester, {'Ellen/a.ini': modIni, 'RabbitFX/b.ini': modIni}, separate);
+      expect(result.mods, ['Ellen'], reason: 'a second RabbitFX crashes the game');
+      expect(temp.has('RabbitFX', 'b.ini'), isFalse);
+    });
   });
 
   testWidgets('a patch: the install waits, and the prompt answers it, keeps it waiting, or ends it', (tester) async {

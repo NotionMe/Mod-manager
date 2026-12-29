@@ -127,7 +127,7 @@ A partial file is `<name>.part` with a small record beside it. It is used only w
 
 ### The copy into the library
 
-**Checked before copying**, so a full drive never leaves half a mod that looks installed. The size is measured from the unpacked folders, and only from those that will be copied, since a mod the library already has is skipped.
+**Checked before copying**, so a full drive never leaves half a mod that looks installed. The size is measured from the unpacked folders, and only from those that will be copied, since a folder with an addon's name is skipped.
 
 **An import says why it installed nothing** (`ImportResult`). Only a real duplicate comes back without a failure. A full drive, a library that can't be written to and a missing library setting each have their own message. Reported as a duplicate, they would send the user looking for a mod that isn't there.
 

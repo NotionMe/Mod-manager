@@ -1,5 +1,5 @@
 /// The names a clash falls back to, shared by every place that picks a free folder name: an import's Keep both, an
-/// install's second file of one mod, first run's bring in and its suggested library folder.
+/// install's taken folder name, first run's bring in and its suggested library folder.
 library;
 
 /// `base (2)`, `base (3)` and on, in the order they are tried. Endless: take what you need.

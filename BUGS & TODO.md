@@ -7,7 +7,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 "Seen" means it happens in the running app, "test" that a throwaway test shows it, and "read" that it comes from reading the code only. File paths are under `app/lib/`.
 
 - [ ] **The first-time setup can't be finished without XXMI, and doesn't say so** (seen). Someone who installs Zenith before XXMI gets "We didn't find ZZMI in the usual places. Choose its folder." with Continue greyed out. Nothing says that ZZMI comes with the XXMI Launcher or where to get that. After installing it, Back and forward still finds nothing, since the search runs once per start: only a restart or picking the folder by hand works. Say what is missing, link to the XXMI Launcher, and add Search again, like the launching step's `NoProtonCard` (`screens/first_run/find_zzmi_step.dart`, `first_run_flow.dart`).
-- [ ] **A Browse install fails when another mod already has that folder name** (test and read). It says only that the mod may already be in the library, deletes the archive, and does the same on every try. Give the new folder a free name (`_distinctName` in `screens/dialogs/install_archive_flow.dart`) unless that folder is this same file, or at least name the mod that is in the way. Skipping a taken name is documented in `docs/importing-mods.md` and `docs/marketplace.md`, so those change too.
 
 ## Before v3: smaller bugs
 

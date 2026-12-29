@@ -382,7 +382,7 @@ void main() {
     });
   });
 
-  testWidgets('a folder name another mod page installed is still left alone', (tester) async {
+  testWidgets("a folder name another page's mod has goes in under a name of its own, that mod untouched", (tester) async {
     await mount(tester);
     await run(
       tester,
@@ -391,15 +391,37 @@ void main() {
       folder: 'Ellen Maid',
       characterId: 'ellen',
     );
+    temp.write('Ellen Maid', 'mod.ini', 'theirs');
+    final before = temp.read('Ellen Maid', '.zenith/metadata.json');
     final other = await run(
       tester,
       seq: 2,
       mod: const GbMod(idRow: 900021, name: 'Another Ellen Maid'),
       file: const GbFile(idRow: 2, file: 'another.zip', description: 'v2'),
       folder: 'Ellen Maid',
+      characterId: 'anby',
+    );
+    expect(other?.mods, ['Ellen Maid (v2)']);
+    expect(other?.failure, isNull);
+    expect(other?.warnings, isEmpty);
+    expect(temp.has('Ellen Maid (v2)', 'mod.ini'), isTrue);
+    expect(characterOf('Ellen Maid (v2)'), 'anby');
+    expect(temp.read('Ellen Maid', 'mod.ini'), 'theirs');
+    expect(temp.read('Ellen Maid', '.zenith/metadata.json'), before);
+  });
+
+  testWidgets('a second file of one page goes in beside the first with no row of the first in Downloads', (tester) async {
+    await mount(tester);
+    const ellen = GbMod(idRow: 900010, name: 'Ellen Maid');
+    temp.write('Ellen Maid', 'mod.ini', 'the first file');
+    final second = await run(
+      tester,
+      mod: ellen,
+      file: const GbFile(idRow: 2, file: 'ellen_maid_white.zip', description: 'White hair ver.'),
+      folder: 'Ellen Maid',
       characterId: 'ellen',
     );
-    expect(other?.mods, isEmpty);
-    expect(temp.modFolder('Ellen Maid (v2)').existsSync(), isFalse);
+    expect(second?.mods, ['Ellen Maid (White hair ver)']);
+    expect(temp.read('Ellen Maid', 'mod.ini'), 'the first file');
   });
 }

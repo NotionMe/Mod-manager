@@ -549,14 +549,16 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
           imageUrls: page.imageUrls,
         );
 
-    // A later file of the same mod page goes in beside an earlier one's folder of the same name rather than being skipped: the picked variants of one mod often share an inner folder name.
-    final installedFromPage = _installedFromPage(container, job);
+    // A mod goes in beside whatever has its name: authors use the same folder names, and the variants of one mod often share theirs.
     final reserved = <String>{};
     Future<String> nameFor(String name) async {
-      if (!installedFromPage.contains(name) || await _isFree(modsPath, name)) return name;
-      final distinct = await _distinctName(modsPath, name, file, reserved);
-      reserved.add(distinct);
-      return distinct;
+      // An addon's name is left to the import, which skips it: a second RabbitFX crashes the game.
+      if (addonOfMod(container, name) != null) return name;
+      final free = !reserved.contains(name) && await _isFree(modsPath, name)
+          ? name
+          : await _distinctName(modsPath, name, file, reserved);
+      reserved.add(free);
+      return free;
     }
 
     final targetNames = <String, String>{};
@@ -566,9 +568,11 @@ Future<InstallStep> _finish(BuildContext context, WidgetRef ref, DownloadJob job
         if (name != path.basename(dir)) targetNames[dir] = name;
       }
     }
-    // The new folders made base first are named as the import names its own.
+    // A new folder made base first is refused when its name is taken, except by an earlier file of the same page.
+    final installedFromPage = _installedFromPage(container, job);
     final overBaseNames = <String, String>{
-      for (final planned in decision.overBase.keys) planned: await nameFor(planned),
+      for (final planned in decision.overBase.keys)
+        planned: installedFromPage.contains(planned) ? await nameFor(planned) : planned,
     };
 
     // **Every base is fetched and checked before anything is imported**, so a base that can't take its patch leaves the library as it was while the question waits again.
