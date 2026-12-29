@@ -523,6 +523,23 @@ void main() {
       expect(find.text('151.1k'), findsOneWidget);
     });
 
+    testWidgets('names a known agent as the Library does', (tester) async {
+      await pump(
+        tester,
+        subs: [captured.first],
+        filter: ContentFilterMode.show,
+        enrichment: {
+          captured.first.idRow: GbMod(
+            idRow: captured.first.idRow,
+            category: const GbCategoryRef(idRow: 38177, name: 'Yuzuha Ukinami'),
+          ),
+        },
+      );
+      expect(captured.first.rootCategory?.idRow, kCharacterSkinsCategoryId);
+      expect(find.text('Ukinami Yuzuha'), findsOneWidget);
+      expect(find.text('Yuzuha Ukinami'), findsNothing);
+    });
+
     testWidgets('Install queues the one current file, as a card does', (tester) async {
       final enriched = enrichmentByMod(parseBareList(loadGbFixture('mod_multi_enrich_newest'), GbMod.fromJson));
       (int, GbFile)? queued;

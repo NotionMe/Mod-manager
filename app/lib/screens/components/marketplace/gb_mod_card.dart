@@ -12,6 +12,7 @@ import '../../../services/gamebanana/content_filter.dart';
 import '../../../services/gamebanana/file_selection.dart';
 import '../../../services/update_check.dart';
 import '../../../utils/addon_providers.dart';
+import '../../../utils/category_agents.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/notifications.dart';
 import '../../../utils/relative_age.dart';
@@ -179,7 +180,10 @@ class _GbModCardState extends ConsumerState<GbModCard> {
         ? null
         : marked != null
         ? marked.agent.fullName
-        : mod.displayCategory?.name ?? widget.enrichment?.category?.name;
+        : shownCategoryName(
+            mod.displayCategory?.name ?? widget.enrichment?.category?.name,
+            typeId: mod.typeCategoryId,
+          );
 
     return Semantics(
       link: true,

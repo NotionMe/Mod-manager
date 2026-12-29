@@ -16,6 +16,7 @@ import '../../../services/gamebanana/remote_mod_metadata.dart';
 import '../../../services/installed_mods_index.dart';
 import '../../../utils/addon_providers.dart';
 import '../../../utils/byte_format.dart';
+import '../../../utils/category_agents.dart';
 import '../../../utils/html_to_markdown.dart';
 import '../../../utils/markdown_description.dart';
 import '../../../utils/marketplace_providers.dart';
@@ -194,6 +195,9 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
     final url = mod?.profileUrl ?? 'https://gamebanana.com/mods/${widget.modId}';
     final category = mod?.displayCategory;
     final tree = ref.watch(characterSkinsTreeProvider).value ?? CharacterSkinsTree.empty;
+    final categoryName = mod == null
+        ? null
+        : shownCategoryName(tree.agentNodeOf(category?.idRow)?.name ?? category?.name, typeId: tree.typeIdOf(mod));
     return PageCrumbs(
       backTooltip: loc.t('marketplace.back'),
       onBack: widget.onBack,
@@ -201,7 +205,7 @@ class _GbDetailViewState extends ConsumerState<GbDetailView> {
         (label: loc.t('marketplace.title'), onTap: widget.onBrowse ?? widget.onBack),
         if (widget.parent case final parent?)
           parent
-        else if (tree.agentNodeOf(category?.idRow)?.name ?? category?.name case final name?)
+        else if (categoryName case final name?)
           (label: name, onTap: category!.idRow == null ? null : () => _showCategory(mod!, category)),
       ],
       // The id once the profile has failed: there is no name to show and never will be, and "Loading…" over a
@@ -689,7 +693,9 @@ class _GbInstallPanel extends ConsumerWidget {
   Widget _header(BuildContext context, AppLocalizations loc, ZenithPalette palette, {required bool isAddon}) {
     final text = Theme.of(context).textTheme;
     final type = _typeLabel(loc);
-    final category = isAddon ? loc.t('addons.addon') : categoryMember ?? mod.displayCategory?.name;
+    final category = isAddon
+        ? loc.t('addons.addon')
+        : categoryMember ?? shownCategoryName(mod.displayCategory?.name, typeId: typeId);
     final byline = _byline(context, loc, palette);
     final size = selectDefaultFile(mod.files).file?.filesize;
     final stats = [

@@ -16,6 +16,7 @@ import '../../../services/gamebanana/content_filter.dart';
 import '../../../services/gamebanana/file_selection.dart';
 import '../../../services/installed_mods_index.dart';
 import '../../../utils/addon_providers.dart';
+import '../../../utils/category_agents.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/state_providers.dart';
 import '../zenith_controls.dart';
@@ -457,7 +458,10 @@ class _InfoBox extends ConsumerWidget {
     final palette = ZenithPalette.of(context);
     final text = Theme.of(context).textTheme;
     // TopSubs names only the root; the enrichment's category is the character for a skin.
-    final category = enrichment?.category?.name ?? sub.rootCategory?.name;
+    final category = shownCategoryName(
+      enrichment?.category?.name ?? sub.rootCategory?.name,
+      typeId: sub.rootCategory?.idRow,
+    );
     final small = smallButtonStyle(context);
     final owned = watchOwnedAs(ref, sub.idRow, installedAs);
     void toAddons() => openAddon(ProviderScope.containerOf(context, listen: false), owned.addon);

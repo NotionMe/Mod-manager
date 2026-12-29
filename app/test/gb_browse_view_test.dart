@@ -18,6 +18,7 @@ import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/services/gamebanana/content_filter.dart';
 import 'package:zenith/services/gamebanana/gamebanana_client.dart';
 import 'package:zenith/services/installed_mods_index.dart';
+import 'package:zenith/utils/category_agents.dart';
 import 'package:zenith/utils/marketplace_providers.dart';
 import 'package:zenith/utils/state_providers.dart';
 
@@ -271,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('lists the live roster by name', (tester) async {
+    testWidgets("lists the live roster by the Library's names", (tester) async {
       await pumpBrowse(
         tester,
         listing: _Listing({
@@ -282,7 +283,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Every agent, A to Z'), findsOneWidget);
       for (final node in roster) {
-        expect(inPopover(node.name!), findsOneWidget);
+        expect(inPopover(shownCategoryName(node.name)!), findsOneWidget);
       }
     });
 

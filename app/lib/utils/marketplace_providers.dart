@@ -18,6 +18,7 @@ import '../services/gamebanana/character_skins_tree.dart';
 import '../services/gamebanana/gamebanana_client.dart';
 import '../services/gamebanana/gamebanana_endpoints.dart';
 import '../services/log/logger.dart';
+import 'category_agents.dart';
 import 'gamebanana_url.dart';
 import 'member_tabs.dart';
 import 'state_providers.dart';
@@ -46,7 +47,7 @@ const List<GbModSort> kMarketplaceSorts = [
   GbModSort.latestModified,
 ];
 
-/// A character picked in the character chip: a Character Skins child, by id, with the name the chip shows.
+/// A character picked in the character chip: a Character Skins child, by id, with GameBanana's name for it.
 @immutable
 class MarketplaceCharacter {
   const MarketplaceCharacter(this.id, this.name);
@@ -56,6 +57,9 @@ class MarketplaceCharacter {
 
   final int id;
   final String name;
+
+  /// The name shown: the Library's for a known agent ([shownCategoryName]).
+  String get shownName => shownCategoryName(name)!;
 
   @override
   bool operator ==(Object other) => other is MarketplaceCharacter && other.id == id && other.name == name;

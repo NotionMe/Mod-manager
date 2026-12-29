@@ -54,6 +54,7 @@ Browsing, downloading and installing have been run against the real GameBanana o
 - **Picking a character turns the type Character on**, and picking another type clears the character. Clearing the character leaves Character on.
 - **The types are the ones GameBanana lists** (`rootCategoriesProvider`). A type the app has no label for shows under its own name, after the others.
 - **The characters are GameBanana's list too**, fetched live. The app's own list has no category ids, and an id is the only thing the filter takes. The ones with a mod in the library come first.
+- **A known agent has the Library's name everywhere in Browse** (`utils/category_agents.dart`): "Lucy", where GameBanana says "Luciana de Montefio". The picker sorts by that name and its search finds both, and the roster's aliases. A category that is no known agent keeps GameBanana's name. Requests go by the category's id, so the shown name is never sent.
 - **Unknown is on the board and not built.** GameBanana has no such category, so the chip could filter nothing.
 
 **For an agent with members, the picker also asks whose mods to show** ([`agent-members.md`](agent-members.md) §9):
@@ -223,7 +224,7 @@ Hide installed, the badge and the creator page's count go by the same.
 ### What is on the cover
 
 - **What the library has** (Installed, or Update ready), **Obsolete** when the author says so, and the **character**. They show over a blurred cover too, since owning a mod isn't adult content. In a narrow card the character's name is cut short and then left out, and the others always show whole.
-- **For an agent with members, a marker says whose mod it is** (`MemberMarker`), also while the list is filtered to that member. A screen reader hears "Sunbringer, Eldreda". Until the tree is loaded the card shows GameBanana's category without a marker, since a member's mod would otherwise read as the whole agent's. Refresh and Try again ask for a failed tree again.
+- **For an agent with members, a marker says whose mod it is** (`MemberMarker`), also while the list is filtered to that member. A screen reader hears "Sunbringer, Eldreda". Until the tree is loaded the card shows GameBanana's name of the member's category without a marker, since a member's mod would otherwise read as the whole agent's. Refresh and Try again ask for a failed tree again.
 - **A blurred cover can't be revealed on the card.** A click opens the mod's page, which can.
 - **On a creator's page the byline names the character**, as the author is the same on every card.
 
@@ -368,7 +369,7 @@ The text keys are written out in full in the code, because `test/l10n_keys_test.
 - **A Character Skins mod counts under its character**, by the name the Library uses, and a member's mod under its agent. A category that isn't a known character gets a tile under its own name.
 - **Any other mod counts under its type**, so all Bangboo skins share a tile. The type is decided first, so a Bangboo category with an agent's name in it isn't taken for the agent (`test/creator_cast_test.dart`).
 - **It works without the category tree**, because it reads the list's records: those name Character Skins as the top category, and a member's category has the agent's name in it. A mod's page doesn't, so this can't be used on one.
-- **Each category name is worked out once and remembered**, since every loaded mod is asked for on each build.
+- **Each category name is worked out once and remembered** (`utils/category_agents.dart`), since every loaded mod is asked for on each build.
 
 **All pages are loaded, up to 20 of 50 mods each**, because the tiles and counts are about everything the author made.
 

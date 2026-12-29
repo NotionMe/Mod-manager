@@ -44,6 +44,7 @@ void main() {
     int? likes = 298000,
     String name = 'Remielle Black & White - OG Variety Pack',
     String? category = 'Alexandrina Sebastiane',
+    int? typeId,
     GbVisibility visibility = GbVisibility.show,
     DateTime? added,
     DateTime? updated,
@@ -57,6 +58,7 @@ void main() {
       isObsolete: obsolete,
       submitter: const GbSubmitter(idRow: 2, name: 'Outbreaksurvivler'),
       subCategory: category == null ? null : GbCategoryRef(name: category),
+      rootCategory: typeId == null ? null : GbCategoryRef(idRow: typeId),
       dateAdded: added ?? DateTime.now().subtract(const Duration(days: 800)),
       dateUpdated: updated ?? DateTime.now().subtract(const Duration(days: 3, hours: 2)),
     );
@@ -559,6 +561,21 @@ void main() {
     });
   });
 
+  group("the character badge names a known agent as the Library does, and keeps GameBanana's name", () {
+    for (final (type, category, shown) in const [
+      (kCharacterSkinsCategoryId, 'Yuzuha Ukinami', 'Ukinami Yuzuha'),
+      (kCharacterSkinsCategoryId, 'Nobody Known', 'Nobody Known'),
+      // Not its agent's, which would read as the whole agent.
+      (kCharacterSkinsCategoryId, 'Eldreda Sunbringer', 'Eldreda Sunbringer'),
+      (kUiCategoryId, 'Yuzuha Ukinami', 'Yuzuha Ukinami'),
+    ]) {
+      testWidgets('$category of type $type reads $shown', (tester) async {
+        await pumpCard(tester, width: 400, card: mod(category: category, typeId: type));
+        expect(find.text(shown), findsOneWidget);
+      });
+    }
+  });
+
   group('the member marker', () {
     const eldredaFiling = (characterId: 'sunbringer', member: 'eldreda');
 
@@ -641,7 +658,7 @@ void main() {
         filing: (characterId: 'ellen', member: null),
       );
       expect(find.byType(MemberMarker), findsNothing);
-      expect(find.text('Ellen Joe'), findsOneWidget, reason: "GameBanana's name, as before");
+      expect(find.text('Ellen Joe'), findsOneWidget, reason: 'the name alone');
     });
 
     testWidgets('a mod not filed yet names its category and carries no marker', (tester) async {

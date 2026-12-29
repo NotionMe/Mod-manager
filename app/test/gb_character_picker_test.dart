@@ -20,7 +20,10 @@ import 'support/localized_harness.dart';
 /// characters, picks and placement, against the live Character Skins roster.
 void main() {
   final roster = parseBareList(loadGbFixture('categories_30305'), GbCategoryNode.fromJson);
-  final sorted = [for (final node in roster) node.name!]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  // By the Library's names, which is what the picker shows and sorts by.
+  final sorted = [
+    for (final node in roster) characterById(RemoteModMetadata.characterIdForCategory(node.name)!)!.fullName,
+  ]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   GbCategoryNode node(String name) => roster.firstWhere((n) => n.name == name);
   MarketplaceQuery picked(String name, {int? id}) =>
       const MarketplaceQuery().withCharacter(MarketplaceCharacter(id ?? node(name).idRow, name));
@@ -115,6 +118,13 @@ void main() {
       expect(fill, ZenithPalette.dark(AccentChoice.violet).selected.background);
     });
 
+    testWidgets("a picked agent reads the Library's name, GameBanana's staying on the query", (tester) async {
+      final query = await pumpPicker(tester, initial: picked('Luciana de Montefio'));
+      expect(find.text('Lucy'), findsOneWidget);
+      expect(find.text('Luciana de Montefio'), findsNothing);
+      expect(query.value.categoryId, 30344);
+    });
+
     testWidgets('a picked category with no roster agent shows its initials on a neutral disc', (tester) async {
       await pumpPicker(tester, initial: picked('Nobody Known', id: 1));
       expect(find.text('Nobody Known'), findsOneWidget);
@@ -190,6 +200,56 @@ void main() {
       expect(query.value.character?.name, matches.first);
       expect(query.value.typeId, kCharacterSkinsCategoryId);
       expect(popover(), findsNothing);
+    });
+
+    testWidgets("an agent goes by the Library's name, in the grid and on the rail, and is asked for by category id", (
+      tester,
+    ) async {
+      final query = await pumpPicker(tester);
+      await open(tester);
+      for (final (shown, upstream) in const [
+        ('Lucy', 'Luciana de Montefio'),
+        ('Nekomata', 'Nekomiya Mana'),
+        ('Tsukishiro Yanagi', 'Yanagi Tsukishiro'),
+        ('Ukinami Yuzuha', 'Yuzuha Ukinami'),
+      ]) {
+        expect(tile(shown), findsOneWidget, reason: shown);
+        expect(tile(upstream), findsNothing, reason: upstream);
+      }
+
+      await tester.tap(find.text('U'));
+      await tester.pumpAndSettle();
+      expect(find.text('Starting with U'), findsOneWidget);
+      await tester.tap(tile('Ukinami Yuzuha'));
+      await tester.pumpAndSettle();
+      expect(query.value.categoryId, node('Yuzuha Ukinami').idRow);
+      expect(find.text('Ukinami Yuzuha'), findsOneWidget, reason: 'the chip');
+    });
+
+    testWidgets('an unknown category keeps its own name', (tester) async {
+      await pumpPicker(
+        tester,
+        children: (id) => id == kCharacterSkinsCategoryId ? const [GbCategoryNode(idRow: 1, name: 'Nobody Known')] : [],
+      );
+      await open(tester);
+      expect(tile('Nobody Known'), findsOneWidget);
+    });
+
+    testWidgets("the search finds an agent by the Library's name, GameBanana's and an alias", (tester) async {
+      await pumpPicker(tester);
+      await open(tester);
+      for (final (text, found) in const [
+        ('lucy', 'Lucy'),
+        ('montefio', 'Lucy'),
+        ('ukinami yuz', 'Ukinami Yuzuha'),
+        ('yuzuha uki', 'Ukinami Yuzuha'),
+        ('soldier 0 anby', 'Soldier 0 - Anby Demara'),
+        ('sanby', 'Soldier 0 - Anby Demara'),
+      ]) {
+        await type(tester, text);
+        expect(find.text('1 found'), findsOneWidget, reason: text);
+        expect(tile(found), findsOneWidget, reason: text);
+      }
     });
 
     testWidgets('Tab goes from the search to the tiles, then to the rail', (tester) async {

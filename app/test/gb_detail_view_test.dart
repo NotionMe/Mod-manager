@@ -174,6 +174,23 @@ void main() {
       expect(wentBack, isTrue);
     });
 
+    testWidgets("a known agent goes by the Library's name, on the crumb and the tag, and is filtered by category id", (
+      tester,
+    ) async {
+      final container = await pumpDetail(
+        tester,
+        profile: mod(category: const GbCategoryRef(idRow: 30344, name: 'Luciana de Montefio')),
+      );
+      expect(find.text('Luciana de Montefio'), findsNothing);
+      expect(find.widgetWithText(ZenithBadge, 'Lucy'), findsOneWidget);
+
+      await tester.tap(crumb('Lucy'));
+      await tester.pumpAndSettle();
+      final query = container.read(marketplaceQueryProvider);
+      expect(query.categoryId, 30344);
+      expect(query.character?.shownName, 'Lucy');
+    });
+
     testWidgets('a root category sets the type chip', (tester) async {
       final container = await pumpDetail(
         tester,

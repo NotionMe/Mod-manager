@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/gamebanana/gamebanana.dart';
 import '../services/gamebanana/remote_mod_metadata.dart';
+import 'category_agents.dart';
 import 'marketplace_providers.dart';
 import 'zzz_characters.dart';
 
@@ -49,27 +50,6 @@ class CreatorGroup {
   int get hashCode => key.hashCode;
 }
 
-/// The roster character each category name maps to, worked out once per name: the mapping runs a pattern per roster
-/// term, and the page asks for the group of every loaded mod on each build, in the tile filter and on each card.
-final Map<String?, String?> _characterOfCategory = {};
-
-/// How many category names have been mapped since the last [resetCreatorCastCache], for the test that holds the
-/// mapping to one per name.
-@visibleForTesting
-int get creatorCategoryLookups => _lookups;
-int _lookups = 0;
-
-@visibleForTesting
-void resetCreatorCastCache() {
-  _characterOfCategory.clear();
-  _lookups = 0;
-}
-
-String? _characterIdFor(String? categoryName) => _characterOfCategory.putIfAbsent(categoryName, () {
-  _lookups++;
-  return RemoteModMetadata.characterIdForCategory(categoryName);
-});
-
 /// The group [mod] belongs to on a creator's page.
 CreatorGroup creatorGroupOf(GbMod mod) {
   final category = mod.displayCategory;
@@ -79,9 +59,8 @@ CreatorGroup creatorGroupOf(GbMod mod) {
   if (rootId != null && rootId != kCharacterSkinsCategoryId) {
     return CreatorGroup.type(rootId, (mod.rootCategory ?? mod.superCategory)?.name ?? category?.name);
   }
-  final characterId = rootId == null ? null : _characterIdFor(category?.name);
-  if (characterId != null) {
-    if (characterById(characterId) case final character?) return CreatorGroup.character(character);
+  if (rootId != null) {
+    if (agentOfCategory(category?.name) case final character?) return CreatorGroup.character(character);
   }
   if (category != null && category.idRow != kCharacterSkinsCategoryId) return CreatorGroup.category(category);
   return CreatorGroup.unfiled;

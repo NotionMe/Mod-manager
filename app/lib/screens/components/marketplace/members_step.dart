@@ -24,7 +24,7 @@ class MembersStep extends StatelessWidget {
   final CharacterData agent;
   final CharacterSkinsTree tree;
 
-  /// The agent's GameBanana category, whose name the title reads and under which the member categories are found.
+  /// The agent's GameBanana category, which the title names and under which the member categories are found.
   final MarketplaceCharacter character;
   final MarketplaceMember? member;
   final ValueChanged<MarketplaceMember?> onPick;
@@ -41,7 +41,7 @@ class MembersStep extends StatelessWidget {
     final palette = ZenithPalette.of(context);
     final categories = tree.memberCategoriesOf(agent, character.id);
     return MemberStepBox<MarketplaceMember?>(
-      title: loc.t('marketplace.picker_members_title', params: {'name': character.name}),
+      title: loc.t('marketplace.picker_members_title', params: {'name': character.shownName}),
       options: [
         (
           value: null,

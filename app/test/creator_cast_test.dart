@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/gamebanana/gamebanana.dart';
 import 'package:zenith/services/gamebanana/character_skins_tree.dart';
 import 'package:zenith/services/gamebanana/remote_mod_metadata.dart';
+import 'package:zenith/utils/category_agents.dart';
 import 'package:zenith/utils/creator_cast.dart';
 
 import 'support/fixtures.dart';
@@ -121,7 +122,7 @@ void main() {
   test("a category's character is worked out once, however many mods and builds ask", () {
     // The page asks for every loaded mod's group on each build, in the tile filter and on each card: up to 1000
     // mods, and the mapping runs a pattern per roster term.
-    resetCreatorCastCache();
+    resetCategoryAgents();
     final mods = listing('mod_index_submitter_2307694');
     for (var build = 0; build < 3; build++) {
       creatorCast(mods, label);
@@ -131,6 +132,6 @@ void main() {
       for (final mod in mods)
         if (mod.rootCategory?.idRow == 30305) mod.displayCategory?.name,
     };
-    expect(creatorCategoryLookups, names.length);
+    expect(categoryAgentLookups, names.length);
   });
 }

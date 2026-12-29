@@ -7,7 +7,7 @@ import '../../../core/palette.dart';
 import '../../../core/type_scale.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/gamebanana/gamebanana.dart';
-import '../../../services/gamebanana/remote_mod_metadata.dart';
+import '../../../utils/category_agents.dart';
 import '../../../utils/marketplace_providers.dart';
 import '../../../utils/member_names.dart';
 import '../../../utils/state_providers.dart';
@@ -36,20 +36,21 @@ const String _letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /// One child of GameBanana's Character Skins category, and the roster agent it maps to, if any: the mapping an
 /// install files a mod under.
 class _Agent {
-  _Agent(this.node) : character = MarketplaceCharacter.ofNode(node), rosterId = _rosterIdFor(node.name);
+  _Agent(this.node) : character = MarketplaceCharacter.ofNode(node), agent = agentOfCategory(node.name);
 
   final GbCategoryNode node;
   final MarketplaceCharacter character;
-  final String? rosterId;
+  final CharacterData? agent;
 
-  String get name => character.name;
+  String? get rosterId => agent?.id;
+
+  String get name => character.shownName;
 
   String get letter => name.isEmpty ? '' : name[0].toUpperCase();
-}
 
-String? _rosterIdFor(String? categoryName) {
-  final id = RemoteModMetadata.characterIdForCategory(categoryName);
-  return id == null ? null : characterById(id)?.id;
+  /// Whether [text], in lower case, is part of GameBanana's name or of one of the roster's, aliases included.
+  bool matches(String text) =>
+      character.name.toLowerCase().contains(text) || (agent?.nameTerms.any((term) => term.contains(text)) ?? false);
 }
 
 /// The Browse page's character filter: a chip that shows the picked character, and a popover of every agent as a
@@ -202,8 +203,7 @@ class _GbCharacterPickerState extends ConsumerState<GbCharacterPicker> {
   /// The roster agent whose member step [character] gets by [tree], or null when it gets none.
   static CharacterData? _stepAgent(MarketplaceCharacter? character, CharacterSkinsTree? tree) {
     if (character == null || tree == null) return null;
-    final rosterId = _rosterIdFor(character.name);
-    final agent = rosterId == null ? null : characterById(rosterId);
+    final agent = agentOfCategory(character.name);
     return agent != null && MembersStep.offered(agent, tree, character.id) ? agent : null;
   }
 
@@ -252,7 +252,7 @@ class _GbCharacterPickerState extends ConsumerState<GbCharacterPicker> {
             onPick: _pickMember,
             focusNode: _stepFocus,
           );
-    final rosterId = character == null ? null : _rosterIdFor(character.name);
+    final rosterId = character == null ? null : agentOfCategory(character.name)?.id;
 
     return TapRegion(
       groupId: _tapGroup,
@@ -435,8 +435,8 @@ class _ChipState extends State<_Chip> {
     final label = character == null
         ? loc.t('marketplace.any_character')
         : member == null
-        ? character.name
-        : character.name +
+        ? character.shownName
+        : character.shownName +
               loc.t(
                 'common.members.filing_member',
                 params: {
@@ -548,7 +548,7 @@ class _ChipFace extends StatelessWidget {
         child: Icon(Icons.person_outline_rounded, size: 13, color: palette.text2),
       );
     }
-    final rosterId = _rosterIdFor(character.name);
+    final rosterId = agentOfCategory(character.name)?.id;
     final tone = palette.element(rosterId == null ? ElementTone.neutral : elementToneOf(rosterId));
     final portrait = CharacterAvatar.assetPathFor(rosterId);
     return Container(
@@ -568,7 +568,7 @@ class _ChipFace extends StatelessWidget {
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             )
           : Text(
-              nameInitials(character.name),
+              nameInitials(character.shownName),
               style: ZenithType.of(context).initialsSmall.copyWith(color: tone.foreground),
             ),
     );
@@ -629,11 +629,9 @@ class _PickerPanel extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final query = text.trim().toLowerCase();
-    // A substring match covers a word that starts with the text too.
     final shown = [
       for (final agent in agents)
-        if (query.isNotEmpty ? agent.name.toLowerCase().contains(query) : (letter == null || agent.letter == letter))
-          agent,
+        if (query.isNotEmpty ? agent.matches(query) : (letter == null || agent.letter == letter)) agent,
     ];
     final showMine = query.isEmpty && letter == null && mine.isNotEmpty;
     final heading = query.isNotEmpty
