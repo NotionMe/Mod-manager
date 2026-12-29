@@ -1,0 +1,634 @@
+[
+    {
+        "_idRow": 749610,
+        "_tsDateAdded": 1796210822,
+        "_sName": "Sunbringer_Wedding",
+        "_aCategory": {
+            "_idRow": 52084,
+            "_sName": "Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915160,
+                "_sFile": "lindverne.zip",
+                "_nFilesize": 59476862,
+                "_tsDateAdded": 1796210331,
+                "_nDownloadCount": 0,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915160",
+                "_sMd5Checksum": "a02fc4dc804e25068bfcd4561b329f9e",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            },
+            {
+                "_idRow": 1915162,
+                "_sFile": "eldreda.zip",
+                "_nFilesize": 85683789,
+                "_tsDateAdded": 1796210421,
+                "_nDownloadCount": 0,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915162",
+                "_sMd5Checksum": "3ea0eeb5f22332b7b3ac69a51954872f",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            },
+            {
+                "_idRow": 1915163,
+                "_sFile": "dracaene.zip",
+                "_nFilesize": 92594304,
+                "_tsDateAdded": 1796210446,
+                "_nDownloadCount": 0,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915163",
+                "_sMd5Checksum": "b3a36532b688cee339e08191decd10bc",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749606,
+        "_tsDateAdded": 1796209450,
+        "_sName": "Eldreda (Sunbringer) \u2014 Angel Outfit (Wings, Halo &",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915153,
+                "_sFile": "eldredaangel.zip",
+                "_nFilesize": 19064495,
+                "_tsDateAdded": 1796209430,
+                "_nDownloadCount": 129,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915153",
+                "_sMd5Checksum": "7ad67e86722b1d15adcf2e5afc63b95a",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749604,
+        "_tsDateAdded": 1796209079,
+        "_sName": "Sunbringer Trio \u2014 Bunny Girl Collection (Eldreda +",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915152,
+                "_sFile": "sunbringerbunny.zip",
+                "_nFilesize": 40842238,
+                "_tsDateAdded": 1796209053,
+                "_nDownloadCount": 151,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915152",
+                "_sMd5Checksum": "e1b290d8fcaefe2283c5a3d213cffe23",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749600,
+        "_tsDateAdded": 1796208017,
+        "_sName": "Eldreda (Sunbringer) \u2014 Full Anti-Censor (3-Stage T",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915135,
+                "_sFile": "eldredaanticensor.zip",
+                "_nFilesize": 7307952,
+                "_tsDateAdded": 1796208002,
+                "_nDownloadCount": 0,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915135",
+                "_sMd5Checksum": "83335a5a8ab498a86c3e71fcd1ef4bd2",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749597,
+        "_tsDateAdded": 1796207696,
+        "_sName": "Eldreda (Sunbringer) \u2014 Race Queen (4 Forms)",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915127,
+                "_sFile": "eldredaracequeen.zip",
+                "_nFilesize": 16818779,
+                "_tsDateAdded": 1796207654,
+                "_nDownloadCount": 148,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915127",
+                "_sMd5Checksum": "e40035e0c8e8ff825ffb550fabb4d529",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749592,
+        "_tsDateAdded": 1796206940,
+        "_sName": "Lindverne Mega Menu Mod!",
+        "_aCategory": {
+            "_idRow": 52086,
+            "_sName": "Lindverne Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52086",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c84bad5bc5.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915083,
+                "_sFile": "snaccubus-lindvernemodularmenumod-gbver.zip",
+                "_nFilesize": 61201962,
+                "_tsDateAdded": 1796205319,
+                "_nDownloadCount": 0,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915083",
+                "_sMd5Checksum": "2534ba575f80fba66729aa3a6268131c",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "Core",
+                "_sDescription": "Core folder + Default Lindverne + Semi-nude Body. Every 300 likes adds a new page!",
+                "_aAnalysisWarnings": {
+                    "contains_exe": [
+                        "Snaccubus-LindverneModularMenuMod-GBVer\/Core\/buffers\/LindverneFace_Face-HeadDiff_Lindverne.vb"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "_idRow": 749590,
+        "_tsDateAdded": 1796206011,
+        "_sName": "Eldreda\u4e28Monikirakira",
+        "_aCategory": {
+            "_idRow": 52084,
+            "_sName": "Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915095,
+                "_sFile": "eldreda_sunbringer_sfw.7z",
+                "_nFilesize": 21079754,
+                "_tsDateAdded": 1796205972,
+                "_nDownloadCount": 215,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915095",
+                "_sMd5Checksum": "a9a9a5e3ea22da8ac053eebf0c997d3d",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749587,
+        "_tsDateAdded": 1796205171,
+        "_sName": "The Regal Mommy - Eidreda v1-Basic\uff08Default Outfit)",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1915072,
+                "_sFile": "the_regal_mommy_-_eidreda_v1-basic.rar",
+                "_nFilesize": 30104398,
+                "_tsDateAdded": 1796204838,
+                "_nDownloadCount": 340,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915072",
+                "_sMd5Checksum": "06415f6ec50a3519b67407294cb79bf1",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "v1",
+                "_sDescription": "latest"
+            }
+        ]
+    },
+    {
+        "_idRow": 749565,
+        "_tsDateAdded": 1796198939,
+        "_sName": "Void Hunterish Eldreda + Hamster's Eldreda",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1914998,
+                "_sFile": "eldreda_void_hunterish_hamster_s_eldreda.zip",
+                "_nFilesize": 58981051,
+                "_tsDateAdded": 1796198522,
+                "_nDownloadCount": 528,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914998",
+                "_sMd5Checksum": "ce9f977fa55a4c8ab6db7ef2e1f351cc",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749530,
+        "_tsDateAdded": 1796191803,
+        "_sName": "Void Hunter-Ish Eldreda",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1914909,
+                "_sFile": "eldreda_void_hunterish.zip",
+                "_nFilesize": 33725761,
+                "_tsDateAdded": 1796191702,
+                "_nDownloadCount": 368,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914909",
+                "_sMd5Checksum": "d3ec7bef79e3138041f2ceff78b18d6b",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": true,
+                "_bHasContents": true
+            },
+            {
+                "_idRow": 1914955,
+                "_sFile": "eldreda_void_hunterish_819b9.zip",
+                "_nFilesize": 33727404,
+                "_tsDateAdded": 1796194128,
+                "_nDownloadCount": 1203,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914955",
+                "_sMd5Checksum": "de91197e7a2d8208bafeb75a77ef5b85",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sDescription": "fixed clipping"
+            }
+        ]
+    },
+    {
+        "_idRow": 749518,
+        "_tsDateAdded": 1796190221,
+        "_sName": "Beefier Eldreda",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1914876,
+                "_sFile": "beefier_eldreda.zip",
+                "_nFilesize": 45338582,
+                "_tsDateAdded": 1796190209,
+                "_nDownloadCount": 322,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914876",
+                "_sMd5Checksum": "27d91dc728788a1999bd5f008c69b309",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            },
+            {
+                "_idRow": 1914877,
+                "_sFile": "beefier_eldreda_nocape.zip",
+                "_nFilesize": 45177411,
+                "_tsDateAdded": 1796190210,
+                "_nDownloadCount": 370,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914877",
+                "_sMd5Checksum": "d266ccd7f29f1c92d739ef861af22d41",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749476,
+        "_tsDateAdded": 1796183583,
+        "_sName": "Suitbringer Eldreda Fit Check",
+        "_aCategory": {
+            "_idRow": 52084,
+            "_sName": "Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1914777,
+                "_sFile": "eldredav1mod.rar",
+                "_nFilesize": 42248210,
+                "_tsDateAdded": 1796183518,
+                "_nDownloadCount": 736,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914777",
+                "_sMd5Checksum": "6576f903c3c25ac91f3bc8eedae923b5",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 749447,
+        "_tsDateAdded": 1796180200,
+        "_sName": "Hamster's Sunbringer",
+        "_aCategory": {
+            "_idRow": 52084,
+            "_sName": "Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1914623,
+                "_sFile": "hamster_s_sunbringer_addons.zip",
+                "_nFilesize": 8570508,
+                "_tsDateAdded": 1796177379,
+                "_nDownloadCount": 1080,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914623",
+                "_sMd5Checksum": "c0f1a4cac4cec752cd9c670311c30678",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "1.0",
+                "_sDescription": "Drag and drop files accordingly"
+            },
+            {
+                "_idRow": 1914625,
+                "_sFile": "hamster_s_lindverne.zip",
+                "_nFilesize": 13082702,
+                "_tsDateAdded": 1796177385,
+                "_nDownloadCount": 1274,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914625",
+                "_sMd5Checksum": "83ba918a55da8c1d42df74da3c81b093",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "1.0",
+                "_sDescription": "Maskless in Base"
+            },
+            {
+                "_idRow": 1914626,
+                "_sFile": "hamster_s_eldreda.zip",
+                "_nFilesize": 23436106,
+                "_tsDateAdded": 1796177399,
+                "_nDownloadCount": 1294,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914626",
+                "_sMd5Checksum": "6a84f2267348a6f7b24cbc2263d28dcf",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "1.0",
+                "_sDescription": "Red Cape in Base"
+            },
+            {
+                "_idRow": 1914699,
+                "_sFile": "hamster_s_dracie_7203c.zip",
+                "_nFilesize": 10395433,
+                "_tsDateAdded": 1796180167,
+                "_nDownloadCount": 331,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914699",
+                "_sMd5Checksum": "b040cdc95c9a6d4ad5041196a6db3570",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": true,
+                "_bHasContents": true,
+                "_sVersion": "1.0"
+            },
+            {
+                "_idRow": 1914776,
+                "_sFile": "hamster_s_dracie_746c4.zip",
+                "_nFilesize": 10395441,
+                "_tsDateAdded": 1796183396,
+                "_nDownloadCount": 939,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914776",
+                "_sMd5Checksum": "ae07ff49a856b7a176963890e7edf022",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "1.1",
+                "_sDescription": "Fixed .ini file"
+            }
+        ]
+    },
+    {
+        "_idRow": 749436,
+        "_tsDateAdded": 1796178839,
+        "_sName": "Eldreda Original model NSFW",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1914659,
+                "_sFile": "mushoku_eldreda_free.zip",
+                "_nFilesize": 6721172,
+                "_tsDateAdded": 1796178806,
+                "_nDownloadCount": 1984,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914659",
+                "_sMd5Checksum": "9d9211ac5e99cf4135dafc3774068938",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true
+            }
+        ]
+    },
+    {
+        "_idRow": 745890,
+        "_tsDateAdded": 1795694911,
+        "_sName": "Sunbringer",
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aFiles": [
+            {
+                "_idRow": 1905066,
+                "_sFile": "old_sunbringer.rar",
+                "_nFilesize": 30820909,
+                "_tsDateAdded": 1795694566,
+                "_nDownloadCount": 1516,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1905066",
+                "_sMd5Checksum": "e00cc1a5ac87e20a4d90fefa94ec30e1",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": true,
+                "_bHasContents": true,
+                "_sVersion": "0.9"
+            },
+            {
+                "_idRow": 1909120,
+                "_sFile": "sunbringer.rar",
+                "_nFilesize": 32176882,
+                "_tsDateAdded": 1795906316,
+                "_nDownloadCount": 2257,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1909120",
+                "_sMd5Checksum": "05ca6265d4a7ddd54780afb7ab8ca81b",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": true,
+                "_bHasContents": true,
+                "_sVersion": "0.9.5"
+            },
+            {
+                "_idRow": 1915108,
+                "_sFile": "sunbringer_10.rar",
+                "_nFilesize": 21896457,
+                "_tsDateAdded": 1796206516,
+                "_nDownloadCount": 228,
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1915108",
+                "_sMd5Checksum": "4dae0fb6c729887852f1bd539296345d",
+                "_sAnalysisState": "done",
+                "_sAnalysisResult": "ok",
+                "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                "_sAvState": "done",
+                "_sAvResult": "clean",
+                "_bIsArchived": false,
+                "_bHasContents": true,
+                "_sVersion": "1.0"
+            }
+        ]
+    }
+]

@@ -1,0 +1,378 @@
+{
+  "_idRow": 527935,
+  "_nStatus": "0",
+  "_bIsPrivate": false,
+  "_bAccessorIsSubmitter": false,
+  "_bIsTrashed": false,
+  "_bIsWithheld": false,
+  "_sName": "Censor Remover & No Outlines (12.03 v3.4.0)",
+  "_sCommentsMode": "open",
+  "_tsDateModified": 1796260551,
+  "_tsDateAdded": 1720971392,
+  "_sProfileUrl": "https://gamebanana.com/mods/527935",
+  "_aPreviewContent": {
+    "screenshots": [
+      {
+        "_sFile220": "sgi_common_thumbs_6693f0120d40f_220.webp",
+        "_hFile220": 110,
+        "_sFile530": "sgi_common_thumbs_6693f0120d40f_530.webp",
+        "_hFile530": 265,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "6693f0120d40f.jpg",
+        "_sCaption": "Left : Before / Right : After"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_6693f015bb4fe_100.webp",
+        "_hFile100": 50,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "6693f015bb4fe.jpg",
+        "_sCaption": "Left : Before / Right : After"
+      }
+    ]
+  },
+  "_nUpdatesCount": 26,
+  "_bHasUpdates": true,
+  "_tsDateUpdated": 1796260585,
+  "_nAllTodosCount": 0,
+  "_bHasTodos": false,
+  "_nPostCount": 671,
+  "_aTags": [],
+  "_bCreatedBySubmitter": true,
+  "_bIsPorted": false,
+  "_nThanksCount": 440,
+  "_sInitialVisibility": "show",
+  "_aMetadata": {
+    "_aConfig": {
+      "_aAiUsage": {
+        "_aAreas": {
+          "art": "Art/Visuals",
+          "code": "Code/Logic",
+          "audio": "Audio",
+          "concept": "Concept/Planning/Design",
+          "profile": "Submission Elements"
+        },
+        "_aLevels": {
+          "na": "N/A",
+          "no": "None",
+          "mi": "Minor",
+          "mo": "Moderate",
+          "ma": "Major"
+        }
+      }
+    }
+  },
+  "_aAiUsage": {
+    "art": "no",
+    "code": "no",
+    "audio": "no",
+    "concept": "no",
+    "profile": "no"
+  },
+  "_sDownloadUrl": "https://gamebanana.com/mods/download/527935",
+  "_nDownloadCount": 648305,
+  "_sPayType": "free",
+  "_aFiles": [
+    {
+      "_idRow": 1916144,
+      "_sFile": "censor_remover_v340.zip",
+      "_nFilesize": 169579,
+      "_tsDateAdded": 1796260541,
+      "_nDownloadCount": 25776,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1916144",
+      "_sMd5Checksum": "65edd50a4c1fd5857beea8975c59861a",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sDescription": "Censor Remover. For v3.4.",
+      "_aAnalysisWarnings": {
+        "contains_exe": [
+          "ShaderFixes/02549f5219c55aa4-ps_replace.bin",
+          "ShaderFixes/043ec96c6def6a83-ps_replace.bin",
+          "ShaderFixes/17c45f532677dad6-ps_replace.bin",
+          "ShaderFixes/1d2cd45787486611-ps_replace.bin",
+          "ShaderFixes/23df6e7f52f51f12-ps_replace.bin",
+          "ShaderFixes/29292263b8c88d67-ps_replace.bin",
+          "ShaderFixes/3c79e5a6b6f603f4-ps_replace.bin",
+          "ShaderFixes/762ac6a7242cf46e-ps_replace.bin",
+          "ShaderFixes/79800a49ecee2af6-ps_replace.bin",
+          "ShaderFixes/7db717d57b665acf-ps_replace.bin",
+          "ShaderFixes/91c0aaf065c0d22b-ps_replace.bin",
+          "ShaderFixes/998d71d4472b139d-ps_replace.bin",
+          "ShaderFixes/a02f89476014381f-ps_replace.bin",
+          "ShaderFixes/a269267690c99e64-ps_replace.bin",
+          "ShaderFixes/a76cf55a93f481a9-ps_replace.bin",
+          "ShaderFixes/ae8cb2402a2f5cdd-ps_replace.bin",
+          "ShaderFixes/f30bc7a8638488fe-ps_replace.bin"
+        ]
+      }
+    },
+    {
+      "_idRow": 1656629,
+      "_sFile": "no_outlines_0ef81.zip",
+      "_nFilesize": 598,
+      "_tsDateAdded": 1774362355,
+      "_nDownloadCount": 36106,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1656629",
+      "_sMd5Checksum": "08dea097f61bd062f27e2136798acd1a",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sDescription": "(Optional) Install this to enable the 'No Outlines' mod."
+    }
+  ],
+  "_nSubscriberCount": 3384,
+  "_aContributingStudios": [],
+  "_sLicense": "<a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\"><img alt=\"Creative Commons License\" style=\"border-width:0\" src=\"https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png\" /></a><br />This work is licensed under a <a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\">Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License</a>.",
+  "_aLicenseChecklist": {
+    "yes": [
+      "Download and install this Mod"
+    ],
+    "ask": [
+      "Redistribute this Mod on other sites",
+      "Modify this Mod and distribute the modified Mod on GameBanana",
+      "Modify this Mod and distribute the modified Mod on another site",
+      "Use parts of this Mod in another Mod and distribute the Mod on GameBanana",
+      "Use parts of this Mod in another Mod and distribute the Mod on another site",
+      "Use this Mod or components of this Mod in adult/NSFW content"
+    ],
+    "no": [
+      "Use this Mod or components of this Mod commercially"
+    ]
+  },
+  "_bGenerateTableOfContents": false,
+  "_sText": "<h2 data-path-to-node=\"3\"><b data-path-to-node=\"3\" data-index-in-node=\"0\">Overview</b></h2>This mod combines two visual enhancements for Zenless Zone Zero into one package: <b data-path-to-node=\"3\" data-index-in-node=\"82\">Censor Remover</b> (removing character transparency when the camera is close) and <b data-path-to-node=\"3\" data-index-in-node=\"160\">disabling character outlines</b>.<br><br><h3 data-path-to-node=\"5\"><b data-path-to-node=\"5\" data-index-in-node=\"0\">[ Important: Regarding \"Executable\" Warnings ]</b></h3>You may notice a warning about the file being \"Executable\" because of the <code data-path-to-node=\"6\" data-index-in-node=\"74\">.bin</code> files inside the zip. <b data-path-to-node=\"6\" data-index-in-node=\"101\">I want to assure you that these are not viruses.</b> These shader binaries are essential for resolving potential freezing issues.<br><br><hr data-path-to-node=\"7\"><h3 data-path-to-node=\"8\"><b data-path-to-node=\"8\" data-index-in-node=\"0\">Features</b></h3><ul data-path-to-node=\"9\"><li><b data-path-to-node=\"9,0,0\" data-index-in-node=\"0\">Censor Remover:</b> Prevents characters from fading away or becoming transparent as the camera approaches.<br><br></li><li><b data-path-to-node=\"9,1,0\" data-index-in-node=\"0\">[Optional] No Outlines:</b> Removes the black outlines from playable characters for a cleaner look.<br><br><ul data-path-to-node=\"9,1,1\"><li><b data-path-to-node=\"9,1,1,0,0\" data-index-in-node=\"0\">Toggle Key:</b> Press <b data-path-to-node=\"9,1,1,0,0\" data-index-in-node=\"18\">9</b> (not Numpad) to turn outlines on/off.<br><br></li><li>Note: This feature <b data-path-to-node=\"8,1,1,1,0\" data-index-in-node=\"26\">will NOT work</b> unless the <b data-path-to-node=\"8,1,1,1,0\" data-index-in-node=\"51\">Censor Remover (ShaderFixes)</b> is installed. It depends on those files to function.<br></li></ul></li></ul><h3 data-path-to-node=\"10\"><b data-path-to-node=\"10\" data-index-in-node=\"0\">Requirements</b></h3><ul data-path-to-node=\"11\"><li><b data-path-to-node=\"11,0,0\" data-index-in-node=\"0\">Zenless Zone Zero 3dmigoto</b> (ZZMI, XXMI, etc.)<br><br></li></ul><hr data-path-to-node=\"12\"><h3 data-path-to-node=\"13\"><b data-path-to-node=\"13\" data-index-in-node=\"0\">Installation</b></h3><ol start=\"1\" data-path-to-node=\"14\"><li><b data-path-to-node=\"14,0,0\" data-index-in-node=\"0\" class=\"SelectedElement\">Mandatory (Censor Remover):</b> Move all <code data-path-to-node=\"14,0,0\" data-index-in-node=\"39\">.txt</code> and <code data-path-to-node=\"14,0,0\" data-index-in-node=\"48\">.bin</code> files from the zip's <code data-path-to-node=\"14,0,0\" data-index-in-node=\"74\">ShaderFixes</code> folder into your game's <code data-path-to-node=\"14,0,0\" data-index-in-node=\"110\">ShaderFixes</code> folder.<br><br></li><li><b data-path-to-node=\"14,1,0\" data-index-in-node=\"0\">Optional (No Outlines):</b> If you want to remove outlines, move the <code data-path-to-node=\"14,1,0\" data-index-in-node=\"65\">no-outlines.ini</code> from the zip's <code data-path-to-node=\"14,1,0\" data-index-in-node=\"96\">Mods</code> folder into your game's <code data-path-to-node=\"14,1,0\" data-index-in-node=\"125\">Mods</code> folder.<br><br></li><li>Restart the game.<br><br></li></ol><h3 data-path-to-node=\"15\"><b data-path-to-node=\"15\" data-index-in-node=\"0\">Uninstallation</b></h3><ul data-path-to-node=\"16\"><li><b data-path-to-node=\"16,0,0\" data-index-in-node=\"0\">Manual:</b> Delete <code data-path-to-node=\"16,0,0\" data-index-in-node=\"15\">no-outlines.ini</code> from your <code data-path-to-node=\"16,0,0\" data-index-in-node=\"41\">Mods</code> folder and remove the corresponding <code data-path-to-node=\"16,0,0\" data-index-in-node=\"82\">.txt</code>/<code data-path-to-node=\"16,0,0\" data-index-in-node=\"87\">.bin</code> files from your <code data-path-to-node=\"16,0,0\" data-index-in-node=\"108\">ShaderFixes</code> folder.<br><br></li><li><b data-path-to-node=\"16,1,0\" data-index-in-node=\"0\">PowerShell Script:</b> You can automate the cleanup by running this command inside your <code data-path-to-node=\"16,1,0\" data-index-in-node=\"84\">ShaderFixes</code> folder: <br><br></li></ul><pre># Iterate through all .txt files in the current directory\r\nGet-ChildItem *.txt | ForEach-Object {\r\n    # Check if the file contains specific phrases to identify unwanted mods\r\n    # Target patterns: \"Bypass Transparency Filter\" or \"No outlines playable character\"\r\n    if (Select-String -Path $_.FullName -Pattern \"Bypass Transparency Filter|No outlines playable character\") {\r\n        \r\n        # Remove the identified .txt file\r\n        Remove-Item -Path $_.FullName -Force\r\n        \r\n        # Remove the corresponding .bin file (same name, different extension)\r\n        $binFile = $_.FullName.Replace('.txt', '.bin')\r\n        Remove-Item -Path $binFile -Force -ErrorAction SilentlyContinue\r\n        \r\n        Write-Host \"Cleanup complete: Removed $($_.Name) and its associated .bin file.\" -ForegroundColor Cyan\r\n    }\r\n}</pre><hr data-path-to-node=\"18\"><h3 data-path-to-node=\"19\"><b data-path-to-node=\"19\" data-index-in-node=\"0\">Notice</b></h3>I recommend using <a href=\"https://gamebanana.com/mods/531649\">RabbitFX </a>instead, as it includes a built-in feature to Censor Remover. Maintaining this mod has become challenging, and it may eventually become obsolete.<br><br>Please let me know if you encounter any issues where the mod does not work correctly.<br><br>",
+  "_sLang": "en",
+  "_bIsObsolete": false,
+  "_nLikeCount": 7803,
+  "_nViewCount": 1313216,
+  "_sVersion": "v3.4.0",
+  "_bAcceptsDonations": true,
+  "_bShowRipePromo": false,
+  "_aEmbeddables": {
+    "_sEmbeddableImageBaseUrl": "https://gamebanana.com/mods/embeddables/527935",
+    "_aVariants": [
+      "small",
+      "small_square",
+      "medium",
+      "medium_square",
+      "medium_square_minimal",
+      "large",
+      "large_minimal",
+      "large_square",
+      "large_minimal_square",
+      "thumbnail"
+    ]
+  },
+  "_aSubmitter": {
+    "_idRow": 3549585,
+    "_sName": "summersby",
+    "_sUserTitle": "Bananite",
+    "_sHonoraryTitle": "",
+    "_tsJoinDate": 1720632190,
+    "_sAvatarUrl": "https://images.gamebanana.com/img/av/66a0a78740b3a.jpg",
+    "_sSigUrl": "",
+    "_sProfileUrl": "https://gamebanana.com/members/3549585",
+    "_sPointsUrl": "https://gamebanana.com/members/logs/pointslog/3549585",
+    "_sMedalsUrl": "https://gamebanana.com/members/stats/medals/3549585",
+    "_bIsOnline": false,
+    "_sLocation": "<a href=\"https://gamebanana.com\">Home</a> > <a href=\"https://gamebanana.com/members\">Members</a> > <a href=\"https://gamebanana.com/members/3549585\">summersby</a> > <a href=\"/members/settings/3549585\">Control Center : summersby</a>",
+    "_sOnlineTitle": "",
+    "_sOfflineTitle": "",
+    "_nPoints": 141931,
+    "_nPointsRank": 148,
+    "_aNormalMedals": [
+      [
+        "thanks_recvd_1.png",
+        "Received thanks 5 times",
+        "normal",
+        1987065
+      ],
+      [
+        "m_pr_1.png",
+        "Reached 1,000 Points",
+        "normal",
+        1988382
+      ],
+      [
+        "m_pr_2.png",
+        "Reached 2,500 Points",
+        "normal",
+        1988383
+      ],
+      [
+        "mods1.png",
+        "Submitted 5 Mods",
+        "normal",
+        1989714
+      ],
+      [
+        "subscribers_1.png",
+        "Reached 10 subscribers",
+        "normal",
+        1989878
+      ],
+      [
+        "m_pr_3.png",
+        "Reached 7,500 Points",
+        "normal",
+        2007674
+      ],
+      [
+        "m_age_1.png",
+        "One month a member",
+        "normal",
+        2091008
+      ],
+      [
+        "m_pr_4.png",
+        "Reached 25,000 Points",
+        "normal",
+        2174080
+      ],
+      [
+        "mods2.png",
+        "Submitted 10 Mods",
+        "normal",
+        2434808
+      ],
+      [
+        "tools1.png",
+        "Submitted 1 Tool",
+        "normal",
+        2595878
+      ],
+      [
+        "m_age_2.png",
+        "6 months a member",
+        "normal",
+        2667446
+      ],
+      [
+        "m_age_3.png",
+        "1 year a member",
+        "normal",
+        3425290
+      ],
+      [
+        "m_age_4.png",
+        "2 years a member",
+        "normal",
+        5087582
+      ]
+    ],
+    "_aRareMedals": [
+      [
+        "subscribers_2.png",
+        "Reached 50 subscribers",
+        "rare",
+        2037019
+      ],
+      [
+        "thanks_recvd_2.png",
+        "Received thanks 50 times",
+        "rare",
+        2176801
+      ],
+      [
+        "m_pr_5.png",
+        "Reached 75,000 Points",
+        "rare",
+        3093767
+      ]
+    ],
+    "_aLegendaryMedals": [
+      [
+        "subscribers_3.png",
+        "Reached 100 subscribers",
+        "legendary",
+        2111059
+      ],
+      [
+        "thanks_recvd_3.png",
+        "Received thanks 500 times",
+        "legendary",
+        4145852
+      ]
+    ],
+    "_bHasRipe": false,
+    "_nBuddyCount": 139,
+    "_nSubscriberCount": 2185,
+    "_aDonationMethods": [
+      {
+        "_sTitle": "Bitcoin Wallet",
+        "_sValue": "bc1qnumj9r9selhezyyzgumms6xw2xuxgg5dszyf9uvfmrjaeslepj8q99jlle",
+        "_sInputType": "text",
+        "_sInputPlaceholder": "Wallet Address...",
+        "_sIconClasses": "MiscIcon BitcoinWalletIcon",
+        "_sValueTemplate": "<code>%VALUE%</code>",
+        "_bIsUrl": false,
+        "_sFormattedValue": "<code>bc1qnumj9r9selhezyyzgumms6xw2xuxgg5dszyf9uvfmrjaeslepj8q99jlle</code>"
+      }
+    ],
+    "_bAccessorIsBuddy": false,
+    "_bBuddyRequestExistsWithAccessor": false,
+    "_bAccessorIsSubscribed": false,
+    "_aDefaultLicenseChecklist": [
+      "yes",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "no",
+      "ask"
+    ],
+    "_sDefaultLicense": "",
+    "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/66c359bb3f54f.jpg"
+  },
+  "_bFollowLinks": true,
+  "_aGame": {
+    "_idRow": 19567,
+    "_sName": "Zenless Zone Zero",
+    "_sAbbreviation": "ZZZ",
+    "_sProfileUrl": "https://gamebanana.com/games/19567",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_sBannerUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_nSubscriberCount": 111284,
+    "_bHasSubmissionQueue": false,
+    "_bAccessorIsSubscribed": false
+  },
+  "_aCategory": {
+    "_idRow": 29874,
+    "_sName": "Other/Misc",
+    "_sModelName": "ModCategory",
+    "_sProfileUrl": "https://gamebanana.com/mods/cats/29874",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6688c2aba07b5.png",
+    "_bIsObsolete": false
+  },
+  "_aFeaturings": {
+    "3day": {
+      "_sFeatureGroup": "3day",
+      "_sTitle": "Best of the Banana",
+      "_sIconClasses": "MiscIcon FeaturedBestOfTheBananaIcon",
+      "_tsDate": 1721228401
+    }
+  },
+  "_aCredits": [
+    {
+      "_sGroupName": "Author",
+      "_aAuthors": [
+        {
+          "_idRow": 3549585,
+          "_sName": "summersby",
+          "_sProfileUrl": "https://gamebanana.com/members/3549585",
+          "_sAvatarUrl": "https://images.gamebanana.com/img/av/66a0a78740b3a.jpg",
+          "_bIsOnline": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First run · pick a library folder</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.winbtn{width:46px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:#A9ADB5;cursor:pointer}
+.winbtn:hover{background:#1A1C20}.winbtn.x:hover{background:#C4352B;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:9px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-pri:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-on{background:var(--ac);color:#0B0C0E}
+.b-off{background:#1A1C20;color:#A9ADB5;border:1px solid #2A2D33}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.step{display:flex;align-items:center;gap:14px;color:#80858F}
+.step .num{width:28px;height:28px;border-radius:8px;border:1px solid #2F3239;display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:12px}
+.step.done{color:#A9ADB5}.step.done .num{background:#1A1C20;color:var(--ac);border-color:#2F3239}
+.step.cur{color:#ECEDEE}.step.cur .num{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.opt{display:flex;align-items:flex-start;gap:14px;width:100%;padding:16px 18px;border-radius:12px;border:1px solid #2A2D33;background:#121316;cursor:pointer;text-align:left}
+.opt.on{border-color:color-mix(in srgb,var(--ac) 60%,#2A2D33);background:color-mix(in srgb,var(--ac) 6%,#121316)}
+.opt.bad{border-color:#7A2A24;background:#1C0F0E}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #4A4E57;flex:none;margin-top:2px;position:relative}
+.opt.on .radio{border-color:var(--ac)}
+.opt.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
+.opt.bad .radio{border-color:#FF8A7A}
+.opt.bad .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#FF8A7A}
+.ok{display:flex;align-items:center;gap:8px;color:#C9CCD2;font-size:12px}
+.ok .i{color:var(--ac);width:14px;height:14px}
+.meter{position:relative;height:6px;border-radius:3px;background:#22252A;overflow:hidden}
+.meter span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#4A4E57}
+.av{position:relative;overflow:hidden;width:24px;height:24px;border-radius:7px;flex:none;border:2px solid #15161A}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.av + .av{margin-left:-7px}
+.el-ice{background:#12303D}.el-fire{background:#3D1A10}.el-elec{background:#14244A}.el-ether{background:#331741}.el-phys{background:#382F10}
+.map{display:flex;flex-direction:column;padding:16px 18px;border-radius:12px;border:1px solid #1E2024;background:#0E0F12}
+.node{display:flex;align-items:center;gap:12px}
+.tile{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;border:1px solid #2A2D33;background:#15171A;color:#A9ADB5}
+.tile.lib{border-color:color-mix(in srgb,var(--ac) 50%,#2A2D33);background:color-mix(in srgb,var(--ac) 10%,#15171A);color:var(--ac)}
+.tile.badt{border-color:#7A2A24;background:#2A1311;color:#FF8A7A}
+.links{display:flex;align-items:center;gap:12px;height:34px}
+.links .ln{width:36px;display:flex;justify-content:center}
+.links .ln span{width:2px;height:34px;background:repeating-linear-gradient(180deg,var(--ac) 0 5px,transparent 5px 9px);background-size:2px 18px;animation:flow-down 1.1s linear infinite}
+@keyframes flow-down{to{background-position:0 18px}}
+@media (prefers-reduced-motion: reduce){.links .ln span{animation:none}}
+.err{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid #7A2A24;background:#2A1311;color:#FFD3CC;font-size:12px}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: auto">
+      <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+      <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
+    </div>
+    <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+    <button class="winbtn" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg></button>
+    <button class="winbtn x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+    <section style="flex: 1 1 420px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 72px 56px 56px; background-color: #0D0E10; background-image: radial-gradient(#1C1F23 1.2px, transparent 1.4px); background-size: 12px 12px; border-right: 1px solid #1E2024">
+      <div style="position: relative; display: flex; flex-direction: column; gap: 18px; max-width: 420px">
+        <img src="../../../app/assets/brand/logo-detailed.png" alt="" style="width: 132px; height: 132px; margin-bottom: 10px; filter: drop-shadow(0 18px 40px rgba(0,0,0,.55))">
+        <h1 class="disp" style="font-size: 40px; font-weight: 800; line-height: 1.05; text-transform: uppercase">Set up in<br>about a minute</h1>
+        <p style="color: #A9ADB5; font-size: 14px; line-height: 1.6">Mods stay in your own library folder. Turning one on puts a link to it in ZZMI, so nothing is copied and turning it off never touches the files.</p>
+      </div>
+      <ol style="position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+          <li class="{{s.cls}}" aria-current="{{s.current}}">
+            <span class="num">
+              <sc-if value="{{s.done}}" hint-placeholder-val="{{true}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; stroke-width: 2.4"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></sc-if>
+              <sc-if value="{{s.todo}}" hint-placeholder-val="{{false}}">{{s.num}}</sc-if>
+            </span>{{s.label}}
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+
+    <section style="flex: 1.3 1 520px; display: flex; flex-direction: column; padding: 48px 64px 40px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 20px; max-width: 620px; justify-content: center">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mono" style="color: #80858F; font-size: 12px">STEP {{num}} OF {{total}}</span>
+          <h2 class="disp" style="font-size: 28px; font-weight: 700">Where should your mods live?</h2>
+          <p style="color: #A9ADB5; font-size: 14px">{{intro}}</p>
+        </div>
+
+        <div role="radiogroup" aria-label="Library folder" style="display: flex; flex-direction: column; gap: 10px">
+          <button class="{{sugCls}}" role="radio" aria-checked="{{sugChecked}}" onClick="{{pickSug}}">
+            <span class="radio"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600">ZZZ Mods</span><span class="badge b-on">{{sugBadge}}</span></span>
+              <span class="mono" style="font-size: 12px; color: #A9ADB5; word-break: break-all">~/ZZZ Mods</span>
+              <sc-if value="{{fresh}}" hint-placeholder-val="{{true}}">
+                <span style="font-size: 12px; color: #80858F">A new folder in your home folder. Zenith makes it when you continue.</span>
+              </sc-if>
+              <sc-if value="{{existing}}" hint-placeholder-val="{{false}}">
+                <span style="display: flex; flex-direction: column; gap: 6px">
+                  <span class="ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>A Zenith library from an earlier install</span>
+                  <span style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #C9CCD2">
+                    <span style="display: flex">
+                      <sc-for list="{{found}}" as="a" hint-placeholder-count="5"><span class="{{a.cls}}"><img src="{{a.img}}" alt=""></span></sc-for>
+                    </span>
+                    61 mods for 14 characters · 7.9 GB
+                  </span>
+                  <span style="font-size: 12px; color: #80858F">Zenith picks it up as it is, notes and update tracking included.</span>
+                </span>
+              </sc-if>
+              <sc-if value="{{sugOn}}" hint-placeholder-val="{{true}}">
+                <span style="display: flex; flex-direction: column; gap: 6px; padding-top: 2px">
+                  <span class="meter" aria-hidden="true"><span style="width: 77%"></span></span>
+                  <span style="font-size: 12px; color: #80858F">212 GB free of 931 GB on this drive</span>
+                </span>
+              </sc-if>
+            </span>
+          </button>
+
+          <sc-if value="{{inside}}" hint-placeholder-val="{{false}}">
+            <button class="{{ownCls}}" role="radio" aria-checked="{{ownChecked}}" onClick="{{pickOwn}}">
+              <span class="radio"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+                <span style="font-weight: 600">Library</span>
+                <span class="mono" style="font-size: 12px; color: #A9ADB5; word-break: break-all">~/Games/XXMI Launcher/ZZMI/Mods/Library</span>
+                <sc-if value="{{ownOn}}" hint-placeholder-val="{{true}}">
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #FF8A7A"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5M12 15.8v.01"></path></svg>This folder is inside ZZMI's Mods folder</span>
+                </sc-if>
+              </span>
+            </button>
+          </sc-if>
+
+          <button class="opt" style="align-items: center">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #A9ADB5"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>
+            <span style="flex: 1; color: #C9CCD2">Choose a different folder</span>
+          </button>
+        </div>
+
+        <sc-if value="{{showMap}}" hint-placeholder-val="{{true}}">
+          <div class="map" aria-label="How the two folders work together">
+            <div class="node">
+              <span class="tile lib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                <span style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><b style="font-weight: 600">Library</b><span class="mono" style="font-size: 12px; color: #A9ADB5">~/ZZZ Mods</span></span>
+                <span style="font-size: 12px; color: #80858F">Every mod you have, one folder per character</span>
+              </span>
+            </div>
+            <div class="links"><span class="ln"><span></span></span><span class="mono" style="font-size: 11px; color: var(--ac)">LINKS TO THE MODS YOU TURN ON</span></div>
+            <div class="node">
+              <span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h-1.5a5 5 0 0 0 0 10h1.5M16 7h1.5a5 5 0 0 1 0 10h-1.5M8.5 12h7"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                <span style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><b style="font-weight: 600">ZZMI</b><span class="mono" style="font-size: 12px; color: #A9ADB5">~/Games/XXMI Launcher/ZZMI/Mods</span></span>
+                <span style="font-size: 12px; color: #80858F">What the game loads. Only links, never the mods themselves</span>
+              </span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{badMap}}" hint-placeholder-val="{{false}}">
+          <div class="map" aria-label="Why this folder doesn't work" style="border-color: #3A1A17">
+            <div class="node">
+              <span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h-1.5a5 5 0 0 0 0 10h1.5M16 7h1.5a5 5 0 0 1 0 10h-1.5M8.5 12h7"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                <span style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><b style="font-weight: 600">ZZMI</b><span class="mono" style="font-size: 12px; color: #A9ADB5">~/Games/XXMI Launcher/ZZMI/Mods</span></span>
+                <span style="font-size: 12px; color: #80858F">The game loads everything in here</span>
+              </span>
+            </div>
+            <div class="node" style="margin: 10px 0 0 18px; padding-left: 30px; border-left: 2px solid #7A2A24">
+              <span class="tile badt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                <span style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><b style="font-weight: 600">Library</b><span class="mono" style="font-size: 12px; color: #A9ADB5">Mods/Library</span></span>
+                <span style="font-size: 12px; color: #FFB4A8">So the game would load every mod in it, on or off</span>
+              </span>
+            </div>
+            <div class="err" style="margin-top: 14px">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #FF8A7A; margin-top: 1px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5M12 15.8v.01"></path></svg>
+              <span>Pick a folder outside ZZMI. The suggested one above works.</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <p style="font-size: 12px; color: #80858F">Mods can be large, so a drive with room to spare is best. You can move the library later in Settings.</p>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; gap: 12px; max-width: 620px; padding-top: 24px; border-top: 1px solid #1E2024">
+        <button class="btn btn-ghost"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Back</button>
+        <button class="btn btn-pri" disabled="{{blocked}}">{{cta}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","default":"New folder","options":["New folder","Library from before","Inside ZZMI’s Mods folder"]},"platform":{"editor":"enum","options":["Linux","Windows"],"default":"Linux"},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = '../../../app/assets/characters/';
+    const ELLEN = C + 'ellen.png', JANE = C + 'jane.png', MIYABI = C + 'miyabi.png', NICOLE = C + 'nicole.png', YANAGI = C + 'yanagi.png';
+    const linux = (this.props.platform ?? 'Linux') === 'Linux';
+    const scenario = this.props.scenario ?? 'New folder';
+    const existing = scenario === 'Library from before';
+    const inside = scenario === 'Inside ZZMI’s Mods folder';
+    const key = scenario;
+    const s = this.state.key === key ? this.state : { sel: inside ? 'own' : 'sug' };
+    const set = (patch) => this.setState({ key, sel: s.sel, ...patch });
+    const sugOn = s.sel === 'sug';
+    const ownOn = s.sel === 'own';
+
+    const labels = ['Welcome', 'Find ZZMI'].concat(linux ? ['Set up launching'] : [], ['Pick a library folder', 'Bring in mods you already have']);
+    const cur = labels.length - 2;
+    const steps = labels.map((label, i) => ({
+      label, num: i + 1,
+      done: i < cur, todo: i >= cur,
+      cls: i < cur ? 'step done' : i === cur ? 'step cur' : 'step',
+      current: i === cur ? 'step' : null
+    }));
+    const found = [[ELLEN, 'ice'], [JANE, 'phys'], [MIYABI, 'ice'], [NICOLE, 'ether'], [YANAGI, 'elec']]
+      .map(([img, el]) => ({ img, cls: 'av el-' + el }));
+
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      steps, num: cur + 1, total: labels.length,
+      intro: existing
+        ? 'Your home folder already has a Zenith library in it. Keep using it, or start a new one somewhere else.'
+        : 'This is the real home of your mods. ZZMI only ever gets links to the ones you turn on.',
+      fresh: !existing, existing,
+      sugBadge: existing ? 'Your library' : 'Suggested',
+      found,
+      sugCls: sugOn ? 'opt on' : 'opt',
+      sugChecked: sugOn ? 'true' : 'false',
+      sugOn,
+      pickSug: () => set({ sel: 'sug' }),
+      inside,
+      ownCls: ownOn ? 'opt bad' : 'opt',
+      ownChecked: ownOn ? 'true' : 'false',
+      ownOn,
+      pickOwn: () => set({ sel: 'own' }),
+      showMap: !(inside && ownOn), badMap: inside && ownOn,
+      blocked: inside && ownOn,
+      cta: existing && sugOn ? 'Use this library' : 'Continue'
+    };
+  }
+}
+</script>
+</body>
+</html>

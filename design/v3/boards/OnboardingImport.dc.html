@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First run · bring in mods</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.winbtn{width:46px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:#A9ADB5;cursor:pointer}
+.winbtn:hover{background:#1A1C20}.winbtn.x:hover{background:#C4352B;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:9px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-pri:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.step{display:flex;align-items:center;gap:14px;color:#80858F}
+.step .num{width:28px;height:28px;border-radius:8px;border:1px solid #2F3239;display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:12px}
+.step.done{color:#A9ADB5}.step.done .num{background:#1A1C20;color:var(--ac);border-color:#2F3239}
+.step.cur{color:#ECEDEE}.step.cur .num{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.el-ice{background:#12303D}.el-fire{background:#3D1A10}.el-elec{background:#14244A}.el-ether{background:#331741}.el-phys{background:#382F10}.el-misc{background:#1E2126;color:#A9ADB5}
+.av{position:relative;overflow:hidden;width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.scroll{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:10px;align-items:start;max-height:404px;overflow:auto;padding-right:4px;padding-bottom:24px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.grp{border-radius:12px;border:1px solid #2A2D33;background:#121316;overflow:hidden}
+.grp-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #1E2024}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 12px;border:0;background:transparent;cursor:pointer;text-align:left}
+.mrow:hover{background:#17191D}
+.cb{width:16px;height:16px;border-radius:4px;border:1.5px solid #4A4E57;display:grid;place-items:center;flex:none;color:transparent}
+.mrow.on .cb{background:var(--ac);border-color:var(--ac);color:#0B0C0E}
+.mrow.skip .nm{color:#80858F;text-decoration:line-through;text-decoration-color:#4A4E57}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#80858F;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid #5C616B}
+.st.live{color:#C9CCD2}.st.live::before{background:var(--ac);border-color:var(--ac)}
+.prow{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px}
+.pst{width:16px;height:16px;flex:none;display:grid;place-items:center}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid #2A2D33;border-top-color:var(--ac);animation:spin .8s linear infinite}
+.wait{width:6px;height:6px;border-radius:50%;background:#3A3E46}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+.bar{position:relative;height:8px;border-radius:4px;background:#22252A;overflow:hidden}
+.bar span{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ac)}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:#A9ADB5}
+.note .i{color:var(--ac);width:15px;height:15px;margin-top:1px}
+.done-ring{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--ac);color:#0B0C0E;box-shadow:0 0 0 8px color-mix(in srgb,var(--ac) 14%,transparent),0 0 60px color-mix(in srgb,var(--ac) 45%,transparent)}
+.big{position:relative;overflow:hidden;width:76px;height:96px;border-radius:14px;flex:none;border:2px solid #0B0C0E}
+.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.big .n{position:absolute;right:5px;bottom:5px;min-width:22px;height:20px;padding:0 6px;border-radius:6px;background:rgba(11,12,14,.85);font-family:'Geist Mono',monospace;font-size:11px;display:grid;place-items:center}
+.sumrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #1E2024}
+.sumrow:last-child{border-bottom:0}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: auto">
+      <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+      <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
+    </div>
+    <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+    <button class="winbtn" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg></button>
+    <button class="winbtn x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+    <section style="flex: 1 1 420px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 72px 56px 56px; background-color: #0D0E10; background-image: radial-gradient(#1C1F23 1.2px, transparent 1.4px); background-size: 12px 12px; border-right: 1px solid #1E2024">
+      <div style="position: relative; display: flex; flex-direction: column; gap: 18px; max-width: 420px">
+        <img src="../../../app/assets/brand/logo-detailed.png" alt="" style="width: 132px; height: 132px; margin-bottom: 10px; filter: drop-shadow(0 18px 40px rgba(0,0,0,.55))">
+        <h1 class="disp" style="font-size: 40px; font-weight: 800; line-height: 1.05; text-transform: uppercase">Set up in<br>about a minute</h1>
+        <p style="color: #A9ADB5; font-size: 14px; line-height: 1.6">Mods stay in your own library folder. Turning one on puts a link to it in ZZMI, so nothing is copied and turning it off never touches the files.</p>
+      </div>
+      <ol style="position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+          <li class="{{s.cls}}" aria-current="{{s.current}}">
+            <span class="num">
+              <sc-if value="{{s.done}}" hint-placeholder-val="{{true}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; stroke-width: 2.4"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></sc-if>
+              <sc-if value="{{s.todo}}" hint-placeholder-val="{{false}}">{{s.num}}</sc-if>
+            </span>{{s.label}}
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+
+    <section style="flex: 1.3 1 520px; display: flex; flex-direction: column; padding: 40px 64px 40px">
+
+      <sc-if value="{{pick}}" hint-placeholder-val="{{true}}">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; max-width: 620px; justify-content: center">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mono" style="color: #80858F; font-size: 12px">STEP {{total}} OF {{total}}</span>
+          <h2 class="disp" style="font-size: 28px; font-weight: 700">Bring in your mods</h2>
+          <p style="color: #A9ADB5; font-size: 14px">ZZMI's Mods folder already has 12 mods. Zenith moves them into your library and sorts them by character. The game keeps loading the same ones as before.</p>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <span style="font-size: 12px; color: #C9CCD2"><b style="font-weight: 600">{{pickedN}} of 12</b> picked · {{pickedSize}}</span>
+          <button class="btn btn-sm btn-ghost" onClick="{{toggleAll}}">{{allLbl}}</button>
+        </div>
+
+        <div class="scroll" role="group" aria-label="Mods found in ZZMI">
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="7">
+            <div class="grp">
+              <div class="grp-h">
+                <sc-if value="{{g.img}}" hint-placeholder-val="{{true}}"><span class="{{g.avCls}}"><img src="{{g.img}}" alt=""></span></sc-if>
+                <sc-if value="{{g.unknown}}" hint-placeholder-val="{{false}}"><span class="av el-misc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6M12 17v.01"></path></svg></span></sc-if>
+                <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                  <b style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</b>
+                  <span style="font-size: 11px; color: #80858F">{{g.sub}}</span>
+                </span>
+              </div>
+              <sc-for list="{{g.mods}}" as="m" hint-placeholder-count="2">
+                <button class="{{m.cls}}" role="checkbox" aria-checked="{{m.checked}}" onClick="{{m.toggle}}" title="{{m.folder}}">
+                  <span class="cb"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+                  <span class="nm" style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.name}}</span>
+                  <span class="{{m.stCls}}">{{m.st}}</span>
+                  <span class="mono" style="font-size: 11px; color: #80858F; width: 52px; text-align: right">{{m.size}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9v-5z"></path><path d="m9 12 2.2 2.2L15.5 10"></path></svg><span>Each folder is moved first, then a link takes its place. Mods that were off stay off. If a move fails, the folder stays where it was.</span></span>
+          <span class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #80858F"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.01"></path></svg><span>Ones you untick stay in ZZMI as they are, and Zenith leaves them alone. Wrong character? Change it on the mod's page later.</span></span>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{moving}}" hint-placeholder-val="{{false}}">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 18px; max-width: 620px; justify-content: center">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mono" style="color: #80858F; font-size: 12px">STEP {{total}} OF {{total}}</span>
+          <h2 class="disp" style="font-size: 28px; font-weight: 700">Bringing in your mods</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="7" aria-label="Mods moved">
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12px"><span style="color: #C9CCD2">Moving <b style="font-weight: 600">Casual Jacket</b> for Nicole Demara</span><span class="mono" style="color: #80858F">7 OF 12</span></div>
+          <div class="bar"><span style="width: 54%"></span></div>
+        </div>
+        <div class="scroll" aria-hidden="true">
+          <sc-for list="{{progress}}" as="g" hint-placeholder-count="7">
+            <div class="grp">
+              <div class="grp-h">
+                <sc-if value="{{g.img}}" hint-placeholder-val="{{true}}"><span class="{{g.avCls}}"><img src="{{g.img}}" alt=""></span></sc-if>
+                <sc-if value="{{g.unknown}}" hint-placeholder-val="{{false}}"><span class="av el-misc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6M12 17v.01"></path></svg></span></sc-if>
+                <b style="flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</b>
+              </div>
+              <sc-for list="{{g.mods}}" as="m" hint-placeholder-count="2">
+                <div class="prow">
+                  <span class="pst">
+                    <sc-if value="{{m.done}}" hint-placeholder-val="{{true}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; stroke-width: 2.4; color: var(--ac)"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></sc-if>
+                    <sc-if value="{{m.now}}" hint-placeholder-val="{{false}}"><span class="spin"></span></sc-if>
+                    <sc-if value="{{m.wait}}" hint-placeholder-val="{{false}}"><span class="wait"></span></sc-if>
+                  </span>
+                  <span style="{{m.nameStyle}}">{{m.name}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <span class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9v-5z"></path><path d="m9 12 2.2 2.2L15.5 10"></path></svg><span>Keep the game closed until this is done. Stopping finishes the mod being moved, so nothing is left half-way.</span></span>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{allSet}}" hint-placeholder-val="{{false}}">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 26px; max-width: 620px; justify-content: center">
+        <span class="done-ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 34px; height: 34px; stroke-width: 2.4"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h2 class="disp" style="font-size: 32px; font-weight: 700">You're all set</h2>
+          <p style="color: #A9ADB5; font-size: 14px">12 mods are in your library, sorted by character. 9 of them are on, the same ones the game loaded before.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <sc-for list="{{bigs}}" as="b" hint-placeholder-count="7">
+            <span class="{{b.cls}}" title="{{b.name}}">
+              <sc-if value="{{b.img}}" hint-placeholder-val="{{true}}"><img src="{{b.img}}" alt="{{b.name}}"></sc-if>
+              <sc-if value="{{b.unknown}}" hint-placeholder-val="{{false}}"><span style="position: absolute; inset: 0; display: grid; place-items: center; color: #80858F; font-size: 11px; text-align: center; padding: 8px">Other</span></sc-if>
+              <span class="n">{{b.n}}</span>
+            </span>
+          </sc-for>
+        </div>
+        <div style="border: 1px solid #2A2D33; border-radius: 12px; background: #121316">
+          <div class="sumrow">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac)"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>
+            <span style="flex: 1">Library</span><span class="mono" style="font-size: 12px; color: #A9ADB5">~/ZZZ Mods</span>
+          </div>
+          <div class="sumrow">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac)"><path d="M8 7h-1.5a5 5 0 0 0 0 10h1.5M16 7h1.5a5 5 0 0 1 0 10h-1.5M8.5 12h7"></path></svg>
+            <span style="flex: 1">ZZMI</span><span class="mono" style="font-size: 12px; color: #A9ADB5">~/Games/XXMI Launcher/ZZMI</span>
+          </div>
+          <sc-if value="{{linux}}" hint-placeholder-val="{{true}}">
+            <div class="sumrow">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac)"><path d="M7 5.5v13l11-6.5z"></path></svg>
+              <span style="flex: 1">Launching</span><span class="mono" style="font-size: 12px; color: #A9ADB5">GE-Proton10-15 · umu-launcher</span>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 22px; max-width: 620px; justify-content: center">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mono" style="color: #80858F; font-size: 12px">STEP {{total}} OF {{total}}</span>
+          <h2 class="disp" style="font-size: 28px; font-weight: 700">Nothing to bring in</h2>
+          <p style="color: #A9ADB5; font-size: 14px">ZZMI's Mods folder is empty, so there's nothing to move. Your library is ready for your first mod.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; padding: 22px; border-radius: 12px; border: 1px dashed #2F3239">
+          <span style="width: 48px; height: 48px; border-radius: 12px; border: 1px dashed #3A3E46; display: grid; place-items: center; color: #5C616B; flex: none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 4px">
+            <b style="font-weight: 600">Two ways to get mods</b>
+            <span style="font-size: 12px; color: #A9ADB5">Browse GameBanana from the sidebar, or drop a downloaded archive anywhere on Zenith's window.</span>
+          </span>
+        </div>
+      </div>
+      </sc-if>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 620px; padding-top: 22px; border-top: 1px solid #1E2024">
+        <sc-if value="{{showBack}}" hint-placeholder-val="{{true}}"><button class="btn btn-ghost"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Back</button></sc-if>
+        <sc-if value="{{noBack}}" hint-placeholder-val="{{false}}"><span></span></sc-if>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <sc-if value="{{pick}}" hint-placeholder-val="{{true}}">
+            <button class="btn btn-ghost">Skip, leave them in ZZMI</button>
+            <button class="btn btn-pri" disabled="{{noneLeft}}">{{bringLbl}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+          </sc-if>
+          <sc-if value="{{moving}}" hint-placeholder-val="{{false}}">
+            <button class="btn btn-ghost">Stop after this one</button>
+            <button class="btn btn-pri" disabled>Bringing in…</button>
+          </sc-if>
+          <sc-if value="{{allSet}}" hint-placeholder-val="{{false}}">
+            <button class="btn btn-pri">Open my library<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+          </sc-if>
+          <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+            <button class="btn btn-pri">Finish<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","default":"Mods found","options":["Mods found","Bringing them in","All set","Nothing to bring in"]},"platform":{"editor":"enum","options":["Linux","Windows"],"default":"Linux"},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = '../../../app/assets/characters/';
+    const ELLEN = C + 'ellen.png', JANE = C + 'jane.png', MIYABI = C + 'miyabi.png', NICOLE = C + 'nicole.png', YANAGI = C + 'yanagi.png', BURNICE = C + 'burnice.png';
+    const linux = (this.props.platform ?? 'Linux') === 'Linux';
+    const scenario = this.props.scenario ?? 'Mods found';
+    const pick = scenario === 'Mods found';
+    const moving = scenario === 'Bringing them in';
+    const allSet = scenario === 'All set';
+    const empty = scenario === 'Nothing to bring in';
+
+    // name, folder, on, MB
+    const DATA = [
+      ['Ellen Joe', ELLEN, 'ice', [['Maid Uniform', 'Maid Uniform', true, 84], ['Beach Day', 'DISABLED_Beach Day', false, 120]]],
+      ['Hoshimi Miyabi', MIYABI, 'ice', [['Winter Kimono', 'Miyabi Winter Kimono', true, 210], ['Short Hair', 'DISABLED_MiyabiShortHair', false, 64]]],
+      ['Jane Doe', JANE, 'phys', [['Office Look', 'JaneOffice', true, 96]]],
+      ['Tsukishiro Yanagi', YANAGI, 'elec', [['Glasses Off', 'Yanagi_NoGlasses', true, 12]]],
+      ['Nicole Demara', NICOLE, 'ether', [['Casual Jacket', 'NicoleJacket', true, 140], ['Twin Tails Recolor', 'Nicole TwinTails Recolor', true, 38]]],
+      ['Burnice White', BURNICE, 'fire', [['Racer Suit', 'Burnice Racer', true, 178]]],
+      ['Not sure whose', null, 'misc', [['Better UI', 'BetterUI', true, 2], ['Sharper Text', 'SharperText_v2', true, 1], ['old_backup', 'DISABLED_old_backup', false, 1100]]]
+    ];
+    const all = [];
+    DATA.forEach(([g, , , mods]) => mods.forEach((m) => all.push(g + '/' + m[1])));
+
+    const key = scenario;
+    const s = this.state.key === key ? this.state : { skip: [] };
+    const set = (patch) => this.setState({ key, skip: s.skip, ...patch });
+    const skip = s.skip;
+    const fmt = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
+
+    let pickedN = 0, pickedMb = 0;
+    const groups = DATA.map(([name, img, el, mods]) => {
+      const rows = mods.map(([mname, folder, live, mb]) => {
+        const id = name + '/' + folder;
+        const on = !skip.includes(id);
+        if (on) { pickedN++; pickedMb += mb; }
+        return {
+          name: mname, folder,
+          cls: on ? 'mrow on' : 'mrow skip',
+          checked: on ? 'true' : 'false',
+          st: live ? 'On' : 'Off',
+          stCls: live ? 'st live' : 'st',
+          size: fmt(mb),
+          toggle: () => set({ skip: on ? skip.concat(id) : skip.filter((x) => x !== id) })
+        };
+      });
+      const unknown = !img;
+      return {
+        name, img, unknown,
+        avCls: 'av el-' + el,
+        sub: unknown ? 'Goes into Other' : mods.length + (mods.length === 1 ? ' mod' : ' mods'),
+        mods: rows
+      };
+    });
+
+    let n = 0;
+    const progress = DATA.map(([name, img, el, mods]) => ({
+      name, img, unknown: !img, avCls: 'av el-' + el,
+      mods: mods.map(([mname]) => {
+        n++;
+        const done = n < 7, now = n === 7, wait = n > 7;
+        return { name: mname, done, now, wait, nameStyle: wait ? 'color: #80858F' : now ? 'color: #ECEDEE; font-weight: 600' : 'color: #C9CCD2' };
+      })
+    }));
+
+    const bigs = DATA.map(([name, img, el, mods]) => ({
+      name, img, unknown: !img, n: mods.length, cls: 'big el-' + el
+    }));
+
+    const labels = ['Welcome', 'Find ZZMI'].concat(linux ? ['Set up launching'] : [], ['Pick a library folder', 'Bring in mods you already have']);
+    const cur = allSet ? labels.length : labels.length - 1;
+    const steps = labels.map((label, i) => ({
+      label, num: i + 1,
+      done: i < cur, todo: i >= cur,
+      cls: i < cur ? 'step done' : i === cur ? 'step cur' : 'step',
+      current: i === cur ? 'step' : null
+    }));
+
+    const everyOn = skip.length === 0;
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      linux, steps, total: labels.length,
+      pick, moving, allSet, empty,
+      showBack: pick || empty, noBack: moving || allSet,
+      groups, progress, bigs,
+      pickedN, pickedSize: fmt(pickedMb),
+      allLbl: everyOn ? 'Untick all' : 'Tick all',
+      toggleAll: () => set({ skip: everyOn ? all.slice() : [] }),
+      noneLeft: pickedN === 0,
+      bringLbl: pickedN === 1 ? 'Bring in 1 mod' : 'Bring in ' + pickedN + ' mods'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Turn on over another member's mods</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.sk{background:#15171A;border-radius:8px}
+.dots{background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.2px);background-size:6px 6px}
+.t-fire{background-color:#3D1A10}.t-ether{background-color:#331741}
+.av{position:relative;overflow:hidden;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:9px;flex:none}
+.av::after{content:"";position:absolute;right:-4px;top:0;width:7px;height:100%;background:currentColor;opacity:.55;transform:skewX(-18deg)}
+.av-gen{background:#42140C;color:#FF8566}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #17191C}
+.row:last-child{border-bottom:0}
+.dia{width:8px;height:8px;border-radius:2px;background:var(--ac);transform:rotate(45deg);flex:none}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; height: 900px; background: #0B0C0E; overflow: hidden">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column">
+  <div style="height: 44px; border-bottom: 1px solid #1E2024; background: #0A0B0D; display: flex; align-items: center; gap: 10px; padding-left: 16px"><img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt=""><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
+  <div style="flex: 1; display: flex">
+    <div style="width: 216px; background: #0A0B0D; border-right: 1px solid #1E2024; padding: 22px 14px; display: flex; flex-direction: column; gap: 12px">
+      <div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div>
+    </div>
+    <div style="width: 280px; border-right: 1px solid #1E2024; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div class="sk" style="height: 36px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column">
+      <div class="sk" style="height: 146px; border-radius: 0; background: #1A0F0B"></div>
+      <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+        <div class="sk" style="height: 34px; width: 260px"></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div></div></div>
+        <div class="sk" style="height: 34px; width: 200px; margin-top: 10px"></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(4,5,6,.72)"></div>
+
+<div role="alertdialog" aria-modal="true" aria-labelledby="mc-title" aria-describedby="mc-desc" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; max-width: calc(100% - 32px); display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 18px; background: #0F1012; border: 1px solid #2A2D33; box-shadow: 0 30px 80px rgba(0,0,0,.6)">
+  <div style="display: flex; gap: 14px; align-items: center">
+    <span class="{{thumbCls}}" style="width: 64px; height: 44px; border-radius: 8px; flex: none; border: 1px solid #23262B"></span>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h2 id="mc-title" style="font-size: 17px; font-weight: 600">Turn on {{mod}}?</h2>
+      <span style="font-size: 12px; color: #80858F">Sunbringer · {{forWhom}}</span>
+    </div>
+  </div>
+
+  <p id="mc-desc" style="color: #C9CCD2; line-height: 1.6">{{why}}</p>
+
+  <div role="table" aria-label="What each of them wears" style="display: flex; flex-direction: column; border: 1px solid #23262B; border-radius: 12px; overflow: hidden">
+    <div role="row" class="row" style="padding-top: 8px; padding-bottom: 8px; background: #121316; border-bottom-color: #23262B">
+      <span role="columnheader" class="lbl">Character</span>
+      <span role="columnheader" class="lbl">Now</span>
+      <span aria-hidden="true"></span>
+      <span role="columnheader" class="lbl">After</span>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+      <div role="row" class="row">
+        <span role="cell" style="display: flex; align-items: center; gap: 10px; font-weight: 600"><span class="av av-gen">{{r.ini}}</span>{{r.name}}</span>
+        <span role="cell" style="{{r.nowStyle}}">{{r.now}}</span>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #4A4E57"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+        <span role="cell" style="display: flex; align-items: center; gap: 8px; min-width: 0">
+          <sc-if value="{{r.afterIsMod}}" hint-placeholder-val="{{true}}"><span class="dia"></span><b style="font-weight: 600">{{r.after}}</b></sc-if>
+          <sc-if value="{{r.afterIsDefault}}" hint-placeholder-val="{{false}}"><span style="color: #80858F">Default look</span></sc-if>
+        </span>
+      </div>
+    </sc-for>
+  </div>
+
+  <span style="font-size: 12px; color: #A9ADB5">One at a time is on for Sunbringer: each of them wears one mod at a time.</span>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding-top: 2px">
+    <span style="font-size: 12px; color: #80858F; margin-right: auto">Nothing is deleted</span>
+    <a class="btn btn-ghost" href="Members.dc.html">Cancel</a>
+    <a class="btn btn-pri" href="Members.dc.html">Turn on {{mod}}</a>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"case":{"editor":"enum","default":"Mod for all three","options":["Mod for all three","Mod for one of them"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Mod for all three: turning on Gala Night while Battle Maid (Eldreda) and Dracie Hoodie (Dracaene) are on.
+    // Mod for one of them: turning on Battle Maid (Eldreda) while Gala Night, a mod for all three, is on.
+    const trio = (this.props.case ?? 'Mod for all three') === 'Mod for all three';
+    const plan = trio
+      ? [['EL', 'Eldreda', 'Battle Maid', 'Gala Night'], ['LI', 'Lindverne', null, 'Gala Night'], ['DR', 'Dracaene', 'Dracie Hoodie', 'Gala Night']]
+      : [['EL', 'Eldreda', 'Gala Night', 'Battle Maid'], ['LI', 'Lindverne', 'Gala Night', null], ['DR', 'Dracaene', 'Gala Night', null]];
+    const rows = plan.map(([ini, name, now, after]) => ({
+      ini, name,
+      now: now || 'Default look',
+      nowStyle: now ? 'color: #C9CCD2' : 'color: #80858F',
+      after: after || '',
+      afterIsMod: !!after,
+      afterIsDefault: !after
+    }));
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      mod: trio ? 'Gala Night' : 'Battle Maid',
+      forWhom: trio ? 'for all three' : 'for Eldreda',
+      thumbCls: trio ? 'dots t-ether' : 'dots t-fire',
+      why: trio
+        ? 'Gala Night changes all three of them, so it turns off Battle Maid and Dracie Hoodie.'
+        : 'Gala Night is on, and it changes all three. A mod is on or off as a whole, so turning it off for Eldreda puts Lindverne and Dracaene back on their default look too.',
+      rows
+    };
+  }
+}
+</script>
+</body>
+</html>

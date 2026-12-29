@@ -1,0 +1,1804 @@
+{
+    "_aMetadata": {
+        "_nRecordCount": 37,
+        "_nPerpage": 5,
+        "_bIsComplete": false
+    },
+    "_aRecords": [
+        {
+            "_idRow": 467347,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "All Lady&Girl NPC mod for ZenlessZoneZero",
+            "_tsDateModified": 1794308758,
+            "_tsDateAdded": 1792686606,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/467347",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p><span style=\"color: oklab(0.952693 0.000792831 -0.00253612); font-family: &quot;gg sans&quot;, &quot;Microsoft YaHei New&quot;, \u5fae\u8f6f\u96c5\u9ed1, &quot;Microsoft Yahei&quot;, &quot;Microsoft JhengHei&quot;, \u5b8b\u4f53, SimSun, &quot;Noto Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; font-size: 16px;\"><strong><span class=\"RedColor\">\u8bf7\u6ce8\u610f\u9700\u8981\u4e0b\u8f7d\u6211\u63d0\u4f9b\u7684slotfix\uff0c<\/span><\/strong><span class=\"RedColor\">\u7136\u540e\u5c06\u5b83\u653e\u5230\u4ee5\u4e0b\u76ee\u5f55\uff1a..\\XXMI Launcher\\ZZMI\\Core\\ZZMI\\Libraries\\SlotFix\\SlotFix.ini,\u8986\u76d6\u540c\u540d\u6587\u4ef6<\/span><\/span><\/p><p><span style=\"color: oklab(0.952693 0.000792831 -0.00253612); font-family: &quot;gg sans&quot;, &quot;Microsoft YaHei New&quot;, \u5fae\u8f6f\u96c5\u9ed1, &quot;Microsoft Yahei&quot;, &quot;Microsoft JhengHei&quot;, \u5b8b\u4f53, SimSun, &quot;Noto Sans&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; font-size: 16px;\"><strong><span class=\"RedColor\">Please note that you need to download the slotfix I provided, <\/span><\/strong><span class=\"RedColor\">then put it in the following directory: ..\\XXMI Launcher\\ZZMI\\Core\\ZZMI\\Libraries\\SlotFix\\SlotFix.ini, overwriting the file with the same name<\/span><\/span><\/p><p>\u5df2\u67094.2\u7248\u672c\uff08\u6e38\u620f3.2\u7248\u672c\uff09\u7684\u53ea\u9700\u8981\u4e0b\u8f7dV4.31 fix.zip\u7136\u540e\u89e3\u538b\u8986\u76d6\u5373\u53ef\uff0c\u65b0\u4e0b\u8f7d\u5219\u9700\u8981\u4e0b\u8f7dpart1-6\u51716\u4e2azip\u6587\u4ef6\uff0c<\/p><p>For those who are in version 4.2 (game version 3.2), you only need to download V4.31 fix.zip and unzip it. For new downloads, you need to download part 1-6, a total of 6 zip files.<\/p><p><\/p>",
+            "_sLang": "",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1367828,
+                "_sName": "sora_",
+                "_sUserTitle": "\u4e0d\u63a5\u5b9a\u5236\uff0c\u53ef\u63d0\u60f3\u6cd5",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1381419260,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/694e89c31cf28.png",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1367828",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1367828",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1367828",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/26516\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/6b079edb2be40.png\"\/><span>Azur Promilia<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/games\/26516\">WiPs<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/cats\/3511\">Other\/Misc<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/105597\">APMI - Teaser<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1149745,
+                "_nPointsRank": 4,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        951336
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        951337
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        951338
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        951339
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        951340
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        987729
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        989290
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        994661
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        1009957
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        1011227
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        1012228
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        1013624
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        1015818
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        1036357
+                    ],
+                    [
+                        "m_cl_1.png",
+                        "Unlocked Treehouse VIP clearance",
+                        "normal",
+                        1094357
+                    ],
+                    [
+                        "returns_1.png",
+                        "Returned 100 times",
+                        "normal",
+                        3883643
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        951341
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        987731
+                    ],
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        1014387
+                    ],
+                    [
+                        "new_game_pioneer.png",
+                        "Became a Game Pioneer",
+                        "rare",
+                        1016154
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        1025798
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1032229
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        1126614
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1277725
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        1452829
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1812553
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2732875
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        2867614
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        1025980
+                    ],
+                    [
+                        "m_age_7.png",
+                        "10 years a member",
+                        "legendary",
+                        1282742
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1332843
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1849696
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        5104317
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 16,
+                "_nSubscriberCount": 14573,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/c\/sora_33",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/c\/sora_33\">Patreon Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "Arial Black",
+                    "_sTextColor": "#ff3838",
+                    "_sTextHoverColor": "#fa47d6",
+                    "_sBorderColor": "#000000"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Arial Black';color:#ff3838;",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6951b10586728.gif",
+                "_aCubeatar": {
+                    "Speed": 0,
+                    "SpinAxes": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "4.31",
+            "_aChangeLog": [
+                {
+                    "text": "\u6dfb\u52a0\u4e862\u4e2a\u6d3b\u52a8npc\u7684\u8d34\u56fe \/ Added textures for 2 event NPCs",
+                    "cat": ""
+                },
+                {
+                    "text": "\u4fee\u590d\u4e8615\u4e2aNPC\u7684Mod \/ Fixed 15 NPC mods",
+                    "cat": ""
+                },
+                {
+                    "text": "\u5bf9\u6240\u6709Mod\u7684\u683c\u5f0f\u8fdb\u884c\u4e86\u8c03\u6574\u4ee5\u89e3\u51b3\u90e8\u5206\u89c6\u89d2\u4e0b\u8eab\u4f53\u53d8\u6697\u7684\u95ee\u9898 \/ Updated all mod formatting to resolve the issue where bodies appeared dark from certain camera angles",
+                    "cat": ""
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "All Lady&Girl NPC mod for ZZZ (game V3.3 update)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/537466",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/537466"
+            },
+            "_aFileRowIds": [
+                1859200,
+                1859202,
+                1859502,
+                1859965,
+                1859961,
+                1859959,
+                1859963,
+                1859960,
+                1883835
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1859200,
+                    "_sFile": "v431_fix.zip",
+                    "_nFilesize": 26828146,
+                    "_tsDateAdded": 1792672777,
+                    "_nDownloadCount": 5004,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859200",
+                    "_sMd5Checksum": "9ee1fd0e000ad8f4f7ff369f059c708e",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true
+                },
+                {
+                    "_idRow": 1859502,
+                    "_sFile": "all_lady_girl_npc_mod_for_zenlesszonezero_part1_v431.zip",
+                    "_nFilesize": 248562087,
+                    "_tsDateAdded": 1792688657,
+                    "_nDownloadCount": 7595,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859502",
+                    "_sMd5Checksum": "8c15ba0328bfe160025863bbdf757429",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "4.31",
+                    "_sDescription": "1\/6"
+                },
+                {
+                    "_idRow": 1859965,
+                    "_sFile": "all_lady_girl_npc_mod_for_zenlesszonezero_part2_v43.zip",
+                    "_nFilesize": 267972109,
+                    "_tsDateAdded": 1792709195,
+                    "_nDownloadCount": 6396,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859965",
+                    "_sMd5Checksum": "fd804bc44276c0be9327bcecd053fdc3",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "4.3",
+                    "_sDescription": "2\/6"
+                },
+                {
+                    "_idRow": 1859961,
+                    "_sFile": "all_lady_girl_npc_mod_for_zenlesszonezero_part3_v431.zip",
+                    "_nFilesize": 237274476,
+                    "_tsDateAdded": 1792709056,
+                    "_nDownloadCount": 6074,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859961",
+                    "_sMd5Checksum": "0ce9295a6363f4c57543135a1e64e314",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "4.31",
+                    "_sDescription": "3\/6"
+                },
+                {
+                    "_idRow": 1859959,
+                    "_sFile": "all_lady_girl_npc_mod_for_zenlesszonezero_part4_v43.zip",
+                    "_nFilesize": 232319203,
+                    "_tsDateAdded": 1792709040,
+                    "_nDownloadCount": 5963,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859959",
+                    "_sMd5Checksum": "6023ef0070e83d34193d1594764905b8",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "4.3",
+                    "_sDescription": "4\/6"
+                },
+                {
+                    "_idRow": 1859963,
+                    "_sFile": "all_lady_girl_npc_mod_for_zenlesszonezero_part5_v431.zip",
+                    "_nFilesize": 246756058,
+                    "_tsDateAdded": 1792709127,
+                    "_nDownloadCount": 6063,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859963",
+                    "_sMd5Checksum": "8fb0d214710bdbae6bb55551656cdb05",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "4.31",
+                    "_sDescription": "5\/6"
+                },
+                {
+                    "_idRow": 1859960,
+                    "_sFile": "all_lady_girl_npc_mod_for_zenlesszonezero_part6_v43.zip",
+                    "_nFilesize": 237462731,
+                    "_tsDateAdded": 1792709053,
+                    "_nDownloadCount": 6140,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1859960",
+                    "_sMd5Checksum": "a0597f050b819ca0acf089f5653857f8",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "4.3",
+                    "_sDescription": "6\/6"
+                },
+                {
+                    "_idRow": 1883835,
+                    "_sFile": "slotfix-zzmi152.zip",
+                    "_nFilesize": 4127,
+                    "_tsDateAdded": 1794308656,
+                    "_nDownloadCount": 2117,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1883835",
+                    "_sMd5Checksum": "f56abe0168aa6061a48b48f5f0b2bec8",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 456740,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "All Lady&Girl NPC mod for ZenlessZoneZero",
+            "_tsDateModified": 1789751671,
+            "_tsDateAdded": 1789751661,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/456740",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>\u5df2\u67094.13\u7248\u672c\uff08\u6e38\u620f3.1\u7248\u672c\uff09\u7684\u53ea\u9700\u8981\u4e0b\u8f7dV4.2 fix&amp;addition.zip\u7136\u540e\u89e3\u538b\u8986\u76d6\u5373\u53ef\uff0c\u65b0\u4e0b\u8f7d\u5219\u9700\u8981\u4e0b\u8f7dpart1-6\u51716\u4e2azip\u6587\u4ef6<\/p><p>For those who are in version 4.13 (game version 3.1), you only need to download V4.2 fix&amp;addition.zip and unzip it. For new downloads, you need to download part 1-6, a total of 6 zip files<\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1367828,
+                "_sName": "sora_",
+                "_sUserTitle": "\u4e0d\u63a5\u5b9a\u5236\uff0c\u53ef\u63d0\u60f3\u6cd5",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1381419260,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/694e89c31cf28.png",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1367828",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1367828",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1367828",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/26516\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/6b079edb2be40.png\"\/><span>Azur Promilia<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/games\/26516\">WiPs<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/cats\/3511\">Other\/Misc<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/105597\">APMI - Teaser<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1149745,
+                "_nPointsRank": 4,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        951336
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        951337
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        951338
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        951339
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        951340
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        987729
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        989290
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        994661
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        1009957
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        1011227
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        1012228
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        1013624
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        1015818
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        1036357
+                    ],
+                    [
+                        "m_cl_1.png",
+                        "Unlocked Treehouse VIP clearance",
+                        "normal",
+                        1094357
+                    ],
+                    [
+                        "returns_1.png",
+                        "Returned 100 times",
+                        "normal",
+                        3883643
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        951341
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        987731
+                    ],
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        1014387
+                    ],
+                    [
+                        "new_game_pioneer.png",
+                        "Became a Game Pioneer",
+                        "rare",
+                        1016154
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        1025798
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1032229
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        1126614
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1277725
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        1452829
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1812553
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2732875
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        2867614
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        1025980
+                    ],
+                    [
+                        "m_age_7.png",
+                        "10 years a member",
+                        "legendary",
+                        1282742
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1332843
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1849696
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        5104317
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 16,
+                "_nSubscriberCount": 14573,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/c\/sora_33",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/c\/sora_33\">Patreon Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "Arial Black",
+                    "_sTextColor": "#ff3838",
+                    "_sTextHoverColor": "#fa47d6",
+                    "_sBorderColor": "#000000"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Arial Black';color:#ff3838;",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6951b10586728.gif",
+                "_aCubeatar": {
+                    "Speed": 0,
+                    "SpinAxes": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "4.2",
+            "_aChangeLog": [
+                {
+                    "text": "\u65b0\u589e1\u4e2aNPC\u7684MOD \/ Adds 1 new NPC MOD",
+                    "cat": "Addition"
+                },
+                {
+                    "text": "\u4fee\u590d\u4e863\u4e2aNPC\u7684mod \/ Fixes 3 NPC MODs",
+                    "cat": "Bugfix"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "All Lady&Girl NPC mod for ZZZ (game V3.3 update)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/537466",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/537466"
+            },
+            "_aFileRowIds": [
+                1819880,
+                1819876,
+                1819877,
+                1819845,
+                1819844
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 442473,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "All Lady&Girl NPC mod for ZenlessZoneZero",
+            "_tsDateModified": 1786046980,
+            "_tsDateAdded": 1785432668,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/442473",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>\u5df2\u67094.0\u7248\u672c\uff08\u6e38\u620f3.0\u7248\u672c\uff09\u7684\u53ea\u9700\u8981\u4e0b\u8f7dV4.13 fix&amp;addition.zip\u7136\u540e\u89e3\u538b\u8986\u76d6\u5373\u53ef\uff0c\u65b0\u4e0b\u8f7d\u5219\u9700\u8981\u4e0b\u8f7dpart1-6\u51716\u4e2azip\u6587\u4ef6<\/p><p>For those who are in version 4.0 (game version 3.0), you only need to download V4.13 fix&amp;addition.zip and unzip it. For new downloads, you need to download part 1-6, a total of 6 zip files.<\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1367828,
+                "_sName": "sora_",
+                "_sUserTitle": "\u4e0d\u63a5\u5b9a\u5236\uff0c\u53ef\u63d0\u60f3\u6cd5",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1381419260,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/694e89c31cf28.png",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1367828",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1367828",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1367828",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/26516\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/6b079edb2be40.png\"\/><span>Azur Promilia<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/games\/26516\">WiPs<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/cats\/3511\">Other\/Misc<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/105597\">APMI - Teaser<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1149745,
+                "_nPointsRank": 4,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        951336
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        951337
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        951338
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        951339
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        951340
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        987729
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        989290
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        994661
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        1009957
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        1011227
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        1012228
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        1013624
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        1015818
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        1036357
+                    ],
+                    [
+                        "m_cl_1.png",
+                        "Unlocked Treehouse VIP clearance",
+                        "normal",
+                        1094357
+                    ],
+                    [
+                        "returns_1.png",
+                        "Returned 100 times",
+                        "normal",
+                        3883643
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        951341
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        987731
+                    ],
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        1014387
+                    ],
+                    [
+                        "new_game_pioneer.png",
+                        "Became a Game Pioneer",
+                        "rare",
+                        1016154
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        1025798
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1032229
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        1126614
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1277725
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        1452829
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1812553
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2732875
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        2867614
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        1025980
+                    ],
+                    [
+                        "m_age_7.png",
+                        "10 years a member",
+                        "legendary",
+                        1282742
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1332843
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1849696
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        5104317
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 16,
+                "_nSubscriberCount": 14573,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/c\/sora_33",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/c\/sora_33\">Patreon Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "Arial Black",
+                    "_sTextColor": "#ff3838",
+                    "_sTextHoverColor": "#fa47d6",
+                    "_sBorderColor": "#000000"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Arial Black';color:#ff3838;",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6951b10586728.gif",
+                "_aCubeatar": {
+                    "Speed": 0,
+                    "SpinAxes": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "4.13",
+            "_aChangeLog": [
+                {
+                    "text": "\u65b0\u589e4\u4e2aNPC\u7684MOD \/ Adds 4 new NPC MOD",
+                    "cat": "Addition"
+                },
+                {
+                    "text": "\u4fee\u590d\u4e866\u4e2aNPC\u7684mod\uff08\u4e2d\u8ddd\u79bb\u8de8IB\u7684NPC\u53ef\u80fd\u4f1a\u51fa\u73b0\u95ea\u70c1\u7684\u60c5\u51b5\uff0c\u8fc7\u5f80\u4e00\u4e9b\u6709\u900f\u660e\u7684NPC\u900f\u660e\u4f1a\u5931\u6548\uff0c\u63a8\u6d4b\u662f\u6e38\u620f\u4f18\u5316\u5bfc\u81f4\u7684\uff0c\u76ee\u524d\u65e0\u89e3\uff09 \/ Fixes 6 NPC MODs (game version V3.1), Adds 2 new NPC MODs and fixes 5 NPC MODs (Some NPCs may flicker at medium range and NPC translucent clothing transparency may fail. This is likely caused by game optimization issues and currently has no fix)",
+                    "cat": "Bugfix"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "All Lady&Girl NPC mod for ZZZ (game V3.3 update)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/537466",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/537466"
+            },
+            "_aFileRowIds": [
+                1768911,
+                1768910,
+                1768914,
+                1769739,
+                1769753,
+                1770085,
+                1770086,
+                1776076,
+                1776086,
+                1776084
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 431856,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "All Lady&Girl NPC mod for ZenlessZoneZero",
+            "_tsDateModified": 1782268853,
+            "_tsDateAdded": 1782170147,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/431856",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>\u5df2\u67093.51\u7248\u672c\uff08\u6e38\u620f2.8\u7248\u672c\uff09\u7684\u53ea\u9700\u8981\u4e0b\u8f7dV4.0 fix&amp;addition.zip\u7136\u540e\u89e3\u538b\u8986\u76d6\u5373\u53ef\uff0c\u65b0\u4e0b\u8f7d\u5219\u9700\u8981\u4e0b\u8f7dpart1-6\u51716\u4e2azip\u6587\u4ef6<\/p><p>For those who are in version 3.51 (game version 2.8), you only need to download V4.0 fix&amp;addition.zip and unzip it. For new downloads, you need to download part 1-6, a total of 6 zip files.<\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1367828,
+                "_sName": "sora_",
+                "_sUserTitle": "\u4e0d\u63a5\u5b9a\u5236\uff0c\u53ef\u63d0\u60f3\u6cd5",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1381419260,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/694e89c31cf28.png",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1367828",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1367828",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1367828",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/26516\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/6b079edb2be40.png\"\/><span>Azur Promilia<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/games\/26516\">WiPs<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/cats\/3511\">Other\/Misc<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/105597\">APMI - Teaser<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1149745,
+                "_nPointsRank": 4,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        951336
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        951337
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        951338
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        951339
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        951340
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        987729
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        989290
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        994661
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        1009957
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        1011227
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        1012228
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        1013624
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        1015818
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        1036357
+                    ],
+                    [
+                        "m_cl_1.png",
+                        "Unlocked Treehouse VIP clearance",
+                        "normal",
+                        1094357
+                    ],
+                    [
+                        "returns_1.png",
+                        "Returned 100 times",
+                        "normal",
+                        3883643
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        951341
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        987731
+                    ],
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        1014387
+                    ],
+                    [
+                        "new_game_pioneer.png",
+                        "Became a Game Pioneer",
+                        "rare",
+                        1016154
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        1025798
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1032229
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        1126614
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1277725
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        1452829
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1812553
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2732875
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        2867614
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        1025980
+                    ],
+                    [
+                        "m_age_7.png",
+                        "10 years a member",
+                        "legendary",
+                        1282742
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1332843
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1849696
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        5104317
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 16,
+                "_nSubscriberCount": 14573,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/c\/sora_33",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/c\/sora_33\">Patreon Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "Arial Black",
+                    "_sTextColor": "#ff3838",
+                    "_sTextHoverColor": "#fa47d6",
+                    "_sBorderColor": "#000000"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Arial Black';color:#ff3838;",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6951b10586728.gif",
+                "_aCubeatar": {
+                    "Speed": 0,
+                    "SpinAxes": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "4.0",
+            "_aChangeLog": [
+                {
+                    "text": "\u65b0\u589e16\u4e2aNPC\u7684MOD \/ Adds 16 new NPC MOD",
+                    "cat": "Addition"
+                },
+                {
+                    "text": "\u4fee\u590d\u4e8619\u4e2aNPC\u7684mod\uff08\u5305\u542b\u8fc7\u5f80\u90e8\u5206NPC\u6f2b\u53cd\u5c04\u8d34\u56fe\u548c\u6cd5\u7ebf\u8d34\u56fe\u7684\u4fee\u6539\uff09\/ Fixes 19 NPC MODs (Includes modifications to the diffuse and normal maps of some NPCs in the past)",
+                    "cat": "Bugfix"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "All Lady&Girl NPC mod for ZZZ (game V3.3 update)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/537466",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/537466"
+            },
+            "_aFileRowIds": [
+                1735199,
+                1735201,
+                1735197,
+                1735200,
+                1735195,
+                1735194,
+                1735198,
+                1736147
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 419371,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "All Lady&Girl NPC mod for ZenlessZoneZero",
+            "_tsDateModified": 1778278094,
+            "_tsDateAdded": 1778070879,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/419371",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>\u5df2\u67093.4\u7248\u672c\uff08\u6e38\u620f2.7\u7248\u672c\uff09\u7684\u53ea\u9700\u8981\u4e0b\u8f7dV3.51 fix.zip\u7136\u540e\u89e3\u538b\u8986\u76d6\u5373\u53ef\uff0c\u65b0\u4e0b\u8f7d\u5219\u9700\u8981\u4e0b\u8f7dpart1-6\u51716\u4e2azip\u6587\u4ef6<\/p><p>For those who are in version 3.4 (game version 2.7), you only need to download V3.51 fix.zip and unzip it. For new downloads, you need to download part 1-6, a total of 6 zip files.<\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1367828,
+                "_sName": "sora_",
+                "_sUserTitle": "\u4e0d\u63a5\u5b9a\u5236\uff0c\u53ef\u63d0\u60f3\u6cd5",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1381419260,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/694e89c31cf28.png",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1367828",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1367828",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1367828",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/26516\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/6b079edb2be40.png\"\/><span>Azur Promilia<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/games\/26516\">WiPs<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/cats\/3511\">Other\/Misc<\/a> > <a href=\"https:\/\/gamebanana.com\/wips\/105597\">APMI - Teaser<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1149745,
+                "_nPointsRank": 4,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        951336
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        951337
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        951338
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        951339
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        951340
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        987729
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        989290
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        994661
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        1009957
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        1011227
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        1012228
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        1013624
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        1015818
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        1036357
+                    ],
+                    [
+                        "m_cl_1.png",
+                        "Unlocked Treehouse VIP clearance",
+                        "normal",
+                        1094357
+                    ],
+                    [
+                        "returns_1.png",
+                        "Returned 100 times",
+                        "normal",
+                        3883643
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        951341
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        987731
+                    ],
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        1014387
+                    ],
+                    [
+                        "new_game_pioneer.png",
+                        "Became a Game Pioneer",
+                        "rare",
+                        1016154
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        1025798
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1032229
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        1126614
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1277725
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        1452829
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1812553
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2732875
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        2867614
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        1025980
+                    ],
+                    [
+                        "m_age_7.png",
+                        "10 years a member",
+                        "legendary",
+                        1282742
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1332843
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1849696
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        5104317
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 16,
+                "_nSubscriberCount": 14573,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/c\/sora_33",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/c\/sora_33\">Patreon Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "Arial Black",
+                    "_sTextColor": "#ff3838",
+                    "_sTextHoverColor": "#fa47d6",
+                    "_sBorderColor": "#000000"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Arial Black';color:#ff3838;",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6951b10586728.gif",
+                "_aCubeatar": {
+                    "Speed": 0,
+                    "SpinAxes": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "3.51",
+            "_aChangeLog": [
+                {
+                    "text": "\u4fee\u590d\u4e8610\u4e2aNPC\u7684mod \/ Fixes 10 NPC MODs",
+                    "cat": "Bugfix"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "All Lady&Girl NPC mod for ZZZ (game V3.3 update)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/537466",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/537466"
+            },
+            "_aFileRowIds": [
+                1694604,
+                1694599,
+                1694600,
+                1694593,
+                1696214,
+                1696200
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        }
+    ]
+}

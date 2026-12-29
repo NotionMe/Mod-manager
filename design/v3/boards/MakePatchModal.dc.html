@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Make a mod a patch</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.ibtn{width:36px;padding:0}.btn-sm.ibtn{width:30px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.sk{background:#15171A;border-radius:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-info{background:#0F2236;color:#9CCBFF;border:1px solid #1F4468}
+.t-ice{background-color:#0E1D25;background-image:radial-gradient(#1F4556 1.1px,transparent 1.3px);background-size:7px 7px}
+.t-fire{background-color:#25130D;background-image:radial-gradient(#552B19 1.1px,transparent 1.3px);background-size:7px 7px}
+.t-phys{background-color:#221E0D;background-image:radial-gradient(#4F4519 1.1px,transparent 1.3px);background-size:7px 7px}
+.t-elec{background-color:#0F1730;background-image:radial-gradient(#243F73 1.1px,transparent 1.3px);background-size:7px 7px}
+.choice{border:1px solid #2A2D33;border-radius:12px;background:#121316;overflow:hidden}
+.choice.on{border-color:color-mix(in srgb,var(--ac) 55%,#2A2D33)}
+.chead{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border:0;background:transparent;cursor:pointer;text-align:left}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #4A4E57;flex:none;position:relative;margin-top:1px}
+.on > .chead .radio,.row.on .radio{border-color:var(--ac)}
+.on > .chead .radio::after,.row.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
+.cbody{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px 46px}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:1px solid #23262B;border-radius:10px;background:#0F1012;cursor:pointer;text-align:left}
+.row.on{border-color:color-mix(in srgb,var(--ac) 55%,#23262B);background:color-mix(in srgb,var(--ac) 7%,#0F1012)}
+.hint{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;color:#C9CCD2;border:1px dashed #4A4E57;white-space:nowrap}
+.inp{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:8px;border:1px solid #2F3239;background:#0F1012;color:#80858F}
+.inp input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#ECEDEE}
+.sel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:32px;padding:0 10px;border-radius:8px;border:1px solid #2F3239;background:#15171A;cursor:pointer;font-size:12px}
+.what{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:10px;border:1px solid #23262B;background:#0B0C0E}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:#C9CCD2}
+.step .n{width:20px;height:20px;border-radius:6px;background:#1A1C20;border:1px solid #2F3239;display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:11px;color:#C9CCD2;flex:none}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; height: 900px; background: #0B0C0E; overflow: hidden">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column">
+  <div style="height: 44px; border-bottom: 1px solid #1E2024; background: #0A0B0D; display: flex; align-items: center; gap: 10px; padding-left: 16px"><img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt=""><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
+  <div style="flex: 1; display: flex">
+    <div style="width: 216px; background: #0A0B0D; border-right: 1px solid #1E2024; padding: 22px 14px; display: flex; flex-direction: column; gap: 12px">
+      <div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div>
+    </div>
+    <div style="width: 280px; border-right: 1px solid #1E2024; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div class="sk" style="height: 36px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div>
+    </div>
+    <div style="flex: 1; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+      <div class="sk" style="height: 110px"></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div class="sk" style="height: 250px"></div><div class="sk" style="height: 250px"></div></div>
+    </div>
+    <div style="width: 340px; border-left: 1px solid #1E2024; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div class="sk" style="height: 190px"></div><div class="sk" style="height: 30px"></div><div class="sk" style="height: 60px"></div>
+    </div>
+  </div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(4,5,6,.72)"></div>
+
+<div role="dialog" aria-modal="true" aria-labelledby="mp-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 720px; max-width: calc(100% - 32px); max-height: 860px; display: flex; flex-direction: column; border-radius: 18px; background: #0F1012; border: 1px solid #2A2D33; box-shadow: 0 30px 80px rgba(0,0,0,.6)">
+  <div style="display: flex; align-items: center; gap: 14px; padding: 20px 24px 14px">
+    <span class="t-ice" style="width: 64px; height: 44px; border-radius: 8px; flex: none; border: 1px solid #23262B"></span>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+      <h2 id="mp-title" class="disp" style="font-size: 20px; font-weight: 700">Make Stocking Fix a patch</h2>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #80858F">Ellen Joe · 14 files · on <span class="badge b-info">Tracked on GameBanana</span></span>
+    </div>
+    <a class="btn btn-ghost btn-sm ibtn" href="Main.dc.html" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></a>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow: auto; padding: 0 24px 18px; display: flex; flex-direction: column; gap: 12px">
+    <p style="color: #C9CCD2">A patch changes another mod instead of standing on its own. Choose which mod it goes with.</p>
+
+    <section class="{{exCls}}">
+      <button class="chead" role="radio" aria-checked="{{exChecked}}" onClick="{{pickEx}}">
+        <span class="radio"></span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <b style="font-weight: 600">Put it into a mod you already have</b>
+          <span style="font-size: 12px; color: #80858F">Its files move into that mod, and Stocking Fix's own folder goes away.</span>
+        </span>
+      </button>
+      <sc-if value="{{exOpen}}" hint-placeholder-val="{{true}}">
+        <div class="cbody">
+          <label class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input placeholder="Search your library" aria-label="Search your library"></label>
+          <div role="radiogroup" aria-label="Mod to patch" style="display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{targets}}" as="t" hint-placeholder-count="3">
+              <button class="{{t.cls}}" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}">
+                <span class="radio"></span>
+                <span class="{{t.thumb}}" style="width: 40px; height: 28px; border-radius: 5px; flex: none"></span>
+                <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                  <span style="font-weight: 600">{{t.name}}</span>
+                  <span style="font-size: 12px; color: #80858F">{{t.sub}}</span>
+                </span>
+                <span style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
+                  <sc-for list="{{t.hints}}" as="h" hint-placeholder-count="1"><span class="hint">{{h.text}}</span></sc-for>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; color: #80858F">Sorted by how well they match. Nothing is picked for you.</span>
+          <sc-if value="{{exPicked}}" hint-placeholder-val="{{true}}">
+            <div class="what">
+              <span class="lbl">What happens</span>
+              <div class="step"><span class="n">1</span><span>{{targetName}} is kept as a snapshot first.</span></div>
+              <div class="step"><span class="n">2</span><span>Stocking Fix's files go on top of it: 3 new, 11 replacing files it has. The originals are kept, so the patch can be taken out again.</span></div>
+              <div class="step"><span class="n">3</span><span>Stocking Fix's own folder and its link in ZZMI/Mods are removed. It's listed in {{targetName}}'s History as a patch, and its tracking moves with it.</span></div>
+              <div class="step"><span class="n">4</span><span>{{targetName}} stays on or off as it is now.</span></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </section>
+
+    <section class="{{newCls}}">
+      <button class="chead" role="radio" aria-checked="{{newChecked}}" onClick="{{pickNew}}">
+        <span class="radio"></span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <b style="font-weight: 600">Install the mod it patches from GameBanana</b>
+          <span style="font-size: 12px; color: #80858F">Stocking Fix's folder stays and becomes the full mod, with that mod's files underneath.</span>
+        </span>
+      </button>
+      <sc-if value="{{newOpen}}" hint-placeholder-val="{{false}}">
+        <div class="cbody">
+          <label class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input placeholder="Search GameBanana, or paste a mod link" aria-label="Find the mod it patches"></label>
+          <div class="row" style="cursor: default">
+            <span class="t-ice" style="width: 40px; height: 28px; border-radius: 5px; flex: none"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600">Winter Maid Uniform</span><span class="hint">Linked from Stocking Fix's page</span></span>
+              <span style="font-size: 12px; color: #80858F">by frostbyte · Ellen Joe</span>
+            </span>
+            <button class="sel">WinterMaid_v1.4.zip<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; color: #80858F"><path d="m6 9 6 6 6-6"></path></svg></button>
+          </div>
+          <div class="what">
+            <span class="lbl">What happens</span>
+            <div class="step"><span class="n">1</span><span>Stocking Fix's folder is kept as a snapshot first.</span></div>
+            <div class="step"><span class="n">2</span><span>WinterMaid_v1.4.zip is downloaded and goes underneath Stocking Fix's files, in the same folder. Where both have a file, Stocking Fix's wins.</span></div>
+            <div class="step"><span class="n">3</span><span>The mod becomes Winter Maid Uniform with Stocking Fix on top. Both are tracked, so updates to either are found.</span></div>
+            <div class="step"><span class="n">4</span><span>It stays on, in the same place in your library.</span></div>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-top: 1px solid #1E2024; flex-wrap: wrap">
+    <span style="font-size: 12px; color: #A9ADB5">{{status}}</span>
+    <div style="display: flex; gap: 8px">
+      <a class="btn btn-ghost" href="Main.dc.html">Cancel</a>
+      <sc-if value="{{ready}}" hint-placeholder-val="{{true}}"><a class="btn btn-pri" href="ModPage.dc.html">{{goLbl}}</a></sc-if>
+      <sc-if value="{{notReady}}" hint-placeholder-val="{{false}}"><button class="btn btn-pri" disabled style="opacity: .45; cursor: not-allowed">Make it a patch</button></sc-if>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'existing', target: 0 };
+  }
+  renderVals() {
+    const { mode, target } = this.state;
+    const targets = [
+      ['Winter Maid Uniform', 'Ellen Joe · frostbyte', 't-ice', ['Same author', 'Its .ini refers to files here']],
+      ['Classic Long Skirt', 'Ellen Joe · maple.ini', 't-phys', ['Same character']],
+      ['Shark Hoodie Recolor', 'Ellen Joe · tidewalker', 't-elec', ['Same character']]
+    ].map(([name, sub, thumb, hints], i) => ({
+      name, sub, thumb,
+      hints: hints.map((text) => ({ text })),
+      cls: target === i ? 'row on' : 'row',
+      checked: target === i ? 'true' : 'false',
+      pick: () => this.setState({ target: i })
+    }));
+    const ex = mode === 'existing';
+    const nw = mode === 'new';
+    const exPicked = ex && target !== null;
+    const targetName = target !== null ? targets[target].name : '';
+    let ready = false, status = 'Choose which mod it goes with', goLbl = 'Make it a patch';
+    if (ex && target === null) status = 'Pick the mod it patches';
+    if (exPicked) { ready = true; status = ''; goLbl = 'Put it into ' + targetName; }
+    if (nw) { ready = true; status = '1 download, 214 MB'; goLbl = 'Download and combine'; }
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      targets, targetName, exPicked,
+      exCls: ex ? 'choice on' : 'choice', newCls: nw ? 'choice on' : 'choice',
+      exChecked: ex ? 'true' : 'false', newChecked: nw ? 'true' : 'false',
+      exOpen: ex, newOpen: nw,
+      pickEx: () => this.setState({ mode: 'existing' }),
+      pickNew: () => this.setState({ mode: 'new' }),
+      ready, notReady: !ready, status, goLbl
+    };
+  }
+}
+</script>
+</body>
+</html>

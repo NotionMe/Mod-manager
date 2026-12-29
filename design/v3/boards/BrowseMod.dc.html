@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browse · mod page</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.winbtn{width:46px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:#A9ADB5;cursor:pointer}
+.winbtn:hover{background:#1A1C20}.winbtn.x:hover{background:#C4352B;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.ibtn{width:36px;padding:0}.btn-sm.ibtn{width:30px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-off{background:#1A1C20;color:#A9ADB5;border:1px solid #2A2D33}
+.b-info{background:#0F2236;color:#9CCBFF;border:1px solid #1F4468}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;border:1px solid #3A3E46;background:#22252A;cursor:pointer;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#80858F}
+.sw.on{background:var(--ac);border-color:var(--ac)}
+.sw.on::after{left:19px;background:#0B0C0E}
+.field{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2F3239;background:#101114;color:#80858F}
+.kbd{font-family:'Geist Mono',monospace;font-size:11px;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid #3A3E46;border-bottom-width:2px;background:#1A1C20;color:#C9CCD2;white-space:nowrap}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;color:#A9ADB5;text-decoration:none;font-weight:500}
+.nav:hover{background:#17191D;color:#ECEDEE}
+.nav.cur{background:#1C1F24;color:#ECEDEE;box-shadow:inset 0 0 0 1px #2A2D33}
+.nav.cur .i{color:var(--ac)}
+.nav .n{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;color:#80858F}
+.nav .n.hot{background:#3A2A0C;color:#FFC870;padding:1px 6px;border-radius:5px}
+.nav .n.att{display:inline-flex;align-items:center;gap:4px;background:#3A2A0C;color:#FFC870;padding:1px 6px 1px 5px;border-radius:5px;font-weight:600}
+.nav .n.att .i{width:12px;height:12px;stroke-width:2.2}
+.t-ether{background-color:#21112A;background-image:radial-gradient(#4E275E 1.1px,transparent 1.3px);background-size:9px 9px}
+.t-fire{background-color:#25130D;background-image:radial-gradient(#552B19 1.1px,transparent 1.3px);background-size:9px 9px}
+.av-gen{background:#42140C;color:#FF8566}
+.av{position:relative;overflow:hidden;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:10px;flex:none}
+.av::after{content:"";position:absolute;right:-5px;top:0;width:8px;height:100%;background:currentColor;opacity:.55;transform:skewX(-18deg)}
+.av-ice{background:#12303D;color:#9FE1FA}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.av.has::after{left:0;right:0;top:auto;bottom:0;width:auto;height:2px;transform:none;opacity:1}
+.file{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 14px;border-radius:10px;border:1px solid #2A2D33;background:#101114;cursor:pointer;text-align:left}
+.file.on{border-color:color-mix(in srgb,var(--ac) 60%,#2A2D33);background:color-mix(in srgb,var(--ac) 7%,#101114)}
+.rad{width:18px;height:18px;border-radius:5px;border:1.5px solid #4A4E57;flex:none;margin-top:1px;display:grid;place-items:center;color:transparent}
+.file.on .rad{background:var(--ac);border-color:var(--ac);color:#0B0C0E}
+.crumb{color:#80858F;text-decoration:none}.crumb:hover{color:#ECEDEE}
+.prose p{color:#C9CCD2;line-height:1.65;margin:0 0 12px}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 16px; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
+  <div style="display: flex; align-items: center; gap: 10px; width: 200px">
+    <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+    <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
+  </div>
+  <a href="Palette.dc.html" class="field" style="width: 440px; max-width: 40%; height: 30px; margin: 0 auto; text-decoration: none; cursor: pointer">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span style="flex: 1; font-size: 12px">Search mods, characters and actions</span>
+    <span class="kbd">Ctrl K</span>
+  </a>
+  <div style="display: flex">
+    <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+    <button class="winbtn" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg></button>
+    <button class="winbtn x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+  </div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+  <nav aria-label="Main" style="flex: 0 0 216px; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid #1E2024; background: #0A0B0D">
+    <span class="lbl" style="padding: 6px 12px 8px">Library</span>
+    <a class="nav" href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg>Characters<span class="n">48</span></a>
+    <a class="nav" href="AllMods.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>All mods<span class="n">61</span></a>
+    <a class="nav" href="Updates.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12 3.5-3.5 3.5 3.5M12 8.5V16"></path></svg>Updates<span class="n hot">3</span></a>
+    <a class="nav" href="Loadouts.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"></path><path d="m3.5 12.5 8.5 4.5 8.5-4.5"></path><path d="m3.5 16.5 8.5 4.5 8.5-4.5"></path></svg>Loadouts<span class="n">4</span></a>
+    <span class="lbl" style="padding: 18px 12px 8px">GameBanana</span>
+    <a class="nav cur" href="Browse.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Browse</a>
+    <a class="nav" href="Downloads.dc.html" aria-label="Downloads, 3 need your attention"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Downloads<span class="n att" title="3 downloads need your attention"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg>3</span></a>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <div style="padding: 12px; border-radius: 12px; background: #121316; border: 1px solid #23262B; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)"></span>
+          <span style="font-weight: 600; font-size: 12px">ZZMI connected</span>
+        </div>
+        <span style="color: #A9ADB5; font-size: 12px">14 mods active · press <span class="kbd">F10</span> in game after changes</span>
+        <button class="btn btn-pri" style="width: 100%; height: 40px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; stroke: none"><path d="M8 5v14l11-7z"></path></svg>Launch game</button>
+      </div>
+      <a class="nav" href="Settings.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Settings</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 14px 32px; border-bottom: 1px solid #1E2024; font-size: 12px">
+      <a class="btn btn-ghost btn-sm ibtn" href="Browse.dc.html" aria-label="Back to Browse"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></a>
+      <a class="crumb" href="Browse.dc.html">Browse</a><span style="color: #4A4E57">/</span>
+      <a class="crumb" href="Browse.dc.html">{{crumbMid}}</a><span style="color: #4A4E57">/</span>
+      <span>{{title}}</span>
+      <a class="btn btn-ghost btn-sm" href="https://gamebanana.com" style="margin-left: auto">Open on GameBanana<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 11 13"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+    </div>
+
+    <div style="flex: 1; overflow: auto; padding: 24px 32px 32px; display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start">
+      <div style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="{{tCls}}" style="position: relative; aspect-ratio: 16 / 9; border-radius: 14px; border: 1px solid #23262B; overflow: hidden">
+            <span class="disp" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) skewX(-8deg); font-size: 130px; font-weight: 800; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.12)">{{ini}}</span>
+            <span class="mono" style="position: absolute; right: 14px; bottom: 10px; font-size: 11px; color: rgba(255,255,255,.4)">[screenshot 1 / 6]</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+            <div class="{{tCls}}" style="aspect-ratio: 16 / 10; border-radius: 7px; outline: 2px solid var(--ac); outline-offset: -2px"></div>
+            <div class="{{tCls}}" style="aspect-ratio: 16 / 10; border-radius: 7px; opacity: .55"></div>
+            <div class="{{tCls}}" style="aspect-ratio: 16 / 10; border-radius: 7px; opacity: .55"></div>
+            <div class="{{tCls}}" style="aspect-ratio: 16 / 10; border-radius: 7px; opacity: .55"></div>
+            <div class="{{tCls}}" style="aspect-ratio: 16 / 10; border-radius: 7px; opacity: .55"></div>
+            <div class="{{tCls}}" style="aspect-ratio: 16 / 10; border-radius: 7px; opacity: .55"></div>
+          </div>
+        </div>
+        <section class="prose" style="display: flex; flex-direction: column; gap: 4px">
+          <h2 style="font-size: 15px; font-weight: 600; margin-bottom: 8px">About this mod</h2>
+          <p>{{about}}</p>
+          <sc-if value="{{notAddon}}" hint-placeholder-val="{{true}}"><p>Toggles: <span class="kbd">Alt</span> <span class="kbd">1</span> gloves on or off, <span class="kbd">Alt</span> <span class="kbd">2</span> cycles three ribbon colours.</p></sc-if>
+          <span style="font-size: 12px; color: #80858F">Text and images come from the GameBanana page.</span>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="font-size: 15px; font-weight: 600">Updates</h2>
+          <div style="display: flex; gap: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid #23262B; background: #0F1012">
+            <span style="font-weight: 600; width: 110px">Chair fix</span>
+            <span style="flex: 1; color: #C9CCD2">Fixed the skirt clipping through the chair in the Victoria Housekeeping lobby.</span>
+            <span style="color: #80858F; font-size: 12px">5 days ago</span>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid #23262B; background: #0F1012">
+            <span style="font-weight: 600; width: 110px">Black variant</span>
+            <span style="flex: 1; color: #C9CCD2">Added the black colour variant as a separate file.</span>
+            <span style="color: #80858F; font-size: 12px">3 weeks ago</span>
+          </div>
+        </section>
+      </div>
+
+      <aside style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 16px; border: 1px solid #23262B; background: #121316">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; gap: 6px"><span class="badge b-info">{{cat}}</span><span class="badge b-off">{{tag}}</span></div>
+          <h1 class="disp" style="font-size: 24px; font-weight: 700; line-height: 1.15">{{title}}</h1>
+          <span style="color: #A9ADB5">by <a href="BrowseCreator.dc.html" title="All mods by {{author}}">{{author}}</a> · updated 5 days ago</span>
+          <div style="display: flex; gap: 16px; color: #80858F; font-size: 12px; padding-top: 2px">
+            <span>1.6k likes</span><span>18k downloads</span><span>214 MB</span>
+          </div>
+        </div>
+
+        <sc-if value="{{addon}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid color-mix(in srgb,var(--ac) 40%,#23262B); background: color-mix(in srgb,var(--ac) 6%,#101114)">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac)"><path d="M9 4.5h3.5a2 2 0 1 1 3.5 1.4V9h3.5v3.5a2 2 0 1 0 0 3.5V19.5H16a2 2 0 1 0-3.5 0H9V16a2 2 0 1 1 0-3.5V9H5.5V5.9A2 2 0 1 1 9 4.5z"></path></svg>
+              <b style="font-weight: 600">Zenith supports this as an addon</b>
+            </div>
+            <p style="color: #C9CCD2; line-height: 1.6">Install it from Addons. There Zenith turns on its shader cache so the game doesn't stutter, and keeps it from running together with Censor Remover.</p>
+            <a class="btn btn-pri" href="Addons.dc.html" style="height: 44px; font-size: 14px">Open in Addons</a>
+            <span style="font-size: 12px; color: #80858F">It can't be installed as an ordinary mod.</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{notAddon}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="lbl" id="for-l">Install for</span>
+          <sc-if value="{{notSun}}" hint-placeholder-val="{{true}}">
+          <button class="file on" style="align-items: center">
+            <span class="av av-ice has"><img src="../../../app/assets/characters/ellen.png" alt=""></span>
+            <span style="flex: 1; display: flex; flex-direction: column">
+              <span style="font-weight: 600">Ellen Joe</span>
+              <span style="font-size: 12px; color: #80858F">Picked from the GameBanana category</span>
+            </span>
+            <span style="color: #A9ADB5; font-size: 12px">Change</span>
+          </button>
+          </sc-if>
+          <sc-if value="{{sun}}" hint-placeholder-val="{{false}}">
+          <button class="file on" style="align-items: center" aria-label="Install for Sunbringer · Eldreda. Change">
+            <span class="av av-gen has"><img src="../../../app/assets/characters/sunbringer.png" alt=""></span>
+            <span style="flex: 1; display: flex; flex-direction: column">
+              <span style="font-weight: 600">Sunbringer · Eldreda</span>
+              <span style="font-size: 12px; color: #80858F">Picked from the GameBanana category</span>
+            </span>
+            <span style="color: #A9ADB5; font-size: 12px">Change</span>
+          </button>
+          </sc-if>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="lbl">Files</span>
+          <sc-for list="{{files}}" as="f" hint-placeholder-count="3">
+            <button class="{{f.cls}}" onClick="{{f.toggle}}" aria-pressed="{{f.pressed}}">
+              <span class="rad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+                <span class="mono" style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+                <span style="font-size: 12px; color: #80858F">{{f.desc}}</span>
+              </span>
+              <span class="mono" style="font-size: 11px; color: #80858F">{{f.size}}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px">
+          <button class="sw" aria-pressed="false" aria-label="Turn on after installing"></button>
+          <span style="color: #A9ADB5">Turn on after installing</span>
+        </div>
+
+        <a class="btn btn-pri" href="Downloads.dc.html" style="height: 44px; font-size: 14px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>{{installLbl}}</a>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<footer style="display: flex; align-items: center; gap: 18px; height: 28px; padding: 0 16px; border-top: 1px solid #1E2024; background: #0A0B0D; color: #80858F; font-size: 11px; flex: none">
+  <span class="mono">ZZMI · ~/Games/XXMI/ZZMI</span>
+  <span>14 links active</span>
+  <span>Watching library for changes</span>
+  <span style="margin-left: auto" class="mono">v3.0.0</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","default":"Ordinary mod","options":["Ordinary mod","Supported addon","Sunbringer mod"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: [0] };
+  }
+  renderVals() {
+    // Sunbringer mod: filed on GameBanana under Eldreda, one of the three characters Sunbringer is made of.
+    // Install for reads "Sunbringer · Eldreda"; Change opens the character picker, which holds the member choice.
+    const sun = (this.props.page ?? 'Ordinary mod') === 'Sunbringer mod';
+    const data = sun ? [
+      ['BattleMaid_v2.zip', '“Full outfit” · uploaded 5 days ago', '96 MB'],
+      ['BattleMaid_NoCape.zip', '“no cape” · uploaded 2 weeks ago', '91 MB']
+    ] : [
+      ['VictorianBallgown_v1.2.zip', '“Full dress” · uploaded 5 days ago', '214 MB'],
+      ['Ballgown_Black.7z', '“black ver.” · uploaded 3 weeks ago', '198 MB'],
+      ['Ballgown_NoTailRibbon.zip', 'no variant text · uploaded 3 weeks ago', '3 MB']
+    ];
+    const p = this.state.picked;
+    const files = data.map(([name, desc, size], i) => {
+      const on = p.includes(i);
+      return {
+        name, desc, size,
+        cls: on ? 'file on' : 'file',
+        pressed: on ? 'true' : 'false',
+        toggle: () => this.setState({ picked: on ? p.filter((x) => x !== i) : p.concat(i) })
+      };
+    });
+    const n = p.length;
+    // A mod Zenith supports as an addon installs only from the Addons page; its page here says so.
+    const addon = (this.props.page ?? 'Ordinary mod') === 'Supported addon';
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      addon, notAddon: !addon,
+      sun, notSun: !sun,
+      tCls: sun ? 't-fire' : 't-ether',
+      title: addon ? 'ZZMI RabbitFX - Glow FX + Censor Remover' : (sun ? 'Battle Maid' : 'Victorian Ballgown'),
+      crumbMid: addon ? 'Other/Misc' : (sun ? 'Sunbringer' : 'Ellen Joe'),
+      cat: addon ? 'Other/Misc' : 'Character',
+      tag: addon ? 'Addon' : (sun ? 'Eldreda' : 'Ellen Joe'),
+      author: addon ? 'caverabbit' : (sun ? 'ironleaf' : 'lacequeen'),
+      ini: addon ? 'RFX' : (sun ? 'BM' : 'VB'),
+      about: addon
+        ? 'RabbitFX lets other mods add glow and effects, and has its own censor remover. Only one RabbitFX may exist in your mods folder: two copies crash the game.'
+        : (sun
+          ? 'Eldreda’s outfit from the battle trailer, with the short cape, gauntlets and both hair ribbons. Lindverne and Dracaene keep their own look.'
+          : 'A full Victorian ballgown for Ellen with a layered skirt, lace gloves and a matching ribbon on the tail. Works in the overworld, combat and cutscenes.'),
+      files,
+      installLbl: n === 0 ? 'Pick a file' : (n === 1 ? 'Install 1 file' : 'Install ' + n + ' files')
+    };
+  }
+}
+</script>
+</body>
+</html>

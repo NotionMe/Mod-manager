@@ -1,0 +1,36 @@
+[
+    {
+        "_idRow": 749518,
+        "_aCategory": {
+            "_idRow": 52085,
+            "_sName": "Eldreda Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png"
+        },
+        "_aSuperCategory": {
+            "_idRow": 52084,
+            "_sName": "Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+        }
+    },
+    {
+        "_idRow": 749447,
+        "_aCategory": {
+            "_idRow": 52084,
+            "_sName": "Sunbringer",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+        },
+        "_aSuperCategory": {
+            "_idRow": 30305,
+            "_sName": "Character Skins",
+            "_sModelName": "ModCategory",
+            "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/30305",
+            "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/66a1928c3e239.gif"
+        }
+    }
+]

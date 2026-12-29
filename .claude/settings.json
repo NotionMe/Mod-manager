@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.local/share/zenith/**)",
+      "Edit(~/.local/share/zenith/**)",
+      "Read(~/.local/share/io.github.ralkeyofficial.Zenith/**)",
+      "Edit(~/.local/share/io.github.ralkeyofficial.Zenith/**)",
+      "Read(~/.local/share/zzz-mod-manager/**)",
+      "Edit(~/.local/share/zzz-mod-manager/**)",
+      "Read(~/.local/share/io.github.notionme.ZzzModManager/**)",
+      "Edit(~/.local/share/io.github.notionme.ZzzModManager/**)",
+      "Read(~/.local/share/com.example.mod_manager_flutter/**)",
+      "Edit(~/.local/share/com.example.mod_manager_flutter/**)",
+      "Read(~/.local/share/mod_manager_flutter/**)",
+      "Edit(~/.local/share/mod_manager_flutter/**)",
+      "Read(~/Games/XXMI Launcher/**)",
+      "Edit(~/Games/XXMI Launcher/**)",
+      "Read(~/XXMI Launcher/**)",
+      "Edit(~/XXMI Launcher/**)",
+      "Bash(*share/zenith)",
+      "Bash(*share/zenith/*)",
+      "Bash(*share/zenith *)",
+      "Bash(*share/zenith\"*)",
+      "Bash(*share/zenith'*)",
+      "Bash(*share/io.github.ralkeyofficial.Zenith*)",
+      "Bash(*share/zzz-mod-manager*)",
+      "Bash(*share/io.github.notionme.ZzzModManager*)",
+      "Bash(*share/com.example.mod_manager_flutter*)",
+      "Bash(*share/mod_manager_flutter*)",
+      "Bash(*Games/XXMI Launcher*)",
+      "Bash(*~/XXMI Launcher*)",
+      "Bash(*HOME/XXMI Launcher*)",
+      "Bash(flutter run*--release*)",
+      "Bash(*build/linux/x64/release/bundle*)"
+    ]
+  }
+}

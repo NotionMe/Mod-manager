@@ -1,0 +1,153 @@
+{
+    "_aMetadata": {
+        "_nRecordCount": 1,
+        "_nPerpage": 50,
+        "_bIsComplete": true
+    },
+    "_aRecords": [
+        {
+            "_idRow": 486394,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "The menu for choosing colors was added",
+            "_tsDateModified": 1796916183,
+            "_tsDateAdded": 1796912590,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/486394",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>IN-GAME FX PALETTE \u2014 72 COLORS<\/p><p>Ctrl+5 opens\/closes the game-rendered panel. Hold Alt if the game cursor<\/p><p>is hidden. Click any of the 72 swatches to apply it immediately.<\/p><p>Restore to Default returns to the original #EC4E20 palette.<\/p><p>Ctrl+Shift+5 is an emergency reset, and Esc closes the palette.<\/p><p>No clipboard helper, external process, HEX entry or F10 required.<\/p>",
+            "_sLang": "",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 2695953,
+                "_sName": "WarspiteMarquis",
+                "_sUserTitle": "Bananite",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1686136648,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/static\/img\/defaults\/avatar.gif",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/2695953",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/2695953",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/2695953",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/30305\">Character Skins<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/49001\">Claret Flint<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/751961\">Mordred - Knight of Treachery [Claret Flint]<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1591,
+                "_nPointsRank": 61723,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        1106310
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        1522500
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        1870628
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        3290035
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        5929438
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        5931714
+                    ]
+                ],
+                "_aRareMedals": [],
+                "_aLegendaryMedals": [],
+                "_bHasRipe": false,
+                "_nBuddyCount": 0,
+                "_nSubscriberCount": 3,
+                "_aDonationMethods": [],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": ""
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "1.091",
+            "_aChangeLog": [
+                {
+                    "text": "The menu for choosing colors was added (Ctrl + 5 to Turn on the Menu Bar)",
+                    "cat": "Feature"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "JALTER IS COMING! [SunBringer\/Eldreda Reskin]",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/753718",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/753718"
+            },
+            "_aFileRowIds": [
+                1928103,
+                1928173
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1928173,
+                    "_sFile": "revengebringer-1091_3a0f6.zip",
+                    "_nFilesize": 15191733,
+                    "_tsDateAdded": 1796916149,
+                    "_nDownloadCount": 135,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1928173",
+                    "_sMd5Checksum": "deeb2bb91350c76085bc0060fb875248",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sDescription": "The menu for choosing colors was added in this version"
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        }
+    ]
+}

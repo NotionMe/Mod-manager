@@ -1,7 +1,7 @@
-# Ігноруємо згенеровані файли
+# Build output
 output/
 *.exe
 *.zip
 
-# Тимчасові файли Inno Setup
+# Inno Setup temporary files
 *.~is

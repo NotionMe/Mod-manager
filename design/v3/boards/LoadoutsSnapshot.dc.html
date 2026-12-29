@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loadouts · save and apply only</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.winbtn{width:46px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:#A9ADB5;cursor:pointer}
+.winbtn:hover{background:#1A1C20}.winbtn.x:hover{background:#C4352B;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.ibtn{width:36px;padding:0}.btn-sm.ibtn{width:30px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-on{background:var(--ac);color:#0B0C0E}
+.field{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2F3239;background:#101114;color:#80858F}
+.kbd{font-family:'Geist Mono',monospace;font-size:11px;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid #3A3E46;border-bottom-width:2px;background:#1A1C20;color:#C9CCD2;white-space:nowrap}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;color:#A9ADB5;text-decoration:none;font-weight:500}
+.nav:hover{background:#17191D;color:#ECEDEE}
+.nav.cur{background:#1C1F24;color:#ECEDEE;box-shadow:inset 0 0 0 1px #2A2D33}
+.nav.cur .i{color:var(--ac)}
+.nav .n{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;color:#80858F}
+.nav .n.hot{background:#3A2A0C;color:#FFC870;padding:1px 6px;border-radius:5px}
+.nav .n.att{display:inline-flex;align-items:center;gap:4px;background:#3A2A0C;color:#FFC870;padding:1px 6px 1px 5px;border-radius:5px;font-weight:600}
+.nav .n.att .i{width:12px;height:12px;stroke-width:2.2}
+.av{position:relative;overflow:hidden;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:11px;flex:none}
+.av::after{content:"";position:absolute;right:-5px;top:0;width:9px;height:100%;background:currentColor;opacity:.55;transform:skewX(-18deg)}
+.av-ice{background:#12303D;color:#9FE1FA}.av-fire{background:#3D1A10;color:#FFA27A}.av-elec{background:#14244A;color:#8DB8FF}.av-ether{background:#331741;color:#EBA0FF}.av-phys{background:#382F10;color:#F5D46A}.av-misc{background:#1E2126;color:#A9ADB5}.av-gen{background:#42140C;color:#FF8566}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.av.has::after{left:0;right:0;top:auto;bottom:0;width:auto;height:2px;transform:none;opacity:1}
+.lo{display:flex;flex-direction:column;gap:4px;width:100%;padding:14px;border-radius:12px;border:1px solid #23262B;background:#121316;cursor:pointer;text-align:left}
+.lo:hover{border-color:#353941}
+.lo.cur{border-color:color-mix(in srgb,var(--ac) 60%,#23262B);background:color-mix(in srgb,var(--ac) 6%,#121316)}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#2A2D33 transparent}
+.lrow{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:8px 16px;align-items:start;padding:12px 32px;border-bottom:1px solid #17191C}
+.lrow.chg{background:color-mix(in srgb,var(--ac) 5%,#0B0C0E)}
+.who{display:flex;align-items:center;gap:12px;min-width:0;min-height:34px}
+.mods{display:flex;flex-direction:column;gap:8px;min-width:0;padding-top:4px}
+.line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:26px}
+.ml{flex:0 0 78px;font-size:12px;color:#80858F}
+.ml.wide{flex-basis:120px;white-space:nowrap}
+.mc{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:7px;border:1px solid #2A2D33;background:#15171A;color:#C9CCD2;font-size:12px;white-space:nowrap}
+.mc::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--ac);transform:rotate(45deg);flex:none}
+.mc.add{background:color-mix(in srgb,var(--ac) 14%,#121316);border-color:color-mix(in srgb,var(--ac) 45%,#121316);color:color-mix(in srgb,var(--ac) 60%,#FFFFFF)}
+.mc.add::before{content:"+";width:auto;height:auto;background:none;transform:none;font-family:'Geist Mono',monospace;font-weight:600;font-size:13px;line-height:1}
+.mc.off{background:transparent;border-style:dashed;border-color:#3A3E46;color:#80858F;text-decoration:line-through;text-decoration-color:#5A5F69}
+.mc.off::before{content:"−";width:auto;height:auto;background:none;transform:none;font-family:'Geist Mono',monospace;font-size:13px;line-height:1;text-decoration:none}
+.mc .for{display:inline-block;color:#80858F}
+.none{font-size:12px;color:#80858F;font-style:italic;padding-right:4px}
+.legend{display:flex;align-items:center;gap:14px;font-size:11px;color:#80858F;text-transform:none;letter-spacing:0;font-weight:500}
+.legend .mc{height:20px;padding:0 7px;font-size:11px;gap:5px}
+.hint{display:flex;align-items:center;gap:10px;margin:14px 32px 0;padding:10px 14px;border-radius:10px;background:#101114;border:1px solid #1E2024;color:#A9ADB5;font-size:12px}
+.hint b{color:#ECEDEE;font-weight:600}
+.x{color:#80858F}
+.x:hover{color:#ECEDEE;background:#1A1C20}
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(6,7,8,.72);display:grid;place-items:center}
+.dlg{width:620px;max-width:calc(100% - 48px);border-radius:16px;border:1px solid #2A2D33;background:#121316;box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.urow{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid #1E2024}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 16px; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
+  <div style="display: flex; align-items: center; gap: 10px; width: 200px">
+    <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+    <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
+  </div>
+  <a href="Palette.dc.html" class="field" style="width: 440px; max-width: 40%; height: 30px; margin: 0 auto; text-decoration: none; cursor: pointer">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span style="flex: 1; font-size: 12px">Search mods, characters and actions</span>
+    <span class="kbd">Ctrl K</span>
+  </a>
+  <div style="display: flex">
+    <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+    <button class="winbtn" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg></button>
+    <button class="winbtn x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+  </div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+  <nav aria-label="Main" style="flex: 0 0 216px; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid #1E2024; background: #0A0B0D">
+    <span class="lbl" style="padding: 6px 12px 8px">Library</span>
+    <a class="nav" href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg>Characters<span class="n">48</span></a>
+    <a class="nav" href="AllMods.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>All mods<span class="n">61</span></a>
+    <a class="nav" href="Updates.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12 3.5-3.5 3.5 3.5M12 8.5V16"></path></svg>Updates<span class="n hot">3</span></a>
+    <a class="nav cur" href="LoadoutsSnapshot.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"></path><path d="m3.5 12.5 8.5 4.5 8.5-4.5"></path><path d="m3.5 16.5 8.5 4.5 8.5-4.5"></path></svg>Loadouts<span class="n">4</span></a>
+    <span class="lbl" style="padding: 18px 12px 8px">GameBanana</span>
+    <a class="nav" href="Browse.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Browse</a>
+    <a class="nav" href="Downloads.dc.html" aria-label="Downloads, 3 need your attention"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Downloads<span class="n att" title="3 downloads need your attention"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg>3</span></a>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <div style="padding: 12px; border-radius: 12px; background: #121316; border: 1px solid #23262B; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)"></span>
+          <span style="font-weight: 600; font-size: 12px">ZZMI connected</span>
+        </div>
+        <span style="color: #A9ADB5; font-size: 12px">14 mods active · press <span class="kbd">F10</span> in game after changes</span>
+        <button class="btn btn-pri" style="width: 100%; height: 40px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; stroke: none"><path d="M8 5v14l11-7z"></path></svg>Launch game</button>
+      </div>
+      <a class="nav" href="Settings.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Settings</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap">
+    <section aria-label="Loadouts" style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 10px; padding: 24px 16px; border-right: 1px solid #1E2024; background: #0D0E10">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px">
+        <h1 class="disp" style="font-size: 22px; font-weight: 700">Loadouts</h1>
+      </div>
+      <p style="color: #80858F; font-size: 12px; padding: 0 4px 6px">A loadout saves which mods are on. Applying it puts everyone back as saved. Characters not in it go back to their default look.</p>
+      <button class="lo">
+        <span style="display: flex; align-items: center; justify-content: space-between"><span style="font-weight: 600">Everyday</span><span class="badge b-on">Applied</span></span>
+        <span style="font-size: 12px; color: #80858F">14 characters · 19 mods</span>
+      </button>
+      <button class="lo cur">
+        <span style="font-weight: 600">Summer</span>
+        <span style="font-size: 12px; color: #80858F">{{loMeta}}</span>
+      </button>
+      <button class="lo">
+        <span style="font-weight: 600">Streaming</span>
+        <span style="font-size: 12px; color: #80858F">6 characters · 9 mods · 6 change</span>
+      </button>
+      <button class="lo">
+        <span style="font-weight: 600">Vanilla</span>
+        <span style="font-size: 12px; color: #80858F">Every mod off. Addons stay as they are.</span>
+      </button>
+      <button class="btn" style="justify-content: flex-start; margin-top: 4px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Save what’s on as a loadout</button>
+    </section>
+
+    <section aria-label="Summer loadout" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <div style="padding: 24px 32px 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #1E2024">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 class="disp" style="font-size: 26px; font-weight: 700">Summer</h2>
+          <sc-if value="{{differs}}" hint-placeholder-val="{{true}}"><span style="color: #A9ADB5">Applying turns <b style="color: #ECEDEE">{{onLbl}}</b> and <b style="color: #ECEDEE">{{offLbl}}</b>. {{summaryB}}</span></sc-if>
+          <sc-if value="{{matches}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Matches what’s on now, so applying changes nothing.</span></sc-if>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn btn-ghost ibtn" aria-label="More for Summer: rename, duplicate, delete" title="Rename, duplicate or delete"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; stroke: none"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg></button>
+          <button class="btn" onClick="{{openUpdate}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path><path d="M4 4v4h4"></path><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path><path d="M20 20v-4h-4"></path></svg>Save what’s on into Summer</button>
+          <button class="btn btn-pri"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>Apply loadout</button>
+        </div>
+      </div>
+
+      <div class="hint">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac)"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.01"></path></svg>
+        <span>To change Summer: <b>apply it</b>, switch mods in the library, then <b>save what’s on into Summer</b>. To add one mod, use <b>Add to loadout</b> on it in All mods.</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px; padding: 14px 32px 8px; border-bottom: 1px solid #17191C">
+        <span class="lbl" style="flex: 0 0 210px">Character</span>
+        <span class="lbl" style="flex: 1">Mods in this loadout</span>
+        <span class="legend" aria-label="What applying does">
+          <span class="mc">Stays on</span>
+          <span class="mc add">Turns on</span>
+          <span class="mc off">Turns off</span>
+        </span>
+      </div>
+      <div class="scroll" style="flex: 1; max-height: 580px">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+          <div class="{{r.rowCls}}">
+            <div class="who">
+              <span class="{{r.avCls}}">
+                <sc-if value="{{r.hasImg}}" hint-placeholder-val="{{false}}"><img src="{{r.img}}" alt=""></sc-if>
+                <sc-if value="{{r.noImg}}" hint-placeholder-val="{{true}}">{{r.ini}}</sc-if>
+                <sc-if value="{{r.isOut}}" hint-placeholder-val="{{false}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5a7 7 0 0 1 14 0"></path></svg></sc-if>
+              </span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+                <span style="font-size: 12px; color: #80858F; white-space: nowrap">{{r.sub}}</span>
+              </span>
+            </div>
+            <div class="mods">
+              <sc-for list="{{r.lines}}" as="l" hint-placeholder-count="1">
+                <div class="line">
+                  <sc-if value="{{l.hasLabel}}" hint-placeholder-val="{{false}}"><span class="{{l.lblCls}}">{{l.label}}</span></sc-if>
+                  <sc-if value="{{l.hasNone}}" hint-placeholder-val="{{false}}"><span class="none">{{l.none}}</span></sc-if>
+                  <sc-for list="{{l.chips}}" as="k" hint-placeholder-count="2">
+                    <span class="{{k.cls}}" aria-label="{{k.aria}}">{{k.name}}</span>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{r.canRemove}}" hint-placeholder-val="{{true}}"><button class="btn btn-sm btn-ghost ibtn x" aria-label="{{r.xAria}}" title="{{r.xAria}}" onClick="{{r.remove}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button></sc-if>
+            <sc-if value="{{r.isOut}}" hint-placeholder-val="{{false}}"><span style="display: block; width: 30px"></span></sc-if>
+          </div>
+        </sc-for>
+        <div style="height: 28px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer style="display: flex; align-items: center; gap: 18px; height: 28px; padding: 0 16px; border-top: 1px solid #1E2024; background: #0A0B0D; color: #80858F; font-size: 11px; flex: none">
+  <span class="mono">ZZMI · ~/Games/XXMI/ZZMI</span>
+  <span>14 links active</span>
+  <span>Watching library for changes</span>
+  <span style="margin-left: auto" class="mono">v3.0.0</span>
+</footer>
+
+<sc-if value="{{showUpdate}}" hint-placeholder-val="{{false}}">
+  <div class="scrim">
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="upd-t">
+      <div style="padding: 22px 24px 6px; display: flex; flex-direction: column; gap: 6px">
+        <h3 id="upd-t" class="disp" style="font-size: 18px; font-weight: 700">Save what’s on into Summer?</h3>
+        <p style="color: #A9ADB5">Summer will remember what these characters wear right now. Nothing in the game changes.</p>
+      </div>
+      <div style="padding: 8px 24px 4px; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0 8px">
+          <span class="lbl">Changes to Summer</span>
+          <span class="legend"><span class="mc add">Saved in</span><span class="mc off">Left out</span></span>
+        </div>
+        <sc-for list="{{urows}}" as="u" hint-placeholder-count="4">
+          <div class="urow">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+              <span class="{{u.avCls}}" style="width: 26px; height: 26px; border-radius: 7px; font-size: 9px">
+                <sc-if value="{{u.hasImg}}" hint-placeholder-val="{{false}}"><img src="{{u.img}}" alt=""></sc-if>
+                <sc-if value="{{u.noImg}}" hint-placeholder-val="{{true}}">{{u.ini}}</sc-if>
+              </span>
+              <span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span>
+            </div>
+            <div class="line">
+              <sc-for list="{{u.chips}}" as="k" hint-placeholder-count="2">
+                <span class="{{k.cls}}" aria-label="{{k.aria}}">{{k.name}}<sc-if value="{{k.hasFor}}" hint-placeholder-val="{{false}}"><span class="for">· {{k.for}}</span></sc-if></span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <p style="padding: 10px 0 4px; border-top: 1px solid #1E2024; font-size: 12px; color: #80858F">{{sameNote}}</p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 18px 24px 20px">
+        <button class="btn btn-ghost" onClick="{{closeUpdate}}">Cancel</button>
+        <button class="btn btn-pri" onClick="{{doUpdate}}">Save into Summer</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+  <div role="status" style="position: absolute; left: 50%; bottom: 52px; transform: translateX(-20%); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 12px; background: #1E2125; border: 1px solid #353941; box-shadow: 0 12px 40px rgba(0,0,0,.5)">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac)"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+    <span>{{toast}}</span>
+    <button class="btn btn-sm" onClick="{{undo}}">Undo</button>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","default":"Overview","options":["Overview","List scrolled to the end","Saving what’s on into Summer"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { out: [], saved: false, upd: null, updFor: null, toast: null, prev: null };
+  }
+  componentDidMount() { this.reveal(); }
+  componentDidUpdate(prevProps) { if (prevProps && prevProps.state !== this.props.state) this.reveal(); }
+  // Scrolls the list to its last row, the Not in Summer row, for the tweak state that shows it.
+  reveal() {
+    if (this.props.state !== 'List scrolled to the end') return;
+    requestAnimationFrame(() => {
+      const box = document.querySelector('.scroll');
+      if (box) box.scrollTop = box.scrollHeight;
+    });
+  }
+  renderVals() {
+    const view = this.props.state ?? 'Overview';
+    const IMG = {
+      ellen: '../../../app/assets/characters/ellen.png',
+      anby: '../../../app/assets/characters/anby.png',
+      zhu: '../../../app/assets/characters/zhuyuan.png',
+      burnice: '../../../app/assets/characters/burnice.png',
+      sun: '../../../app/assets/characters/sunbringer.png',
+      miyabi: '../../../app/assets/characters/miyabi.png',
+      yanagi: '../../../app/assets/characters/yanagi.png'
+    };
+    // The same Summer loadout as the edit-in-place board. total: how many mods the character has in the library.
+    // now: the mods on right now. lo: the mods Summer turns on. A mod is [id, name, who] and who is only set for Sunbringer.
+    // A loadout stores only mods, so a character is in Summer exactly when lo has a mod; applying turns every other mod off.
+    const CH = [
+      { key: 'ellen', name: 'Ellen Joe', ini: 'EJ', el: 'ice', img: IMG.ellen, total: 40,
+        mods: [['wm', 'Winter Maid Uniform'], ['sh', 'Shark Hoodie Recolor'], ['cl', 'Classic Long Skirt']], now: ['wm'], lo: ['sh', 'cl'] },
+      { key: 'anby', name: 'Anby Demara', ini: 'AD', el: 'elec', img: IMG.anby, total: 3,
+        mods: [['ts', 'Track Suit'], ['ss', 'Summer Sailor']], now: ['ts'], lo: ['ss'] },
+      { key: 'zhu', name: 'Zhu Yuan', ini: 'ZY', el: 'ether', img: IMG.zhu, total: 2,
+        mods: [['ru', 'Resort Uniform']], now: [], lo: ['ru'] },
+      { key: 'sun', name: 'Sunbringer', ini: 'SB', el: 'gen', img: IMG.sun, total: 77,
+        members: [['all', 'All three'], ['el', 'Eldreda'], ['li', 'Lindverne'], ['dr', 'Dracaene']],
+        mods: [['st', 'Summer Trio', 'all'], ['bm', 'Battle Maid', 'el'], ['dh', 'Dracie Hoodie', 'dr']], now: ['bm', 'dh'], lo: ['st'] },
+      { key: 'miyabi', name: 'Hoshimi Miyabi', ini: 'HM', el: 'ice', img: IMG.miyabi, total: 2,
+        mods: [['ck', 'Crimson Kimono']], now: ['ck'], lo: ['ck'] },
+      { key: 'yanagi', name: 'Tsukishiro Yanagi', ini: 'TY', el: 'elec', img: IMG.yanagi, total: 3,
+        mods: [['oa', 'Office Attire'], ['rg', 'Round Glasses']], now: ['oa', 'rg'], lo: ['oa', 'rg'] },
+      { key: 'ui', name: 'UI', ini: 'UI', el: 'misc', total: 2,
+        mods: [['hud', 'Clean HUD'], ['sub', 'Bigger Subtitles']], now: ['hud', 'sub'], lo: ['hud', 'sub'] }
+    ];
+    // Characters with mods on now that Summer doesn't hold.
+    const OTHERS = [
+      { key: 'burnice', name: 'Burnice White', ini: 'BW', el: 'fire', img: IMG.burnice, total: 2,
+        mods: [['pb', 'Pastel Burnice'], ['pt', 'Ponytail']], now: ['pb', 'pt'], lo: [] },
+      { key: 'jane', name: 'Jane Doe', ini: 'JD', el: 'phys', img: '../../../app/assets/characters/jane.png', total: 2, mods: [['lc', 'Lab Coat']], now: ['lc'], lo: [] },
+      { key: 'misc', name: 'Misc', ini: 'MI', el: 'misc', total: 1, mods: [['pm', 'Photo Mode']], now: ['pm'], lo: [] },
+      { key: 'unk', name: 'Unknown', ini: '?', el: 'misc', total: 4, mods: [['bp', 'Bangboo Party Hats']], now: ['bp'], lo: [] }
+    ];
+    const saved = this.state.saved;
+    // After saving, Summer holds everything that's on now, so applying it changes nothing.
+    // Taking a character out with × empties its lo, which moves it out of Summer.
+    const all = CH.concat(OTHERS).map((c) => ({ ...c, lo: saved ? c.now.slice() : this.state.out.includes(c.key) ? [] : c.lo }));
+    const listed = all.filter((c) => c.lo.length);
+    const outside = all.filter((c) => !c.lo.length && c.now.length);
+    const modOf = (c, id) => c.mods.find((m) => m[0] === id);
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const chip = (c, id, cls, how) => {
+      const m = modOf(c, id);
+      const forWho = m[2] ? c.members.find(([k]) => k === m[2])[1] : '';
+      return { cls, name: m[1], aria: m[1] + ', ' + how, hasFor: !!forWho, for: forWho === 'All three' ? 'all three' : forWho };
+    };
+
+    let onN = 0, offN = 0, changedN = 0, modsN = 0;
+    const rows = listed.map((c) => {
+      const ons = c.lo.filter((id) => !c.now.includes(id));
+      const offs = c.now.filter((id) => !c.lo.includes(id));
+      onN += ons.length; offN += offs.length; modsN += c.lo.length;
+      if (ons.length || offs.length) changedN++;
+      const chipsOf = (ids) => ids.filter((id) => c.now.includes(id) && c.lo.includes(id)).map((id) => chip(c, id, 'mc', 'stays on'))
+        .concat(ids.filter((id) => ons.includes(id)).map((id) => chip(c, id, 'mc add', 'turns on')))
+        .concat(ids.filter((id) => offs.includes(id)).map((id) => chip(c, id, 'mc off', 'turns off')));
+      const ids = c.mods.map((m) => m[0]);
+      let lines;
+      if (c.members) {
+        const trio = c.lo.filter((id) => modOf(c, id)[2] === 'all').map((id) => modOf(c, id)[1]);
+        lines = c.members.map(([k, label]) => {
+          const mine = ids.filter((id) => modOf(c, id)[2] === k);
+          const has = mine.some((id) => c.lo.includes(id));
+          const none = has ? '' : k === 'all' ? 'None' : trio.length ? 'Wears ' + trio.join(' and ') : 'Default look';
+          return { hasLabel: true, lblCls: 'ml', label, chips: chipsOf(mine), hasNone: !has, none };
+        });
+      } else {
+        lines = [{ hasLabel: false, lblCls: 'ml', label: '', chips: chipsOf(ids), hasNone: c.lo.length === 0, none: 'Default look' }];
+      }
+      return {
+        name: c.name, ini: c.ini, img: c.img || '', hasImg: !!c.img, noImg: !c.img, isOut: false, canRemove: true,
+        avCls: 'av av-' + c.el + (c.img ? ' has' : ''),
+        sub: plural(c.total, 'mod') + (c.members ? ' · 3 members' : ''),
+        lines,
+        rowCls: 'lrow' + (ons.length || offs.length ? ' chg' : ''),
+        xAria: 'Take ' + c.name + ' out of Summer',
+        remove: () => this.setState({ out: this.state.out.concat(c.key), toast: c.name + ' is out of Summer.', prev: { out: this.state.out } })
+      };
+    });
+    // One last row for everyone Summer doesn't hold who has mods on now: applying turns those off.
+    if (outside.length) {
+      outside.forEach((c) => { offN += c.now.length; changedN++; });
+      rows.push({
+        name: 'Not in Summer', ini: '', img: '', hasImg: false, noImg: false, isOut: true, canRemove: false,
+        avCls: 'av av-misc', sub: 'Back to default look',
+        lines: outside.map((c) => ({
+          hasLabel: true, lblCls: 'ml wide', label: c.name, hasNone: false, none: '',
+          chips: c.now.map((id) => ({ ...chip(c, id, 'mc off', ''), aria: modOf(c, id)[1] + ' for ' + c.name + ', turns off' }))
+        })),
+        rowCls: 'lrow chg', xAria: '', remove: null
+      });
+    }
+
+    // The save dialog lists what changes in Summer: the reverse of what applying it would do.
+    // Saving takes in everything that's on, so characters outside Summer with mods on come in too.
+    const changes = all.map((c) => ({ c, inN: c.now.filter((id) => !c.lo.includes(id)), outN: c.lo.filter((id) => !c.now.includes(id)) }))
+      .filter((x) => x.inN.length || x.outN.length);
+    const urows = changes.map(({ c, inN, outN }) => ({
+      name: c.name, ini: c.ini, img: c.img || '', hasImg: !!c.img, noImg: !c.img,
+      avCls: 'av av-' + c.el + (c.img ? ' has' : ''),
+      chips: inN.map((id) => chip(c, id, 'mc add', 'saved in')).concat(outN.map((id) => chip(c, id, 'mc off', 'left out')))
+    }));
+    const sameN = listed.filter((c) => !changes.some((x) => x.c.key === c.key)).length;
+    const upd = this.state.updFor === view ? this.state.upd : view === 'Saving what’s on into Summer';
+
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      rows, urows,
+      loMeta: plural(listed.length, 'character') + ' · ' + plural(modsN, 'mod') + ' · ' + (changedN ? changedN + ' change' : 'matches what’s on'),
+      differs: changedN > 0, matches: changedN === 0,
+      onLbl: plural(onN, 'mod') + ' on',
+      offLbl: offN + ' off',
+      summaryB: plural(changedN, 'character') + (changedN === 1 ? ' changes.' : ' change.'),
+      showUpdate: !!upd && !saved,
+      openUpdate: () => this.setState({ upd: true, updFor: view }),
+      closeUpdate: () => this.setState({ upd: false, updFor: view }),
+      doUpdate: () => this.setState({ upd: false, updFor: view, saved: true, out: [], toast: 'Summer now holds what’s on.', prev: { saved: false, out: this.state.out } }),
+      sameNote: plural(sameN, 'other character') + ' in Summer already match' + (sameN === 1 ? 'es' : '') + ' what’s on.',
+      hasToast: !!this.state.toast,
+      toast: this.state.toast || '',
+      undo: () => this.setState({ ...(this.state.prev || {}), toast: null, prev: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

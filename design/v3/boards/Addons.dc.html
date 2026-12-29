@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Addons</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.winbtn{width:46px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:#A9ADB5;cursor:pointer}
+.winbtn:hover{background:#1A1C20}.winbtn.x:hover{background:#C4352B;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn[disabled]{opacity:.45;cursor:not-allowed}.btn[disabled]:hover{background:#1A1C20}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-up{background:#3A2A0C;border-color:#6A4C14;color:#FFC870;font-weight:600}
+.btn-up:hover{background:#4A360F;color:#FFC870}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.ibtn{width:36px;padding:0}.btn-sm.ibtn{width:30px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-on{background:var(--ac);color:#0B0C0E}
+.b-off{background:#1A1C20;color:#A9ADB5;border:1px solid #2A2D33}
+.b-up{background:#3A2A0C;color:#FFC870;border:1px solid #6A4C14}
+.b-new{background:rgba(11,12,14,.72);color:#C9CCD2;border:1px solid #2A2D33}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;border:1px solid #3A3E46;background:#22252A;cursor:pointer;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#80858F;transition:left .15s}
+.sw.on{background:var(--ac);border-color:var(--ac)}
+.sw.on::after{left:19px;background:#0B0C0E}
+.sw[disabled]{opacity:.4;cursor:not-allowed}
+.field{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2F3239;background:#101114;color:#80858F}
+.kbd{font-family:'Geist Mono',monospace;font-size:11px;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid #3A3E46;border-bottom-width:2px;background:#1A1C20;color:#C9CCD2;white-space:nowrap}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;color:#A9ADB5;text-decoration:none;font-weight:500}
+.nav:hover{background:#17191D;color:#ECEDEE}
+.nav.cur{background:#1C1F24;color:#ECEDEE;box-shadow:inset 0 0 0 1px #2A2D33}
+.nav.cur .i{color:var(--ac)}
+.nav .n{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;color:#80858F}
+.nav .n.hot{background:#3A2A0C;color:#FFC870;padding:1px 6px;border-radius:5px}
+.nav .n.att{display:inline-flex;align-items:center;gap:4px;background:#3A2A0C;color:#FFC870;padding:1px 6px 1px 5px;border-radius:5px;font-weight:600}
+.nav .n.att .i{width:12px;height:12px;stroke-width:2.2}
+.sk{background:#15171A;border-radius:8px}
+
+/* the addon card */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;border-radius:14px;border:1px solid #23262B;background:#121316;overflow:hidden}
+.card.on{border-color:color-mix(in srgb,var(--ac) 55%,#23262B)}
+.banner{position:relative;height:118px;overflow:hidden;border-bottom:1px solid #1E2024;background-size:9px 9px}
+.banner .glyph{position:absolute;right:-6px;bottom:-26px;font-family:'Unbounded',sans-serif;font-size:104px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.14);transform:skewX(-8deg);letter-spacing:-.02em}
+.banner .tags{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.g-rabbit{background-color:#1D1029;background-image:radial-gradient(#432459 1.1px,transparent 1.3px)}
+.g-censor{background-color:#0E1D25;background-image:radial-gradient(#1F4556 1.1px,transparent 1.3px)}
+.g-uid{background-color:#25130D;background-image:radial-gradient(#552B19 1.1px,transparent 1.3px)}
+.g-viewer{background-color:#0F1730;background-image:radial-gradient(#243F73 1.1px,transparent 1.3px)}
+.g-hideui{background-color:#221E0D;background-image:radial-gradient(#4F4519 1.1px,transparent 1.3px)}
+.g-reshade{background-color:#15171A;background-image:radial-gradient(#2C3038 1.1px,transparent 1.3px)}
+.cbody{flex:1;display:flex;flex-direction:column;gap:8px;padding:14px 16px 12px}
+.cname{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cname b{font-weight:600;font-size:15px}
+.cname span{font-size:12px;color:#80858F;white-space:nowrap}
+.desc{color:#A9ADB5;font-size:12px;line-height:1.55}
+.note{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#80858F}
+.note .i{width:14px;height:14px;margin-top:1px}
+.note.ok{color:#A9ADB5}.note.ok .i{color:var(--ac)}
+.cfoot{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-top:1px solid #1E2024;min-height:52px}
+.cfoot .st{font-size:12px;color:#A9ADB5}
+.cfoot .grow{flex:1}
+.pbar{height:6px;border-radius:99px;background:#22252A;overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .15s linear}
+.pbar.ind span{margin-left:30%;opacity:.7}
+.warn{display:flex;align-items:flex-start;gap:10px;padding:10px 12px 10px 16px;border-top:1px solid #5A4215;background:#17120A;color:#E6D3B3;font-size:12px}
+.warn .i{color:#FFC870;width:14px;height:14px;margin-top:2px}
+.ask{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:12px;border:1px solid #1F4468;background:#0D1622}
+.ask .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#0F2236;color:#9CCBFF;flex:none}
+
+/* menu and dialogs */
+.menu{position:absolute;right:10px;bottom:48px;z-index:4;display:flex;flex-direction:column;min-width:200px;padding:6px;border-radius:12px;border:1px solid #30333A;background:#1B1D21;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.menu button,.menu a{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:7px;font-size:12px;color:#ECEDEE}
+.menu button:hover,.menu a:hover{background:#2A2D33}
+.menu .danger{color:#FF9A8E}
+.dim{position:absolute;inset:0;background:rgba(4,5,6,.72);z-index:5}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:540px;max-width:calc(100% - 32px);display:flex;flex-direction:column;border-radius:18px;background:#0F1012;border:1px solid #2A2D33;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.dhead{display:flex;align-items:center;gap:14px;padding:20px 24px 14px}
+.dbody{display:flex;flex-direction:column;gap:12px;padding:0 24px 18px}
+.dfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid #1E2024}
+.set{display:flex;align-items:flex-start;gap:16px;padding:14px 16px;border-radius:12px;border:1px solid #23262B;background:#121316}
+.set .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.set .t b{font-weight:600}
+.set .t span{font-size:12px;color:#80858F;line-height:1.55}
+.set.col{flex-direction:column;align-items:stretch;gap:14px}
+.toggles{display:flex;flex-direction:column;gap:4px;padding:14px 16px 10px;border-radius:12px;border:1px solid #23262B;background:#121316}
+.toggles h3{margin-bottom:4px}
+.toggles div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:30px}
+.swatches{display:flex;align-items:center;gap:8px}
+/* The inner ring keeps Black visible on the card, and the gap keeps the choice visible on White. */
+.swatch{width:30px;height:30px;border-radius:8px;border:2px solid transparent;background-clip:padding-box;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.swatch.on{border-color:#ECEDEE;box-shadow:inset 0 0 0 2px #121316}
+.swatch[disabled]{opacity:.4;cursor:not-allowed}
+.hex{display:flex;align-items:center;gap:8px;width:112px;height:30px;margin-left:8px;padding:0 10px;border-radius:7px;border:1px solid #2F3239;background:#101114}
+.hex:focus-within{border-color:color-mix(in srgb,var(--ac) 60%,#2F3239)}
+.hex i{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.hex input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;font-size:12px}
+.hex.off{opacity:.4}.hex.off input{cursor:not-allowed}
+.range{-webkit-appearance:none;appearance:none;width:150px;height:22px;margin:0;flex:none;background:transparent;cursor:pointer;--at:calc(7px + (100% - 14px)*var(--p))}
+.range::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--ac) var(--at),#363A42 var(--at))}
+.range::-moz-range-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--ac) var(--at),#363A42 var(--at))}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--ac)}
+.range::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ac)}
+.range[disabled]{opacity:.4;cursor:not-allowed}
+.times{width:42px;text-align:right;font-size:12px;color:#C9CCD2;flex:none}
+.times.off{opacity:.4}
+.keys{display:flex;align-items:center;gap:4px;width:160px;height:36px;padding:0 10px;border-radius:8px;border:1px solid #2F3239;background:#101114;cursor:pointer;flex:none}
+.keys.rec{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,#101114);color:color-mix(in srgb,var(--ac) 70%,#FFFFFF)}
+.keys[disabled]{opacity:.45;cursor:not-allowed}
+.recdot{width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--ac);flex:none}
+.where{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;border:1px solid #23262B;background:#0B0C0E;font-size:12px;color:#A9ADB5}
+.where .mono{font-size:11px;color:#C9CCD2}
+
+/* shared by the calm variants */
+.tile{position:relative;overflow:hidden;width:40px;height:40px;border-radius:10px;flex:none;display:grid;place-items:center;border:1px solid #23262B;background-size:6px 6px}
+.tile span{font-family:'Unbounded',sans-serif;font-weight:800;font-size:12px;color:#ECEDEE;letter-spacing:-.02em}
+.ib{width:30px;height:30px;border-radius:7px;border:0;background:transparent;color:#80858F;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.ib:hover{background:#1E2125;color:#ECEDEE}
+.work{display:flex;flex-direction:column;gap:5px;width:150px}
+.work .wl{font-size:12px;color:#A9ADB5}
+.wline{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#E6D3B3;line-height:1.5}
+.wline .i{width:14px;height:14px;color:#FFC870;margin-top:2px}
+.wline a{color:#FFC870;white-space:nowrap}
+.wline.bad{color:#E8C4BF}.wline.bad .i{color:#FF9A8E}
+.wline.calm{color:#80858F}.wline.calm .i{color:#80858F}
+.wline.calm a{color:#C9CCD2}
+.set .t .wline{color:#E6D3B3;line-height:1.5}.set .t .wline.bad{color:#E8C4BF}.set .t .wline span{color:inherit}
+.set .t .btn{align-self:flex-start;margin-top:5px}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sc{position:relative;display:flex;flex-direction:column;border-radius:14px;border:1px solid #23262B;background:#121316}
+.sc .banner{height:150px;border-radius:13px 13px 0 0}
+.sc .banner.plain{background-image:none}
+.sc .banner img{position:absolute;left:50%;top:50%;height:100px;transform:translate(-50%,-50%)}
+.sc .banner .ph{position:absolute;right:12px;bottom:10px;font-family:'Geist Mono',monospace;font-size:11px;color:rgba(255,255,255,.4)}
+.sc .sbody{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px}
+.sc .top{display:flex;align-items:center;gap:12px}
+.sc .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.sc .nm b{font-weight:600;font-size:14px}
+.sc .nm span{font-size:12px;color:#80858F}
+.sc .desc{color:#A9ADB5;font-size:12px;line-height:1.55;min-height:37px}
+.sc .foot{margin-top:auto;display:flex;align-items:center;gap:8px;min-height:30px}
+.sc .foot .grow{flex:1}
+.sc .menu{bottom:auto;top:calc(100% - 8px)}
+.sc:nth-of-type(n+4) .menu{top:auto;bottom:48px}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 16px; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
+  <div style="display: flex; align-items: center; gap: 10px; width: 200px">
+    <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+    <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
+  </div>
+  <a href="Palette.dc.html" class="field" style="width: 440px; max-width: 40%; height: 30px; margin: 0 auto; text-decoration: none; cursor: pointer">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span style="flex: 1; font-size: 12px">Search mods, characters and actions</span>
+    <span class="kbd">Ctrl K</span>
+  </a>
+  <div style="display: flex">
+    <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+    <button class="winbtn" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg></button>
+    <button class="winbtn x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+  </div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+  <nav aria-label="Main" style="flex: 0 0 216px; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid #1E2024; background: #0A0B0D">
+    <span class="lbl" style="padding: 6px 12px 8px">Library</span>
+    <a class="nav" href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg>Characters<span class="n">48</span></a>
+    <a class="nav" href="AllMods.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>All mods<sc-if value="{{isSetUp}}" hint-placeholder-val="{{true}}"><span class="n">61</span></sc-if></a>
+    <a class="nav" href="Updates.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12 3.5-3.5 3.5 3.5M12 8.5V16"></path></svg>Updates<sc-if value="{{isSetUp}}" hint-placeholder-val="{{true}}"><span class="n hot">3</span></sc-if></a>
+    <a class="nav" href="Loadouts.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"></path><path d="m3.5 12.5 8.5 4.5 8.5-4.5"></path><path d="m3.5 16.5 8.5 4.5 8.5-4.5"></path></svg>Loadouts<sc-if value="{{isSetUp}}" hint-placeholder-val="{{true}}"><span class="n">4</span></sc-if></a>
+    <a class="nav cur" href="Addons.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h3.5a2 2 0 1 1 3.5 1.4V9h3.5v3.5a2 2 0 1 0 0 3.5V19.5H16a2 2 0 1 0-3.5 0H9V16a2 2 0 1 1 0-3.5V9H5.5V5.9A2 2 0 1 1 9 4.5z"></path></svg>Addons<span class="n">{{onCount}}</span></a>
+    <span class="lbl" style="padding: 18px 12px 8px">GameBanana</span>
+    <a class="nav" href="Browse.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Browse</a>
+    <a class="nav" href="Downloads.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Downloads</a>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <sc-if value="{{isSetUp}}" hint-placeholder-val="{{true}}">
+      <div style="padding: 12px; border-radius: 12px; background: #121316; border: 1px solid #23262B; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)"></span>
+          <span style="font-weight: 600; font-size: 12px">ZZMI connected</span>
+        </div>
+        <span style="color: #A9ADB5; font-size: 12px">14 mods active · press <span class="kbd">F10</span> in game after changes</span>
+        <button class="btn btn-pri" style="width: 100%; height: 40px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; stroke: none"><path d="M8 5v14l11-7z"></path></svg>Launch game</button>
+      </div>
+      </sc-if>
+      <a class="nav" href="Settings.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Settings</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px; max-width: 640px">
+        <h1 class="disp" style="font-size: 24px; font-weight: 700">Addons</h1>
+        <span style="color: #A9ADB5">Mods Zenith installs, sets up and keeps from clashing for you.</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="font-size: 12px; color: #80858F">Checked for updates 5 minutes ago</span>
+        <button class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Check now</button>
+      </div>
+    </div>
+
+    <sc-if value="{{adopt}}" hint-placeholder-val="{{false}}">
+      <div class="ask" role="region" aria-label="Addons already in your library">
+        <span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h3.5a2 2 0 1 1 3.5 1.4V9h3.5v3.5a2 2 0 1 0 0 3.5V19.5H16a2 2 0 1 0-3.5 0H9V16a2 2 0 1 1 0-3.5V9H5.5V5.9A2 2 0 1 1 9 4.5z"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <b style="font-weight: 600">{{ad.title}}</b>
+          <span style="font-size: 12px; color: #A9ADB5">{{ad.body}}</span>
+        </span>
+        <button class="btn btn-ghost btn-sm" onClick="{{dismissAdopt}}">Not now</button>
+        <button class="btn btn-pri btn-sm" onClick="{{doAdopt}}">{{ad.go}}</button>
+      </div>
+    </sc-if>
+
+    <div class="cards">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+        <article class="sc" aria-label="{{c.name}}">
+          <div class="{{c.banner}}"><sc-if value="{{c.img}}" hint-placeholder-val="{{false}}"><img src="{{c.img}}" alt=""></sc-if><sc-if value="{{c.noImg}}" hint-placeholder-val="{{true}}"><span class="glyph" aria-hidden="true">{{c.glyph}}</span><span class="ph">[preview image]</span></sc-if></div>
+          <div class="sbody">
+            <div class="top">
+              <span class="nm"><b>{{c.name}}</b><span>{{c.by}}</span></span>
+              <sc-if value="{{c.fHave}}" hint-placeholder-val="{{true}}"><button class="{{c.swCls}}" aria-pressed="{{c.pressed}}" aria-label="{{c.swLbl}}" onClick="{{c.toggle}}"></button></sc-if>
+            <sc-if value="{{c.fInstall}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" disabled="{{c.noInstall}}" onClick="{{c.install}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Install</button></sc-if>
+            <sc-if value="{{c.fMove}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" onClick="{{c.move}}">Move here</button></sc-if>
+            <sc-if value="{{c.fRetry}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" disabled="{{c.noFolders}}" onClick="{{c.install}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Try again</button></sc-if>
+            </div>
+            <p class="desc">{{c.desc}}</p>
+            <sc-if value="{{c.hasLine}}" hint-placeholder-val="{{false}}"><span class="{{c.line.cls}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.line.icon}}"></path></svg><span>{{c.line.text}}<sc-if value="{{c.line.link}}" hint-placeholder-val="{{false}}"> <a href="{{c.line.href}}">{{c.line.link}}</a></sc-if></span></span></sc-if>
+            <sc-if value="{{c.hasFoot}}" hint-placeholder-val="{{true}}">
+            <div class="foot">
+              <sc-if value="{{c.fWork}}" hint-placeholder-val="{{false}}"><span class="work"><span class="wl">{{c.workLbl}}</span><span class="{{c.barCls}}"><span style="width: {{c.pct}}"></span></span></span></sc-if>
+              <sc-if value="{{c.tUp}}" hint-placeholder-val="{{false}}"><button class="btn btn-up btn-sm" onClick="{{c.update}}">Update</button></sc-if>
+              <sc-if value="{{c.tRetry}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" onClick="{{c.update}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Try again</button></sc-if>
+              <sc-if value="{{c.tRepair}}" hint-placeholder-val="{{false}}"><button class="btn btn-sm" onClick="{{c.repair}}">Repair</button></sc-if>
+              <sc-if value="{{c.tReport}}" hint-placeholder-val="{{false}}"><a class="btn btn-sm" href="https://github.com">Report on GitHub</a></sc-if>
+              <span class="grow"></span>
+              <sc-if value="{{c.showGear}}" hint-placeholder-val="{{false}}"><button class="ib" aria-label="{{c.gearLbl}}" title="Settings" onClick="{{c.gear}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></sc-if>
+            <sc-if value="{{c.fHave}}" hint-placeholder-val="{{true}}"><button class="ib" aria-label="More for {{c.name}}" onClick="{{c.more}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" style="stroke-width: 3"></path></svg></button></sc-if>
+            </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{c.menuOpen}}" hint-placeholder-val="{{false}}">
+            <div class="menu" role="menu">
+              <a href="{{c.pageHref}}" role="menuitem">{{c.pageLbl}}</a>
+              <button role="menuitem">Open its folder</button>
+              <sc-if value="{{c.hasPrev}}" hint-placeholder-val="{{false}}"><button role="menuitem" onClick="{{c.back}}">Go back to the previous version</button></sc-if>
+              <button role="menuitem" class="danger" onClick="{{c.remove}}">Uninstall</button>
+            </div>
+          </sc-if>
+        </article>
+      </sc-for>
+    </div>
+  </main>
+</div>
+
+<footer style="display: flex; align-items: center; gap: 18px; height: 28px; padding: 0 16px; border-top: 1px solid #1E2024; background: #0A0B0D; color: #80858F; font-size: 11px; flex: none">
+  <sc-if value="{{isSetUp}}" hint-placeholder-val="{{true}}">
+  <span class="mono">ZZMI · ~/Games/XXMI/ZZMI</span>
+  <span>14 links active</span>
+  <span>Watching library for changes</span>
+  </sc-if>
+  <span style="margin-left: auto" class="mono">v3.0.0</span>
+</footer>
+
+<sc-if value="{{dlgClash}}" hint-placeholder-val="{{false}}">
+  <div class="dim" onClick="{{closeDlg}}"></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="clash-title">
+    <div class="dhead">
+      <span class="{{k.banner}}" style="width: 56px; height: 40px; border-radius: 8px; flex: none; border: 1px solid #23262B; background-size: 7px 7px"></span>
+      <h2 id="clash-title" style="flex: 1; font-size: 17px; font-weight: 600">{{k.title}}</h2>
+    </div>
+    <div class="dbody">
+      <p style="color: #C9CCD2; line-height: 1.6">{{k.body}}</p>
+      <span style="font-size: 12px; color: #80858F">{{k.note}}</span>
+    </div>
+    <div class="dfoot">
+      <button class="btn btn-ghost" onClick="{{closeDlg}}">{{k.keep}}</button>
+      <button class="btn btn-pri" onClick="{{confirmClash}}">{{k.go}}</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{dlgSet}}" hint-placeholder-val="{{false}}">
+  <div class="dim" onClick="{{closeDlg}}"></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <div class="dhead">
+      <span class="{{s.banner}}" style="width: 56px; height: 40px; border-radius: 8px; flex: none; border: 1px solid #23262B; background-size: 7px 7px"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <h2 id="set-title" style="font-size: 17px; font-weight: 600">{{s.title}}</h2>
+        <span style="font-size: 12px; color: #80858F">{{s.sub}}</span>
+      </div>
+      <button class="btn btn-ghost btn-sm ibtn" aria-label="Close" onClick="{{closeDlg}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+    </div>
+    <div class="dbody">
+      <sc-if value="{{s.old}}" hint-placeholder-val="{{false}}"><span class="wline"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>{{s.oldText}}</span></span></sc-if>
+      <sc-if value="{{s.rabbit}}" hint-placeholder-val="{{false}}">
+        <div class="set">
+          <span class="t">
+            <b>Shader cache</b>
+            <span>RabbitFX rewrites each shader the first time the game uses it, which makes the game stutter. With the cache on it does this once and keeps the result, so later sessions run smoothly.</span>
+            <sc-if value="{{s.current}}" hint-placeholder-val="{{true}}"><span style="color: #A9ADB5">Zenith turned this on when it set up RabbitFX. Recommended.</span></sc-if>
+          </span>
+          <button class="{{s.cacheCls}}" aria-pressed="{{s.cachePressed}}" aria-label="Shader cache" disabled="{{s.old}}" onClick="{{s.toggleCache}}"></button>
+        </div>
+        <sc-if value="{{s.cacheOff}}" hint-placeholder-val="{{false}}">
+          <span style="font-size: 12px; color: #FFC870">With the cache off, the game stutters whenever it meets a shader for the first time, every session.</span>
+        </sc-if>
+        <div class="set">
+          <span class="t">
+            <b>Remove censoring</b>
+            <span>Stops characters fading out when the camera gets close.<sc-if value="{{s.keyHint}}" hint-placeholder-val="{{true}}"> In game, <span class="kbd">\</span> turns it on and off too. Press F10 after it to keep the change.</sc-if></span>
+            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">The game is running. Press <span class="kbd">\</span> in game, then F10 to keep the change.</span></sc-if>
+          </span>
+          <button class="{{s.uncCls}}" aria-pressed="{{s.uncPressed}}" aria-label="Remove censoring" disabled="{{s.uncLocked}}" onClick="{{s.toggleUnc}}"></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{s.censor}}" hint-placeholder-val="{{false}}">
+        <div class="set">
+          <span class="t">
+            <b>No outlines</b>
+            <span>Removes the black outlines from playable characters. In game, <span class="kbd">9</span> turns them back on and off.</span>
+            <sc-if value="{{s.outOff}}" hint-placeholder-val="{{true}}"><span style="color: #A9ADB5">Turning it on downloads a small extra file from the mod’s page.</span></sc-if>
+            <sc-if value="{{s.outWork}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Downloading…</span></sc-if>
+            <sc-if value="{{s.outFail}}" hint-placeholder-val="{{false}}"><span class="wline bad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>The download failed, so this is still off. Check your internet connection and try again.</span></span><button class="btn btn-sm" onClick="{{s.toggleOut}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Try again</button></sc-if>
+            <sc-if value="{{s.outNope}}" hint-placeholder-val="{{false}}"><span class="wline"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>Zenith doesn’t support the newest file for this yet, so it can’t be turned on.</span></span><a class="btn btn-sm" href="https://github.com">Report on GitHub</a></sc-if>
+          </span>
+          <button class="{{s.outCls}}" aria-pressed="{{s.outPressed}}" aria-label="No outlines" disabled="{{s.outLocked}}" onClick="{{s.toggleOut}}"></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{s.uid}}" hint-placeholder-val="{{false}}">
+        <div class="toggles" role="group" aria-labelledby="hide-label">
+          <h3 class="lbl" id="hide-label">Hide</h3>
+          <sc-for list="{{s.hides}}" as="h" hint-placeholder-count="6">
+            <div><span>{{h.name}}</span><button class="{{h.cls}}" aria-pressed="{{h.pressed}}" aria-label="{{h.name}}" disabled="{{s.old}}" onClick="{{h.toggle}}"></button></div>
+          </sc-for>
+        </div>
+        <div class="set">
+          <span class="t">
+            <b>Keep hiding after F6</b>
+            <span>F6 turns your mods off in game. With this on, HideUID keeps working.</span>
+          </span>
+          <button class="{{s.keep.cls}}" aria-pressed="{{s.keep.pressed}}" aria-label="Keep hiding after F6" disabled="{{s.old}}" onClick="{{s.keep.toggle}}"></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{s.viewer}}" hint-placeholder-val="{{false}}">
+        <div class="set col">
+          <span class="t">
+            <b>Green screen colour</b>
+            <span>In game, <span class="kbd">Ctrl G</span> turns the green screen on and off.</span>
+          </span>
+          <div class="swatches">
+            <div class="swatches" role="radiogroup" aria-label="Green screen colour">
+              <sc-for list="{{s.swatches}}" as="w" hint-placeholder-count="5">
+                <button class="{{w.cls}}" role="radio" aria-checked="{{w.checked}}" aria-label="{{w.name}}" title="{{w.name}}" style="background-color: {{w.hex}}" disabled="{{s.old}}" onClick="{{w.pick}}"></button>
+              </sc-for>
+            </div>
+            <span class="{{s.hexCls}}"><i style="background: {{s.colour}}" aria-hidden="true"></i><input class="mono" value="{{s.hexText}}" maxlength="7" spellcheck="false" aria-label="Green screen colour as a code" disabled="{{s.old}}" onInput="{{s.typeHex}}" onKeyDown="{{s.hexKey}}" onBlur="{{s.readHex}}"></span>
+          </div>
+        </div>
+        <sc-for list="{{s.speeds}}" as="v" hint-placeholder-count="2">
+          <div class="set" style="align-items: center">
+            <span class="t"><b>{{v.name}}</b><span>{{v.desc}}</span></span>
+            <span><sc-if value="{{v.changed}}" hint-placeholder-val="{{false}}"><button class="btn btn-ghost btn-sm" aria-label="{{v.resetLbl}}" onClick="{{v.reset}}">Reset</button></sc-if></span>
+            <input class="range" type="range" min="0" max="7" step="1" value="{{v.at}}" style="--p: {{v.share}}" aria-label="{{v.name}}" aria-valuetext="{{v.text}}" disabled="{{s.old}}" onInput="{{v.slide}}">
+            <span class="{{v.textCls}}">{{v.text}}</span>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{s.reshade}}" hint-placeholder-val="{{false}}">
+        <div class="set" style="align-items: center">
+          <span class="t">
+            <b>Menu key</b>
+            <span>Opens ReShade’s menu in game, where you pick filters and presets.</span>
+            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Close the game to change this.</span></sc-if>
+          </span>
+          <button class="{{s.keyCls}}" aria-label="{{s.keyLbl}}" disabled="{{s.running}}" onClick="{{s.recordKey}}" onKeyDown="{{s.typeKey}}" onBlur="{{s.stopKey}}">
+            <sc-if value="{{s.keyRec}}" hint-placeholder-val="{{false}}"><span class="recdot"></span>Press a key combo…</sc-if>
+            <sc-for list="{{s.keyCaps}}" as="key" hint-placeholder-count="1"><span class="kbd">{{key}}</span></sc-for>
+          </button>
+        </div>
+        <div class="set">
+          <span class="t">
+            <b>Keep filters off the UI</b>
+            <span>Without this, filters cover menus and buttons too. After a game update it may stop working until the card shows Update.</span>
+            <sc-if value="{{s.running}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Close the game to change this.</span></sc-if>
+            <sc-if value="{{s.uiWork}}" hint-placeholder-val="{{false}}"><span style="color: #A9ADB5">Downloading…</span></sc-if>
+            <sc-if value="{{s.uiFail}}" hint-placeholder-val="{{false}}"><span class="wline bad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>The download failed, so this is still off. Check your internet connection and try again.</span></span><button class="btn btn-sm" onClick="{{s.retryUi}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"></path><path d="M19.5 4.5V9H15"></path></svg>Try again</button></sc-if>
+            <sc-if value="{{s.uiNope}}" hint-placeholder-val="{{false}}"><span class="wline"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg><span>Zenith doesn’t support the newest file for this yet, so it can’t be turned on.</span></span><a class="btn btn-sm" href="https://github.com">Report on GitHub</a></sc-if>
+          </span>
+          <button class="{{s.uiCls}}" aria-pressed="{{s.uiPressed}}" aria-label="Keep filters off the UI" disabled="{{s.uiLocked}}" onClick="{{s.toggleUi}}"></button>
+        </div>
+        <div class="set" style="align-items: center">
+          <span class="t"><b>Filters</b><span>Some presets need extra filters. Put those here.</span></span>
+          <button class="btn btn-sm" aria-label="Open the filters folder"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>Open folder</button>
+        </div>
+        <div class="set" style="align-items: center">
+          <span class="t"><b>Presets</b><span>Put presets you download here, and pick them in ReShade’s menu.</span></span>
+          <button class="btn btn-sm" aria-label="Open the presets folder"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.5l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path></svg>Open folder</button>
+        </div>
+        <div class="where">
+          <span>All of ReShade’s files are in this folder. Uninstall removes it, your presets included.</span>
+          <span class="mono">ZZMI/ReShade</span>
+        </div>
+      </sc-if>
+    </div>
+    <div class="dfoot">
+      <span style="flex: 1; font-size: 12px; color: #80858F">{{s.foot}}</span>
+      <button class="btn btn-pri" onClick="{{closeDlg}}">Done</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{dlgWarn}}" hint-placeholder-val="{{false}}">
+  <div class="dim" style="z-index: 7" onClick="{{cancelWarn}}"></div>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="warn-title" aria-describedby="warn-desc" style="z-index: 8; width: 480px">
+    <div class="dhead">
+      <span class="g-reshade" style="width: 56px; height: 40px; border-radius: 8px; flex: none; border: 1px solid #23262B; background-size: 7px 7px"></span>
+      <h2 id="warn-title" style="flex: 1; font-size: 17px; font-weight: 600">Use ReShade’s add-on version?</h2>
+    </div>
+    <div class="dbody">
+      <p id="warn-desc" style="color: #C9CCD2; line-height: 1.6">Keeping filters off the UI needs a version of ReShade that its author made for singleplayer games only. The author warns that it may cause bans. Nobody can promise that your account is safe.</p>
+    </div>
+    <div class="dfoot">
+      <button class="btn btn-ghost" onClick="{{confirmWarn}}">Use it anyway</button>
+      <button class="btn btn-pri" onClick="{{cancelWarn}}">Cancel</button>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","default":"Mixed","options":["Mixed","Nothing installed","Already in the library","Second RabbitFX found","Version not supported yet","Download failed","Running work","Both clashing addons in the library","No ZZMI folder or library","ReShade on","ReShade on, launcher will ask","ReShade on, file missing"]},"dialog":{"editor":"enum","default":"None","options":["None","Turn on a clashing addon","RabbitFX settings","RabbitFX settings, game running","RabbitFX settings, old copy","Censor Remover settings","Censor Remover settings, downloading","Censor Remover settings, download failed","Censor Remover settings, not supported yet","HideUID settings","HideUID settings, old copy","Agent Viewer settings","Agent Viewer settings, another colour and speeds","Agent Viewer settings, old copy","ReShade settings","ReShade settings, game running","ReShade settings, downloading","ReShade settings, download failed","ReShade settings, not supported yet","ReShade add-on version warning"]},"menu":{"editor":"enum","default":"Closed","options":["Closed","Open on RabbitFX"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ov: null, dlg: null, menu: null, adoptGone: false, out: null, settings: { cache: true, uncensor: false }, uid: null, viewer: null, hex: null, ui: null, menuKey: ['F11'], keyRec: false };
+    this.timers = {};
+  }
+  componentWillUnmount() { Object.values(this.timers).forEach(clearInterval); }
+  // What each addon is, in our own words. GameBanana's long titles stay on its page.
+  addons() {
+    return [
+      { id: 'rabbit', name: 'RabbitFX', by: 'caverabbit', glyph: 'RFX', banner: 'g-rabbit',
+        desc: 'Lets mods add glow and other effects, and can remove the censoring. Many effect mods need it to show at all.',
+        clashWith: 'censor', setup: 'Shader cache on, so it doesn’t stutter', gear: true },
+      { id: 'censor', name: 'Censor Remover', by: 'summersby', glyph: 'CR', banner: 'g-censor',
+        desc: 'Stops characters fading out when the camera gets close. Can also remove their black outlines.',
+        clashWith: 'rabbit', gear: true },
+      { id: 'uid', name: 'HideUID', by: 'Satan1c', glyph: 'UID', banner: 'g-uid',
+        desc: 'Hides your UID in the corner of the screen, in photos and on your profile.', gear: true },
+      { id: 'viewer', name: 'Agent Viewer', by: 'HelpMeHelpYou', glyph: 'AV', banner: 'g-viewer',
+        desc: 'Move, rotate and zoom agents in the menu, with a green screen for screenshots.', gear: true },
+      { id: 'hideui', name: 'Universal Hide UI', by: 'summersby', glyph: 'HUI', banner: 'g-hideui',
+        desc: 'Hides the game’s whole interface for clean screenshots. Press 5 in game to hide or show it.' },
+      { id: 'reshade', name: 'ReShade', by: 'crosire', banner: 'g-reshade', img: '../../../app/assets/addons/reshade.png',
+        desc: 'Filters for colour, light and sharpness over the game. Press ' + this.state.menuKey.join(' ') + ' in game to pick them.',
+        risk: 'No tool that loads into the game is free of ban risk.', gear: true }
+    ];
+  }
+  // Each addon's state per tweak: phase none | copy | work | on | off. up = an update is ready, prev = an older
+  // version is saved, nope = Zenith doesn't support the newest version, fail = the last download failed.
+  // ReShade only: gone = its file is missing, asks = the launcher's warning about its settings is still to come.
+  // A copy has was = on | off. Running work has op, end = what the addon becomes, and pct = null when unknown.
+  preset() {
+    const st = this.props.state ?? 'Mixed';
+    const s = (phase, extra = {}) => ({ phase, pct: 0, ...extra });
+    const nothing = { rabbit: s('none'), censor: s('none'), uid: s('none'), viewer: s('none'), hideui: s('none'), reshade: s('none') };
+    if (st === 'Nothing installed' || st === 'No ZZMI folder or library') return nothing;
+    if (st === 'Already in the library') return { ...nothing, rabbit: s('copy', { was: 'on' }), uid: s('copy', { was: 'on' }), viewer: s('copy', { was: 'off' }) };
+    const mixed = { ...nothing, rabbit: s('on', { up: true, prev: true }), censor: s('off', { prev: true }), viewer: s('work', { op: 'install', pct: 46, end: { phase: 'on' } }), hideui: s('on') };
+    // Settings open from an installed addon, so the card behind an open window is one.
+    const { id, old } = this.dialogTweak();
+    if (id === 'uid' || id === 'viewer' || id === 'reshade') mixed[id] = s('on', { up: old });
+    if (st.startsWith('ReShade on')) mixed.reshade = s('on', { asks: st.endsWith(', launcher will ask'), gone: st.endsWith(', file missing') });
+    if (st === 'Second RabbitFX found') mixed.rabbit = s('on', { warn: true });
+    if (st === 'Version not supported yet') Object.assign(mixed, { rabbit: s('on', { nope: true }), censor: s('none', { nope: true }) });
+    if (st === 'Both clashing addons in the library') return { ...nothing, rabbit: s('copy', { was: 'on' }), censor: s('copy', { was: 'on' }) };
+    if (st === 'Running work') {
+      const w = (op, phase) => s('work', { op, pct: null, end: { phase } });
+      return { ...nothing, rabbit: w('update', 'on'), censor: w('move', 'off'), uid: w('remove', 'none'), viewer: w('install', 'on'), hideui: w('back', 'on') };
+    }
+    if (st === 'Download failed') Object.assign(mixed, { rabbit: s('on', { up: true, fail: true }), censor: s('none', { fail: true }) });
+    return mixed;
+  }
+  // The one status line under a card's description. The first that applies shows, most urgent on top.
+  line(a, s, other, otherOn, noSetup) {
+    const alert = 'M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.01';
+    const info = 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 11v5M12 8v.01';
+    const have = s.phase === 'on' || s.phase === 'off';
+    if (s.phase === 'work') return null;
+    if (s.phase === 'none' && noSetup) return { cls: 'wline calm', icon: info, text: 'Choose your ZZMI folder and mod library first.', link: 'Open Settings', href: 'Settings.dc.html' };
+    if (s.warn && s.phase === 'on') return { cls: 'wline', icon: alert, text: 'Another RabbitFX is inside Neon Rider Jacket, and two copies crash the game.', link: 'Show it', href: 'ModPage.dc.html' };
+    if (s.gone && s.phase === 'on') return { cls: 'wline', icon: alert, repair: true, text: 'ReShade’s file is gone, so the game won’t start. A virus scanner may have removed it.' };
+    if (s.fail) return { cls: 'wline bad', icon: alert, text: have ? 'The update didn’t download, so nothing changed. Check your internet connection and try again.' : 'The download failed. Check your internet connection and try again.' };
+    if (s.phase === 'copy') return { cls: 'wline calm', icon: info, text: 'Already in your library as an ordinary mod. Move it here and Zenith sets it up.' };
+    if (s.nope) return { cls: 'wline', icon: alert, report: true, text: have ? 'Zenith doesn’t support the newest version yet. The one you have keeps working.' : 'Zenith doesn’t support the newest version yet, so it can’t be installed.' };
+    if (s.phase === 'off' && otherOn) return { cls: 'wline calm', icon: info, text: 'Off while ' + other.name + ' is on. The two can’t run together.' };
+    if (s.asks && s.phase === 'on') return { cls: 'wline calm', icon: info, text: 'The XXMI Launcher asks about a changed setting the next time it starts. Press Keep.' };
+    if (s.phase === 'none' && a.risk) return { cls: 'wline calm', icon: info, text: a.risk };
+    return null;
+  }
+  // Whether an addon is on, or will be once its running work ends. A copy that is still an ordinary mod counts too.
+  endsOn(s) { return (s.phase === 'work' ? s.end.phase : s.phase === 'copy' ? s.was : s.phase) === 'on'; }
+  turnedOff(s) {
+    if (!this.endsOn(s)) return s;
+    if (s.phase === 'work') return { ...s, end: { ...s.end, phase: 'off' } };
+    return s.phase === 'copy' ? { ...s, was: 'off' } : { ...s, phase: 'off' };
+  }
+  // A move never leaves both on and never asks: RabbitFX stays on, because other mods need it.
+  settle(ov) { return this.endsOn(ov.rabbit) && this.endsOn(ov.censor) ? { ...ov, censor: this.turnedOff(ov.censor) } : ov; }
+  // Starts work on the given addons. endOf says what each becomes when its work ends.
+  start(ids, op, endOf) {
+    const ov = { ...this.cur() };
+    const sized = op === 'install' || op === 'update';
+    ids.forEach((id) => { ov[id] = { ...ov[id], phase: 'work', op, pct: sized ? 0 : null, fail: false, end: endOf(ov[id]) }; });
+    this.setState({ ov: op === 'move' ? this.settle(ov) : ov, menu: 'none' });
+    ids.forEach((id) => this.run(id));
+  }
+  run(id) {
+    clearInterval(this.timers[id]);
+    let p = 0;
+    this.timers[id] = setInterval(() => {
+      p = Math.min(100, p + 9);
+      const ov = { ...this.cur() };
+      const s = ov[id];
+      ov[id] = p < 100 ? { ...s, pct: s.pct === null ? null : p } : { ...s, ...s.end, op: null, pct: 0, end: null };
+      this.setState({ ov });
+      if (p >= 100) clearInterval(this.timers[id]);
+    }, 140);
+  }
+  // No outlines: off | work | on | fail | nope.
+  downloadOutlines() {
+    this.setState({ out: 'work' });
+    clearInterval(this.timers.out);
+    this.timers.out = setTimeout(() => this.setState({ out: 'on' }), 1400);
+  }
+  // Keep filters off the UI: off | work | on | fail | nope.
+  downloadUi() {
+    this.setState({ ui: 'work' });
+    clearInterval(this.timers.ui);
+    this.timers.ui = setTimeout(() => this.setState({ ui: 'on' }), 1400);
+  }
+  // The window the dialog tweak opens, and whether it is that window's old copy state.
+  dialogTweak() {
+    const t = this.props.dialog ?? 'None';
+    const id = { 'Turn on a clashing addon': 'clash', 'RabbitFX settings': 'rabbit', 'Censor Remover settings': 'censor', 'HideUID settings': 'uid', 'Agent Viewer settings': 'viewer', 'ReShade settings': 'reshade', 'ReShade add-on version warning': 'reshade' }[t.split(',')[0]] || null;
+    return { id, old: t.endsWith(', old copy') };
+  }
+  // Speeds are a place in this list. 1× is the author's own.
+  steps() { return [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]; }
+  uidDefaults() { return { corner: true, profile: true, photo: true, photoName: false, interKnot: true, network: true, keep: true }; }
+  viewerDefaults() { return { colour: '#22FF00', move: 3, turn: 3 }; }
+  // #RRGGBB from what was typed, with or without #, or as three digits. Null when it is no colour.
+  colourOf(text) {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+    if (!m) return null;
+    return '#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]).toUpperCase();
+  }
+  cur() { return this.state.ov || this.preset(); }
+  renderVals() {
+    const st = this.cur();
+    const list = this.addons();
+    const by = Object.fromEntries(list.map((a) => [a.id, a]));
+    const set = (id, patch) => { const c = this.cur(); this.setState({ ov: { ...c, [id]: { ...c[id], ...patch } }, menu: 'none' }); };
+    const dlgTweak = this.props.dialog ?? 'None';
+    const tweak = this.dialogTweak();
+    const dlg = this.state.dlg ?? (dlgTweak === 'ReShade add-on version warning' ? 'warn' : tweak.id);
+    // The warning lies over ReShade's settings window, which stays open under it.
+    const win = dlg === 'warn' ? 'reshade' : dlg;
+    const old = tweak.old && dlg === tweak.id;
+    const running = dlgTweak.endsWith(', game running');
+    const menu = this.state.menu ?? (this.props.menu === 'Open on RabbitFX' ? 'rabbit' : 'none');
+    const noSetup = this.props.state === 'No ZZMI folder or library';
+
+    const cards = list.map((a) => {
+      const s = st[a.id];
+      const ph = s.phase;
+      const on = ph === 'on';
+      const have = ph === 'on' || ph === 'off';
+      const other = a.clashWith ? by[a.clashWith] : null;
+      const otherOn = !!other && this.endsOn(st[other.id]);
+      const line = this.line(a, s, other, otherOn, noSetup);
+      return {
+        name: a.name, by: 'by ' + a.by, glyph: a.glyph || '', img: a.img || '', noImg: !a.img, banner: 'banner ' + a.banner + (a.img ? ' plain' : ''), tile: 'tile ' + a.banner, desc: a.desc,
+        showGear: !!a.gear && have,
+        hasLine: !!line, line: line || {},
+        hasFoot: ph === 'work' || have || !!(line && line.report),
+        cls: on ? 'card on' : 'card',
+        tOn: on, tOff: ph === 'off', tUp: have && !!s.up && !s.fail && !s.nope && !(line && line.repair), tRetry: have && !!s.fail && !(line && line.repair), tReport: !!(line && line.report), tRepair: !!(line && line.repair),
+        hasSetup: !!a.setup && have && this.state.settings.cache, setup: a.setup || '',
+        fInstall: ph === 'none' && !s.fail, noFolders: noSetup, noInstall: noSetup || !!s.nope, fRetry: ph === 'none' && !!s.fail, fMove: ph === 'copy', fWork: ph === 'work', fHave: have,
+        workLbl: ({ update: 'Updating', back: 'Going back', move: 'Moving here', remove: 'Uninstalling', repair: 'Repairing' }[s.op] || 'Installing') + (s.pct === null ? '…' : ' · ' + s.pct + '%'),
+        pct: s.pct === null ? '35%' : s.pct + '%', barCls: s.pct === null ? 'pbar ind' : 'pbar',
+        swCls: on ? 'sw on' : 'sw', pressed: on ? 'true' : 'false', swLbl: (on ? 'Turn off ' : 'Turn on ') + a.name, stLbl: on ? 'On' : 'Off',
+        hasGear: !!a.gear, gearLbl: a.name + ' settings',
+        gear: () => this.setState({ dlg: a.id, menu: 'none' }),
+        install: () => this.start([a.id], 'install', () => ({ phase: otherOn ? 'off' : 'on', asks: a.id === 'reshade' })),
+        update: () => this.start([a.id], 'update', () => ({ phase: ph, up: false, prev: a.id !== 'reshade' })),
+        repair: () => this.start([a.id], 'repair', () => ({ phase: ph, gone: false, up: false })),
+        back: () => this.start([a.id], 'back', () => ({ phase: ph, up: true, prev: false })),
+        hasPrev: !!s.prev,
+        move: () => this.start([a.id], 'move', (c) => ({ phase: c.was })),
+        toggle: () => {
+          if (!on && otherOn) { this.setState({ dlg: 'clash', clashId: a.id, menu: 'none' }); return; }
+          set(a.id, { phase: on ? 'off' : 'on' });
+        },
+        more: () => this.setState({ menu: menu === a.id ? 'none' : a.id }),
+        menuOpen: menu === a.id && have,
+        pageLbl: a.id === 'reshade' ? 'Open reshade.me' : 'Open on GameBanana', pageHref: a.id === 'reshade' ? 'https://reshade.me' : 'BrowseMod.dc.html',
+        remove: () => {
+          this.start([a.id], 'remove', () => ({ phase: 'none', up: false, prev: false, warn: false, gone: false, asks: false }));
+          if (a.id === 'rabbit') this.setState({ settings: { cache: true, uncensor: false } });
+          if (a.id === 'censor') { clearInterval(this.timers.out); this.setState({ out: 'off' }); }
+          if (a.id === 'uid') this.setState({ uid: this.uidDefaults() });
+          if (a.id === 'viewer') this.setState({ viewer: this.viewerDefaults(), hex: null });
+          if (a.id === 'reshade') { clearInterval(this.timers.ui); this.setState({ ui: 'off', menuKey: ['F11'] }); }
+        }
+      };
+    });
+
+    const settings = this.state.settings;
+    const sInfo = {
+      rabbit: ['RabbitFX settings', 'g-rabbit', 'Changes apply when you start the game, or when you press F10 in game.'],
+      censor: ['Censor Remover settings', 'g-censor', 'After a change here, press F10 in game. Turning Censor Remover on or off needs a game restart.'],
+      uid: ['HideUID settings', 'g-uid', 'Changes apply when you start the game, or when you press F10 in game.'],
+      viewer: ['Agent Viewer settings', 'g-viewer', 'Changes apply when you start the game, or when you press F10 in game.'],
+      reshade: ['ReShade settings', 'g-reshade', 'Changes apply when you start the game.']
+    }[win] || ['', '', ''];
+    const out = this.state.out ?? ({ 'Censor Remover settings, downloading': 'work', 'Censor Remover settings, download failed': 'fail', 'Censor Remover settings, not supported yet': 'nope' }[dlgTweak] || 'off');
+    const ui = this.state.ui ?? ({ 'ReShade settings, downloading': 'work', 'ReShade settings, download failed': 'fail', 'ReShade settings, not supported yet': 'nope' }[dlgTweak] || 'off');
+    const { menuKey, keyRec } = this.state;
+    const cache = settings.cache && !old;
+
+    const uid = this.state.uid || this.uidDefaults();
+    const hide = (key, name) => {
+      const on = uid[key] && !old;
+      return { name, cls: on ? 'sw on' : 'sw', pressed: on ? 'true' : 'false', toggle: () => this.setState({ uid: { ...uid, [key]: !uid[key] } }) };
+    };
+
+    const custom = dlgTweak === 'Agent Viewer settings, another colour and speeds';
+    const viewer = this.state.viewer || (custom ? { colour: '#FF8A00', move: 4, turn: 1 } : this.viewerDefaults());
+    const setViewer = (patch) => this.setState({ viewer: { ...viewer, ...patch }, hex: null });
+    const steps = this.steps();
+    const speed = (key, name, desc) => ({
+      name, desc, at: viewer[key], share: String(viewer[key] / (steps.length - 1)), text: steps[viewer[key]] + '×', textCls: old ? 'times mono off' : 'times mono',
+      changed: steps[viewer[key]] !== 1 && !old, resetLbl: 'Reset ' + name.toLowerCase(),
+      slide: (e) => setViewer({ [key]: Number(e.target.value) }),
+      // Reset goes away once pressed, so the slider takes the focus.
+      reset: (e) => { e.target.closest('.set').querySelector('input').focus(); setViewer({ [key]: steps.indexOf(1) }); }
+    });
+    const readHex = () => { if (this.state.hex !== null) setViewer({ colour: this.colourOf(this.state.hex) || viewer.colour }); };
+
+    const s = {
+      title: sInfo[0], banner: sInfo[1], foot: old ? '' : sInfo[2], sub: by[win] ? 'by ' + by[win].by : '',
+      rabbit: dlg === 'rabbit', censor: dlg === 'censor', reshade: win === 'reshade',
+      uid: dlg === 'uid', viewer: dlg === 'viewer',
+      hides: [hide('corner', 'UID in the corner'), hide('profile', 'UID on your profile'), hide('photo', 'UID on photos'), hide('photoName', 'Name on photos'), hide('interKnot', 'UID in the Inter-Knot'), hide('network', 'Network status bars')],
+      keep: hide('keep', 'Keep hiding after F6'),
+      swatches: [['Green', '#22FF00'], ['Blue', '#0000FF'], ['Magenta', '#FF00FF'], ['Black', '#000000'], ['White', '#FFFFFF']].map(([name, hex]) => {
+        const on = viewer.colour === hex;
+        return { name, hex, cls: on ? 'swatch on' : 'swatch', checked: on ? 'true' : 'false', pick: () => setViewer({ colour: hex }) };
+      }),
+      colour: viewer.colour, hexText: this.state.hex ?? viewer.colour, hexCls: old ? 'hex off' : 'hex',
+      typeHex: (e) => this.setState({ hex: e.target.value }), readHex, hexKey: (e) => { if (e.key === 'Enter') readHex(); },
+      speeds: [speed('move', 'Movement speed', 'How fast an agent moves.'), speed('turn', 'Rotation speed', 'How fast an agent turns.')],
+      old, current: !old, oldText: 'Zenith can’t set up this copy of ' + (by[dlg] ? by[dlg].name : '') + '. Update it to change these settings.',
+      cacheCls: cache ? 'sw on' : 'sw', cachePressed: cache ? 'true' : 'false', cacheOff: !cache && !old,
+      toggleCache: () => this.setState({ settings: { ...settings, cache: !settings.cache } }),
+      running, uncLocked: running || old, keyHint: !running && !old,
+      uncCls: settings.uncensor ? 'sw on' : 'sw', uncPressed: settings.uncensor ? 'true' : 'false',
+      toggleUnc: () => this.setState({ settings: { ...settings, uncensor: !settings.uncensor } }),
+      outOff: out === 'off', outWork: out === 'work', outFail: out === 'fail', outNope: out === 'nope', outLocked: out === 'work' || out === 'nope',
+      outCls: out === 'on' ? 'sw on' : 'sw', outPressed: out === 'on' ? 'true' : 'false',
+      toggleOut: () => { if (out === 'on') this.setState({ out: 'off' }); else this.downloadOutlines(); },
+      keyCls: keyRec ? 'keys rec' : 'keys', keyRec, keyCaps: keyRec ? [] : menuKey,
+      keyLbl: keyRec ? 'Recording the menu key' : 'Menu key: ' + menuKey.join(' '),
+      recordKey: () => this.setState({ keyRec: true }), stopKey: () => this.setState({ keyRec: false }),
+      typeKey: (e) => {
+        if (!keyRec) return;
+        e.preventDefault();
+        if (e.key === 'Escape') { this.setState({ keyRec: false }); return; }
+        if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+        const held = [e.ctrlKey && 'Ctrl', e.shiftKey && 'Shift', e.altKey && 'Alt'].filter(Boolean);
+        this.setState({ keyRec: false, menuKey: [...held, e.key.length === 1 ? e.key.toUpperCase() : e.key] });
+      },
+      uiWork: ui === 'work', uiFail: ui === 'fail', uiNope: ui === 'nope', uiLocked: running || ui === 'work' || ui === 'nope',
+      uiCls: ui === 'on' ? 'sw on' : 'sw', uiPressed: ui === 'on' ? 'true' : 'false',
+      toggleUi: () => { if (ui === 'on') this.setState({ ui: 'off' }); else this.setState({ dlg: 'warn' }); },
+      retryUi: () => this.downloadUi()
+    };
+
+    // The clash question names the addon being turned on and the one that turns off for it.
+    const winner = this.state.clashId || 'censor';
+    const loser = by[winner].clashWith;
+    const k = {
+      banner: by[winner].banner, title: 'Turn on ' + by[winner].name + '?', body: by[loser].name + ' is on. RabbitFX has its own way to remove the censoring, so the two can’t run together. ' + by[loser].name + ' turns off.',
+      note: winner === 'censor' ? 'Glow and effects from mods that need RabbitFX stop showing while it’s off.' : 'RabbitFX removes the censoring only while Remove censoring is on in its settings.',
+      keep: 'Keep ' + by[loser].name, go: 'Switch to ' + by[winner].name
+    };
+
+    const copies = list.filter((a) => st[a.id].phase === 'copy');
+    const names = copies.map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    const clash = this.settle(st) !== st ? 'RabbitFX stays on and Censor Remover goes off, because the two can’t run together.' : '';
+    const ad = copies.length === 1
+      ? { title: '1 of these is already in your library', go: 'Move it here', body: names + ' was installed as an ordinary mod. Move it here, and Zenith sets it up and keeps it apart from what clashes. ' + (clash || 'It stays on or off as it is.') }
+      : { title: copies.length + ' of these are already in your library', go: 'Move them here', body: names + ' were installed as ordinary mods. Move them here, and Zenith sets them up and keeps them apart from what clashes. ' + (clash || 'They stay on or off as they are.') };
+
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      cards, s,
+      onCount: String(list.filter((a) => st[a.id].phase === 'on' || (st[a.id].phase === 'work' && st[a.id].op !== 'install' && this.endsOn(st[a.id]))).length),
+      isSetUp: !noSetup,
+      adopt: copies.length > 0 && !this.state.adoptGone, ad,
+      dismissAdopt: () => this.setState({ adoptGone: true }),
+      doAdopt: () => this.start(copies.map((a) => a.id), 'move', (c) => ({ phase: c.was })),
+      k, dlgClash: dlg === 'clash',
+      dlgSet: !!sInfo[0], dlgWarn: dlg === 'warn',
+      cancelWarn: () => this.setState({ dlg: 'reshade' }),
+      confirmWarn: () => { this.setState({ dlg: 'reshade' }); this.downloadUi(); },
+      closeDlg: () => this.setState({ dlg: 'none', keyRec: false }),
+      confirmClash: () => {
+        const c = this.cur();
+        this.setState({ dlg: 'none', ov: { ...c, [loser]: this.turnedOff(c[loser]), [winner]: { ...c[winner], phase: 'on' } } });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

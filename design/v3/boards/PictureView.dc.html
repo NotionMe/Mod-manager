@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big picture view</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.sk{background:#15171A;border-radius:8px}
+.dots{background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.2px);background-size:6px 6px}
+.t-fire{background-color:#3D1A10}.t-ether{background-color:#331741}
+.av{position:relative;overflow:hidden;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:9px;flex:none}
+.av::after{content:"";position:absolute;right:-4px;top:0;width:7px;height:100%;background:currentColor;opacity:.55;transform:skewX(-18deg)}
+.av-gen{background:#42140C;color:#FF8566}
+.edge{position:absolute;top:0;bottom:0;width:96px;display:grid;place-items:center;border:0;padding:0;background:transparent;cursor:pointer}
+.round{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;border:1px solid #363A42;background:rgba(11,12,14,.65);color:#C9CCD2}
+.edge:hover .round,.x:hover{background:rgba(11,12,14,.75);color:#ECEDEE}
+.edge .i{width:20px;height:20px}
+.x{position:absolute;right:26px;top:16px;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;border:1px solid #363A42;background:rgba(11,12,14,.65);color:#C9CCD2;cursor:pointer;padding:0}
+.count{position:absolute;left:26px;top:20px;height:28px;padding:0 10px;border-radius:7px;display:flex;align-items:center;border:1px solid #2A2D33;background:rgba(11,12,14,.75);color:#C9CCD2;font-size:12px}
+.pic{display:grid;place-items:center;background-color:#0E1D25;background-image:radial-gradient(#1F4556 1.1px,transparent 1.3px);background-size:8px 8px;color:rgba(255,255,255,.45);font-size:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; height: 900px; background: #0B0C0E; overflow: hidden">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column">
+  <div style="height: 44px; border-bottom: 1px solid #1E2024; background: #0A0B0D; display: flex; align-items: center; gap: 10px; padding-left: 16px"><img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt=""><span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span></div>
+  <div style="flex: 1; display: flex">
+    <div style="width: 216px; background: #0A0B0D; border-right: 1px solid #1E2024; padding: 22px 14px; display: flex; flex-direction: column; gap: 12px">
+      <div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div><div class="sk" style="height: 26px"></div>
+    </div>
+    <div style="width: 280px; border-right: 1px solid #1E2024; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div class="sk" style="height: 36px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div><div class="sk" style="height: 44px"></div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column">
+      <div class="sk" style="height: 146px; border-radius: 0; background: #1A0F0B"></div>
+      <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+        <div class="sk" style="height: 34px; width: 260px"></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div></div></div>
+        <div class="sk" style="height: 34px; width: 200px; margin-top: 10px"></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div class="sk" style="height: 230px"></div><div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(4,5,6,.72)"></div>
+
+<div role="dialog" aria-modal="true" aria-label="Pictures of Winter Maid Uniform" style="position: absolute; inset: 44px 0 0; display: grid; place-items: center">
+  <div class="pic mono" style="{{size}}">[{{name}}]</div>
+  <sc-if value="{{several}}">
+    <span class="count mono">{{counter}}</span>
+    <button class="edge" aria-label="Previous picture" onClick="{{prev}}" style="left: 0"><span class="round"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"></path></svg></span></button>
+    <button class="edge" aria-label="Next picture" onClick="{{next}}" style="right: 0"><span class="round"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"></path></svg></span></button>
+  </sc-if>
+  <button class="x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pictures":{"editor":"enum","default":"Several","options":["Several","A tall one","Only one"]},"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { at: null };
+  }
+  renderVals() {
+    // The picture is as large as fits between the edges, never cropped, whatever its shape.
+    const wide = 'width: 1248px; height: 702px';
+    const tall = 'width: 428px; height: 760px';
+    const all = [['front', wide], ['detail', wide], ['in game', wide], ['back', tall]];
+    const look = this.props.pictures ?? 'Several';
+    const pics = look === 'Only one' ? all.slice(0, 1) : all;
+    const at = this.state.at ?? (look === 'A tall one' ? 3 : look === 'Several' ? 1 : 0);
+    const go = (by) => () => this.setState({ at: (at + by + pics.length) % pics.length });
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      several: pics.length > 1,
+      name: pics[at][0], size: pics[at][1],
+      counter: (at + 1) + ' / ' + pics.length,
+      prev: go(-1), next: go(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

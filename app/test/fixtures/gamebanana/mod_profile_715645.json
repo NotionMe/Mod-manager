@@ -1,0 +1,633 @@
+{
+    "_idRow": 715645,
+    "_nStatus": "0",
+    "_bIsPrivate": false,
+    "_bAccessorIsSubmitter": false,
+    "_bIsTrashed": false,
+    "_bIsWithheld": false,
+    "_sName": "Sigrid +Skin - H Redux (Bottom Heavy - Vanilla)",
+    "_sCommentsMode": "creator",
+    "_tsDateModified": 1794547664,
+    "_tsDateAdded": 1788995393,
+    "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/715645",
+    "_aPreviewContent": {
+        "screenshots": [
+            {
+                "_sFile220": "sgi_common_thumbs_6aa1e6cac44e7_220.webp",
+                "_hFile220": 124,
+                "_sFile220Sfw": "sgi_common_thumbs_6aa1e6cac44e7_220_sfw.webp",
+                "_hFile220Sfw": 124,
+                "_sFile530": "sgi_common_thumbs_6aa1e6cac44e7_530.webp",
+                "_hFile530": 298,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cac44e7.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6ae16ea282689_100.webp",
+                "_hFile100": 56,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6ae16ea282689.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6ca5ce04_100.webp",
+                "_hFile100": 107,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6ca5ce04.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6ae16ea27fe59_100.webp",
+                "_hFile100": 89,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6ae16ea27fe59.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6cb548b8_100.webp",
+                "_hFile100": 68,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cb548b8.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6cb476d8_100.webp",
+                "_hFile100": 85,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cb476d8.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6cb6ef2d_100.webp",
+                "_hFile100": 81,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cb6ef2d.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6cb67301_100.webp",
+                "_hFile100": 65,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cb67301.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6cb5f796_100.webp",
+                "_hFile100": 56,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cb5f796.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6aa1e6cb4a9ee_100.webp",
+                "_hFile100": 118,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6aa1e6cb4a9ee.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6ae16ea29679e_100.webp",
+                "_hFile100": 67,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6ae16ea29679e.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd8339be686_100.webp",
+                "_hFile100": 68,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd8339be686.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd83394b4d5_100.webp",
+                "_hFile100": 68,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd83394b4d5.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd8339b58c8_100.webp",
+                "_hFile100": 85,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd8339b58c8.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd83397bd5e_100.webp",
+                "_hFile100": 81,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd83397bd5e.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd833991f8e_100.webp",
+                "_hFile100": 65,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd833991f8e.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd8339a458f_100.webp",
+                "_hFile100": 85,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd8339a458f.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd8339b61d3_100.webp",
+                "_hFile100": 81,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd8339b61d3.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6acd833999cbd_100.webp",
+                "_hFile100": 65,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6acd833999cbd.jpg"
+            }
+        ]
+    },
+    "_nUpdatesCount": 2,
+    "_bHasUpdates": true,
+    "_tsDateUpdated": 1793160226,
+    "_nAllTodosCount": 0,
+    "_bHasTodos": false,
+    "_nPostCount": 0,
+    "_aTags": [
+        {
+            "_sTitle": "Software Used",
+            "_sValue": "Blender"
+        },
+        {
+            "_sTitle": "Software Used",
+            "_sValue": "Easy Paint Tool SAI"
+        },
+        {
+            "_sTitle": "Software Used",
+            "_sValue": "Paint.NET"
+        }
+    ],
+    "_bCreatedBySubmitter": true,
+    "_bIsPorted": false,
+    "_nThanksCount": 32,
+    "_aContentRatings": {
+        "sa": "Skimpy Attire",
+        "nu": "Full Nudity"
+    },
+    "_sInitialVisibility": "hide",
+    "_aMetadata": {
+        "_aConfig": {
+            "_aAiUsage": {
+                "_aAreas": {
+                    "art": "Art\/Visuals",
+                    "code": "Code\/Logic",
+                    "audio": "Audio",
+                    "concept": "Concept\/Planning\/Design",
+                    "profile": "Submission Elements"
+                },
+                "_aLevels": {
+                    "na": "N\/A",
+                    "no": "None",
+                    "mi": "Minor",
+                    "mo": "Moderate",
+                    "ma": "Major"
+                }
+            }
+        }
+    },
+    "_aAiUsage": {
+        "art": "no",
+        "concept": "no"
+    },
+    "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/715645",
+    "_nDownloadCount": 12037,
+    "_sPayType": "free",
+    "_aArchivedFiles": [
+        {
+            "_idRow": 1837828,
+            "_sFile": "sigrid_-_hazeker_redux.zip",
+            "_nFilesize": 30702820,
+            "_tsDateAdded": 1791162384,
+            "_nDownloadCount": 1005,
+            "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1837828",
+            "_sMd5Checksum": "285f2a315b4eb8ab9b473113167880eb",
+            "_sAnalysisState": "done",
+            "_sAnalysisResult": "ok",
+            "_sAnalysisResultVerbose": "File passed preliminary analysis",
+            "_sAvState": "done",
+            "_sAvResult": "clean",
+            "_bIsArchived": true,
+            "_bHasContents": true,
+            "_sVersion": "1.01",
+            "_sDescription": "SFW Variants Only"
+        },
+        {
+            "_idRow": 1846805,
+            "_sFile": "sigrid_-_hazeker_redux_nsfw_.zip",
+            "_nFilesize": 30703260,
+            "_tsDateAdded": 1791853281,
+            "_nDownloadCount": 2369,
+            "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1846805",
+            "_sMd5Checksum": "849a1cfae2310ca99fc1e758fcaa27c3",
+            "_sAnalysisState": "done",
+            "_sAnalysisResult": "ok",
+            "_sAnalysisResultVerbose": "File passed preliminary analysis",
+            "_sAvState": "done",
+            "_sAvResult": "clean",
+            "_bIsArchived": true,
+            "_bHasContents": true,
+            "_sVersion": "1.01",
+            "_sDescription": "NSFW Variants Included"
+        }
+    ],
+    "_aFiles": [
+        {
+            "_idRow": 1887354,
+            "_sFile": "sigrid_-_hazeker_redux_ec577.zip",
+            "_nFilesize": 76419479,
+            "_tsDateAdded": 1794547604,
+            "_nDownloadCount": 422,
+            "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1887354",
+            "_sMd5Checksum": "5f0db0597b8340e5fa699cb161f5ed7f",
+            "_sAnalysisState": "done",
+            "_sAnalysisResult": "ok",
+            "_sAnalysisResultVerbose": "File passed preliminary analysis",
+            "_sAvState": "done",
+            "_sAvResult": "clean",
+            "_bIsArchived": false,
+            "_bHasContents": true,
+            "_sVersion": "1.2.2",
+            "_sDescription": "SFW Variants Only"
+        },
+        {
+            "_idRow": 1887353,
+            "_sFile": "sigrid_-_hazeker_redux_nsfw__90178.zip",
+            "_nFilesize": 76420382,
+            "_tsDateAdded": 1794547518,
+            "_nDownloadCount": 2528,
+            "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1887353",
+            "_sMd5Checksum": "0744f905ea9be6a6259a7287ca94adaf",
+            "_sAnalysisState": "done",
+            "_sAnalysisResult": "ok",
+            "_sAnalysisResultVerbose": "File passed preliminary analysis",
+            "_sAvState": "done",
+            "_sAvResult": "clean",
+            "_bIsArchived": false,
+            "_bHasContents": true,
+            "_sVersion": "1.2.2",
+            "_sDescription": "NSFW Variants Included"
+        }
+    ],
+    "_nSubscriberCount": 125,
+    "_aContributingStudios": [],
+    "_sLicense": "<a rel=\"license\" href=\"http:\/\/creativecommons.org\/licenses\/by-nc-nd\/4.0\/\"><img alt=\"Creative Commons License\" style=\"border-width:0\" src=\"https:\/\/i.creativecommons.org\/l\/by-nc-nd\/4.0\/88x31.png\" \/><\/a><br \/>This work is licensed under a <a rel=\"license\" href=\"http:\/\/creativecommons.org\/licenses\/by-nc-nd\/4.0\/\">Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License<\/a>.",
+    "_aLicenseChecklist": {
+        "yes": [
+            "Download and install this Mod"
+        ],
+        "ask": [
+            "Redistribute this Mod on other sites",
+            "Modify this Mod and distribute the modified Mod on GameBanana",
+            "Modify this Mod and distribute the modified Mod on another site",
+            "Use parts of this Mod in another Mod and distribute the Mod on GameBanana",
+            "Use parts of this Mod in another Mod and distribute the Mod on another site",
+            "Use this Mod or components of this Mod in adult\/NSFW content"
+        ],
+        "no": [
+            "Use this Mod or components of this Mod commercially"
+        ]
+    },
+    "_bGenerateTableOfContents": false,
+    "_sText": "<ul><li><span class=\"GreenColor\">You NEED XXMI to use this mod! <a href=\"https:\/\/github.com\/SpectrumQT\/XXMI-Launcher\" target=\"_blank\">>> Get it Here <<<\/a><\/span><\/li><\/ul><br><h3 class=\"HeadingText-module__djfC6W__root HeadingTextBundle-module__f3oaWa__shared HeadingTextBundle-module__f3oaWa__weightMedium HeadingTextBundle-module__f3oaWa__sizeLg Color-module__9aUt0a__colorContentRegularDefault TextLayoutBundle-module__IsQm8a__shared\"><em>Game v3.3 Game Compatible<\/em><\/h3><br><br><h1>\/\/\/\/\/\/ Includes Variants! \/\/\/\/\/\/<\/h1><b>Universal Toggles<\/b><br><br><ul><li><b>Switch Body Type |<\/b> CTRL + SHIFT + UP Arrow key (\u2191)<br><br><\/li><li><b>Toggle Ears\/Tail |<\/b> CTRL + UP Arrow key (\u2191)<br><br><\/li><li><b>??? |<\/b> CTRL + H<br>(Specific toggles need to be set for this to work, good luck :>)<br><br><\/li><\/ul><b>BASE SKIN<\/b><br><br><ul><li><b>Toggle Pants<\/b> | CTRL + DOWN Arrow Key (\u2193)<br><br><\/li><li><b>Switch Dress<\/b> | CTRL + LEFT\/RIGHT Arrow Keys (\u2190|\u2192)<br><br><\/li><li><b>Toggle Armwear<\/b> | ALT + LEFT\/RIGHT Arrow Keys (\u2190|\u2192)<br><br><\/li><li><b>Toggle Armor<\/b> | ALT + UP\/DOWN Arrow Keys (\u2191|\u2193)<br><br><\/li><li><b>Switch Footwear <\/b>| CTRL + ALT + DOWN Arrow key (\u2193)<br><br><\/li><li><b>NSFW<\/b><br><b>Toggle Leotard |<\/b> SHIFT + UP Arrow key (\u2191)<\/li><\/ul><br><br><b>SWIMSUIT<\/b><br><br><ul><li><b>Toggle Swimwear Middle |<\/b> CTRL + DOWN Arrow Key (\u2193)<br><br><\/li><li><b>Toggle Gloves |<\/b> CTRL + RIGHT Arrow Key (\u2192)<br><br><\/li><li><b>NSFW<br>Toggle Bikini |<\/b> SHIFT + UP\/DOWN Arrow Keys (\u2191|\u2193)<br><br><\/li><\/ul><br><br><strong>Known Issues<\/strong> (*<em>May not be fixable)<br>- Clipping on the OG top<br>- <\/em>*WEngine fx Acting weird on swimsuit, even the hairtie and weapon, things that are NOT modified by the mod don't show with their WEngine effect properly<br><br>",
+    "_sLang": "en",
+    "_bIsObsolete": false,
+    "_nLikeCount": 639,
+    "_nViewCount": 45406,
+    "_sVersion": "1.2.2",
+    "_bAcceptsDonations": false,
+    "_bShowRipePromo": true,
+    "_aEmbeddables": {
+        "_sEmbeddableImageBaseUrl": "https:\/\/gamebanana.com\/mods\/embeddables\/715645",
+        "_aVariants": [
+            "small",
+            "small_square",
+            "medium",
+            "medium_square",
+            "medium_square_minimal",
+            "large",
+            "large_minimal",
+            "large_square",
+            "large_minimal_square",
+            "thumbnail"
+        ]
+    },
+    "_aSubmitter": {
+        "_idRow": 1751504,
+        "_sName": "Hazeker",
+        "_sUserTitle": "Imagine Dragon Girls...",
+        "_sHonoraryTitle": "",
+        "_tsJoinDate": 1601932596,
+        "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/5f7b8e7d02f3d.jpg",
+        "_sSigUrl": "",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1751504",
+        "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1751504",
+        "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1751504",
+        "_bIsOnline": false,
+        "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/30305\">Character Skins<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/52084\">Sunbringer<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/750981\">Sunbringer - H Redux (Bottom Heavy | Vanilla)<\/a>",
+        "_sOnlineTitle": "",
+        "_sOfflineTitle": "",
+        "_nPoints": 1412740,
+        "_nPointsRank": 2,
+        "_aNormalMedals": [
+            [
+                "m_age_1.png",
+                "One month a member",
+                "normal",
+                335023
+            ],
+            [
+                "m_age_2.png",
+                "6 months a member",
+                "normal",
+                378383
+            ],
+            [
+                "m_age_3.png",
+                "1 year a member",
+                "normal",
+                759967
+            ],
+            [
+                "m_age_4.png",
+                "2 years a member",
+                "normal",
+                776111
+            ],
+            [
+                "features_1.png",
+                "Submission featured",
+                "normal",
+                778967
+            ],
+            [
+                "subscribers_1.png",
+                "Reached 10 subscribers",
+                "normal",
+                779005
+            ],
+            [
+                "thanks_recvd_1.png",
+                "Received thanks 5 times",
+                "normal",
+                779734
+            ],
+            [
+                "m_pr_1.png",
+                "Reached 1,000 Points",
+                "normal",
+                780240
+            ],
+            [
+                "m_pr_2.png",
+                "Reached 2,500 Points",
+                "normal",
+                780241
+            ],
+            [
+                "m_pr_3.png",
+                "Reached 7,500 Points",
+                "normal",
+                814673
+            ],
+            [
+                "mods1.png",
+                "Submitted 5 Mods",
+                "normal",
+                857739
+            ],
+            [
+                "m_pr_4.png",
+                "Reached 25,000 Points",
+                "normal",
+                880812
+            ],
+            [
+                "mods2.png",
+                "Submitted 10 Mods",
+                "normal",
+                914481
+            ],
+            [
+                "thanks_sent_1.png",
+                "Thanked 5 submitters",
+                "normal",
+                961680
+            ],
+            [
+                "m_age_5.png",
+                "4 years a member",
+                "normal",
+                2318499
+            ]
+        ],
+        "_aRareMedals": [
+            [
+                "subscribers_2.png",
+                "Reached 50 subscribers",
+                "rare",
+                780817
+            ],
+            [
+                "features_2.png",
+                "10 submissions featured",
+                "rare",
+                841305
+            ],
+            [
+                "thanks_recvd_2.png",
+                "Received thanks 50 times",
+                "rare",
+                888235
+            ],
+            [
+                "mods3.png",
+                "Submitted 15 Mods",
+                "rare",
+                974018
+            ],
+            [
+                "m_pr_5.png",
+                "Reached 75,000 Points",
+                "rare",
+                1047391
+            ],
+            [
+                "mods4.png",
+                "Submitted 20 Mods",
+                "rare",
+                1176852
+            ],
+            [
+                "m_pr_6.png",
+                "Reached 200,000 Points",
+                "rare",
+                1687622
+            ],
+            [
+                "mods5.png",
+                "Submitted 50 Mods",
+                "rare",
+                2161341
+            ],
+            [
+                "m_pr_7.png",
+                "Reached 500,000 Points",
+                "rare",
+                2599641
+            ],
+            [
+                "mods6.png",
+                "Submitted 100 Mods",
+                "rare",
+                4706604
+            ],
+            [
+                "m_age_6.png",
+                "6 years a member",
+                "rare",
+                5551155
+            ]
+        ],
+        "_aLegendaryMedals": [
+            [
+                "subscribers_3.png",
+                "Reached 100 subscribers",
+                "legendary",
+                783420
+            ],
+            [
+                "features_3.png",
+                "30 submissions featured",
+                "legendary",
+                1077270
+            ],
+            [
+                "thanks_recvd_3.png",
+                "Received thanks 500 times",
+                "legendary",
+                1699732
+            ],
+            [
+                "m_pr_8.png",
+                "Reached 1,000,000 Points",
+                "legendary",
+                3849750
+            ]
+        ],
+        "_bHasRipe": false,
+        "_nBuddyCount": 12,
+        "_nSubscriberCount": 20879,
+        "_aDonationMethods": [
+            {
+                "_sTitle": "Patreon Profile",
+                "_sValue": "https:\/\/www.patreon.com\/HazekerMods",
+                "_sInputType": "text",
+                "_sInputPlaceholder": "Patreon Profile URL...",
+                "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                "_aValidator": {
+                    "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                    "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                },
+                "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                "_bIsUrl": true,
+                "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/HazekerMods\">Patreon Profile<\/a>"
+            },
+            {
+                "_sTitle": "Ko-fi Profile",
+                "_sValue": "https:\/\/ko-fi.com\/hazeker",
+                "_sInputType": "text",
+                "_sInputPlaceholder": "Ko-fi Profile URL...",
+                "_sIconClasses": "MiscIcon KofiIcon",
+                "_aValidator": {
+                    "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?ko\\-fi\\.com\\\/.+$",
+                    "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/ko-fi.com\/USERNAME"
+                },
+                "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Ko-fi Profile<\/a>",
+                "_bIsUrl": true,
+                "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/ko-fi.com\/hazeker\">Ko-fi Profile<\/a>"
+            }
+        ],
+        "_bAccessorIsBuddy": false,
+        "_bBuddyRequestExistsWithAccessor": false,
+        "_bAccessorIsSubscribed": false,
+        "_aSubjectShaper": {
+            "_sBorderStyle": "Drop Shadow",
+            "_sFont": "Verdana",
+            "_sTextColor": "#33ccff",
+            "_sTextHoverColor": "#57d5ff",
+            "_sBorderColor": "#006ac7",
+            "_sBorderHoverColor": "#bd5b00"
+        },
+        "_sSubjectShaperCssCode": "font-family:'Verdana';color:#33ccff;",
+        "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/66183b043bd2c.png",
+        "_aDefaultLicenseChecklist": [
+            "yes",
+            "ask",
+            "ask",
+            "ask",
+            "ask",
+            "ask",
+            "no",
+            "ask"
+        ],
+        "_sDefaultLicense": "",
+        "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/68f690ef21621.jpg"
+    },
+    "_bFollowLinks": true,
+    "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sAbbreviation": "ZZZ",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/games\/19567",
+        "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png",
+        "_sBannerUrl": "https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png",
+        "_nSubscriberCount": 109836,
+        "_bHasSubmissionQueue": false,
+        "_bAccessorIsSubscribed": false
+    },
+    "_aCategory": {
+        "_idRow": 47715,
+        "_sName": "Sigrid de L'Azur",
+        "_sModelName": "ModCategory",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/47715",
+        "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6a68e57e738cd.png",
+        "_bIsObsolete": false
+    },
+    "_aSuperCategory": {
+        "_idRow": 30305,
+        "_sName": "Character Skins",
+        "_sModelName": "ModCategory",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/30305",
+        "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/66a1928c3e239.gif"
+    },
+    "_aCredits": [
+        {
+            "_sGroupName": "Key Authors",
+            "_aAuthors": [
+                {
+                    "_sRole": "Custom Model & Textures",
+                    "_idRow": 1751504,
+                    "_sName": "Hazeker",
+                    "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/66183b043bd2c.png",
+                    "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1751504",
+                    "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/5f7b8e7d02f3d.jpg",
+                    "_bIsOnline": false
+                }
+            ]
+        }
+    ],
+    "_bAdvancedRequirementsExist": false,
+    "_aRequirements": [
+        [
+            "XXMI",
+            "https:\/\/github.com\/SpectrumQT\/XXMI-Launcher\/releases"
+        ],
+        [
+            "Character Quality -> HIGH",
+            ""
+        ],
+        [
+            "High-Precision Character Resolution -> DISABLE",
+            ""
+        ],
+        [
+            "Use the Hoyo Launcher or Steam! - - Epic Games launcher causes issues!",
+            ""
+        ]
+    ]
+}

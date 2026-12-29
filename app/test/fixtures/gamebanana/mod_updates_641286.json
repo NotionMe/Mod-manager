@@ -1,0 +1,1023 @@
+{
+    "_aMetadata": {
+        "_nRecordCount": 3,
+        "_nPerpage": 50,
+        "_bIsComplete": true
+    },
+    "_aRecords": [
+        {
+            "_idRow": 430693,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "Updated for 3.0 (Now called H Redux)",
+            "_tsDateModified": 1781934242,
+            "_tsDateAdded": 1781764183,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/430693",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>Another update that changed the order of rigging-weights (vertex groups), hooray...<\/p><p><strong>Hey at least I took the chance to add the vanilla body type for the non-bottom heavy enjoyers.<\/strong><\/p><p>I found the hair backup, hat toggle no longer dead :D<\/p><p>ONE ISSUE THO, the jacket <strong>always <\/strong>had this floaty sleeve issue that was unique to 4gb or lower vram cards, now it seems to happen on higher end cards as well in certain occasions, mostly in Roscaelifer. As a solution <strong>I added an extra jacket toggle that removes the transparency<\/strong>, as the \"trick\" to make the jacket look fully transparent is the reason the floaty sleeves happens and it's quite hard to find out why (let alone myself solving this as I don't code ;v;). The same guy that helped with the transparency trick, is already looking to solve this issue, but it'll take a while.<br>Hopefully this at least makes you use the jacket... cuz I didn't model that thing for nothin'<\/p><p>Btw I can't tell if I fully fixed the lag\/freeze issue, as plenty of people reported it and even happened to me a few times, after some corrections, it seems it no longer occurs at least in my end, but let me know if similar issues still persist.<\/p><p>Enjoy ;v;<\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1751504,
+                "_sName": "Hazeker",
+                "_sUserTitle": "Imagine Dragon Girls...",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1601932596,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/5f7b8e7d02f3d.jpg",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1751504",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1751504",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1751504",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/30305\">Character Skins<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/52084\">Sunbringer<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/750981\">Sunbringer - H Redux (Bottom Heavy | Vanilla)<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1412740,
+                "_nPointsRank": 2,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        335023
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        378383
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        759967
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        776111
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        778967
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        779005
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        779734
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        780240
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        780241
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        814673
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        857739
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        880812
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        914481
+                    ],
+                    [
+                        "thanks_sent_1.png",
+                        "Thanked 5 submitters",
+                        "normal",
+                        961680
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        2318499
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        780817
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        841305
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        888235
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        974018
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1047391
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1176852
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1687622
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        2161341
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2599641
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        4706604
+                    ],
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        5551155
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        783420
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1077270
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1699732
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        3849750
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 12,
+                "_nSubscriberCount": 20879,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/HazekerMods",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/HazekerMods\">Patreon Profile<\/a>"
+                    },
+                    {
+                        "_sTitle": "Ko-fi Profile",
+                        "_sValue": "https:\/\/ko-fi.com\/hazeker",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Ko-fi Profile URL...",
+                        "_sIconClasses": "MiscIcon KofiIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?ko\\-fi\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/ko-fi.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Ko-fi Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/ko-fi.com\/hazeker\">Ko-fi Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Drop Shadow",
+                    "_sFont": "Verdana",
+                    "_sTextColor": "#33ccff",
+                    "_sTextHoverColor": "#57d5ff",
+                    "_sBorderColor": "#006ac7",
+                    "_sBorderHoverColor": "#bd5b00"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Verdana';color:#33ccff;",
+                "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/66183b043bd2c.png",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/68f690ef21621.jpg"
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_aChangeLog": [
+                {
+                    "text": "VANILLA BODYTYPE ADDED (Now calling it Hazeker Redux)",
+                    "cat": "Addition"
+                },
+                {
+                    "text": "Adapted for 3.0",
+                    "cat": "Bugfix"
+                },
+                {
+                    "text": "Removed(?) the lag\/freeze issue",
+                    "cat": "Optimization"
+                },
+                {
+                    "text": "Minor corrections to the meshes",
+                    "cat": "Improvement"
+                },
+                {
+                    "text": "Added a new jacket toggle that removes its transparency as a temporal solution to the \"floaty sleeves\" issue",
+                    "cat": "Addition"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "Summer Belle - H Redux (Bottom Heavy | Vanilla)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/641286",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/641286"
+            },
+            "_aFileRowIds": [
+                1731443,
+                1731444,
+                1732776,
+                1732775,
+                1732854,
+                1732855
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1732854,
+                    "_sFile": "belle_summer_skin_-_hazeker_redux_4eff7.zip",
+                    "_nFilesize": 13190646,
+                    "_tsDateAdded": 1781932910,
+                    "_nDownloadCount": 3157,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1732854",
+                    "_sMd5Checksum": "b20f7b3395643a99056161cfd4141d3b",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "1.1.1",
+                    "_sDescription": "SFW Variants Only"
+                },
+                {
+                    "_idRow": 1732855,
+                    "_sFile": "belle_summer_skin_-_hazeker_redux_nsfw__746c0.zip",
+                    "_nFilesize": 13191025,
+                    "_tsDateAdded": 1781932910,
+                    "_nDownloadCount": 15076,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1732855",
+                    "_sMd5Checksum": "f5c944bf6cdc97321f743bebb7033178",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sVersion": "1.1.1",
+                    "_sDescription": "NSFW Variants Included"
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 393071,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "NSFW Variants!",
+            "_tsDateModified": 0,
+            "_tsDateAdded": 1769315487,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/393071",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<h1>Nude | NSFW Variants now available!<\/h1><p>Enjoy~<\/p><p><\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1751504,
+                "_sName": "Hazeker",
+                "_sUserTitle": "Imagine Dragon Girls...",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1601932596,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/5f7b8e7d02f3d.jpg",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1751504",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1751504",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1751504",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/30305\">Character Skins<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/52084\">Sunbringer<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/750981\">Sunbringer - H Redux (Bottom Heavy | Vanilla)<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1412740,
+                "_nPointsRank": 2,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        335023
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        378383
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        759967
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        776111
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        778967
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        779005
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        779734
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        780240
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        780241
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        814673
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        857739
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        880812
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        914481
+                    ],
+                    [
+                        "thanks_sent_1.png",
+                        "Thanked 5 submitters",
+                        "normal",
+                        961680
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        2318499
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        780817
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        841305
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        888235
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        974018
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1047391
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1176852
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1687622
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        2161341
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2599641
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        4706604
+                    ],
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        5551155
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        783420
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1077270
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1699732
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        3849750
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 12,
+                "_nSubscriberCount": 20879,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/HazekerMods",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/HazekerMods\">Patreon Profile<\/a>"
+                    },
+                    {
+                        "_sTitle": "Ko-fi Profile",
+                        "_sValue": "https:\/\/ko-fi.com\/hazeker",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Ko-fi Profile URL...",
+                        "_sIconClasses": "MiscIcon KofiIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?ko\\-fi\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/ko-fi.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Ko-fi Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/ko-fi.com\/hazeker\">Ko-fi Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Drop Shadow",
+                    "_sFont": "Verdana",
+                    "_sTextColor": "#33ccff",
+                    "_sTextHoverColor": "#57d5ff",
+                    "_sBorderColor": "#006ac7",
+                    "_sBorderHoverColor": "#bd5b00"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Verdana';color:#33ccff;",
+                "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/66183b043bd2c.png",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/68f690ef21621.jpg"
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_aSubmission": {
+                "_sName": "Summer Belle - H Redux (Bottom Heavy | Vanilla)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/641286",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/641286"
+            },
+            "_aFileRowIds": [
+                1609698
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1609698,
+                    "_sFile": "belle_summer_skin_-_bottom_heavy_nsfw_.zip",
+                    "_nFilesize": 11213443,
+                    "_tsDateAdded": 1769315300,
+                    "_nDownloadCount": 10286,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1609698",
+                    "_sMd5Checksum": "a37bfee42cd4117346a93366dfe7af1c",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": true,
+                    "_bHasContents": true,
+                    "_sVersion": "1.02",
+                    "_sDescription": "NSFW Variants Included"
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 391712,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "Full SFW Version Available!",
+            "_tsDateModified": 0,
+            "_tsDateAdded": 1768775447,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/391712",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<h1><strong>Full | SFW Version finally available to the public!<\/strong><\/h1><p><em>Thank you everyone for your patience and support<\/em><\/p><p><\/p>",
+            "_sLang": "en",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 1751504,
+                "_sName": "Hazeker",
+                "_sUserTitle": "Imagine Dragon Girls...",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1601932596,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/5f7b8e7d02f3d.jpg",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/1751504",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/1751504",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/1751504",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/30305\">Character Skins<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/cats\/52084\">Sunbringer<\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/750981\">Sunbringer - H Redux (Bottom Heavy | Vanilla)<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 1412740,
+                "_nPointsRank": 2,
+                "_aNormalMedals": [
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        335023
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        378383
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        759967
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        776111
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        778967
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        779005
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        779734
+                    ],
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        780240
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        780241
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        814673
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        857739
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        880812
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        914481
+                    ],
+                    [
+                        "thanks_sent_1.png",
+                        "Thanked 5 submitters",
+                        "normal",
+                        961680
+                    ],
+                    [
+                        "m_age_5.png",
+                        "4 years a member",
+                        "normal",
+                        2318499
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        780817
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        841305
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        888235
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        974018
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        1047391
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        1176852
+                    ],
+                    [
+                        "m_pr_6.png",
+                        "Reached 200,000 Points",
+                        "rare",
+                        1687622
+                    ],
+                    [
+                        "mods5.png",
+                        "Submitted 50 Mods",
+                        "rare",
+                        2161341
+                    ],
+                    [
+                        "m_pr_7.png",
+                        "Reached 500,000 Points",
+                        "rare",
+                        2599641
+                    ],
+                    [
+                        "mods6.png",
+                        "Submitted 100 Mods",
+                        "rare",
+                        4706604
+                    ],
+                    [
+                        "m_age_6.png",
+                        "6 years a member",
+                        "rare",
+                        5551155
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        783420
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        1077270
+                    ],
+                    [
+                        "thanks_recvd_3.png",
+                        "Received thanks 500 times",
+                        "legendary",
+                        1699732
+                    ],
+                    [
+                        "m_pr_8.png",
+                        "Reached 1,000,000 Points",
+                        "legendary",
+                        3849750
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 12,
+                "_nSubscriberCount": 20879,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Patreon Profile",
+                        "_sValue": "https:\/\/www.patreon.com\/HazekerMods",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Patreon Profile URL...",
+                        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?patreon\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/patreon.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/www.patreon.com\/HazekerMods\">Patreon Profile<\/a>"
+                    },
+                    {
+                        "_sTitle": "Ko-fi Profile",
+                        "_sValue": "https:\/\/ko-fi.com\/hazeker",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Ko-fi Profile URL...",
+                        "_sIconClasses": "MiscIcon KofiIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?ko\\-fi\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/ko-fi.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Ko-fi Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/ko-fi.com\/hazeker\">Ko-fi Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Drop Shadow",
+                    "_sFont": "Verdana",
+                    "_sTextColor": "#33ccff",
+                    "_sTextHoverColor": "#57d5ff",
+                    "_sBorderColor": "#006ac7",
+                    "_sBorderHoverColor": "#bd5b00"
+                },
+                "_sSubjectShaperCssCode": "font-family:'Verdana';color:#33ccff;",
+                "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/66183b043bd2c.png",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/68f690ef21621.jpg"
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_aSubmission": {
+                "_sName": "Summer Belle - H Redux (Bottom Heavy | Vanilla)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/641286",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/641286"
+            },
+            "_aFileRowIds": [
+                1605551
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1605551,
+                    "_sFile": "belle_summer_skin_-_bottom_heavy.zip",
+                    "_nFilesize": 11213034,
+                    "_tsDateAdded": 1768774967,
+                    "_nDownloadCount": 4713,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1605551",
+                    "_sMd5Checksum": "4c0156192dccdb2864b76a796873cf8b",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": true,
+                    "_bHasContents": true,
+                    "_sVersion": "1.02",
+                    "_sDescription": "SFW Variants Only"
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        }
+    ]
+}

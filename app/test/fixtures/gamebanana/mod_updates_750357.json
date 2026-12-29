@@ -1,0 +1,575 @@
+{
+    "_aMetadata": {
+        "_nRecordCount": 2,
+        "_nPerpage": 50,
+        "_bIsComplete": true
+    },
+    "_aRecords": [
+        {
+            "_idRow": 485122,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "Full release",
+            "_tsDateModified": 0,
+            "_tsDateAdded": 1796656339,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/485122",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>I'm tired boss<\/p>",
+            "_sLang": "",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 3591485,
+                "_sName": "Xsolaris",
+                "_sUserTitle": "Bananite",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1721505993,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/67154de2efaa8.jpg",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/3591485",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/3591485",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/3591485",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 132307,
+                "_nPointsRank": 166,
+                "_aNormalMedals": [
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        2098992
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        2117122
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        2128650
+                    ],
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        2129933
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        2149378
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        2159434
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        2223570
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        2234491
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        2537905
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        2711991
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        2763040
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        3469174
+                    ],
+                    [
+                        "thanks_sent_1.png",
+                        "Thanked 5 submitters",
+                        "normal",
+                        4952582
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        5132513
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        2346759
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        2857864
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        2998819
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        3188011
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        3856188
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        4057733
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        2418947
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        4600717
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 1,
+                "_nSubscriberCount": 725,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Ko-fi Profile",
+                        "_sValue": "https:\/\/ko-fi.com\/xsolaris",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Ko-fi Profile URL...",
+                        "_sIconClasses": "MiscIcon KofiIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?ko\\-fi\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/ko-fi.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Ko-fi Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/ko-fi.com\/xsolaris\">Ko-fi Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "default",
+                    "_sTextColor": "#c70046",
+                    "_sTextHoverColor": "#ff5789",
+                    "_sBorderColor": "#3a0836",
+                    "_sBorderHoverColor": "#3a0836"
+                },
+                "_sSubjectShaperCssCode": "color:#c70046;",
+                "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/67d4522e4f602.png",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/670e7793d1ba9.png"
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "1.0",
+            "_aChangeLog": [
+                {
+                    "text": "Added Lindverne",
+                    "cat": "Addition"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "Objectively Brighter Sunbringer (FULL RELEASE)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/750357",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/750357"
+            },
+            "_aFileRowIds": [
+                1923255
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1923255,
+                    "_sFile": "objectively_brighter_sunbringer.zip",
+                    "_nFilesize": 48836814,
+                    "_tsDateAdded": 1796656229,
+                    "_nDownloadCount": 1070,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1923255",
+                    "_sMd5Checksum": "1c4f43101b0427360125bdd856b9e73f",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": false,
+                    "_bHasContents": true,
+                    "_sDescription": "FULL RELEASE",
+                    "_aAnalysisWarnings": {
+                        "contains_exe": [
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/anim_frames.bin",
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/images.bin",
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/styles.bin",
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/texts.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/anim_frames.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/images.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/styles.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/texts.bin",
+                            "Objectively Brighter Sunbringer\/Lindverne\/res\/anim_frames.bin",
+                            "Objectively Brighter Sunbringer\/Lindverne\/res\/images.bin",
+                            "Objectively Brighter Sunbringer\/Lindverne\/res\/styles.bin",
+                            "Objectively Brighter Sunbringer\/Lindverne\/res\/texts.bin"
+                        ]
+                    }
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        },
+        {
+            "_idRow": 484657,
+            "_nStatus": "0",
+            "_bIsPrivate": false,
+            "_bAccessorIsSubmitter": false,
+            "_bIsTrashed": false,
+            "_sName": "Dracaene + Eldreda open shoes",
+            "_tsDateModified": 1796556330,
+            "_tsDateAdded": 1796555894,
+            "_sProfileUrl": "https:\/\/gamebanana.com\/updates\/484657",
+            "_aPreviewContent": {
+                "screenshot": {
+                    "_sBaseUrl": "https:\/\/images.gamebanana.com\/static\/img\/DefaultEmbeddables",
+                    "_sFile": "Update.jpg",
+                    "_hFile": 350,
+                    "_sFile220": "Update_220.jpg",
+                    "_hFile220": 171
+                }
+            },
+            "_nPostCount": 0,
+            "_sInitialVisibility": "show",
+            "_bHasFiles": false,
+            "_sText": "<p>Due to popular demand, I added open toe shoes for Eldreda. I hope you enjoy it :)<\/p><p>Also, sorry for the semi broken skirt model for Dracaene, I did the best I could.<\/p>",
+            "_sLang": "",
+            "_bShowRipePromo": false,
+            "_aSubmitter": {
+                "_idRow": 3591485,
+                "_sName": "Xsolaris",
+                "_sUserTitle": "Bananite",
+                "_sHonoraryTitle": "",
+                "_tsJoinDate": 1721505993,
+                "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/67154de2efaa8.jpg",
+                "_sSigUrl": "",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/members\/3591485",
+                "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/3591485",
+                "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/3591485",
+                "_bIsOnline": false,
+                "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/games\/19567\"><img src=\"https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png\"\/><span>Zenless Zone Zero<\/span><\/a> > <a href=\"https:\/\/gamebanana.com\/mods\/games\/19567\">Mods<\/a>",
+                "_sOnlineTitle": "",
+                "_sOfflineTitle": "",
+                "_nPoints": 132307,
+                "_nPointsRank": 166,
+                "_aNormalMedals": [
+                    [
+                        "m_pr_1.png",
+                        "Reached 1,000 Points",
+                        "normal",
+                        2098992
+                    ],
+                    [
+                        "m_pr_2.png",
+                        "Reached 2,500 Points",
+                        "normal",
+                        2117122
+                    ],
+                    [
+                        "thanks_recvd_1.png",
+                        "Received thanks 5 times",
+                        "normal",
+                        2128650
+                    ],
+                    [
+                        "m_age_1.png",
+                        "One month a member",
+                        "normal",
+                        2129933
+                    ],
+                    [
+                        "subscribers_1.png",
+                        "Reached 10 subscribers",
+                        "normal",
+                        2149378
+                    ],
+                    [
+                        "features_1.png",
+                        "Submission featured",
+                        "normal",
+                        2159434
+                    ],
+                    [
+                        "mods1.png",
+                        "Submitted 5 Mods",
+                        "normal",
+                        2223570
+                    ],
+                    [
+                        "m_pr_3.png",
+                        "Reached 7,500 Points",
+                        "normal",
+                        2234491
+                    ],
+                    [
+                        "m_pr_4.png",
+                        "Reached 25,000 Points",
+                        "normal",
+                        2537905
+                    ],
+                    [
+                        "m_age_2.png",
+                        "6 months a member",
+                        "normal",
+                        2711991
+                    ],
+                    [
+                        "mods2.png",
+                        "Submitted 10 Mods",
+                        "normal",
+                        2763040
+                    ],
+                    [
+                        "m_age_3.png",
+                        "1 year a member",
+                        "normal",
+                        3469174
+                    ],
+                    [
+                        "thanks_sent_1.png",
+                        "Thanked 5 submitters",
+                        "normal",
+                        4952582
+                    ],
+                    [
+                        "m_age_4.png",
+                        "2 years a member",
+                        "normal",
+                        5132513
+                    ]
+                ],
+                "_aRareMedals": [
+                    [
+                        "subscribers_2.png",
+                        "Reached 50 subscribers",
+                        "rare",
+                        2346759
+                    ],
+                    [
+                        "thanks_recvd_2.png",
+                        "Received thanks 50 times",
+                        "rare",
+                        2857864
+                    ],
+                    [
+                        "features_2.png",
+                        "10 submissions featured",
+                        "rare",
+                        2998819
+                    ],
+                    [
+                        "mods3.png",
+                        "Submitted 15 Mods",
+                        "rare",
+                        3188011
+                    ],
+                    [
+                        "mods4.png",
+                        "Submitted 20 Mods",
+                        "rare",
+                        3856188
+                    ],
+                    [
+                        "m_pr_5.png",
+                        "Reached 75,000 Points",
+                        "rare",
+                        4057733
+                    ]
+                ],
+                "_aLegendaryMedals": [
+                    [
+                        "subscribers_3.png",
+                        "Reached 100 subscribers",
+                        "legendary",
+                        2418947
+                    ],
+                    [
+                        "features_3.png",
+                        "30 submissions featured",
+                        "legendary",
+                        4600717
+                    ]
+                ],
+                "_bHasRipe": false,
+                "_nBuddyCount": 1,
+                "_nSubscriberCount": 725,
+                "_aDonationMethods": [
+                    {
+                        "_sTitle": "Ko-fi Profile",
+                        "_sValue": "https:\/\/ko-fi.com\/xsolaris",
+                        "_sInputType": "text",
+                        "_sInputPlaceholder": "Ko-fi Profile URL...",
+                        "_sIconClasses": "MiscIcon KofiIcon",
+                        "_aValidator": {
+                            "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?ko\\-fi\\.com\\\/.+$",
+                            "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/ko-fi.com\/USERNAME"
+                        },
+                        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Ko-fi Profile<\/a>",
+                        "_bIsUrl": true,
+                        "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/ko-fi.com\/xsolaris\">Ko-fi Profile<\/a>"
+                    }
+                ],
+                "_bAccessorIsBuddy": false,
+                "_bBuddyRequestExistsWithAccessor": false,
+                "_bAccessorIsSubscribed": false,
+                "_aSubjectShaper": {
+                    "_sBorderStyle": "Glow",
+                    "_sFont": "default",
+                    "_sTextColor": "#c70046",
+                    "_sTextHoverColor": "#ff5789",
+                    "_sBorderColor": "#3a0836",
+                    "_sBorderHoverColor": "#3a0836"
+                },
+                "_sSubjectShaperCssCode": "color:#c70046;",
+                "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/67d4522e4f602.png",
+                "_aDefaultLicenseChecklist": [
+                    "yes",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "ask",
+                    "no",
+                    "ask"
+                ],
+                "_sDefaultLicense": "",
+                "_sHdAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/670e7793d1ba9.png"
+            },
+            "_bFollowLinks": true,
+            "_bIsSignificant": true,
+            "_sVersion": "2",
+            "_aChangeLog": [
+                {
+                    "text": "Added Dracaene to the mod",
+                    "cat": "Addition"
+                },
+                {
+                    "text": "Added open toe shoes for Eldreda",
+                    "cat": "Addition"
+                }
+            ],
+            "_aSubmission": {
+                "_sName": "Objectively Brighter Sunbringer (FULL RELEASE)",
+                "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/750357",
+                "_sModelName": "Mod",
+                "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/750357"
+            },
+            "_aFileRowIds": [
+                1921584,
+                1921588
+            ],
+            "_aFiles": [
+                {
+                    "_idRow": 1921588,
+                    "_sFile": "objectively_brighter_sunbringer_v2.zip",
+                    "_nFilesize": 32828308,
+                    "_tsDateAdded": 1796556304,
+                    "_nDownloadCount": 435,
+                    "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1921588",
+                    "_sMd5Checksum": "23971b5053d493f1fd6e7c0a3a15d938",
+                    "_sAnalysisState": "done",
+                    "_sAnalysisResult": "ok",
+                    "_sAnalysisResultVerbose": "File passed preliminary analysis",
+                    "_sAvState": "done",
+                    "_sAvResult": "clean",
+                    "_bIsArchived": true,
+                    "_bHasContents": true,
+                    "_aAnalysisWarnings": {
+                        "contains_exe": [
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/anim_frames.bin",
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/images.bin",
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/styles.bin",
+                            "Objectively Brighter Sunbringer\/Dracaene\/res\/texts.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/anim_frames.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/images.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/styles.bin",
+                            "Objectively Brighter Sunbringer\/Eldreda\/res\/texts.bin"
+                        ]
+                    }
+                }
+            ],
+            "_aAccess": {
+                "Update_Edit": false,
+                "Update_Trash": false
+            }
+        }
+    ]
+}

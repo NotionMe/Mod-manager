@@ -1,0 +1,345 @@
+{
+  "_idRow": 649933,
+  "_nStatus": "0",
+  "_bIsPrivate": false,
+  "_bAccessorIsSubmitter": false,
+  "_bIsTrashed": false,
+  "_bIsWithheld": false,
+  "_sName": "Zenless Reshade Zero [CompleteRT][UI FIX 1.1]",
+  "_sCommentsMode": "open",
+  "_tsDateModified": 1770508911,
+  "_tsDateAdded": 1769899884,
+  "_sProfileUrl": "https://gamebanana.com/mods/649933",
+  "_aPreviewContent": {
+    "screenshots": [
+      {
+        "_sFile220": "sgi_common_thumbs_697e8274a0077_220.webp",
+        "_hFile220": 90,
+        "_sFile530": "sgi_common_thumbs_697e8274a0077_530.webp",
+        "_hFile530": 217,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e8274a0077.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697e8273ce01b_100.webp",
+        "_hFile100": 41,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e8273ce01b.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697e8273d05a9_100.webp",
+        "_hFile100": 41,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e8273d05a9.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697e82747bc16_100.webp",
+        "_hFile100": 41,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e82747bc16.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697e827481c8e_100.webp",
+        "_hFile100": 41,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e827481c8e.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697e9ad5f3917_100.webp",
+        "_hFile100": 41,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e9ad5f3917.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697e9b763c24a_100.webp",
+        "_hFile100": 41,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697e9b763c24a.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_697f87d187755_100.webp",
+        "_hFile100": 33,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "697f87d187755.jpg"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_69849fb6bc1d6_100.webp",
+        "_hFile100": 20,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "69849fb6bc1d6.jpg"
+      }
+    ]
+  },
+  "_nUpdatesCount": 5,
+  "_bHasUpdates": true,
+  "_tsDateUpdated": 1774021662,
+  "_nAllTodosCount": 0,
+  "_bHasTodos": false,
+  "_nPostCount": 34,
+  "_aTags": [],
+  "_bCreatedBySubmitter": true,
+  "_bIsPorted": false,
+  "_nThanksCount": 1,
+  "_sInitialVisibility": "show",
+  "_aMetadata": {
+    "_aConfig": {
+      "_aAiUsage": {
+        "_aAreas": {
+          "art": "Art/Visuals",
+          "code": "Code/Logic",
+          "audio": "Audio",
+          "concept": "Concept/Planning/Design",
+          "profile": "Submission Elements"
+        },
+        "_aLevels": {
+          "na": "N/A",
+          "no": "None",
+          "mi": "Minor",
+          "mo": "Moderate",
+          "ma": "Major"
+        }
+      }
+    }
+  },
+  "_sDownloadUrl": "https://gamebanana.com/mods/download/649933",
+  "_nDownloadCount": 4047,
+  "_sPayType": "free",
+  "_aFiles": [
+    {
+      "_idRow": 1617403,
+      "_sFile": "uifix11_ddfaa.rar",
+      "_nFilesize": 449470,
+      "_tsDateAdded": 1770236700,
+      "_nDownloadCount": 1600,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1617403",
+      "_sMd5Checksum": "c49eeea9a17bc0a40a2f6ff17f0ce90f",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sVersion": "v1.1",
+      "_sDescription": "UIFIX1.1"
+    },
+    {
+      "_idRow": 1617837,
+      "_sFile": "zenless_preset_zero_23.rar",
+      "_nFilesize": 13431,
+      "_tsDateAdded": 1770298350,
+      "_nDownloadCount": 2097,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1617837",
+      "_sMd5Checksum": "853569559c07e13350de415f0f7eb067",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sVersion": "v2.3",
+      "_sDescription": "reshade preset"
+    }
+  ],
+  "_nSubscriberCount": 22,
+  "_aContributingStudios": [],
+  "_sLicense": "<a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\"><img alt=\"Creative Commons License\" style=\"border-width:0\" src=\"https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png\" /></a><br />This work is licensed under a <a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\">Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License</a>.",
+  "_aLicenseChecklist": {
+    "yes": [
+      "Download and install this Mod"
+    ],
+    "ask": [
+      "Redistribute this Mod on other sites",
+      "Modify this Mod and distribute the modified Mod on GameBanana",
+      "Modify this Mod and distribute the modified Mod on another site",
+      "Use parts of this Mod in another Mod and distribute the Mod on GameBanana",
+      "Use parts of this Mod in another Mod and distribute the Mod on another site",
+      "Use this Mod or components of this Mod in adult/NSFW content"
+    ],
+    "no": [
+      "Use this Mod or components of this Mod commercially"
+    ]
+  },
+  "_bGenerateTableOfContents": false,
+  "_sText": "Just a reshade I am posting to share with others. When making this reshade I wanted to keep things as close to the original colors of the game as much as possible while improving the overall look. I used the effect toggler addon to leave the UI easy to read and use<br><br><span class=\"RedColor\"><b>How to Install:</b></span><br><br>Firstly you will need the<span class=\"GreenColor\"> XXMI Addon for Reshade</span>: <a href=\"https://gamebanana.com/tools/18082\"><b>HERE</b></a><br>&nbsp;<br><span class=\"GreenColor\"><b>Video Tutorial on how to Install XXMI Addon:</b></span><br><a href=\"https://streamable.com/gq5rol\" target=\"_blank\">https://streamable.com/gq5rol&nbsp;</a><br><span class=\"GreenColor\">Credits</span>: Gustav0_ <a href=\"https://gamebanana.com/members/2890460\">https://gamebanana.com/members/2890460</a><br><b><br></b><span class=\"GreenColor\"><b>RECOMMENDED:&nbsp;</b><br>I utilize&nbsp;<span class=\"RedColor\">COMPLETE RT <font color=\"#e2e2e2\">to make some lighting adjustments within the game. At the current moment, reflections are disabled so&nbsp; there will only be a difference in lighting within parts of the maps.</font></span><br></span><h3><span class=\"GreenColor SelectedElement\">You can downloaded CompleteRT <a href=\"https://discord.com/invite/Aj9rrHpG6S\">Here</a>. The downloaded will be located under Complete-rt-shader.</span></h3>CompleteRT will be installed in&nbsp;<span class=\"RedColor\">C:\\Program Files\\HoYoPlay\\games\\ZenlessZoneZero Game/reshade-shaders</span><br><br><span class=\"GreenColor\"><b>REQUIRED:&nbsp;</b></span><br><span class=\"RedColor\">UIFIX</span>&nbsp;is needed. (download can be found below). Once the UIFIX is installed, place the contents of the file in&nbsp;<span class=\"RedColor\">C:\\Program Files\\HoYoPlay\\games\\ZenlessZoneZero Game</span><br><br><ul><li>To skip UIFIX, disable \"Pirate_DOF\" from the reshade menu</li></ul><br>The preset can be placed anywhere. Simply find the preset and select in in the reshade menu, which is opened with HOME key.",
+  "_sLang": "en",
+  "_bIsObsolete": false,
+  "_nLikeCount": 86,
+  "_nViewCount": 39755,
+  "_sVersion": "2.3",
+  "_bAcceptsDonations": false,
+  "_bShowRipePromo": true,
+  "_aEmbeddables": {
+    "_sEmbeddableImageBaseUrl": "https://gamebanana.com/mods/embeddables/649933",
+    "_aVariants": [
+      "small",
+      "small_square",
+      "medium",
+      "medium_square",
+      "medium_square_minimal",
+      "large",
+      "large_minimal",
+      "large_square",
+      "large_minimal_square",
+      "thumbnail"
+    ]
+  },
+  "_aSubmitter": {
+    "_idRow": 4226355,
+    "_sName": "Ewoenam",
+    "_sUserTitle": "El Telema Selous",
+    "_sHonoraryTitle": "",
+    "_tsJoinDate": 1739224128,
+    "_sAvatarUrl": "https://images.gamebanana.com/img/av/67c33faaa587c.jpg",
+    "_sSigUrl": "",
+    "_sProfileUrl": "https://gamebanana.com/members/4226355",
+    "_sPointsUrl": "https://gamebanana.com/members/logs/pointslog/4226355",
+    "_sMedalsUrl": "https://gamebanana.com/members/stats/medals/4226355",
+    "_bIsOnline": false,
+    "_sLocation": "<a href=\"https://gamebanana.com\">Home</a> > <a href=\"https://gamebanana.com/games/20357\"><img src=\"https://images.gamebanana.com/img/ico/games/686bf76048ba2.png\"/><span>Wuthering Waves</span></a> > <a href=\"https://gamebanana.com/mods/games/20357\">Mods</a> > <a href=\"https://gamebanana.com/mods/cats/29493\">Other/Misc</a> > <a href=\"https://gamebanana.com/mods/578604\">The Wuthering ReShade [2.5.5][UI FIX for 3.1]</a>",
+    "_sOnlineTitle": "",
+    "_sOfflineTitle": "",
+    "_nPoints": 8074,
+    "_nPointsRank": 5332,
+    "_aNormalMedals": [
+      [
+        "m_age_1.png",
+        "One month a member",
+        "normal",
+        2930846
+      ],
+      [
+        "m_pr_1.png",
+        "Reached 1,000 Points",
+        "normal",
+        3158960
+      ],
+      [
+        "thanks_recvd_1.png",
+        "Received thanks 5 times",
+        "normal",
+        3377856
+      ],
+      [
+        "subscribers_1.png",
+        "Reached 10 subscribers",
+        "normal",
+        3389412
+      ],
+      [
+        "m_age_2.png",
+        "6 months a member",
+        "normal",
+        3566978
+      ],
+      [
+        "m_pr_2.png",
+        "Reached 2,500 Points",
+        "normal",
+        3581939
+      ],
+      [
+        "m_age_3.png",
+        "1 year a member",
+        "normal",
+        4372714
+      ],
+      [
+        "m_pr_3.png",
+        "Reached 7,500 Points",
+        "normal",
+        5440144
+      ]
+    ],
+    "_aRareMedals": [
+      [
+        "subscribers_2.png",
+        "Reached 50 subscribers",
+        "rare",
+        4638331
+      ]
+    ],
+    "_aLegendaryMedals": [],
+    "_bHasRipe": false,
+    "_nBuddyCount": 2,
+    "_nSubscriberCount": 56,
+    "_aDonationMethods": [],
+    "_bAccessorIsBuddy": false,
+    "_bBuddyRequestExistsWithAccessor": false,
+    "_bAccessorIsSubscribed": false,
+    "_aBio": [
+      {
+        "_sTitle": "Gender",
+        "_sValue": "Male"
+      },
+      {
+        "_sTitle": "Coke or Pepsi",
+        "_sValue": "Coke"
+      },
+      {
+        "_sTitle": "FPS Hero",
+        "_sValue": "Doomguy"
+      },
+      {
+        "_sTitle": "Gamer type",
+        "_sValue": "Casual"
+      }
+    ],
+    "_aDefaultLicenseChecklist": [
+      "yes",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "no",
+      "ask"
+    ],
+    "_sDefaultLicense": ""
+  },
+  "_bFollowLinks": true,
+  "_aGame": {
+    "_idRow": 19567,
+    "_sName": "Zenless Zone Zero",
+    "_sAbbreviation": "ZZZ",
+    "_sProfileUrl": "https://gamebanana.com/games/19567",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_sBannerUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_nSubscriberCount": 111314,
+    "_bHasSubmissionQueue": false,
+    "_bAccessorIsSubscribed": false
+  },
+  "_aCategory": {
+    "_idRow": 29874,
+    "_sName": "Other/Misc",
+    "_sModelName": "ModCategory",
+    "_sProfileUrl": "https://gamebanana.com/mods/cats/29874",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6688c2aba07b5.png",
+    "_bIsObsolete": false
+  },
+  "_aCredits": [
+    {
+      "_sGroupName": "Key Authors",
+      "_aAuthors": [
+        {
+          "_idRow": 4226355,
+          "_sName": "Ewoenam",
+          "_sProfileUrl": "https://gamebanana.com/members/4226355",
+          "_sAvatarUrl": "https://images.gamebanana.com/img/av/67c33faaa587c.jpg",
+          "_bIsOnline": false
+        }
+      ]
+    }
+  ],
+  "_aEmbeddedMedia": [
+    "https://www.youtube.com/watch?v=ysxFe09woH8"
+  ],
+  "_bAdvancedRequirementsExist": false,
+  "_aRequirements": [
+    [
+      "Reshade XXMI Addon",
+      "https://gamebanana.com/tools/18082"
+    ]
+  ]
+}

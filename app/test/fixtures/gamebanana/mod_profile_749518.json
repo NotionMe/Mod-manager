@@ -1,0 +1,374 @@
+{
+    "_idRow": 749518,
+    "_nStatus": "0",
+    "_bIsPrivate": false,
+    "_bAccessorIsSubmitter": false,
+    "_bIsTrashed": false,
+    "_bIsWithheld": false,
+    "_sName": "Beefier Eldreda",
+    "_sCommentsMode": "open",
+    "_tsDateModified": 1796190221,
+    "_tsDateAdded": 1796190221,
+    "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/749518",
+    "_aPreviewContent": {
+        "screenshots": [
+            {
+                "_sFile220": "sgi_common_thumbs_6b0faed12c03f_220.webp",
+                "_hFile220": 179,
+                "_sFile220Sfw": "sgi_common_thumbs_6b0faed12c03f_220_sfw.webp",
+                "_hFile220Sfw": 179,
+                "_sFile530": "sgi_common_thumbs_6b0faed12c03f_530.webp",
+                "_hFile530": 431,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed12c03f.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faecfa3b2e_100.webp",
+                "_hFile100": 97,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faecfa3b2e.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed15e41e_100.webp",
+                "_hFile100": 80,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed15e41e.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed1452a1_100.webp",
+                "_hFile100": 80,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed1452a1.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed1850dc_100.webp",
+                "_hFile100": 88,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed1850dc.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed184efc_100.webp",
+                "_hFile100": 87,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed184efc.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed169a57_100.webp",
+                "_hFile100": 125,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed169a57.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed0b1d73_100.webp",
+                "_hFile100": 136,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed0b1d73.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed1415ce_100.webp",
+                "_hFile100": 127,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed1415ce.jpg"
+            },
+            {
+                "_sFile100": "sgi_common_thumbs_6b0faed162205_100.webp",
+                "_hFile100": 117,
+                "_sBaseUrl": "https:\/\/images.gamebanana.com\/img\/ss\/mods",
+                "_sFile": "6b0faed162205.jpg"
+            }
+        ]
+    },
+    "_nUpdatesCount": 0,
+    "_bHasUpdates": false,
+    "_nAllTodosCount": 0,
+    "_bHasTodos": false,
+    "_nPostCount": 9,
+    "_aTags": [
+        {
+            "_sTitle": "Software Used",
+            "_sValue": "Notepad++"
+        },
+        {
+            "_sTitle": "Software Used",
+            "_sValue": "Blender"
+        }
+    ],
+    "_bCreatedBySubmitter": true,
+    "_bIsPorted": false,
+    "_nThanksCount": 0,
+    "_aContentRatings": {
+        "sa": "Skimpy Attire"
+    },
+    "_sInitialVisibility": "warn",
+    "_aMetadata": {
+        "_aConfig": {
+            "_aAiUsage": {
+                "_aAreas": {
+                    "art": "Art\/Visuals",
+                    "code": "Code\/Logic",
+                    "audio": "Audio",
+                    "concept": "Concept\/Planning\/Design",
+                    "profile": "Submission Elements"
+                },
+                "_aLevels": {
+                    "na": "N\/A",
+                    "no": "None",
+                    "mi": "Minor",
+                    "mo": "Moderate",
+                    "ma": "Major"
+                }
+            }
+        }
+    },
+    "_aAiUsage": {
+        "art": "no",
+        "code": "no",
+        "audio": "no",
+        "concept": "no",
+        "profile": "no"
+    },
+    "_sDownloadUrl": "https:\/\/gamebanana.com\/mods\/download\/749518",
+    "_nDownloadCount": 654,
+    "_sPayType": "free",
+    "_aFiles": [
+        {
+            "_idRow": 1914876,
+            "_sFile": "beefier_eldreda.zip",
+            "_nFilesize": 45338582,
+            "_tsDateAdded": 1796190209,
+            "_nDownloadCount": 322,
+            "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914876",
+            "_sMd5Checksum": "27d91dc728788a1999bd5f008c69b309",
+            "_sAnalysisState": "done",
+            "_sAnalysisResult": "ok",
+            "_sAnalysisResultVerbose": "File passed preliminary analysis",
+            "_sAvState": "done",
+            "_sAvResult": "clean",
+            "_bIsArchived": false,
+            "_bHasContents": true
+        },
+        {
+            "_idRow": 1914877,
+            "_sFile": "beefier_eldreda_nocape.zip",
+            "_nFilesize": 45177411,
+            "_tsDateAdded": 1796190210,
+            "_nDownloadCount": 370,
+            "_sDownloadUrl": "https:\/\/gamebanana.com\/dl\/1914877",
+            "_sMd5Checksum": "d266ccd7f29f1c92d739ef861af22d41",
+            "_sAnalysisState": "done",
+            "_sAnalysisResult": "ok",
+            "_sAnalysisResultVerbose": "File passed preliminary analysis",
+            "_sAvState": "done",
+            "_sAvResult": "clean",
+            "_bIsArchived": false,
+            "_bHasContents": true
+        }
+    ],
+    "_nSubscriberCount": 3,
+    "_aContributingStudios": [],
+    "_sLicense": "<a rel=\"license\" href=\"http:\/\/creativecommons.org\/licenses\/by-nc-nd\/4.0\/\"><img alt=\"Creative Commons License\" style=\"border-width:0\" src=\"https:\/\/i.creativecommons.org\/l\/by-nc-nd\/4.0\/88x31.png\" \/><\/a><br \/>This work is licensed under a <a rel=\"license\" href=\"http:\/\/creativecommons.org\/licenses\/by-nc-nd\/4.0\/\">Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License<\/a>.",
+    "_aLicenseChecklist": {
+        "yes": [
+            "Download and install this Mod"
+        ],
+        "ask": [
+            "Redistribute this Mod on other sites",
+            "Modify this Mod and distribute the modified Mod on GameBanana",
+            "Modify this Mod and distribute the modified Mod on another site",
+            "Use parts of this Mod in another Mod and distribute the Mod on GameBanana",
+            "Use parts of this Mod in another Mod and distribute the Mod on another site",
+            "Use this Mod or components of this Mod in adult\/NSFW content"
+        ],
+        "no": [
+            "Use this Mod or components of this Mod commercially"
+        ]
+    },
+    "_bGenerateTableOfContents": false,
+    "_sText": "Good evening all!<br><br>I modified the Eldreda Sunbringer to be a bit more beefy, given a little more muscle and built a bit differently. Included so far is a cape and non-cape version. Toggles and recolors coming soon. Good luck on your pulls! Don't forget about your alt accounts!\u00a0<br><br>(\\_\/)<br><br>( \u2022.\u2022 )<br><br>\/>\u2665\ufe0f<br><br>",
+    "_sLang": "en",
+    "_bIsObsolete": false,
+    "_nLikeCount": 51,
+    "_nViewCount": 6827,
+    "_sVersion": "",
+    "_bAcceptsDonations": true,
+    "_bShowRipePromo": true,
+    "_aEmbeddables": {
+        "_sEmbeddableImageBaseUrl": "https:\/\/gamebanana.com\/mods\/embeddables\/749518",
+        "_aVariants": [
+            "small",
+            "small_square",
+            "medium",
+            "medium_square",
+            "medium_square_minimal",
+            "large",
+            "large_minimal",
+            "large_square",
+            "large_minimal_square",
+            "thumbnail"
+        ]
+    },
+    "_aSubmitter": {
+        "_idRow": 5093213,
+        "_sName": "kyakyaaa",
+        "_sUserTitle": "\u227d(\u25c9\u02d5 \u25c9 \u227c\u30de",
+        "_sHonoraryTitle": "",
+        "_tsJoinDate": 1767816798,
+        "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6a8dbaeb8095d.jpg",
+        "_sSigUrl": "https:\/\/images.gamebanana.com\/img\/sig\/6aad38ac21e4c.jpg",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/members\/5093213",
+        "_sPointsUrl": "https:\/\/gamebanana.com\/members\/logs\/pointslog\/5093213",
+        "_sMedalsUrl": "https:\/\/gamebanana.com\/members\/stats\/medals\/5093213",
+        "_bIsOnline": false,
+        "_sLocation": "<a href=\"https:\/\/gamebanana.com\">Home<\/a> > <a href=\"https:\/\/gamebanana.com\/members\">Members<\/a> > <a href=\"https:\/\/gamebanana.com\/members\/5093213\">kyakyaaa<\/a> > <a href=\"\/members\/settings\/5093213\">Control Center : kyakyaaa<\/a> > <a href=\"https:\/\/gamebanana.com\/members\/cc\/visibility\/5093213\">Visibility : kyakyaaa<\/a>",
+        "_sOnlineTitle": "Insomniac",
+        "_sOfflineTitle": "\/\u1420 - \u02d5 -\u30de",
+        "_nPoints": 3906,
+        "_nPointsRank": 20565,
+        "_aNormalMedals": [
+            [
+                "m_age_1.png",
+                "One month a member",
+                "normal",
+                4352702
+            ],
+            [
+                "thanks_sent_1.png",
+                "Thanked 5 submitters",
+                "normal",
+                4899335
+            ],
+            [
+                "mods1.png",
+                "Submitted 5 Mods",
+                "normal",
+                5048080
+            ],
+            [
+                "features_1.png",
+                "Submission featured",
+                "normal",
+                5411451
+            ],
+            [
+                "mods2.png",
+                "Submitted 10 Mods",
+                "normal",
+                5455412
+            ],
+            [
+                "subscribers_1.png",
+                "Reached 10 subscribers",
+                "normal",
+                5496970
+            ],
+            [
+                "thanks_recvd_1.png",
+                "Received thanks 5 times",
+                "normal",
+                5533653
+            ]
+        ],
+        "_aRareMedals": [
+            [
+                "mods3.png",
+                "Submitted 15 Mods",
+                "rare",
+                5644234
+            ]
+        ],
+        "_aLegendaryMedals": [],
+        "_bHasRipe": false,
+        "_nBuddyCount": 0,
+        "_nSubscriberCount": 24,
+        "_aDonationMethods": [
+            {
+                "_sTitle": "Buy Me a Coffee Profile",
+                "_sCustomTitle": "",
+                "_sValue": "https:\/\/buymeacoffee.com\/itzkyakyaaa",
+                "_sInputType": "text",
+                "_sInputPlaceholder": "Buy Me a Coffee Profile URL...",
+                "_sIconClasses": "MiscIcon BuyMeACoffeeIcon",
+                "_aValidator": {
+                    "_regexValidPattern": "^https?\\:\\\/\\\/(www\\.)?buymeacoffee\\.com\\\/.+$",
+                    "_sWarningMessage": "URL looks incorrect - it should look like: https:\/\/buymeacoffee.com\/USERNAME"
+                },
+                "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Buy Me a Coffee Profile<\/a>",
+                "_bIsUrl": true,
+                "_sFormattedValue": "<a target=\"_blank\" href=\"https:\/\/buymeacoffee.com\/itzkyakyaaa\">Buy Me a Coffee Profile<\/a>"
+            }
+        ],
+        "_bAccessorIsBuddy": false,
+        "_bBuddyRequestExistsWithAccessor": false,
+        "_bAccessorIsSubscribed": false,
+        "_aSubjectShaper": {
+            "_sBorderStyle": "Glow",
+            "_sFont": "default",
+            "_sTextColor": "#ffb8ec",
+            "_sTextHoverColor": "#e09eff",
+            "_sBorderColor": "#ffffff",
+            "_sBorderHoverColor": "#ffffff"
+        },
+        "_sSubjectShaperCssCode": "color:#ffb8ec;",
+        "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/6a8dd07ac2042.jpg",
+        "_aBio": [
+            {
+                "_sTitle": "\u0b68\u0b67 \u23d4\u23d4\u23d4\u2661\u23d4\u23d4\u23d4 \u0b68\u0b67",
+                "_sCustomTitle": "\u27e1\u02d9\u22c6\u2500\u2500\u2500\ud835\udf17\ud835\udf1a \u2500\u2500\u2500\u22c6\u02d9\u27e1",
+                "_sValue": "\u2661\u2027\u208a\u02da \u2601\ufe0f\u22c5\u2661\ud80c\udc83 \u08ea \u05b4\u05b6\u05b8\u263e. -\u02cf\u02cb\u22c6 \u1d21 \u1d07 \u029f \u1d04 \u1d0f \u1d0d \u1d07 \u22c6\u02ca\u02ce-. \u0741\u208a \u22b9 . \u0741 \u27e1 \u0741 . \u22b9 \u27e1\u02d9\u22c6\u2500\u2500\u2500\ud835\udf17\ud835\udf1a \u2500\u2500\u2500\u22c6\u02d9\u27e1"
+            }
+        ],
+        "_aDefaultLicenseChecklist": [
+            "yes",
+            "ask",
+            "ask",
+            "ask",
+            "ask",
+            "ask",
+            "no",
+            "ask"
+        ],
+        "_sDefaultLicense": ""
+    },
+    "_bFollowLinks": true,
+    "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sAbbreviation": "ZZZ",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/games\/19567",
+        "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png",
+        "_sBannerUrl": "https:\/\/images.gamebanana.com\/img\/ico\/games\/657d72ea51567.png",
+        "_nSubscriberCount": 108464,
+        "_bHasSubmissionQueue": false,
+        "_bAccessorIsSubscribed": false
+    },
+    "_aCategory": {
+        "_idRow": 52085,
+        "_sName": "Eldreda Sunbringer",
+        "_sModelName": "ModCategory",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52085",
+        "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c8458e5825.png",
+        "_bIsObsolete": false
+    },
+    "_aSuperCategory": {
+        "_idRow": 52084,
+        "_sName": "Sunbringer",
+        "_sModelName": "ModCategory",
+        "_sProfileUrl": "https:\/\/gamebanana.com\/mods\/cats\/52084",
+        "_sIconUrl": "https:\/\/images.gamebanana.com\/img\/ico\/ModCategory\/6b0c83ece1a4c.png"
+    },
+    "_aCredits": [
+        {
+            "_sGroupName": "Key Authors",
+            "_aAuthors": [
+                {
+                    "_idRow": 5093213,
+                    "_sName": "kyakyaaa",
+                    "_sUpicUrl": "https:\/\/images.gamebanana.com\/img\/upic\/6a8dd07ac2042.jpg",
+                    "_sProfileUrl": "https:\/\/gamebanana.com\/members\/5093213",
+                    "_sAvatarUrl": "https:\/\/images.gamebanana.com\/img\/av\/6a8dbaeb8095d.jpg",
+                    "_bIsOnline": false
+                }
+            ]
+        }
+    ]
+}

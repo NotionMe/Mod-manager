@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Zenith
+Comment=Mod manager for Zenless Zone Zero
+# Resolved through the icon theme, so the compositor picks the size it needs.
+# Must match the installed icon's filename and the app id in linux/CMakeLists.txt.
+Icon=io.github.ralkeyofficial.Zenith
+Exec=zenith %U
+Terminal=false
+# One main category on purpose. `Utility;Game;` are both main categories, so
+# listing both puts the app in two menus.
+Categories=Game;
+Keywords=game;mod;zenless;zone;zero;zzz;
+StartupNotify=true
+# Ties the window to this entry by its app id, for desktops that take the icon and name from here.
+StartupWMClass=io.github.ralkeyofficial.Zenith

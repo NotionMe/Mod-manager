@@ -1,0 +1,593 @@
+{
+  "_idRow": 553291,
+  "_nStatus": "0",
+  "_bIsPrivate": false,
+  "_bAccessorIsSubmitter": false,
+  "_bIsTrashed": false,
+  "_bIsWithheld": false,
+  "_sName": "HideUID",
+  "_sCommentsMode": "locked",
+  "_tsDateModified": 1793012680,
+  "_tsDateAdded": 1730651207,
+  "_sProfileUrl": "https://gamebanana.com/mods/553291",
+  "_aPreviewContent": {
+    "screenshots": [
+      {
+        "_sFile220": "sgi_common_thumbs_6adf07e55e4ad_220.webp",
+        "_hFile220": 124,
+        "_sFile530": "sgi_common_thumbs_6adf07e55e4ad_530.webp",
+        "_hFile530": 298,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "6adf07e55e4ad.jpg",
+        "_sCaption": "Profile"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_6adf07ed4277c_100.webp",
+        "_hFile100": 56,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "6adf07ed4277c.jpg",
+        "_sCaption": "Interknot"
+      },
+      {
+        "_sFile100": "sgi_common_thumbs_6adf07f54f8df_100.webp",
+        "_hFile100": 56,
+        "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+        "_sFile": "6adf07f54f8df.jpg",
+        "_sCaption": "Photo"
+      }
+    ]
+  },
+  "_nUpdatesCount": 19,
+  "_bHasUpdates": true,
+  "_tsDateUpdated": 1793002713,
+  "_nAllTodosCount": 0,
+  "_bHasTodos": false,
+  "_nPostCount": 222,
+  "_aTags": [
+    {
+      "_sTitle": "Software Used",
+      "_sValue": "Notepad++"
+    }
+  ],
+  "_bCreatedBySubmitter": true,
+  "_bIsPorted": false,
+  "_nThanksCount": 37,
+  "_sInitialVisibility": "show",
+  "_aMetadata": {
+    "_aConfig": {
+      "_aAiUsage": {
+        "_aAreas": {
+          "art": "Art/Visuals",
+          "code": "Code/Logic",
+          "audio": "Audio",
+          "concept": "Concept/Planning/Design",
+          "profile": "Submission Elements"
+        },
+        "_aLevels": {
+          "na": "N/A",
+          "no": "None",
+          "mi": "Minor",
+          "mo": "Moderate",
+          "ma": "Major"
+        }
+      }
+    }
+  },
+  "_aAiUsage": {
+    "code": "no"
+  },
+  "_sDownloadUrl": "https://gamebanana.com/mods/download/553291",
+  "_nDownloadCount": 46898,
+  "_sPayType": "free",
+  "_aArchivedFiles": [
+    {
+      "_idRow": 1486405,
+      "_sFile": "hideuid_019ea_-LsQfXr.7z",
+      "_nFilesize": 3403,
+      "_tsDateAdded": 1753726627,
+      "_nDownloadCount": 1651,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1486405",
+      "_sMd5Checksum": "f55516f557fee3717963077896c67000",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.1"
+    },
+    {
+      "_idRow": 1512207,
+      "_sFile": "hideuid_d41ab_-LfJsB4.7z",
+      "_nFilesize": 3454,
+      "_tsDateAdded": 1757103672,
+      "_nDownloadCount": 1712,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1512207",
+      "_sMd5Checksum": "76642e5dee20cb877ac5fc93edd50f2f",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.2",
+      "_sDescription": "main"
+    },
+    {
+      "_idRow": 1513399,
+      "_sFile": "hideuid_0b15f_-GYDPF8.7z",
+      "_nFilesize": 3567,
+      "_tsDateAdded": 1757257674,
+      "_nDownloadCount": 1088,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1513399",
+      "_sMd5Checksum": "db551b2977a33a8a60d4c84e7463d7e8",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.2",
+      "_sDescription": "better UI mods compatibility"
+    },
+    {
+      "_idRow": 1539123,
+      "_sFile": "hideuid_2a7e0_-3JBmih.7z",
+      "_nFilesize": 3571,
+      "_tsDateAdded": 1760495505,
+      "_nDownloadCount": 3625,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1539123",
+      "_sMd5Checksum": "2a2fb5ffb181c50962f9951f3a51188c",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.3"
+    },
+    {
+      "_idRow": 1543875,
+      "_sFile": "hideuid_f988a_-VX4ZEc.7z",
+      "_nFilesize": 2541,
+      "_tsDateAdded": 1761076859,
+      "_nDownloadCount": 189,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1543875",
+      "_sMd5Checksum": "ef5d05452aba09f8e515eda164859965",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sDescription": "VS migration early release"
+    },
+    {
+      "_idRow": 1547303,
+      "_sFile": "hideuid_97c63_-SiRvZ9.7z",
+      "_nFilesize": 3773,
+      "_tsDateAdded": 1761436715,
+      "_nDownloadCount": 1650,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1547303",
+      "_sMd5Checksum": "4505923799699fde63e2c06b18bddc75",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.3"
+    },
+    {
+      "_idRow": 1549067,
+      "_sFile": "hideuid_cnrel_-X16aPE.zip",
+      "_nFilesize": 7081,
+      "_tsDateAdded": 1761614302,
+      "_nDownloadCount": 1525,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1549067",
+      "_sMd5Checksum": "2469619f09451bf2230aa17346d0694c",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true
+    },
+    {
+      "_idRow": 1551812,
+      "_sFile": "hideuid_29ec0_-6ns9eC.7z",
+      "_nFilesize": 3470,
+      "_tsDateAdded": 1761943380,
+      "_nDownloadCount": 1151,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1551812",
+      "_sMd5Checksum": "b3fa6dd6d17668d1975c2d09238c9425",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.3",
+      "_sDescription": "removed support for new camera effects"
+    },
+    {
+      "_idRow": 1553845,
+      "_sFile": "hideuid_cnrel_fixed_-7Du4qt.zip",
+      "_nFilesize": 6967,
+      "_tsDateAdded": 1762174249,
+      "_nDownloadCount": 2597,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1553845",
+      "_sMd5Checksum": "ec85b20e1fafe19aa7eab0b6afef7451",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.3_CNREL",
+      "_sDescription": "2.3 CNREL Fixed"
+    },
+    {
+      "_idRow": 1593047,
+      "_sFile": "hideuid_c19a5_-uzQq4R.zip",
+      "_nFilesize": 5980,
+      "_tsDateAdded": 1767275586,
+      "_nDownloadCount": 3874,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1593047",
+      "_sMd5Checksum": "2444fdcd76b2e1c85d28dbacdfccfc25",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.5",
+      "_sDescription": "fill/outline shader fix"
+    },
+    {
+      "_idRow": 1620128,
+      "_sFile": "hideuid_4e6ca_-8LzeWb.zip",
+      "_nFilesize": 6091,
+      "_tsDateAdded": 1770526251,
+      "_nDownloadCount": 408,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1620128",
+      "_sMd5Checksum": "884594636ac3cb2bbe32aa2d1e02de74",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.6",
+      "_sDescription": "Removed partner"
+    },
+    {
+      "_idRow": 1621070,
+      "_sFile": "hideuid_3366a_-LbzCBW.zip",
+      "_nFilesize": 6343,
+      "_tsDateAdded": 1770625490,
+      "_nDownloadCount": 1272,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1621070",
+      "_sMd5Checksum": "79c51b06f53ba37d15a35e15ae3ddd0a",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": true,
+      "_bHasContents": true,
+      "_sVersion": "2.6",
+      "_sDescription": "better ordering to avoid indexes loss"
+    }
+  ],
+  "_aFiles": [
+    {
+      "_idRow": 1864527,
+      "_sFile": "hideuid_eb98e.7z",
+      "_nFilesize": 4070,
+      "_tsDateAdded": 1793001487,
+      "_nDownloadCount": 3438,
+      "_sDownloadUrl": "https://gamebanana.com/dl/1864527",
+      "_sMd5Checksum": "b405964a08a71ec2d1e9bb8ccbcb8297",
+      "_sAnalysisState": "done",
+      "_sAnalysisResult": "ok",
+      "_sAnalysisResultVerbose": "File passed preliminary analysis",
+      "_sAvState": "done",
+      "_sAvResult": "clean",
+      "_bIsArchived": false,
+      "_bHasContents": true,
+      "_sVersion": "3.2",
+      "_sDescription": "works also for 3.3"
+    }
+  ],
+  "_nSubscriberCount": 291,
+  "_aContributingStudios": [],
+  "_sLicense": "<a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\"><img alt=\"Creative Commons License\" style=\"border-width:0\" src=\"https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png\" /></a><br />This work is licensed under a <a rel=\"license\" href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/\">Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License</a>.",
+  "_aLicenseChecklist": {
+    "yes": [
+      "Download and install this Mod"
+    ],
+    "ask": [
+      "Redistribute this Mod on other sites",
+      "Modify this Mod and distribute the modified Mod on GameBanana",
+      "Modify this Mod and distribute the modified Mod on another site",
+      "Use parts of this Mod in another Mod and distribute the Mod on GameBanana",
+      "Use parts of this Mod in another Mod and distribute the Mod on another site",
+      "Use this Mod or components of this Mod in adult/NSFW content"
+    ],
+    "no": [
+      "Use this Mod or components of this Mod commercially"
+    ]
+  },
+  "_bGenerateTableOfContents": false,
+  "_sText": "For any Issues join <a href=\"https://discord.gg/QcNPBUx86F\">Discord server</a>\r\n<hr>\r\n<h1>Config.ini</h1>\r\nBy default <code>$config_flags</code>: <code>$all & ~($photoName)</code>, everything enabled, <code>$photoName</code> is disabled.\r\n<br><br>\r\nTo disable something more, add <code> | $toggle</code>\r\n<br>\r\nexample <code>~($photoName | $ping)</code>.\r\n<br><br>\r\nOr list all flags you want to hide, joined with <code>|</code>\r\n<br>\r\nexample <code>$config_flags = $profile | $ping</code>.\r\n<br><br><hr><br>\r\n<ul>\r\n\t<li>\r\n\t\t<code>$profile</code><br>\r\n\t\tHide in profile menu\r\n\t</li>\r\n\t<hr>\r\n\t<li>\r\n\t\t<code>$ping</code><br>\r\n\t\tHide network status bars\r\n\t</li>\r\n\t<hr>\r\n\t<li>\r\n\t\t<code>$cornerUid</code><br>\r\n\t\tHide corner UID\r\n\t</li>\r\n\t<hr>\r\n\t<li>\r\n\t\t<code>$photo</code><br>\r\n\t\tHide on made photo\r\n\t</li>\r\n\t<hr>\r\n\t<li>\r\n\t\t<code>$photoName</code><br>\r\n\t\tHide name on made photo\r\n\t</li>\r\n\t<hr>\r\n\t<li>\r\n\t\t<code>$interknot</code><br>\r\n\t\tHide in interknot menu\r\n\t</li>\r\n\t<hr>\r\n\t<li>\r\n\t\t<code>$ignoreGlobalDisable</code><br>\r\n\t\tIgnore global mods disabling with F6\r\n\t</li>\r\n\t<hr>\r\n</ul>",
+  "_sLang": "en",
+  "_bIsObsolete": false,
+  "_nLikeCount": 926,
+  "_nViewCount": 119411,
+  "_sVersion": "3.2",
+  "_bAcceptsDonations": true,
+  "_bShowRipePromo": false,
+  "_aEmbeddables": {
+    "_sEmbeddableImageBaseUrl": "https://gamebanana.com/mods/embeddables/553291",
+    "_aVariants": [
+      "small",
+      "small_square",
+      "medium",
+      "medium_square",
+      "medium_square_minimal",
+      "large",
+      "large_minimal",
+      "large_square",
+      "large_minimal_square",
+      "thumbnail"
+    ]
+  },
+  "_aSubmitter": {
+    "_idRow": 2789093,
+    "_sName": "Satan1c",
+    "_sUserTitle": "Ихний/Евошний",
+    "_sHonoraryTitle": "",
+    "_tsJoinDate": 1690052643,
+    "_sAvatarUrl": "https://images.gamebanana.com/img/av/672bed194108a.png",
+    "_sSigUrl": "",
+    "_sProfileUrl": "https://gamebanana.com/members/2789093",
+    "_sPointsUrl": "https://gamebanana.com/members/logs/pointslog/2789093",
+    "_sMedalsUrl": "https://gamebanana.com/members/stats/medals/2789093",
+    "_bIsOnline": false,
+    "_sLocation": "[location redacted]",
+    "_sOnlineTitle": "",
+    "_sOfflineTitle": "",
+    "_nPoints": 5786,
+    "_nPointsRank": 8202,
+    "_aNormalMedals": [
+      [
+        "m_age_1.png",
+        "One month a member",
+        "normal",
+        1187277
+      ],
+      [
+        "m_age_2.png",
+        "6 months a member",
+        "normal",
+        1550273
+      ],
+      [
+        "subscribers_1.png",
+        "Reached 10 subscribers",
+        "normal",
+        1972360
+      ],
+      [
+        "m_pr_1.png",
+        "Reached 1,000 Points",
+        "normal",
+        1972826
+      ],
+      [
+        "m_pr_2.png",
+        "Reached 2,500 Points",
+        "normal",
+        1972827
+      ],
+      [
+        "m_age_3.png",
+        "1 year a member",
+        "normal",
+        2021740
+      ],
+      [
+        "thanks_recvd_1.png",
+        "Received thanks 5 times",
+        "normal",
+        2409605
+      ],
+      [
+        "m_pr_3.png",
+        "Reached 7,500 Points",
+        "normal",
+        2413067
+      ],
+      [
+        "mods1.png",
+        "Submitted 5 Mods",
+        "normal",
+        3241468
+      ],
+      [
+        "m_age_4.png",
+        "2 years a member",
+        "normal",
+        3481041
+      ],
+      [
+        "tools1.png",
+        "Submitted 1 Tool",
+        "normal",
+        3673286
+      ],
+      [
+        "features_1.png",
+        "Submission featured",
+        "normal",
+        3844772
+      ],
+      [
+        "monthly_award.gif",
+        "Tooler of the Month, December 2025",
+        "normal",
+        4161177
+      ]
+    ],
+    "_aRareMedals": [
+      [
+        "subscribers_2.png",
+        "Reached 50 subscribers",
+        "rare",
+        2647390
+      ],
+      [
+        "thanks_recvd_2.png",
+        "Received thanks 50 times",
+        "rare",
+        3835648
+      ],
+      [
+        "tools2.png",
+        "Submitted 5 Tools",
+        "rare",
+        5668368
+      ]
+    ],
+    "_aLegendaryMedals": [
+      [
+        "subscribers_3.png",
+        "Reached 100 subscribers",
+        "legendary",
+        3660852
+      ]
+    ],
+    "_bHasRipe": false,
+    "_nBuddyCount": 17,
+    "_nSubscriberCount": 227,
+    "_aDonationMethods": [
+      {
+        "_sTitle": "Patreon Profile",
+        "_sValue": "https://patreon.com/Satan1cL",
+        "_sInputType": "text",
+        "_sInputPlaceholder": "Patreon Profile URL...",
+        "_sIconClasses": "MiscIcon PatreonProfileIcon",
+        "_aValidator": {
+          "_regexValidPattern": "^https?\\:\\/\\/(www\\.)?patreon\\.com\\/.+$",
+          "_sWarningMessage": "URL looks incorrect - it should look like: https://patreon.com/USERNAME"
+        },
+        "_sValueTemplate": "<a target=\"_blank\" href=\"%VALUE%\">Patreon Profile</a>",
+        "_bIsUrl": true,
+        "_sFormattedValue": "<a target=\"_blank\" href=\"https://patreon.com/Satan1cL\">Patreon Profile</a>"
+      }
+    ],
+    "_bAccessorIsBuddy": false,
+    "_bBuddyRequestExistsWithAccessor": false,
+    "_bAccessorIsSubscribed": false,
+    "_aCooltip": {
+      "_sBorderStyle": "Drop Shadow",
+      "_sFont": "Lucida Console Unicode",
+      "_sBoxBorderStyle": "none",
+      "_sLinkColor": "#00ffff",
+      "_sBackgroundColor": "#22172b",
+      "_sLinkHoverColor": "#008080",
+      "_sBoxBorderSize": 10,
+      "_sBorderColor": "#800080",
+      "_sTextColor": "#a7b300"
+    },
+    "_sCooltipCssCode": "font-family:Lucida Console Unicode;padding:5px;background-color:#22172b;",
+    "_aDefaultLicenseChecklist": [
+      "yes",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "no",
+      "ask"
+    ],
+    "_sDefaultLicense": "",
+    "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/672bee6240cb1.png"
+  },
+  "_bFollowLinks": true,
+  "_aGame": {
+    "_idRow": 19567,
+    "_sName": "Zenless Zone Zero",
+    "_sAbbreviation": "ZZZ",
+    "_sProfileUrl": "https://gamebanana.com/games/19567",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_sBannerUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png",
+    "_nSubscriberCount": 111296,
+    "_bHasSubmissionQueue": false,
+    "_bAccessorIsSubscribed": false
+  },
+  "_aCategory": {
+    "_idRow": 30395,
+    "_sName": "UI",
+    "_sModelName": "ModCategory",
+    "_sProfileUrl": "https://gamebanana.com/mods/cats/30395",
+    "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6690641770738.png",
+    "_bIsObsolete": false
+  },
+  "_aAlternateFileSources": [
+    {
+      "url": "https://www.patreon.com/Satan1cL"
+    }
+  ],
+  "_aCredits": [
+    {
+      "_sGroupName": "Key Authors",
+      "_aAuthors": [
+        {
+          "_sRole": "me",
+          "_idRow": 2789093,
+          "_sName": "Satan1c",
+          "_sProfileUrl": "https://gamebanana.com/members/2789093",
+          "_sAvatarUrl": "https://images.gamebanana.com/img/av/672bed194108a.png",
+          "_bIsOnline": false
+        },
+        {
+          "_sRole": "CN version",
+          "_idRow": 2798756,
+          "_sName": "WolfHRB",
+          "_sProfileUrl": "https://gamebanana.com/members/2798756",
+          "_sAvatarUrl": "https://images.gamebanana.com/static/img/defaults/avatar.gif",
+          "_bIsOnline": false
+        },
+        {
+          "_sRole": "hiding method",
+          "_idRow": 2182818,
+          "_sName": "DiXiao",
+          "_sUpicUrl": "https://images.gamebanana.com/img/upic/62eed1e401bab.png",
+          "_sProfileUrl": "https://gamebanana.com/members/2182818",
+          "_sAvatarUrl": "https://images.gamebanana.com/img/av/62da8385d8a57.png",
+          "_bIsOnline": false
+        }
+      ]
+    }
+  ],
+  "_bAdvancedRequirementsExist": false,
+  "_aRequirements": [
+    [
+      "ZZMI",
+      "https://leotorrez.github.io/modding/guides/getting-started"
+    ]
+  ]
+}

@@ -1,45 +1,39 @@
-# PowerShell скрипт для створення portable версії ZZZ Mod Manager
-# Створює ZIP архів з усіма необхідними файлами
+# Builds the portable Windows version: a ZIP with everything the app needs.
+# Run it from the root of the repository.
 
 param(
-    [string]$Version = "2.0.0"
+    [string]$Version = "dev"
 )
 
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host " ZZZ Mod Manager - Portable Builder" -ForegroundColor Cyan
-Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "Zenith - portable build" -ForegroundColor Cyan
 Write-Host ""
 
-# Перевірка наявності Flutter
 if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
-    Write-Host "ПОМИЛКА: Flutter не знайдено в PATH!" -ForegroundColor Red
-    Write-Host "Встановіть Flutter: https://docs.flutter.dev/get-started/install/windows" -ForegroundColor Yellow
+    Write-Host "Flutter is not on PATH." -ForegroundColor Red
+    Write-Host "Install it from https://docs.flutter.dev/get-started/install/windows" -ForegroundColor Yellow
     exit 1
 }
 
-# Білд Flutter додатку
-Write-Host "[1/3] Білдимо Flutter додаток для Windows..." -ForegroundColor Green
-Set-Location -Path "mod_manager_flutter"
+Write-Host "[1/3] Building the app..." -ForegroundColor Green
+Set-Location -Path "app"
 flutter build windows --release
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "Помилка при білді Flutter додатку!" -ForegroundColor Red
+    Write-Host "The build failed." -ForegroundColor Red
     Set-Location -Path ".."
     exit $LASTEXITCODE
 }
 
 Set-Location -Path ".."
 
-# Створення portable версії
 Write-Host ""
-Write-Host "[2/3] Створюємо portable версію..." -ForegroundColor Green
+Write-Host "[2/3] Collecting the files..." -ForegroundColor Green
 
-$buildPath = "mod_manager_flutter\build\windows\x64\runner\Release"
+$buildPath = "app\build\windows\x64\runner\Release"
 $outputDir = "windows_installer\output"
-$portableName = "ZZZ-Mod-Manager-Portable-$Version"
+$portableName = "zenith-$Version-windows-x64"
 $portablePath = "$outputDir\$portableName"
 
-# Створення директорій
 if (-not (Test-Path $outputDir)) {
     New-Item -ItemType Directory -Path $outputDir | Out-Null
 }
@@ -49,80 +43,32 @@ if (Test-Path $portablePath) {
 }
 
 New-Item -ItemType Directory -Path $portablePath | Out-Null
-
-# Копіювання файлів
-Write-Host "Копіюємо файли..." -ForegroundColor Yellow
 Copy-Item -Path "$buildPath\*" -Destination $portablePath -Recurse -Force
+Copy-Item -Path "LICENSE" -Destination "$portablePath\LICENSE.txt"
+Copy-Item -Path "THIRD_PARTY_NOTICES.md" -Destination $portablePath
 
-# Копіювання іконки
-if (Test-Path "assets\icon.png") {
-    $assetsPath = "$portablePath\data\flutter_assets\assets"
-    if (-not (Test-Path $assetsPath)) {
-        New-Item -ItemType Directory -Path $assetsPath -Force | Out-Null
-    }
-    Copy-Item -Path "assets\icon.png" -Destination $assetsPath -Force
-}
-
-# Створення README для portable версії
 $readmeContent = @"
-# ZZZ Mod Manager (Portable Version)
+Zenith $Version, portable version
 
-Це portable версія ZZZ Mod Manager - не потребує установки!
+Zenith is a mod manager for Zenless Zone Zero. It needs Windows 10 or later (x64).
 
-## Як використовувати:
+To start it:
 
-1. Розпакуйте цей архів у будь-яку директорію
-2. Запустіть mod_manager_flutter.exe
+1. Extract this archive to any folder.
+2. Run zenith.exe.
 
-## ВАЖЛИВО:
+It does not need administrator rights. Only a mod library on a network folder
+needs Windows' Developer Mode.
 
-⚠️ Для створення мод-симлінків потрібні права адміністратора!
+To remove it, delete this folder. Its settings are in %APPDATA%\zenith.
 
-**Рекомендується:**
-- Клік правою кнопкою на mod_manager_flutter.exe
-- Виберіть "Запустити від імені адміністратора"
-
-## Системні вимоги:
-
-- Windows 10 або новіше (x64)
-- Права адміністратора (для роботи з симлінками)
-
-## Видалення:
-
-Просто видаліть цю директорію - програма не залишає файлів у системі.
-(Окрім налаштувань у %APPDATA%)
-
-## Підтримка:
-
-GitHub: https://github.com/NotionMe/Mod-manager
-Issues: https://github.com/NotionMe/Mod-manager/issues
-
-Версія: $Version
+Help and source code: https://github.com/RalkeyOfficial/zenith
 "@
 
 Set-Content -Path "$portablePath\README.txt" -Value $readmeContent -Encoding UTF8
 
-# Створення батнік-файлу для запуску від адміна
-$runAsAdminContent = @"
-@echo off
-REM Автоматичний запуск від імені адміністратора
-
-:: Перевірка прав адміністратора
-net session >nul 2>&1
-if %errorLevel% == 0 (
-    echo Запускаємо ZZZ Mod Manager...
-    start "" "%~dp0mod_manager_flutter.exe"
-) else (
-    echo Запит прав адміністратора...
-    powershell -Command "Start-Process '%~dp0mod_manager_flutter.exe' -Verb RunAs"
-)
-"@
-
-Set-Content -Path "$portablePath\Run_As_Admin.bat" -Value $runAsAdminContent -Encoding ASCII
-
-# Створення ZIP архіву
 Write-Host ""
-Write-Host "[3/3] Створюємо ZIP архів..." -ForegroundColor Green
+Write-Host "[3/3] Making the ZIP..." -ForegroundColor Green
 
 $zipPath = "$outputDir\$portableName.zip"
 if (Test-Path $zipPath) {
@@ -130,19 +76,9 @@ if (Test-Path $zipPath) {
 }
 
 Compress-Archive -Path $portablePath -DestinationPath $zipPath -CompressionLevel Optimal
-
-# Очищення тимчасової директорії
 Remove-Item -Path $portablePath -Recurse -Force
 
-# Отримання розміру файлу
 $zipSize = (Get-Item $zipPath).Length / 1MB
 
 Write-Host ""
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host " Успішно!" -ForegroundColor Green
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "Portable версія: $zipPath" -ForegroundColor Yellow
-Write-Host "Розмір: $([math]::Round($zipSize, 2)) MB" -ForegroundColor Yellow
-Write-Host ""
-Write-Host "Користувачі можуть просто розпакувати ZIP і запустити!" -ForegroundColor Green
-Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "Done: $zipPath ($([math]::Round($zipSize, 2)) MB)" -ForegroundColor Green

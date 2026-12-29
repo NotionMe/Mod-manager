@@ -1,0 +1,327 @@
+{
+  "_aMetadata": {
+    "_nRecordCount": 5272,
+    "_bIsComplete": false,
+    "_nPerpage": 5
+  },
+  "_aRecords": [
+    {
+      "_idRow": 527935,
+      "_sModelName": "Mod",
+      "_sSingularTitle": "Mod",
+      "_sIconClasses": "SubmissionType Mod",
+      "_sName": "Censor Remover & No Outlines (08.01 v3.1.0)",
+      "_sProfileUrl": "https://gamebanana.com/mods/527935",
+      "_tsDateAdded": 1720971392,
+      "_tsDateModified": 1785586598,
+      "_bHasFiles": true,
+      "_sPayType": "free",
+      "_aTags": [],
+      "_aPreviewContent": {
+        "screenshot": {
+          "_sFile220": "sgi_common_thumbs_6693f0120d40f_220.webp",
+          "_hFile220": 110,
+          "_sFile530": "sgi_common_thumbs_6693f0120d40f_530.webp",
+          "_hFile530": 265,
+          "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+          "_sFile": "6693f0120d40f.jpg",
+          "_sCaption": "Left : Before / Right : After"
+        }
+      },
+      "_aSubmitter": {
+        "_idRow": 3549585,
+        "_sName": "summersby",
+        "_bIsOnline": false,
+        "_bHasRipe": false,
+        "_sProfileUrl": "https://gamebanana.com/members/3549585",
+        "_sAvatarUrl": "https://images.gamebanana.com/img/av/66a0a78740b3a.jpg",
+        "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/66c359bb3f54f.jpg"
+      },
+      "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sProfileUrl": "https://gamebanana.com/games/19567",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png"
+      },
+      "_aRootCategory": {
+        "_sName": "Other/Misc",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/29874",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6688c2aba07b5.png"
+      },
+      "_sVersion": "v3.1.0",
+      "_tsDateUpdated": 1785542603,
+      "_bIsObsolete": false,
+      "_sInitialVisibility": "show",
+      "_bHasContentRatings": false,
+      "_nLikeCount": 6946,
+      "_nPostCount": 603,
+      "_bWasFeatured": true,
+      "_nViewCount": 1137172,
+      "_bIsOwnedByAccessor": false
+    },
+    {
+      "_idRow": 537466,
+      "_sModelName": "Mod",
+      "_sSingularTitle": "Mod",
+      "_sIconClasses": "SubmissionType Mod",
+      "_sName": "All Lady&Girl NPC mod for ZZZ (V3.1 update)",
+      "_sProfileUrl": "https://gamebanana.com/mods/537466",
+      "_tsDateAdded": 1724467191,
+      "_tsDateModified": 1786046950,
+      "_bHasFiles": true,
+      "_sPayType": "free",
+      "_aTags": [],
+      "_aPreviewContent": {
+        "screenshot": {
+          "_sFile220": "sgi_common_thumbs_66c93e2709868_220.webp",
+          "_hFile220": 154,
+          "_sFile220Sfw": "sgi_common_thumbs_66c93e2709868_220_sfw.webp",
+          "_hFile220Sfw": 154,
+          "_sFile530": "sgi_common_thumbs_66c93e2709868_530.webp",
+          "_hFile530": 371,
+          "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+          "_sFile": "66c93e2709868.jpg"
+        }
+      },
+      "_aSubmitter": {
+        "_idRow": 1367828,
+        "_sName": "sora_",
+        "_bIsOnline": false,
+        "_bHasRipe": false,
+        "_sProfileUrl": "https://gamebanana.com/members/1367828",
+        "_sAvatarUrl": "https://images.gamebanana.com/img/av/694e89c31cf28.png",
+        "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/6951b10586728.gif",
+        "_aSubjectShaper": {
+          "_sBorderStyle": "Glow",
+          "_sFont": "Arial Black",
+          "_sTextColor": "#ff3838",
+          "_sTextHoverColor": "#fa47d6",
+          "_sBorderColor": "#000000"
+        },
+        "_sSubjectShaperCssCode": "font-family:'Arial Black';color:#ff3838;"
+      },
+      "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sProfileUrl": "https://gamebanana.com/games/19567",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png"
+      },
+      "_aRootCategory": {
+        "_sName": "Character Skins",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/30305",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/66a1928c3e239.gif"
+      },
+      "_sVersion": "4.13",
+      "_tsDateUpdated": 1785432668,
+      "_bIsObsolete": false,
+      "_sInitialVisibility": "hide",
+      "_bHasContentRatings": true,
+      "_nLikeCount": 5794,
+      "_nPostCount": 714,
+      "_bWasFeatured": false,
+      "_nViewCount": 889512,
+      "_bIsOwnedByAccessor": false
+    },
+    {
+      "_idRow": 541825,
+      "_sModelName": "Mod",
+      "_sSingularTitle": "Mod",
+      "_sIconClasses": "SubmissionType Mod",
+      "_sName": "Jane Doe +Skin - H Redux (Bottom Heavy | Vanilla)",
+      "_sProfileUrl": "https://gamebanana.com/mods/541825",
+      "_tsDateAdded": 1726206576,
+      "_tsDateModified": 1773262011,
+      "_bHasFiles": true,
+      "_sPayType": "free",
+      "_aTags": [
+        "Software Used: Blender",
+        "Software Used: Easy Paint Tool SAI",
+        "Software Used: Paint.NET"
+      ],
+      "_aPreviewContent": {
+        "screenshot": {
+          "_sFile220": "sgi_common_thumbs_6a2629bcbd650.webp",
+          "_hFile220": 132,
+          "_sFile530": "sgi_common_thumbs_6a2629bcd0314.webp",
+          "_hFile530": 318,
+          "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+          "_sFile": "69a7cb84e0259.jpg"
+        }
+      },
+      "_aSubmitter": {
+        "_idRow": 1751504,
+        "_sName": "Hazeker",
+        "_bIsOnline": false,
+        "_bHasRipe": false,
+        "_sProfileUrl": "https://gamebanana.com/members/1751504",
+        "_sAvatarUrl": "https://images.gamebanana.com/img/av/5f7b8e7d02f3d.jpg",
+        "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/68f690ef21621.jpg",
+        "_sUpicUrl": "https://images.gamebanana.com/img/upic/66183b043bd2c.png",
+        "_aSubjectShaper": {
+          "_sBorderStyle": "Drop Shadow",
+          "_sFont": "Verdana",
+          "_sTextColor": "#33ccff",
+          "_sTextHoverColor": "#57d5ff",
+          "_sBorderColor": "#006ac7",
+          "_sBorderHoverColor": "#bd5b00"
+        },
+        "_sSubjectShaperCssCode": "font-family:'Verdana';color:#33ccff;"
+      },
+      "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sProfileUrl": "https://gamebanana.com/games/19567",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png"
+      },
+      "_aRootCategory": {
+        "_sName": "Character Skins",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/30305",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/66a1928c3e239.gif"
+      },
+      "_aSubCategory": {
+        "_sName": "Jane Doe",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/30580",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6880216d8ef4e.png"
+      },
+      "_sVersion": "2.0",
+      "_tsDateUpdated": 1772634840,
+      "_bIsObsolete": false,
+      "_sInitialVisibility": "hide",
+      "_bHasContentRatings": true,
+      "_nLikeCount": 5668,
+      "_nPostCount": 213,
+      "_bWasFeatured": false,
+      "_nViewCount": 702662,
+      "_bIsOwnedByAccessor": false
+    },
+    {
+      "_idRow": 533785,
+      "_sModelName": "Mod",
+      "_sSingularTitle": "Mod",
+      "_sIconClasses": "SubmissionType Mod",
+      "_sName": "Ellen Joe | Mini-Apron,Pantyhose,Full Nude",
+      "_sProfileUrl": "https://gamebanana.com/mods/533785",
+      "_tsDateAdded": 1723040554,
+      "_tsDateModified": 1734590836,
+      "_bHasFiles": true,
+      "_sPayType": "free",
+      "_aTags": [],
+      "_aPreviewContent": {
+        "screenshot": {
+          "_sFile220": "sgi_common_thumbs_66b3788782d60_220.webp",
+          "_hFile220": 157,
+          "_sFile220Sfw": "sgi_common_thumbs_66b3788782d60_220_sfw.webp",
+          "_hFile220Sfw": 157,
+          "_sFile530": "sgi_common_thumbs_66b3788782d60_530.webp",
+          "_hFile530": 379,
+          "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+          "_sFile": "66b3788782d60.jpg"
+        }
+      },
+      "_aSubmitter": {
+        "_idRow": 2307694,
+        "_sName": "Exce",
+        "_bIsOnline": false,
+        "_bHasRipe": false,
+        "_sProfileUrl": "https://gamebanana.com/members/2307694",
+        "_sAvatarUrl": "https://images.gamebanana.com/img/av/6369000cc56e0.png",
+        "_sUpicUrl": "https://images.gamebanana.com/img/upic/66b21f17ccbec.png",
+        "_aSubjectShaper": {
+          "_sBorderStyle": "Drop Shadow",
+          "_sFont": "MS Sans Serif",
+          "_sTextColor": "#69bcfe",
+          "_sTextHoverColor": "#b26dff",
+          "_sBorderColor": "#000000",
+          "_sBorderHoverColor": "#000000"
+        },
+        "_sSubjectShaperCssCode": "font-family:'MS Sans Serif';color:#69bcfe;"
+      },
+      "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sProfileUrl": "https://gamebanana.com/games/19567",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png"
+      },
+      "_aRootCategory": {
+        "_sName": "Character Skins",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/30305",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/66a1928c3e239.gif"
+      },
+      "_aSubCategory": {
+        "_sName": "Ellen Joe",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/30341",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/68802045acf1f.png"
+      },
+      "_sVersion": "all",
+      "_tsDateUpdated": 1734591538,
+      "_bIsObsolete": false,
+      "_sInitialVisibility": "hide",
+      "_bHasContentRatings": true,
+      "_nLikeCount": 4349,
+      "_nPostCount": 207,
+      "_bWasFeatured": false,
+      "_nViewCount": 403827,
+      "_bIsOwnedByAccessor": false
+    },
+    {
+      "_idRow": 571038,
+      "_sModelName": "Mod",
+      "_sSingularTitle": "Mod",
+      "_sIconClasses": "SubmissionType Mod",
+      "_sName": "Astra Yao Reverse Bunny girl+Succubus switch",
+      "_sProfileUrl": "https://gamebanana.com/mods/571038",
+      "_tsDateAdded": 1737761635,
+      "_tsDateModified": 1739948196,
+      "_bHasFiles": true,
+      "_sPayType": "free",
+      "_aTags": [
+        "Astra Yao: Reverse Bunny girl"
+      ],
+      "_aPreviewContent": {
+        "screenshot": {
+          "_sFile220": "sgi_common_thumbs_67942287398a0_220.webp",
+          "_hFile220": 150,
+          "_sFile220Sfw": "sgi_common_thumbs_67942287398a0_220_sfw.webp",
+          "_hFile220Sfw": 150,
+          "_sFile530": "sgi_common_thumbs_67942287398a0_530.webp",
+          "_hFile530": 361,
+          "_sBaseUrl": "https://images.gamebanana.com/img/ss/mods",
+          "_sFile": "67942287398a0.jpg"
+        }
+      },
+      "_aSubmitter": {
+        "_idRow": 2437196,
+        "_sName": "kongxinrumeng",
+        "_bIsOnline": false,
+        "_bHasRipe": false,
+        "_sProfileUrl": "https://gamebanana.com/members/2437196",
+        "_sAvatarUrl": "https://images.gamebanana.com/img/av/6679c24a9f53a.jpg"
+      },
+      "_aGame": {
+        "_idRow": 19567,
+        "_sName": "Zenless Zone Zero",
+        "_sProfileUrl": "https://gamebanana.com/games/19567",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/games/657d72ea51567.png"
+      },
+      "_aRootCategory": {
+        "_sName": "Character Skins",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/30305",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/66a1928c3e239.gif"
+      },
+      "_aSubCategory": {
+        "_sName": "Astra Yao",
+        "_sProfileUrl": "https://gamebanana.com/mods/cats/34740",
+        "_sIconUrl": "https://images.gamebanana.com/img/ico/ModCategory/6880201ac98e0.png"
+      },
+      "_sVersion": "",
+      "_bIsObsolete": false,
+      "_sInitialVisibility": "hide",
+      "_bHasContentRatings": true,
+      "_nLikeCount": 4207,
+      "_nPostCount": 120,
+      "_bWasFeatured": false,
+      "_nViewCount": 260485,
+      "_bIsOwnedByAccessor": false
+    }
+  ]
+}

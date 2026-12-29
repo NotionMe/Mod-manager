@@ -1,0 +1,471 @@
+[
+  {
+    "_idRow": 594083,
+    "_tsDateUpdated": 1768233663,
+    "_tsDateAdded": 1747081293,
+    "_sName": "ZZLS (custom loading screen for ZZZ)",
+    "_aSubmitter": {
+      "_idRow": 3688090,
+      "_sName": "mnby",
+      "_sUserTitle": "",
+      "_sHonoraryTitle": "",
+      "_tsJoinDate": 1723464820,
+      "_sAvatarUrl": "https://images.gamebanana.com/img/av/6ab0570d1972d.jpg",
+      "_sSigUrl": "https://images.gamebanana.com/img/sig/6856c0bf62595.png",
+      "_sProfileUrl": "https://gamebanana.com/members/3688090",
+      "_sPointsUrl": "https://gamebanana.com/members/logs/pointslog/3688090",
+      "_sMedalsUrl": "https://gamebanana.com/members/stats/medals/3688090",
+      "_bIsOnline": false,
+      "_sLocation": "[location redacted]",
+      "_sOnlineTitle": "",
+      "_sOfflineTitle": "",
+      "_nPoints": 4502,
+      "_nPointsRank": 11058,
+      "_aNormalMedals": [
+        [
+          "m_age_1.png",
+          "One month a member",
+          "normal",
+          2217378
+        ],
+        [
+          "m_age_2.png",
+          "6 months a member",
+          "normal",
+          2804067
+        ],
+        [
+          "thanks_recvd_1.png",
+          "Received thanks 5 times",
+          "normal",
+          3170227
+        ],
+        [
+          "m_pr_1.png",
+          "Reached 1,000 Points",
+          "normal",
+          3171348
+        ],
+        [
+          "features_1.png",
+          "Submission featured",
+          "normal",
+          3174914
+        ],
+        [
+          "subscribers_1.png",
+          "Reached 10 subscribers",
+          "normal",
+          3192782
+        ],
+        [
+          "m_pr_2.png",
+          "Reached 2,500 Points",
+          "normal",
+          3193848
+        ],
+        [
+          "m_age_3.png",
+          "1 year a member",
+          "normal",
+          3567656
+        ],
+        [
+          "m_age_4.png",
+          "2 years a member",
+          "normal",
+          5260796
+        ]
+      ],
+      "_aRareMedals": [],
+      "_aLegendaryMedals": [],
+      "_bHasRipe": false,
+      "_nBuddyCount": 2,
+      "_nSubscriberCount": 39,
+      "_aDonationMethods": [],
+      "_bAccessorIsBuddy": false,
+      "_bBuddyRequestExistsWithAccessor": false,
+      "_bAccessorIsSubscribed": false,
+      "_aDefaultLicenseChecklist": [
+        "yes",
+        "ask",
+        "ask",
+        "ask",
+        "ask",
+        "ask",
+        "no",
+        "ask"
+      ],
+      "_sDefaultLicense": "",
+      "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/68dfbb3a5b265.jpeg"
+    },
+    "_aFiles": [
+      {
+        "_idRow": 1600594,
+        "_sFile": "zzls25_custom_loading_screen_for_zzz_.zip",
+        "_nFilesize": 504893873,
+        "_tsDateAdded": 1768162159,
+        "_nDownloadCount": 2395,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1600594",
+        "_sMd5Checksum": "7be665ab88f47cf87c54dfa59110740b",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": false,
+        "_bHasContents": true,
+        "_sVersion": "2.5",
+        "_sDescription": "definitive (2.5 updated)",
+        "_aAnalysisWarnings": {
+          "contains_exe": [
+            "ps/a9d9418078d93839-ps_replace.ps_5_0.8000.bin"
+          ]
+        }
+      },
+      {
+        "_idRow": 1568291,
+        "_sFile": "zzls_custom_loading_screen_for_zzz__4360e.zip",
+        "_nFilesize": 485075257,
+        "_tsDateAdded": 1764097610,
+        "_nDownloadCount": 1136,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1568291",
+        "_sMd5Checksum": "76a86cad7963e4b8984fff263885ba27",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": true,
+        "_bHasContents": true,
+        "_sVersion": "2.2",
+        "_sDescription": "definitive (updated)"
+      },
+      {
+        "_idRow": 1516016,
+        "_sFile": "zzls_custom_loading_screen_for_zzz__d0f39.zip",
+        "_nFilesize": 474534889,
+        "_tsDateAdded": 1757622356,
+        "_nDownloadCount": 1213,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1516016",
+        "_sMd5Checksum": "6620d7c28818387469b63367de58d250",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": true,
+        "_bHasContents": true,
+        "_sVersion": "2.1",
+        "_sDescription": "definitive version (previous)",
+        "_aAnalysisWarnings": {
+          "contains_exe": [
+            "ZZLS (custom loading screen for ZZZ)/update_dds_changes.bat"
+          ]
+        }
+      },
+      {
+        "_idRow": 1485508,
+        "_sFile": "zzls_custom_loading_screen_for_zzz_.zip",
+        "_nFilesize": 502541252,
+        "_tsDateAdded": 1753612556,
+        "_nDownloadCount": 1349,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1485508",
+        "_sMd5Checksum": "e80ed216a7dcc836f8cd2c5aeb6cfc8f",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": true,
+        "_bHasContents": true,
+        "_sVersion": "2.0",
+        "_sDescription": "definitive version (old)"
+      },
+      {
+        "_idRow": 1600520,
+        "_sFile": "loading_screen_manager.zip",
+        "_nFilesize": 11042,
+        "_tsDateAdded": 1768153544,
+        "_nDownloadCount": 442,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1600520",
+        "_sMd5Checksum": "0ac80b7e85a1eeeeed3c6fa06ce5660f",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": false,
+        "_bHasContents": true,
+        "_sVersion": "2.5",
+        "_sDescription": "(optional)",
+        "_aAnalysisWarnings": {
+          "contains_exe": [
+            "start_loading_screen_manager.bat"
+          ]
+        }
+      },
+      {
+        "_idRow": 1485509,
+        "_sFile": "dds_creator.zip",
+        "_nFilesize": 2637,
+        "_tsDateAdded": 1753612636,
+        "_nDownloadCount": 229,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1485509",
+        "_sMd5Checksum": "7f0647878dec85eac9ab205b20673c73",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": false,
+        "_bHasContents": true,
+        "_sDescription": "(optional)",
+        "_aAnalysisWarnings": {
+          "contains_exe": [
+            "dds_image_processor/start.bat"
+          ]
+        }
+      },
+      {
+        "_idRow": 1485512,
+        "_sFile": "dds_updater.zip",
+        "_nFilesize": 1132,
+        "_tsDateAdded": 1753612862,
+        "_nDownloadCount": 246,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1485512",
+        "_sMd5Checksum": "299d7321594fa6817c4039a4894dec28",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": false,
+        "_bHasContents": true,
+        "_sDescription": "(optional)",
+        "_aAnalysisWarnings": {
+          "contains_exe": [
+            "update_dds_changes.bat"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "_idRow": 638693,
+    "_tsDateUpdated": 1768690188,
+    "_tsDateAdded": 1765373111,
+    "_sName": "Dialyn - Qipao",
+    "_aSubmitter": {
+      "_idRow": 3539653,
+      "_sName": "HammyCatte",
+      "_sUserTitle": "Bananite",
+      "_sHonoraryTitle": "",
+      "_tsJoinDate": 1720443965,
+      "_sAvatarUrl": "https://images.gamebanana.com/img/av/66e3ec005c158.jpg",
+      "_sSigUrl": "https://images.gamebanana.com/img/sig/6863dbcdb178c.jpg",
+      "_sProfileUrl": "https://gamebanana.com/members/3539653",
+      "_sPointsUrl": "https://gamebanana.com/members/logs/pointslog/3539653",
+      "_sMedalsUrl": "https://gamebanana.com/members/stats/medals/3539653",
+      "_bIsOnline": false,
+      "_sLocation": "[location redacted]",
+      "_sOnlineTitle": "",
+      "_sOfflineTitle": "",
+      "_nPoints": 175889,
+      "_nPointsRank": 115,
+      "_aNormalMedals": [
+        [
+          "m_age_1.png",
+          "One month a member",
+          "normal",
+          2082145
+        ],
+        [
+          "m_age_2.png",
+          "6 months a member",
+          "normal",
+          2683075
+        ],
+        [
+          "tools1.png",
+          "Submitted 1 Tool",
+          "normal",
+          3343918
+        ],
+        [
+          "m_pr_1.png",
+          "Reached 1,000 Points",
+          "normal",
+          3350645
+        ],
+        [
+          "m_pr_2.png",
+          "Reached 2,500 Points",
+          "normal",
+          3358443
+        ],
+        [
+          "thanks_recvd_1.png",
+          "Received thanks 5 times",
+          "normal",
+          3359751
+        ],
+        [
+          "subscribers_1.png",
+          "Reached 10 subscribers",
+          "normal",
+          3359752
+        ],
+        [
+          "mods1.png",
+          "Submitted 5 Mods",
+          "normal",
+          3396494
+        ],
+        [
+          "m_age_3.png",
+          "1 year a member",
+          "normal",
+          3433939
+        ],
+        [
+          "m_pr_3.png",
+          "Reached 7,500 Points",
+          "normal",
+          3436831
+        ],
+        [
+          "m_pr_4.png",
+          "Reached 25,000 Points",
+          "normal",
+          3484130
+        ],
+        [
+          "mods2.png",
+          "Submitted 10 Mods",
+          "normal",
+          3537236
+        ],
+        [
+          "features_1.png",
+          "Submission featured",
+          "normal",
+          3545646
+        ],
+        [
+          "monthly_award.gif",
+          "Modder of the Month, December 2025",
+          "normal",
+          4161181
+        ],
+        [
+          "m_age_4.png",
+          "2 years a member",
+          "normal",
+          5076926
+        ]
+      ],
+      "_aRareMedals": [
+        [
+          "subscribers_2.png",
+          "Reached 50 subscribers",
+          "rare",
+          3403867
+        ],
+        [
+          "thanks_recvd_2.png",
+          "Received thanks 50 times",
+          "rare",
+          3504330
+        ],
+        [
+          "m_pr_5.png",
+          "Reached 75,000 Points",
+          "rare",
+          3622776
+        ],
+        [
+          "mods3.png",
+          "Submitted 15 Mods",
+          "rare",
+          3662140
+        ],
+        [
+          "mods4.png",
+          "Submitted 20 Mods",
+          "rare",
+          4031765
+        ]
+      ],
+      "_aLegendaryMedals": [
+        [
+          "subscribers_3.png",
+          "Reached 100 subscribers",
+          "legendary",
+          3481473
+        ]
+      ],
+      "_bHasRipe": false,
+      "_nBuddyCount": 0,
+      "_nSubscriberCount": 1337,
+      "_aDonationMethods": [],
+      "_bAccessorIsBuddy": false,
+      "_bBuddyRequestExistsWithAccessor": false,
+      "_bAccessorIsSubscribed": false,
+      "_aSubjectShaper": {
+        "_sBorderStyle": "none",
+        "_sFont": "Arial",
+        "_sTextColor": "#ffffff",
+        "_sTextHoverColor": "#a3a9b8",
+        "_sBorderHoverColor": "#000000"
+      },
+      "_sSubjectShaperCssCode": "font-family:'Arial';color:#ffffff;",
+      "_aCooltip": {
+        "_sBorderStyle": "Drop Shadow",
+        "_sFont": "Tahoma",
+        "_sBoxBorderStyle": "dashed",
+        "_sTextColor": "#1cb55e",
+        "_sBorderColor": "#000000",
+        "_sBoxBorderSize": 2,
+        "_sBackgroundColor": "#141c21",
+        "_sLinkHoverColor": "#f05656",
+        "_sLinkColor": "#d5d26c",
+        "_sBoxBorderColor": "#787878",
+        "_sBackgroundImageFile": null,
+        "_sBackgroundImageUrl": "url(undefined/cbg_3539653_6863eea44fb9c.png)"
+      },
+      "_sCooltipCssCode": "font-family:Tahoma;padding:5px;background-color:#141c21;",
+      "_sUpicUrl": "https://images.gamebanana.com/img/upic/6863e9e8e7c83.png",
+      "_aDefaultLicenseChecklist": [
+        "yes",
+        "ask",
+        "ask",
+        "ask",
+        "ask",
+        "ask",
+        "no",
+        "ask"
+      ],
+      "_sDefaultLicense": "",
+      "_sHdAvatarUrl": "https://images.gamebanana.com/img/av/6863ec92d7c38.png"
+    },
+    "_aFiles": [
+      {
+        "_idRow": 1604812,
+        "_sFile": "dialyn_qipao_toggle_v2_a1c6e.zip",
+        "_nFilesize": 24914867,
+        "_tsDateAdded": 1768691154,
+        "_nDownloadCount": 17751,
+        "_sDownloadUrl": "https://gamebanana.com/dl/1604812",
+        "_sMd5Checksum": "94159029c1d20b58160e56cd838bd6f1",
+        "_sAnalysisState": "done",
+        "_sAnalysisResult": "ok",
+        "_sAnalysisResultVerbose": "File passed preliminary analysis",
+        "_sAvState": "done",
+        "_sAvResult": "clean",
+        "_bIsArchived": false,
+        "_bHasContents": true
+      }
+    ]
+  }
+]

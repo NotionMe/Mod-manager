@@ -7,6 +7,97 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Browse**: a built-in GameBanana browser on Linux and Windows. Search and filter mods, look at their pages and authors, and install them. Mature content can be shown, blurred or hidden.
+- **Downloads** run in the background and install themselves. You can pause them, and one that needs something from you, such as a password, waits in the Downloads panel. After a restart, press Install again and a download goes on where it stopped.
+- **Update checks**: Zenith remembers which GameBanana page and file a mod came from and shows when there is a newer file. It checks when you press the button, or at every start if you turn that on in Settings.
+- **Updates** for one mod or several at once, in the background. Zenith saves the old version first and keeps the last three, so you can undo an update or go back later. Your own changes to a mod, such as files you added or hotkeys you changed, are only kept in those saved versions.
+- **Patches**: a mod that changes another mod can be installed on top of it, gets its own updates and can be taken out again.
+- **Loadouts** save which mods are on as a set. One press turns that set on and every other mod off.
+- **Addons**: Zenith now supports RabbitFX, Censor Remover, HideUID, Agent Viewer, Universal Hide UI and ReShade directly. It installs, sets up and updates them for you, and keeps them from clashing.
+- **Shader fixes** that come with a mod are put in ZZMI's `ShaderFixes` folder when you turn the mod on, and taken out when you turn it off.
+- **Launch game** starts the game through the XXMI Launcher. On Linux you can choose the Proton build and Wine prefix, and on Plasma, GNOME and Hyprland the screen stays on while you play.
+- **All mods** replaces the ALL tab. It lists your whole library in one table that you can search, sort and filter, and where you can turn on, update or delete several mods at once.
+- **Pictures** open in a big view that goes from one to the next, in the Library and in Browse.
+- **Mod pages** show a mod's pictures, keys, saved versions and a note of your own.
+- **Edit info** changes a mod's name, pictures and their order, author, tags, description and in-game keys in one window, and can restore the author's keys.
+- **Back and forward** work as in a web browser, with Alt+Left and Alt+Right or the mouse's side buttons.
+- **Command palette**: Ctrl K finds characters, mods, tags and pages, and can turn a mod on or off.
+- Folders and archives you drop or paste are shown for review first, so you can change a mod's name and character. A mod you already have can be updated or kept beside the new one.
+- New characters: Cecilia, Claret, Hugie, Kafka, Phoenix, Robin, Roxy, Severian and Sunbringer.
+- Mods for Sunbringer are sorted by who they change: Eldreda, Lindverne, Dracaene or all three.
+- Settings shows how much disk space your mods, saved versions and downloads take, and can clean up what isn't needed.
+- Zenith checks for enough disk space before it downloads, installs or updates a mod.
+- Password-protected archives can be installed. 7-Zip comes with the app, so RAR and 7z archives work right away.
+- A reminder to press F10 when you turn a mod on or off while the game runs.
+- Zenith checks for a new version of itself when it starts, and shows a notification with a button to the download page. You can turn that off in Settings.
+- A log file for bug reports, with your username left out.
+
+### Changed
+
+- The app is now called Zenith instead of ZZZ Mod Manager. Your settings move along the first time you start it.
+- Zenith is licensed under the GPL-3.0.
+- A new look, in dark or light, with four accent colours or one of your own. It follows your system until you pick one.
+- The Library lists every agent with their portrait, how many mods they have and how many are on.
+- Clicking a mod opens its details beside the list. Its switch turns it on and off. You can drag it to another character without holding it first.
+- The Single/Multi switch is now **One at a time**, and each character has their own.
+- Deleting a mod moves it to the system trash.
+- Settings asks for your ZZMI folder instead of the links folder, and calls the mods folder the **Mod library**. If your links were in another folder, turn those mods on again once.
+- Settings is split into sections, and changes apply at once.
+- The first-run setup finds your ZZMI folder and brings in the mods that are already there. On Linux it also sets up launching the game. You only see it on a new install.
+- A mod without a saved character is listed under Unassigned, instead of under a character guessed from its folder name. **Find characters for all mods** in Settings sorts them by name in one go.
+- **Add mod** opens a file window where you pick one or more archives to install.
+- When an archive holds several folders, you pick which ones to install. Nothing is ticked for you.
+- The newest mods are listed first by default.
+- The Library follows changes in the mod folder when you return to the app.
+- When you choose another mod library, mods that are in both stay on. ZZMI's own `Mods` folder can't be the library.
+- Filtering by tag is in the command palette, one tag at a time.
+- Notifications are cards in the corner, in front of any open window, that say which mod they are about. Errors stay until you close them.
+- A mod's description, pictures and tracking are kept in a `.zenith` folder inside the mod, instead of `.zzz-mod-manager`. Existing folders are renamed for you.
+- On Linux, choosing a file or folder opens your desktop's own window, without zenity, kdialog or qarma.
+
+### Removed
+
+- Automatic mod reload (F10). Under Proton, a key press from the app doesn't reliably reach the game, so press F10 in the game.
+- The Marketplace's embedded browser on Windows and the watched Downloads folder on Linux. Browse replaces both.
+- Details, Rename, Edit keybinds and Open source page from the right-click menu. A mod's details panel and Edit info have them.
+- The Source link box in the Edit window. **Update tracking…** in the right-click menu sets a mod's page. Links to other sites are no longer shown.
+- The Library's Refresh button, collapsing the sidebar, the pencil for a description in a mod's details, and the tags and ↗ button on mod cards.
+- The Texture and Audio categories. Mods in them are now listed under Unassigned.
+- `Run_As_Admin.bat` in the Windows download, since Zenith doesn't need administrator rights.
+
+### Fixed
+
+- Downloads check the website's security certificate, which was turned off.
+- On Windows, a mod folder with `&`, `^` or `%` in its name can no longer start another program or link to the wrong folder.
+- Importing a folder no longer follows symbolic links out of it.
+- Installing a mod can no longer delete the folder its archive was in.
+- Settings, descriptions, tags and characters are no longer lost when the app closes or crashes while saving.
+- Closing the app waits for mod files that are still being written.
+- Mods are no longer turned off when your mod library is missing at launch, such as on a drive that isn't mounted yet.
+- Renaming a mod that is on can no longer turn it off or remove another mod's link, and Zenith says why when it fails.
+- A mod whose link points to another folder no longer shows as on.
+- An import goes on when you open another page, and a second drop or paste during one waits its turn.
+- Dropping several archives at once handles each one by itself, and an archive with several variants asks which to install.
+- Zip archives made with Windows paths unpack into the right folders, and an archive that fails to unpack no longer leaves files behind.
+- Files and folders in a zip archive with two dots in a row in their name are no longer left out.
+- Zenith says why when an import fails or when a mod's folder can't be written to.
+- On Windows, mods on a network drive work in the game, or Zenith says that Developer Mode is needed.
+- On Windows, opening a folder with a comma in its path opens the right one.
+- On Windows, the window no longer opens larger than the screen.
+- A mod can no longer get a name that Windows refuses, or one that puts its files somewhere else.
+- Keys from `.ini` files that the game ignores are no longer shown or changed. A key you change shows right away, and keys and controller buttons are named as on the keyboard or pad, such as Page Up and LS.
+- A switch pressed while another mod is being turned on or off is no longer ignored.
+- Zenith remembers the theme you pick.
+- Descriptions keep the blank lines their author put in them.
+- With Zenith in Ukrainian on Linux, Chinese mod names no longer show as boxes.
+- Mod cards no longer slide in again when you import or delete a mod, or jump when you switch one on or off.
+- Ukrainian texts with a number in them use the right form of the noun.
+- Large libraries no longer freeze the window at startup, and covers use less memory.
+- Mod images that old versions left behind are cleaned up, which can free hundreds of megabytes.
+- The app shows its own icon and name in the taskbar, and no longer has two title bars on Wayland. On some Wayland desktops, such as GNOME, the icon needs `packaging/install-desktop-entry.sh` once.
+
 ## [2.2.2] - 2026-07-19
 
 ### Fixed

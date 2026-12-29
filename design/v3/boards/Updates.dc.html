@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library · updates</title>
+<script src="../../runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060708}
+a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
+.app,.app *{box-sizing:border-box}
+.app{font-family:'Geist',system-ui,sans-serif;color:#ECEDEE;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+:where(.app) :where(button,input,textarea){font:inherit;color:inherit}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.disp{font-family:'Unbounded','Geist',sans-serif;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:26px;height:26px;display:block;flex:none;object-fit:contain}
+.winbtn{width:46px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:#A9ADB5;cursor:pointer}
+.winbtn:hover{background:#1A1C20}.winbtn.x:hover{background:#C4352B;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #363A42;background:#1A1C20;color:#ECEDEE;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#24272C;color:#ECEDEE}
+.btn-pri{background:var(--ac);border-color:var(--ac);color:#0B0C0E;font-weight:600}
+.btn-pri:hover{background:var(--ac);color:#0B0C0E;filter:brightness(1.08)}
+.btn-ghost{background:transparent;border-color:transparent;color:#A9ADB5}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.ibtn{width:36px;padding:0}.btn-sm.ibtn{width:30px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-up{background:#3A2A0C;color:#FFC870;border:1px solid #6A4C14}
+.b-off{background:#1A1C20;color:#A9ADB5;border:1px solid #2A2D33}
+.b-info{background:#0F2236;color:#9CCBFF;border:1px solid #1F4468}
+.field{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2F3239;background:#101114;color:#80858F}
+.kbd{font-family:'Geist Mono',monospace;font-size:11px;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid #3A3E46;border-bottom-width:2px;background:#1A1C20;color:#C9CCD2;white-space:nowrap}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#80858F}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;color:#A9ADB5;text-decoration:none;font-weight:500}
+.nav:hover{background:#17191D;color:#ECEDEE}
+.nav.cur{background:#1C1F24;color:#ECEDEE;box-shadow:inset 0 0 0 1px #2A2D33}
+.nav.cur .i{color:var(--ac)}
+.nav .n{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;color:#80858F}
+.nav .n.hot{background:#3A2A0C;color:#FFC870;padding:1px 6px;border-radius:5px}
+.nav .n.att{display:inline-flex;align-items:center;gap:4px;background:#3A2A0C;color:#FFC870;padding:1px 6px 1px 5px;border-radius:5px;font-weight:600}
+.nav .n.att .i{width:12px;height:12px;stroke-width:2.2}
+.dots{background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.2px);background-size:6px 6px}
+.t-ice{background-color:#12303D}.t-fire{background-color:#3D1A10}.t-elec{background-color:#14244A}.t-ether{background-color:#331741}.t-phys{background-color:#382F10}.t-misc{background-color:#1E2126}
+.av{position:relative;overflow:hidden;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:9px;flex:none;border:2px solid #121316}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.av-ice{background:#12303D;color:#9FE1FA}.av-fire{background:#3D1A10;color:#FFA27A}.av-elec{background:#14244A;color:#8DB8FF}.av-ether{background:#331741;color:#EBA0FF}.av-phys{background:#382F10;color:#F5D46A}.av-misc{background:#1E2126;color:#A9ADB5}
+.stack{display:flex}.stack .av + .av{margin-left:-8px}
+.urow{display:grid;grid-template-columns:minmax(220px,1.3fr) minmax(0,1fr) 20px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid #1A1C20}
+.urow:last-child{border-bottom:0}
+.card{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;border:1px solid #23262B;background:#121316}
+.card.blue{border-color:#1F4468;background:linear-gradient(180deg,#0D1926,#101318 70%)}
+.card.done{border-color:color-mix(in srgb,var(--ac) 40%,#23262B);background:color-mix(in srgb,var(--ac) 6%,#121316)}
+.ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+.strip{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden}
+.cell{border-radius:3px;transition:background-color .35s ease}
+.c-ok{background:var(--ac)}
+.c-dated{background:color-mix(in srgb,var(--ac) 50%,#1A1C20)}
+.c-which{background:#3D7BC0}
+.hatch{background:repeating-linear-gradient(135deg,#2A2D33 0 4px,#16181B 4px 8px)}
+.c-base{background:linear-gradient(var(--ac) 0 26%,#0F1012 26% 38%,#3D7BC0 38%)}
+.key i.c-base{height:12px}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{width:9px;height:9px;border-radius:2px;display:inline-block}
+</style>
+</helmet>
+<div class="app" style="--ac: {{accent}}; position: relative; width: 100%; min-height: 900px; background: #0B0C0E; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 16px; height: 44px; padding-left: 16px; border-bottom: 1px solid #1E2024; background: #0A0B0D; flex: none">
+  <div style="display: flex; align-items: center; gap: 10px; width: 200px">
+    <img class="logo" src="../../../app/assets/brand/logo-mark-on-dark.png" alt="Zenith">
+    <span class="disp" style="font-weight: 700; letter-spacing: .08em">ZENITH</span>
+  </div>
+  <a href="Palette.dc.html" class="field" style="width: 440px; max-width: 40%; height: 30px; margin: 0 auto; text-decoration: none; cursor: pointer">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span style="flex: 1; font-size: 12px">Search mods, characters and actions</span>
+    <span class="kbd">Ctrl K</span>
+  </a>
+  <div style="display: flex">
+    <button class="winbtn" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+    <button class="winbtn" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg></button>
+    <button class="winbtn x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+  </div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+  <nav aria-label="Main" style="flex: 0 0 216px; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid #1E2024; background: #0A0B0D">
+    <span class="lbl" style="padding: 6px 12px 8px">Library</span>
+    <a class="nav" href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg>Characters<span class="n">48</span></a>
+    <a class="nav" href="AllMods.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>All mods<span class="n">61</span></a>
+    <a class="nav cur" href="Updates.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12 3.5-3.5 3.5 3.5M12 8.5V16"></path></svg>Updates<span class="n hot">3</span></a>
+    <a class="nav" href="Loadouts.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"></path><path d="m3.5 12.5 8.5 4.5 8.5-4.5"></path><path d="m3.5 16.5 8.5 4.5 8.5-4.5"></path></svg>Loadouts<span class="n">4</span></a>
+    <span class="lbl" style="padding: 18px 12px 8px">GameBanana</span>
+    <a class="nav" href="Browse.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Browse</a>
+    <a class="nav" href="Downloads.dc.html" aria-label="Downloads, 3 need your attention"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Downloads<span class="n att" title="3 downloads need your attention"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"></path><path d="M12 10v4.5M12 17v.01"></path></svg>3</span></a>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <div style="padding: 12px; border-radius: 12px; background: #121316; border: 1px solid #23262B; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)"></span>
+          <span style="font-weight: 600; font-size: 12px">ZZMI connected</span>
+        </div>
+        <span style="color: #A9ADB5; font-size: 12px">14 mods active · press <span class="kbd">F10</span> in game after changes</span>
+        <button class="btn btn-pri" style="width: 100%; height: 40px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill: currentColor; stroke: none"><path d="M8 5v14l11-7z"></path></svg>Launch game</button>
+      </div>
+      <a class="nav" href="Settings.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Settings</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; overflow: auto">
+    <div style="max-width: 1120px; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 28px">
+
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h1 class="disp" style="font-size: 26px; font-weight: 700">Updates</h1>
+          <span style="color: #A9ADB5">Last checked 2 minutes ago</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 11A7.5 7.5 0 0 0 5.6 7.5L4 9.5"></path><path d="M4 4.5v5h5"></path><path d="M4.5 13a7.5 7.5 0 0 0 13.9 3.5l1.6-2"></path><path d="M20 19.5v-5h-5"></path></svg>Check all for updates</button>
+          <a class="btn btn-pri" href="UpdateModal.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12 3.5-3.5 3.5 3.5M12 8.5V16"></path></svg>Update 3</a>
+        </div>
+      </div>
+
+      <section aria-labelledby="cov-h" style="display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border-radius: 16px; border: 1px solid #1E2024; background: #0F1012">
+        <p id="cov-h" style="font-size: 18px; font-weight: 500; letter-spacing: -0.01em">{{coverLine}}</p>
+        <div class="strip" role="img" aria-label="{{segLabel}}">
+          <sc-for list="{{cells}}" as="c" hint-placeholder-count="4">
+            <span class="{{c.cls}}" style="flex: {{c.count}} 0 6px"></span>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 20px; font-size: 12px; color: #A9ADB5; flex-wrap: wrap">
+          <span class="key"><i class="c-ok"></i>20 checked</span>
+          <sc-if value="{{marked}}" hint-placeholder-val="{{false}}"><span class="key"><i class="c-dated"></i>30 dated only</span></sc-if>
+          <sc-if value="{{unmarked}}" hint-placeholder-val="{{true}}"><span class="key"><i class="c-which"></i>30 which file?</span></sc-if>
+          <span class="key" title="The patch is checked, the mod under it isn't"><i class="c-base"></i>2 base unknown</span>
+          <span class="key"><i class="hatch"></i>9 not tracked</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="ready-h" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 10px">
+          <h2 id="ready-h" style="font-size: 15px; font-weight: 600">Newer files</h2>
+          <span class="mono" style="color: #FFC870; font-size: 12px">3</span>
+        </div>
+        <div style="border: 1px solid #23262B; border-radius: 14px; background: #0F1012; overflow: hidden">
+          <sc-for list="{{ready}}" as="u" hint-placeholder-count="3">
+            <div class="urow">
+              <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+                <span class="{{u.thumbCls}}" style="width: 56px; height: 36px; border-radius: 7px; flex: none"></span>
+                <span style="display: flex; flex-direction: column; min-width: 0">
+                  <a href="ModPage.dc.html" style="font-weight: 600; color: #ECEDEE; text-decoration: none">{{u.name}}</a>
+                  <span style="font-size: 12px; color: #80858F">{{u.char}} · {{u.author}}</span>
+                </span>
+              </div>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span class="lbl" style="font-size: 10px">You have</span>
+                <span class="mono" style="font-size: 12px; color: #A9ADB5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{u.oldFile}}</span>
+                <span style="font-size: 12px; color: #80858F">uploaded {{u.oldDate}}</span>
+              </span>
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #FFB547"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span class="lbl" style="font-size: 10px; color: #FFC870">Newer</span>
+                <span class="mono" style="font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{u.newFile}}</span>
+                <span style="font-size: 12px; color: #80858F">uploaded {{u.newDate}}{{u.variant}}</span>
+              </span>
+              <div style="display: flex; gap: 6px">
+                <button class="btn btn-sm btn-ghost">Ignore</button>
+                <a class="btn btn-sm" href="UpdateOneModal.dc.html">Update</a>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="cant-h" style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <h2 id="cant-h" style="font-size: 15px; font-weight: 600">Can't be checked</h2>
+          <span class="mono" style="color: #9CCBFF; font-size: 12px">{{cantCount}}</span>
+          <sc-if value="{{hidden}}" hint-placeholder-val="{{false}}">
+            <span style="font-size: 12px; color: #80858F">· hidden</span>
+          </sc-if>
+          <button class="btn btn-sm btn-ghost" style="margin-left: auto" aria-expanded="{{expanded}}" onClick="{{toggleHide}}">{{hideLbl}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="transform: {{chevron}}"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </div>
+
+        <sc-if value="{{shown}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <p style="color: #A9ADB5; max-width: 640px">Zenith finds updates by comparing your file with the mod's GameBanana page. These can't be compared yet.</p>
+
+            <div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px">
+              <sc-if value="{{unmarked}}" hint-placeholder-val="{{true}}">
+                <div class="card blue">
+                  <div style="display: flex; gap: 12px; align-items: flex-start">
+                    <span class="ic" style="background: #0F2236; color: #9CCBFF; border: 1px solid #1F4468"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"></path><path d="M14 3.5v5h5"></path><path d="M10.2 12.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4M12 18v.01"></path></svg></span>
+                    <div style="display: flex; flex-direction: column; gap: 4px">
+                      <span style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 14px">30 mods</span><span class="badge b-info">Which file?</span></span>
+                      <span style="color: #C9CCD2">Zenith knows their page, but not which file you downloaded.</span>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px">
+                    <span class="stack">
+                      <span class="av av-phys"><img src="../../../app/assets/characters/jane.png" alt=""></span>
+                      <span class="av av-elec"><img src="../../../app/assets/characters/yanagi.png" alt=""></span>
+                      <span class="av av-elec"><img src="../../../app/assets/characters/anby.png" alt=""></span>
+                      <span class="av av-ether"><img src="../../../app/assets/characters/nicole.png" alt=""></span>
+                      <span class="av av-ether"><img src="../../../app/assets/characters/zhuyuan.png" alt=""></span>
+                    </span>
+                    <span style="font-size: 12px; color: #A9ADB5">Lab Coat, Office Attire, Track Suit and 27 more · <a href="AllMods.dc.html">See them</a></span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #0B0C0E; border: 1px solid #1E2024">
+                    <span style="font-weight: 600">Mark them all as current</span>
+                    <span style="font-size: 12px; color: #A9ADB5">Each counts as the newest file on the day you added it. Anything uploaded later shows as an update.</span>
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <a class="btn btn-pri" href="AssumeCurrentModal.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path><path d="m9.5 15 1.8 1.8 3.4-3.4"></path></svg>Mark all as current…</a>
+                    <a class="btn btn-ghost" href="TrackingModal.dc.html">Pick the files one by one</a>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{marked}}" hint-placeholder-val="{{false}}">
+                <div class="card done" role="status">
+                  <div style="display: flex; gap: 12px; align-items: flex-start">
+                    <span class="ic" style="background: color-mix(in srgb,var(--ac) 16%,#121316); color: var(--ac); border: 1px solid color-mix(in srgb,var(--ac) 40%,#121316)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+                    <div style="display: flex; flex-direction: column; gap: 4px">
+                      <span style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; font-size: 14px">30 mods marked as current</span><span class="badge b-off">Dated only</span></span>
+                      <span style="color: #C9CCD2">Anything uploaded after the day you added one now shows under Newer files.</span>
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <button class="btn btn-pri"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 11A7.5 7.5 0 0 0 5.6 7.5L4 9.5"></path><path d="M4 4.5v5h5"></path><path d="M4.5 13a7.5 7.5 0 0 0 13.9 3.5l1.6-2"></path><path d="M20 19.5v-5h-5"></path></svg>Check them now</button>
+                    <button class="btn btn-ghost" onClick="{{undo}}">Undo</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div class="card">
+                <div style="display: flex; gap: 12px; align-items: flex-start">
+                  <span class="ic" style="background: #1A1C20; color: #A9ADB5; border: 1px solid #2A2D33"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l-2 2a3 3 0 0 1-4.2-4.2l3-3"></path><path d="M15 9l2-2a3 3 0 0 1 4.2 4.2l-3 3"></path><path d="m9.5 14.5 5-5"></path></svg></span>
+                  <div style="display: flex; flex-direction: column; gap: 4px">
+                    <span style="font-weight: 600; font-size: 14px">Zenith doesn't know where these came from</span>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; border: 1px solid #1E2024; border-radius: 10px; overflow: hidden">
+                  <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-bottom: 1px solid #1E2024">
+                    <span style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">9 mods</span><span class="badge b-off">Not tracked</span></span>
+                    <span style="font-size: 12px; color: #A9ADB5">Neon Rider Jacket, Beach Day and 7 more · <a href="AllMods.dc.html">See them</a></span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px">
+                    <span style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">2 patches</span><span class="badge b-info">Base unknown</span></span>
+                    <span style="font-size: 12px; color: #A9ADB5">Zenith doesn't know which mod they patch.</span>
+                  </div>
+                </div>
+                <span style="font-size: 12px; color: #A9ADB5">Link each to its GameBanana page, or say it's your own.</span>
+                <div style="margin-top: auto"><a class="btn" href="TrackingModal.dc.html">Sort out tracking…</a></div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer style="display: flex; align-items: center; gap: 18px; height: 28px; padding: 0 16px; border-top: 1px solid #1E2024; background: #0A0B0D; color: #80858F; font-size: 11px; flex: none">
+  <span class="mono">ZZMI · ~/Games/XXMI/ZZMI</span>
+  <span>14 links active</span>
+  <span>Watching library for changes</span>
+  <span style="margin-left: auto" class="mono">v3.0.0</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A98BFF","options":["#A98BFF","#F3EFEB","#C8F031","#5FE1D9"]},"state":{"editor":"enum","default":"Before marking","options":["Before marking","After marking","Section hidden"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { marked: null, hidden: null };
+  }
+  renderVals() {
+    const preset = this.props.state ?? 'Before marking';
+    const marked = this.state.marked ?? preset === 'After marking';
+    const hidden = this.state.hidden ?? preset === 'Section hidden';
+    const ready = [
+      ['Shark Hoodie Recolor', 'Ellen Joe', 'tidewalker', 'elec', 'SharkHoodie_v2.0.zip', '2026-08-12', 'SharkHoodie_v2.1.zip', '2026-10-03', '“hood up”'],
+      ['Crimson Kimono', 'Hoshimi Miyabi', 'yukimura', 'fire', 'CrimsonKimono_3.2.7z', '2026-08-21', 'CrimsonKimono_3.3.7z', '2026-09-30', ''],
+      ['Pastel Burnice', 'Burnice White', 'sugarcube', 'fire', 'PastelBurnice.zip', '2026-07-15', 'PastelBurnice_fix2.zip', '2026-10-11', '“no glow”']
+    ].map(([name, char, author, t, oldFile, oldDate, newFile, newDate, variant]) => ({
+      name, char, author, oldFile, oldDate, newFile, newDate,
+      variant: variant ? ' · ' + variant : '',
+      thumbCls: 'dots t-' + t
+    }));
+    // 20 file known, 30 which file?, 2 base unknown, 9 not tracked
+    const cant = marked ? 11 : 41;
+    // Each group takes its share of the bar, so the bar is always full
+    const cells = [['cell c-ok', 20], [marked ? 'cell c-dated' : 'cell c-which', 30], ['cell c-base', 2], ['cell hatch', 9]].map(([cls, count]) => ({ cls, count }));
+    return {
+      accent: this.props.accent ?? '#A98BFF',
+      ready,
+      cells,
+      coverLine: marked ? '50 of your 61 mods are checked for updates' : '20 of your 61 mods are checked for updates',
+      cantCount: cant,
+      marked,
+      unmarked: !marked,
+      hidden,
+      shown: !hidden,
+      expanded: hidden ? 'false' : 'true',
+      hideLbl: hidden ? 'Show' : 'Hide',
+      chevron: hidden ? 'rotate(-90deg)' : 'none',
+      toggleHide: () => this.setState({ hidden: !hidden }),
+      undo: () => this.setState({ marked: false }),
+      segLabel: marked ? '20 checked, 30 dated only, 2 base unknown, 9 not tracked' : '20 checked, 30 which file, 2 base unknown, 9 not tracked'
+    };
+  }
+}
+</script>
+</body>
+</html>
