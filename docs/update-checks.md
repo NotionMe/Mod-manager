@@ -334,7 +334,7 @@ The buttons are on the All mods table and the Updates page ([`library-screen.md`
 
 - **The check covers the library, and the grid's Updates filter covers one character**, since that is all the grid shows. The character list's filter finds the characters with updates.
 - **The character view's Updates filters turn themselves off when the library has no updates left**, so the user isn't left with an empty grid. It goes by the library and not by the character, or the filter would turn off at every character without updates. The All mods table's filter stays on and says that nothing matches.
-- **The Updates filters show no number before a check has run.** "0 updates" isn't the same as "not checked".
+- **The Updates filters show 0 only once the whole library was checked.** "0 updates" isn't the same as "not checked".
 
 ### The dialog
 

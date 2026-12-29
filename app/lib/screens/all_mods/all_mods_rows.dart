@@ -141,7 +141,7 @@ UpdatesCell updatesCellOf(ModInfo mod, UpdateCheck? check) {
   };
 }
 
-/// How many rows each chip of the table would leave. [updates] is null before any check, when "0" would claim one ran.
+/// How many rows each chip of the table would leave. [updates] is null as [updatesChipCount] says.
 class AllModsCounts {
   const AllModsCounts({
     required this.all,
@@ -172,14 +172,19 @@ class AllModsCounts {
   };
 }
 
-/// The chips' counts over the whole table, before the search narrows it.
-AllModsCounts countAllMods(List<ModInfo> mods, List<DeadModLink> missing, Map<String, UpdateCheck> checks) {
+/// The chips' counts over the whole table, before the search narrows it. [checkedAt] is when the whole library was last checked.
+AllModsCounts countAllMods(
+  List<ModInfo> mods,
+  List<DeadModLink> missing,
+  Map<String, UpdateCheck> checks, {
+  required DateTime? checkedAt,
+}) {
   return AllModsCounts(
     // Mods only, as the sidebar and the header count them: a Folder missing row is listed under All but isn't a mod.
     all: mods.length,
     active: mods.where((m) => m.isActive).length,
     off: mods.where((m) => !m.isActive).length,
-    updates: checks.isEmpty ? null : mods.where((m) => checks[m.id]?.hasUpdate ?? false).length,
+    updates: updatesChipCount(mods.where((m) => checks[m.id]?.hasUpdate ?? false).length, checkedAt: checkedAt),
     folderMissing: missing.length,
     favorites: mods.where((m) => m.isFavorite).length,
     needsAttention: mods.where(modInfoNeedsAttention).length,

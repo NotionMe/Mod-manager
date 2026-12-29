@@ -635,7 +635,7 @@ class _NewerFiles extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
               decoration: frame,
               child: Text(
-                loc.t(checks.isEmpty && checkedAt == null ? 'library.updates.none_yet' : 'library.updates.none_found'),
+                loc.t(checkedAt == null ? 'library.updates.none_yet' : 'library.updates.none_found'),
                 style: text.bodyMedium?.copyWith(color: palette.text2),
               ),
             ),

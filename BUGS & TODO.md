@@ -12,7 +12,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 - [ ] **On Windows the window can be larger than the screen** (read; nothing here is tried on Windows). It always opens at 1400×900, so on a 1080p laptop at 125% or 150% the title bar is partly above the top edge. Limit the size to the screen, or maximise when it doesn't fit (`core/app_window.dart`). KDE maximises it by itself.
 - [ ] **The picture counter ("1 / 9") on a mod's page can't be read on a light picture** (seen).
 - [ ] **The text on a greyed-out purple button is almost unreadable** (seen, worst in the dark theme), though "Pick a file" is an instruction.
-- [ ] **The Updates page says "No newer files since the last check" when only one mod was checked** (read), while its header says "Not checked since Zenith started". The Updates chips go to 0 the same way. `screens/updates/updates_page.dart` and `screens/components/mods_toolbar.dart` should look at whether the whole library was checked.
 - [ ] **Browse names some characters differently from the Library** (seen): "Luciana de Montefio" and "Yuzuha Ukinami" in Browse, "Lucy" and "Ukinami Yuzuha" in the Library.
 
 ## Before v3: English texts

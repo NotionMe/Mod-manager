@@ -148,6 +148,23 @@ void main() {
     expect(find.text('All 2 of your mods have been checked for updates'), findsOneWidget);
   });
 
+  testWidgets('the empty list says nothing was found only once the whole library was checked', (tester) async {
+    const askToCheck = 'Check for updates to see which of your mods have a newer file.';
+    const noneFound = 'No newer files since the last check.';
+    await pumpPage(
+      tester,
+      [mod('a', tracked(OriginConfidence.exact)), mod('b', tracked(OriginConfidence.exact))],
+      checks: {'a': answered},
+    );
+    expect(find.text(askToCheck), findsOneWidget);
+    expect(find.text(noneFound), findsNothing);
+
+    container.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+    await tester.pumpAndSettle();
+    expect(find.text(askToCheck), findsNothing);
+    expect(find.text(noneFound), findsOneWidget);
+  });
+
   group('newer files', () {
     final check = UpdateCheck(
       outcome: UpdateOutcome.updateAvailable,
@@ -243,6 +260,7 @@ void main() {
     testWidgets('Ignore writes the dismissal up to the newest file, and the row leaves', (tester) async {
       final library = [mod('Swimsuit', tracked(OriginConfidence.exact))];
       await pumpPage(tester, library, checks: {'Swimsuit': check});
+      container.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
 
       await tapWithIo(tester, find.text('Ignore'));
       await tester.pumpAndSettle();

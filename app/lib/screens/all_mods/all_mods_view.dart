@@ -125,7 +125,7 @@ class _AllModsViewState extends ConsumerState<AllModsView> {
           _Header(mods: mods, sizes: session.sizes),
           _FilterRow(
             controller: _search,
-            counts: countAllMods(mods, missing, checks),
+            counts: countAllMods(mods, missing, checks, checkedAt: ref.watch(libraryCheckedAtProvider)),
           ),
           Expanded(
             child: Stack(
@@ -697,7 +697,6 @@ class _FilterRow extends ConsumerWidget {
                 chip(AllModsFilter.all, 'library.grid.all'),
                 chip(AllModsFilter.active, 'library.grid.active'),
                 chip(AllModsFilter.off, 'library.all.off'),
-                // No number before a check: "0 updates" and "not checked" are different claims.
                 chip(AllModsFilter.updates, 'library.grid.updates'),
                 if (shows(AllModsFilter.folderMissing)) chip(AllModsFilter.folderMissing, 'library.all.folder_missing'),
                 chip(AllModsFilter.favorites, 'library.grid.favorites'),

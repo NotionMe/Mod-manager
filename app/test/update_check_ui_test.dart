@@ -612,6 +612,30 @@ void main() {
       expect(tester.widget<ZenithChip>(chip('Updates')).selected, isTrue);
     });
 
+    testWidgets('the Updates chip says 0 only once the whole library was checked', (tester) async {
+      await pumpLibrary(tester, [mod('one'), mod('two')], toolbarOnly: true);
+      int? count() => tester.widget<ZenithChip>(chip('Updates')).count;
+
+      container.read(modUpdateChecksProvider.notifier).state = {
+        'one': const UpdateCheck(outcome: UpdateOutcome.upToDate),
+      };
+      await tester.pumpAndSettle();
+      expect(count(), isNull, reason: 'one mod was checked');
+
+      container.read(modUpdateChecksProvider.notifier).state = {
+        'one': const UpdateCheck(outcome: UpdateOutcome.updateAvailable),
+      };
+      await tester.pumpAndSettle();
+      expect(count(), 1, reason: 'an update is there, whatever else was checked');
+
+      container.read(modUpdateChecksProvider.notifier).state = {
+        'one': const UpdateCheck(outcome: UpdateOutcome.upToDate),
+      };
+      container.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+      await tester.pumpAndSettle();
+      expect(count(), 0);
+    });
+
     testWidgets('the toolbar survives every control at the minimum window',
         (tester) async {
       // Where the last overflow bug came from: none of these labels can

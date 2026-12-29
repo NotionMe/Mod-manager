@@ -37,7 +37,7 @@ class _ModsToolbarState extends ConsumerState<ModsToolbar> {
     final filter = ref.watch(modGridFilterProvider);
     final mods = ref.watch(currentTabModsProvider);
     final updates = ref.watch(modsWithUpdatesCountProvider);
-    final checked = ref.watch(modUpdateChecksProvider).isNotEmpty;
+    final checkedAt = ref.watch(libraryCheckedAtProvider);
     final needsAttention = ref.watch(modsNeedingAttentionCountProvider);
     final group = ref.watch(currentCharacterIdProvider);
 
@@ -63,8 +63,7 @@ class _ModsToolbarState extends ConsumerState<ModsToolbar> {
             children: [
               chip(ModGridFilter.all, 'library.grid.all', mods.length),
               chip(ModGridFilter.active, 'library.grid.active', mods.where((m) => m.isActive).length),
-              // No number before a check: "0 updates" and "not checked" are different claims.
-              chip(ModGridFilter.updates, 'library.grid.updates', checked ? updates : null),
+              chip(ModGridFilter.updates, 'library.grid.updates', updatesChipCount(updates, checkedAt: checkedAt)),
               chip(ModGridFilter.favorites, 'library.grid.favorites', mods.where((m) => m.isFavorite).length),
               // Hidden at zero, unless it is on: the answer is usually nothing or most of the library, and a
               // chip that is on must stay to be switched off.

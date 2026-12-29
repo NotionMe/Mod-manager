@@ -365,13 +365,16 @@ void main() {
       expect(chipCount(tester, 'Updates'), ['2']);
     });
 
-    testWidgets('Updates counts zero once a check has run and found nothing', (tester) async {
+    testWidgets('Updates counts zero only once the whole library was checked', (tester) async {
       await pumpList(tester, library);
       container.read(modUpdateChecksProvider.notifier).state = {
         'Kimono': const UpdateCheck(outcome: UpdateOutcome.upToDate),
       };
       await tester.pumpAndSettle();
+      expect(chipCount(tester, 'Updates'), isEmpty, reason: 'one mod was checked');
 
+      container.read(libraryCheckedAtProvider.notifier).state = DateTime.now();
+      await tester.pumpAndSettle();
       expect(chipCount(tester, 'Updates'), ['0']);
     });
   });

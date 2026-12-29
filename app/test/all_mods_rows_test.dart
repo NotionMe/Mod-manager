@@ -95,7 +95,7 @@ void main() {
     ];
 
     test('count every chip over the whole table, All counting mods only, as the sidebar and the header do', () {
-      final counts = countAllMods(library, missing, const {});
+      final counts = countAllMods(library, missing, const {}, checkedAt: null);
       expect(counts.all, 3, reason: 'the missing folder is listed under All but is not a mod');
       expect(counts.active, 1);
       expect(counts.off, 2);
@@ -106,21 +106,23 @@ void main() {
 
     test('have no Updates number before any check', () {
       // "0 updates" would claim a check ran.
-      expect(countAllMods(library, missing, const {}).updates, isNull);
-      expect(countAllMods(library, missing, const {}).of(AllModsFilter.updates), isNull);
+      expect(countAllMods(library, missing, const {}, checkedAt: null).updates, isNull);
+      expect(countAllMods(library, missing, const {}, checkedAt: null).of(AllModsFilter.updates), isNull);
     });
 
-    test('count the mods with an update once a check ran', () {
+    test('count the mods with an update, whether or not the whole library was checked', () {
       final checks = {
         'on': const UpdateCheck(outcome: UpdateOutcome.updateAvailable),
         'off starred': const UpdateCheck(outcome: UpdateOutcome.upToDate),
       };
-      expect(countAllMods(library, missing, checks).updates, 1);
+      expect(countAllMods(library, missing, checks, checkedAt: null).updates, 1);
+      expect(countAllMods(library, missing, checks, checkedAt: DateTime.utc(2026)).updates, 1);
     });
 
-    test('a check that found nothing counts zero', () {
+    test('count zero updates only once the whole library was checked', () {
       final checks = {'on': const UpdateCheck(outcome: UpdateOutcome.upToDate)};
-      expect(countAllMods(library, missing, checks).updates, 0);
+      expect(countAllMods(library, missing, checks, checkedAt: null).updates, isNull);
+      expect(countAllMods(library, missing, checks, checkedAt: DateTime.utc(2026)).updates, 0);
     });
   });
 

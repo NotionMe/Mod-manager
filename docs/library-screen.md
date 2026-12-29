@@ -154,7 +154,7 @@ Mark as current doesn't settle Base unknown, since a date for one layer leaves t
 
 - **One filter is on at a time**, and the counts are for the character on screen, or for the tab of an agent with members (§18).
 - **Needs attention shows only while a mod here needs it**, or while it is on.
-- **The Updates chips show no number until a check has run**, here and in the character list. "0 updates" and "not checked" are different claims.
+- **The Updates chips show 0 only once the whole library was checked** (`updatesChipCount`), here, in the character list and on the All mods table. Before that they show a number only when there is an update to count: "0 updates" and "not checked" are different claims.
 - **Both Updates filters switch themselves off when the whole library has no updates left.** Going by the character's own count, the filter would vanish whenever the user looked at someone without updates. The listener is in `LibraryActionsHost`, above the pages, since the last update is often dealt with on the All mods table.
 
 ## 8. Check results are session state
@@ -523,6 +523,7 @@ The line says "N of your M mods checked for updates". The strip under it has a p
 
 **Every mod the last check flagged** (`UpdateCheck.hasUpdate`), newest upload first: the same set as the sidebar's count.
 
+- **An empty list says that nothing newer was found only once the whole library was checked** (`libraryCheckedAtProvider`). Before that it asks for a check, also when some mods were checked on their own.
 - **You have** names the installed file, or says it was marked as current, or that it is no longer on its page ([`update-checks.md`](update-checks.md) §3).
 - **Newer** names the file the update dialog would pick, or counts them when no single file is the successor. When the installed file was taken down and only files released with it are left, it says the page changed. An upload date shown is always a file's.
 - **Ignore writes what the update dialog's Ignore writes** (`ignoreUpdate`): a dismissal on the layer whose page has the update, up to the newest file the check reported, so anything uploaded later shows up again ([`update-checks.md`](update-checks.md) §4).

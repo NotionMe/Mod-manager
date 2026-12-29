@@ -806,6 +806,9 @@ class LibraryToggles extends Notifier<int> {
 /// When the last check of the whole library finished this session, or null before one has.
 final libraryCheckedAtProvider = StateProvider<DateTime?>((ref) => null);
 
+/// The number on an Updates chip. A 0 is left out until the whole library was checked ([checkedAt]), since it would claim that it was.
+int? updatesChipCount(int updates, {required DateTime? checkedAt}) => updates == 0 && checkedAt == null ? null : updates;
+
 /// Which rows the character list shows.
 enum CharacterListFilter { all, active, updates }
 

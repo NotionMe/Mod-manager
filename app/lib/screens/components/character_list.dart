@@ -146,11 +146,10 @@ class _CharacterListState extends ConsumerState<CharacterList> {
                   children: [
                     chip(CharacterListFilter.all, 'library.list.all'),
                     chip(CharacterListFilter.active, 'library.list.active'),
-                    // No number before a check: "0 updates" and "not checked" are different claims.
                     chip(
                       CharacterListFilter.updates,
                       'library.list.updates',
-                      count: ref.watch(modUpdateChecksProvider).isEmpty ? null : withUpdates,
+                      count: updatesChipCount(withUpdates, checkedAt: ref.watch(libraryCheckedAtProvider)),
                     ),
                   ],
                 ),
