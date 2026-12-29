@@ -2,17 +2,6 @@
 
 Work that is still to be done. Design rules and decisions live in [`docs/`](docs/README.md), never here: when an item is done, the line is removed, and anything worth keeping about it goes into the doc that owns its area.
 
-## Before v3: Ukrainian texts
-
-Keys are in `app/assets/l10n/uk.json`. A native speaker should look at these, above all the first.
-
-- [ ] **"Uploaded" is translated with "завантажено", which also means "downloaded"** in many texts. "Опубліковано" is already used elsewhere. Among them `library.updates.uploaded`, `library.details.uploaded` and `uploaded_on`, `mods.update.uploaded`, `library.page.file_uploaded`, `marketplace.file_uploaded`, `mods.edit.tracking_plain` and `tracking_file`, `mods.resolve.step2_note`, `mods.assume_current.by_then` and `after`, `mods.update.guess_caveat`.
-- [ ] **`mods.reinstall.step1` says the snapshot is already made**, before anything is pressed. → "Тека в нинішньому вигляді зберігається як знімок."
-- [ ] **`mods.update.compare_link` says "compare snapshots"** where it means screenshots. → "порівняти скриншоти"
-- [ ] **"The mod it patches" says "the mod it repairs"** in `mods.update_apply.writing_base_title`, `mods.update_apply.base_window_closed_title`, `downloads.base_installed` and `downloads.question.patch`. → "патчить"
-- [ ] **One word for each thing:** "Редагувати відомості" for Edit info, "обрані" for favorites, "тека" and not "папка", "Різне" for Misc also in Browse (`marketplace.type_misc`), "застосунок" and not "додаток".
-- [ ] **Grammar:** "на півдорозі" in `first_run.bring_in.moving_note`; "мода" and not "моду" as the genitive, in `mods.snackbar.open_folder_failed_title`, `mods.import.name_aria`, `mods.import.update_note`, `mods.delete.body` and `storage.item.orphan`; "файлу" in `mods.patch_install.destination_match_single`; "не показала" in `library.all.couldnt_check_tooltip`; "уже в Завантаженнях" in `downloads.update.not_added_in_run_single`.
-
 ## Before v3: to decide
 
 Matters of taste, not bugs.
