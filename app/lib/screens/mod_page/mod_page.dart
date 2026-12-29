@@ -362,12 +362,9 @@ class _CarouselState extends State<_Carousel> {
               ),
             ),
             Positioned(
-              right: 14,
-              bottom: 10,
-              child: Text(
-                '${index + 1} / ${images.length}',
-                style: ZenithType.of(context).monoSmall.copyWith(color: palette.text.withValues(alpha: 0.4)),
-              ),
+              right: 12,
+              bottom: 12,
+              child: PictureCounter(index, of: images.length),
             ),
           ],
         ],

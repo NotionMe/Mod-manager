@@ -271,6 +271,7 @@ void main() {
         ],
         surfaceSize: const Size(1400, 2000),
       );
+      expect(find.widgetWithText(PictureCounter, '1 / 3'), findsOneWidget);
       await goThrough(tester);
     });
   });

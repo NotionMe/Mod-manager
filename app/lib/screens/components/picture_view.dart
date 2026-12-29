@@ -181,26 +181,7 @@ class _PictureViewState extends State<PictureView> {
               Positioned(
                 left: 26,
                 top: 20,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 28,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: palette.artworkBadge,
-                      borderRadius: BorderRadius.circular(7),
-                      border: Border.all(color: palette.artworkLine),
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      child: ExcludeSemantics(
-                        child: Text(
-                          '${_index + 1} / ${widget.pictures.length}',
-                          style: ZenithType.of(context).mono.copyWith(color: palette.onArtwork),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: ExcludeSemantics(child: PictureCounter(_index, of: widget.pictures.length)),
               ),
             ],
             Positioned(
@@ -288,6 +269,34 @@ class PictureArrow extends StatelessWidget {
     onPressed: onPressed,
     icon: Icon(forward ? Icons.chevron_right_rounded : Icons.chevron_left_rounded),
   );
+}
+
+/// "2 / 9" on a picture, for the picture at [index].
+class PictureCounter extends StatelessWidget {
+  const PictureCounter(this.index, {super.key, required this.of});
+
+  final int index;
+  final int of;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = ZenithPalette.of(context);
+    return IgnorePointer(
+      child: Container(
+        height: 28,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: palette.artworkBadge,
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: palette.artworkLine),
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text('${index + 1} / $of', style: ZenithType.of(context).mono.copyWith(color: palette.onArtwork)),
+        ),
+      ),
+    );
+  }
 }
 
 ButtonStyle _onArtworkStyle(ZenithPalette palette, double size, {bool lit = false}) =>

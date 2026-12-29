@@ -2,13 +2,6 @@
 
 Work that is still to be done. Design rules and decisions live in [`docs/`](docs/README.md), never here: when an item is done, the line is removed, and anything worth keeping about it goes into the doc that owns its area.
 
-## Before v3: smaller bugs
-
-"Seen" means it happens in the running app, "test" that a throwaway test shows it, and "read" that it comes from reading the code only. File paths are under `app/lib/`.
-
-- [ ] **The picture counter ("1 / 9") on a mod's page can't be read on a light picture** (seen).
-- [ ] **The text on a greyed-out purple button is almost unreadable** (seen, worst in the dark theme), though "Pick a file" is an instruction.
-
 ## Before v3: English texts
 
 Keys are in `app/assets/l10n/en.json`. Each change needs its Ukrainian text too.
