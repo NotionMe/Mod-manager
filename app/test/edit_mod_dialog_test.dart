@@ -35,6 +35,7 @@ import 'package:zenith/utils/zzz_characters.dart';
 import 'package:path/path.dart' as p;
 
 import 'support/all_mods_harness.dart';
+import 'support/fake_file_picker.dart';
 import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart';
 import 'support/held_write.dart';
@@ -1113,7 +1114,7 @@ void main() {
       temp.createMod('Winter Maid');
       final picked = picture('picked.png');
       final dropped = picture('dropped.jpg', seed: 3);
-      FilePickerPlatform.instance = _FakePicker([picked.path]);
+      FilePickerPlatform.instance = FakeFilePicker([picked.path]);
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('pasteboard'),
         (call) async => call.method == 'image' ? Uint8List.fromList(List.generate(32, (i) => i)) : null,
@@ -2045,39 +2046,4 @@ void main() {
       expect(container.read(notificationsProvider), isEmpty);
     });
   });
-}
-
-/// Answers the picker with [paths] without opening a window.
-class _FakePicker extends FilePickerPlatform {
-  _FakePicker(this.paths);
-
-  final List<String> paths;
-
-  @override
-  Future<List<PlatformFile>> pickFiles({
-    String? dialogTitle,
-    String? initialDirectory,
-    FileType type = FileType.any,
-    List<String>? allowedExtensions,
-    Function(FilePickerStatus)? onFileLoading,
-    int compressionQuality = 0,
-    AndroidOptions androidOptions = const AndroidOptions(),
-    DarwinOptions darwinOptions = const DarwinOptions(),
-    WindowsOptions windowsOptions = const WindowsOptions(),
-    LinuxOptions linuxOptions = const LinuxOptions(),
-    WebOptions webOptions = const WebOptions(),
-  }) async => [for (final path in paths) _PickedFile(path)];
-}
-
-final class _PickedFile extends PlatformFile {
-  _PickedFile(String path) : uri = Uri.file(path);
-
-  @override
-  final Uri uri;
-
-  @override
-  String get name => p.basename(uri.toFilePath());
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

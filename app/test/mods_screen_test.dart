@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/character_info.dart';
 import 'package:zenith/models/gamebanana/gb_file.dart';
@@ -50,6 +51,7 @@ import 'package:path/path.dart' as p;
 
 import 'support/all_mods_harness.dart';
 import 'support/fake_download_transport.dart';
+import 'support/fake_file_picker.dart';
 import 'support/fake_http_transport.dart';
 import 'support/fixtures.dart' show capturedCategoryChildren, gbMultiRecordFixture, gbSearchOfMultiRecords;
 import 'support/held_write.dart';
@@ -1197,13 +1199,37 @@ void main() {
       expect(find.text('Drop a folder, .zip, .7z or .rar'), findsOneWidget);
     });
 
-    testWidgets('pressing it says how to add a mod', (tester) async {
+    for (final (name, label) in [('it', 'Drop a folder, .zip, .7z or .rar'), ('Add mod', 'Add mod')]) {
+      testWidgets('pressing $name opens the file window for archives, and cancelling it changes nothing', (tester) async {
+        final picker = FakeFilePicker(const []);
+        FilePickerPlatform.instance = picker;
+        await pumpModsScreen(tester, temp, [mod('Winter Maid')]);
+
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+
+        expect(picker.askedFor, [
+          ['zip', '7z', 'rar'],
+        ]);
+        expect(find.byType(Dialog), findsNothing);
+        expect(find.text('Nothing to import'), findsNothing);
+      });
+    }
+
+    testWidgets('a second press while the file window is open opens no other', (tester) async {
+      final picker = FakeFilePicker(const [])..held = Completer<void>();
+      FilePickerPlatform.instance = picker;
       await pumpModsScreen(tester, temp, [mod('Winter Maid')]);
 
-      await tester.tap(find.text('Drop a folder, .zip, .7z or .rar'));
-      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add mod'));
+      await tester.tap(find.text('Add mod'));
+      expect(picker.askedFor, hasLength(1));
 
-      expect(find.text('Add mods'), findsOneWidget);
+      picker.held!.complete();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add mod'));
+      expect(picker.askedFor, hasLength(2), reason: 'the button works again once the window is closed');
+      await tester.pumpAndSettle();
     });
   });
 

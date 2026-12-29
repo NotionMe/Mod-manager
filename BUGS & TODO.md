@@ -4,7 +4,6 @@ Work that is still to be done. Design rules and decisions live in [`docs/`](docs
 
 ## Requested changes by friend
 
-- [ ] "Add mods" button on the character page opens the file manager where you can select a archive to install instead of opening the "Add mods" informative popup.
 - [ ] Allow custom accent colors in the settings
 
 ## Fix

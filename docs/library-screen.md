@@ -33,7 +33,9 @@ The character view has the character list, the character on screen with their mo
 
 - While a text field has the caret, Ctrl+V is that field's paste. A click outside the field gives focus back to the page, so the next Ctrl+V imports again.
 - The page takes focus back only from its own route. Focus at the root of the app means the window is inactive, and Flutter returns it to the field or dialog that had it; a dialog over the page keeps its focus.
-- A pasted or dropped archive is deleted once its mod is installed: the library has the mod by then.
+- A pasted, dropped or picked archive is deleted once its mod is installed: the library has the mod by then.
+
+**Add mod and the last card of the grid open the desktop's file window**, for one or more archives, which then go through the same review. A folder can only be dropped or pasted, since a file window picks files or folders and not both.
 
 ## 2. The character list
 
@@ -307,7 +309,7 @@ Some older ones are still a plain `AlertDialog`, such as a restore's confirmatio
 
 ### Import, update and patch dialogs
 
-- **The import review** opens for every drop or paste, before anything is copied ([`importing-mods.md`](importing-mods.md)). The Importing card stays up while the import writes.
+- **The import review** opens for every drop, paste or pick with Add mod, before anything is copied ([`importing-mods.md`](importing-mods.md)). The Importing card stays up while the import writes.
 - **The update dialog** (`dialogs/mod_update_dialog.dart`) opens from every single Update button, Browse's included. Update puts one job in the download queue and closes the dialog: a run of one ([`update-runs.md`](update-runs.md) §9). A layer already in the run adds nothing, and a Note says so.
   - It says what happens to the folder, and a patch layer's Update says something else: it empties nothing, and the mod under it stays as it is.
   - The app's own pick starts selected. With no pick to start from, Update waits for one ([`update-checks.md`](update-checks.md) §6).

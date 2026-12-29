@@ -1,6 +1,6 @@
 # Importing mods
 
-What happens from the moment a folder or archive is dropped or pasted until its mod is in the library.
+What happens from the moment a folder or archive is dropped, pasted or picked with Add mod until its mod is in the library.
 
 | To read about | Go to |
 |---|---|
@@ -17,7 +17,7 @@ Not here: installing from Browse ([`marketplace.md`](marketplace.md) §5), updat
 
 ## 1. The order of the flow
 
-**A drop on the Library or on All mods, and Ctrl+V, all go through the same steps:**
+**A drop on the Library or on All mods, Ctrl+V and Add mod all go through the same steps:**
 
 1. **Collect** the folders and the `.zip`, `.7z` and `.rar` archives. Anything else is ignored.
 2. **Passwords.** A locked archive asks for its password before anything is unpacked. Without one, that archive is left out.

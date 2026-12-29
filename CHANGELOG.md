@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings is split into sections, and changes apply at once.
 - The first-run setup finds your ZZMI folder and brings in the mods that are already there. On Linux it also sets up launching the game. You only see it on a new install.
 - A mod without a saved character is listed under Unassigned, instead of under a character guessed from its folder name. **Detect tags for all mods** in Settings sorts them by name in one go.
+- **Add mod** opens a file window where you pick one or more archives to install.
 - When an archive holds several folders, you pick which ones to install. Nothing is ticked for you.
 - The newest mods are listed first by default.
 - The Library follows changes in the mod folder when you return to the app.

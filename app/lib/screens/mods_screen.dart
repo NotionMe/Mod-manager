@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,8 +101,11 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
   AppLocalizations get loc => context.loc;
   String? errorMessage;
 
-  // One import at a time, from a drop or a paste.
+  // One import at a time, from a drop, a paste or Add mod.
   bool _isOperationInProgress = false;
+
+  /// The file window of Add mod is open, which doesn't stop presses on the page.
+  bool _pickingArchives = false;
 
   // Drag & drop state
   bool _isDragging = false;
@@ -577,7 +581,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
               child: CharacterHero(
                 groupId: current,
                 onFindMods: () => _findMods(current, tab: ref.read(currentMemberTabProvider)),
-                onAddMod: _showImportDialog,
+                onAddMod: _pickArchives,
               ),
             ),
             if (hasTabs) _pinnedTabs(MemberTabsBar(agent: agent, filesOver: _filesOverTile)),
@@ -819,7 +823,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
             filesUnder: dropTarget,
             tab: tab,
             dragging: _isDragging,
-            onTap: _showImportDialog,
+            onTap: _pickArchives,
           )
         : null;
     Widget grid(List<ModInfo> mods, EdgeInsets padding, {Widget? trailing}) =>
@@ -1914,39 +1918,26 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
   void _findMods(String characterId, {MemberTab? tab}) =>
       unawaited(showBrowseFor(ProviderScope.containerOf(context, listen: false), characterId, tab: tab));
 
-  /// Explains how to add a mod: drop or paste a folder or an archive onto the page.
-  Future<void> _showImportDialog() async {
-    if (_isOperationInProgress) return;
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(loc.t('mods.dialog.add_mods_title')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16,
-          children: [
-            Text(
-              loc.t('mods.dialog.add_mods_description'),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            Text(
-              loc.t('mods.dialog.hint'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: ZenithPalette.of(context).text2,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(loc.t('mods.dialog.got_it')),
-          ),
-        ],
-      ),
-    );
+  /// Asks for archives with the desktop's own file window, and imports them as a drop on the page does.
+  Future<void> _pickArchives() async {
+    if (_isOperationInProgress || _pickingArchives) return;
+    _pickingArchives = true;
+    final List<PlatformFile> picked;
+    try {
+      picked = await FilePicker.pickFiles(
+        dialogTitle: loc.t('library.hero.add_mod'),
+        type: FileType.custom,
+        allowedExtensions: ArchiveService.archiveExtensions,
+      );
+    } finally {
+      _pickingArchives = false;
+    }
+    final files = [
+      for (final file in picked)
+        if (file.path case final path?) XFile(path),
+    ];
+    if (!mounted || files.isEmpty) return;
+    await _importModsFromFolders(files);
   }
 
   /// Обробка Ctrl+V для вставки шляхів з буфера обміну
@@ -2023,7 +2014,7 @@ class _ModsScreenState extends ConsumerState<ModsScreen> {
   }
 }
 
-/// The last tile of a character's grid: where a dropped folder or archive lands. Pressing it says how to add one.
+/// The last tile of a character's grid: where a dropped folder or archive lands. Pressing it opens the file window.
 class _DropCard extends StatelessWidget {
   const _DropCard({
     super.key,

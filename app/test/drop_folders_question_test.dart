@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -13,6 +14,7 @@ import 'package:zenith/services/import_result.dart';
 import 'package:zenith/services/variant_folders.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/fake_file_picker.dart';
 import 'support/mods_screen_harness.dart';
 import 'support/recording_service.dart';
 import 'support/temp_library.dart';
@@ -171,6 +173,20 @@ void main() {
       await waitForDeletion(tester, [single]);
       expect(single.existsSync(), isFalse);
       expect(pack.existsSync(), isTrue, reason: 'an archive left out is not deleted');
+      await settle(tester);
+    });
+
+    testWidgets('and archives picked with Add mod go through the same review', (tester) async {
+      final maid = zip('Ellen maid.zip', {'Ellen maid/x.ini': ini});
+      final suit = zip('Ellen suit.zip', {'Ellen suit/x.ini': ini});
+      FilePickerPlatform.instance = FakeFilePicker([maid.path, suit.path]);
+      await pumpModsScreen(tester, temp, const []);
+      await tester.runAsync(() => tester.tap(find.text('Add mod')));
+
+      await waitFor(tester, confirm);
+      expect(reviewRows, findsNWidgets(2));
+      await importAndWait(tester, ['Ellen maid', 'Ellen suit']);
+      expect(library(), ['Ellen maid', 'Ellen suit']);
       await settle(tester);
     });
 

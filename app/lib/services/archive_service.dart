@@ -162,10 +162,11 @@ class ArchiveListing {
 }
 
 class ArchiveService {
-  static bool isArchiveFile(String filePath) {
-    final extension = path.extension(filePath).toLowerCase();
-    return extension == '.zip' || extension == '.rar' || extension == '.7z';
-  }
+  /// The archive types that can be imported, without the dot.
+  static const List<String> archiveExtensions = ['zip', '7z', 'rar'];
+
+  static bool isArchiveFile(String filePath) =>
+      archiveExtensions.any((extension) => path.extension(filePath).toLowerCase() == '.$extension');
 
   /// Extracts [archiveFile] and reports the top-level folders to import.
   ///
