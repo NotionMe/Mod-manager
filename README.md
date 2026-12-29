@@ -1,5 +1,8 @@
 # ZZZ Mod Manager
 
+> [!IMPORTANT]
+> **This project lives on as [Zenith](https://github.com/RalkeyOfficial/zenith).** It's the same mod manager, reworked from top to bottom: a new design, GameBanana built in, updates you can undo, loadouts and more. [Download Zenith](https://github.com/RalkeyOfficial/zenith/releases/latest)
+
 > Modern mod manager for Zenless Zone Zero with symbolic link management
 
 [🇺🇦 Українська версія](./README.uk.md)

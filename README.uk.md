@@ -1,5 +1,8 @@
 # ZZZ Mod Manager
 
+> [!IMPORTANT]
+> **Цей проєкт живе далі під назвою [Zenith](https://github.com/RalkeyOfficial/zenith).** Це той самий менеджер модів, перероблений згори донизу: новий дизайн, вбудований GameBanana, оновлення, які можна скасувати, набори модів та інше. [Завантажити Zenith](https://github.com/RalkeyOfficial/zenith/releases/latest)
+
 > Сучасний менеджер модів для Zenless Zone Zero з управлінням символічними посиланнями
 
 [🇬🇧 English version](./README.md)
