@@ -317,7 +317,7 @@ This works in the running app on Linux and hasn't been tried on Windows.
 
 ### The drop asks directly
 
-**A dropped or pasted mod asks its questions in windows right away**, since the user is there. It uses the same windows for folders, patches and passwords (`_importModsFromFolders` in `mods_screen.dart`).
+**A dropped or pasted mod asks its questions in windows right away**, since the user is there. It uses the same windows for folders, patches and passwords (`importDropped` in `import_drop_flow.dart`).
 
 - **Passwords come first**, for every locked archive, before anything is unpacked. Declining one leaves that archive out, and so does a no to "already installed".
 - **Closing the folders window ends the whole import**, since there is no row to come back to.

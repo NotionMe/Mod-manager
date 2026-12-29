@@ -1006,7 +1006,7 @@ void main() {
       expect(find.text('Guessed from “Dracie” in the name.'), findsOneWidget);
     });
 
-    testWidgets('files dragged in while an import runs light no tile, and their drop leaves nothing lit', (tester) async {
+    testWidgets('files dragged in while an import runs light the tile they are over, and their drop waits its turn', (tester) async {
       // The library service never arrives, so the first import stays running with no dialog over the page, as it
       // does while an archive unpacks under its Working card.
       final held = Completer<ModManagerService>();
@@ -1038,14 +1038,17 @@ void main() {
       page(tester).onDragUpdated?.call(DropEventDetails(localPosition: over, globalPosition: over));
       await tester.pump();
       expect(find.text('Release to add it'), findsOneWidget);
-      expect(find.text('Add it here'), findsNothing, reason: 'the page would ignore the drop');
+      expect(find.text('Add it here'), findsOneWidget);
 
       page(tester).onDragDone?.call(
         DropDoneDetails(files: [DropItemFile(second.path)], localPosition: over, globalPosition: over),
       );
       await tester.pump();
       expect(find.text('Add it here'), findsNothing);
-      expect(find.text('Release to add it'), findsNothing, reason: 'the drop is over, ignored or not');
+      expect(find.text('Release to add it'), findsNothing, reason: 'the drop is over');
+      final waiting = container.read(importQueueProvider).last;
+      expect(waiting.paths, [second.path]);
+      expect(waiting.place.tab, const MemberTab.member('lindverne'));
     });
 
     String? character(WidgetTester tester) => tester.widget<CharacterPick>(find.byType(CharacterPick)).groupId;

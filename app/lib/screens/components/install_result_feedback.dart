@@ -144,3 +144,21 @@ void showNotificationLines(
     );
   }
 }
+
+/// Says which mods a scan of the library could not record an identity for.
+///
+/// Shares the ingest path's wording: the user's loss is the same either way,
+/// and which of our two writers hit the read-only folder is our business.
+Future<void> reportBackfillWriteFailures(BuildContext context, WidgetRef ref) async {
+  final service = await ref.read(modManagerServiceProvider.future);
+  final failures = service.takeBackfillWriteFailures();
+  if (failures.isEmpty || !context.mounted) return;
+
+  context.notify.warning(
+    context.loc.t('mods.snackbar.origin_write_failed_title'),
+    body: context.loc.t(
+      'mods.snackbar.origin_write_failed_body',
+      params: {'mods': failures.join(', ')},
+    ),
+  );
+}

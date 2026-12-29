@@ -298,7 +298,7 @@ Some older ones are still a plain `AlertDialog`, such as a restore's confirmatio
 - **Author stores only a changed value**, so saving copies nothing from a page. Emptied, it is removed from the sidecar.
 - **Use GameBanana text** puts the page's description back, for a tracked mod with a base mod page. The page's text is converted the way an install converts it, so an untouched description compares equal and isn't marked Edited. When the page can't be fetched, the button and the mark stay away and nothing is raised.
 - **In-game keys** are [`key-editing.md`](key-editing.md).
-- **A file dropped on the pictures is taken by Edit info alone.** Every enabled drop target receives every drop, so the Library page's own is off while a dialog or menu is over it.
+- **A file dropped on the pictures is taken by Edit info alone.** Every enabled drop target receives every drop, so the Library page's own is off while a dialog or menu is over it. The exception is while an import runs: the dialog is then most likely its question, and a drop waits its turn ([`importing-mods.md`](importing-mods.md) §1).
 
 **Changes** picks the member, for an agent with members (§18). It starts on what the mod records, and picking another character goes back to the whole agent.
 

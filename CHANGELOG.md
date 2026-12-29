@@ -77,6 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mods are no longer turned off when your mod library is missing at launch, such as on a drive that isn't mounted yet.
 - Renaming a mod that is on can no longer turn it off or remove another mod's link, and Zenith says why when it fails.
 - A mod whose link points to another folder no longer shows as on.
+- An import goes on when you open another page, and a second drop or paste during one waits its turn.
 - Dropping several archives at once handles each one by itself, and an archive with several variants asks which to install.
 - Zip archives made with Windows paths unpack into the right folders, and an archive that fails to unpack no longer leaves files behind.
 - Files and folders in a zip archive with two dots in a row in their name are no longer left out.

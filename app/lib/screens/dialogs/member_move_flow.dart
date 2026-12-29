@@ -32,8 +32,7 @@ Future<MemberClashAnswer> confirmMemberMove(BuildContext? context, List<ModInfo>
 Future<void> moveMod(BuildContext context, ProviderContainer container, ModInfo mod, String? toMember) =>
     runMemberMove(context, container, context.notify, context.loc, mod, toMember);
 
-/// [moveMod] for a flow that may outlive the page it asks over, such as an import's Update it: with [context] null or
-/// gone by the time the move would ask, the mod stays where it is.
+/// [moveMod] for a flow whose [context] can be gone by the time it asks, such as an import's Update it while the app closes: the mod then stays where it is, as with [context] null.
 Future<void> runMemberMove(
   BuildContext? context,
   ProviderContainer container,

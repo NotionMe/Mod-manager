@@ -184,7 +184,7 @@ Future<PatchInstallDecision?> decidePatchInstall(
   Map<String, PatchRefused> refusals = const <String, PatchRefused>{},
   List<PlannedMod>? mods,
 }) async {
-  // Read before the scan, since the page can be gone after it. With the page gone already nothing is asked.
+  // Read before the scan, since [context] can be gone after it. With it gone already nothing is asked.
   final addons = context.mounted
       ? knownAddons(ProviderScope.containerOf(context, listen: false).read(addonsProvider))
       : const AddonsData();
@@ -385,7 +385,7 @@ void logPatchAnswer(PatchQuestion question, Map<String, PatchDestination>? answe
 /// The drop's import after its patch answer, before the copy:
 /// takes the folders [decision] leaves out of [folders] (one going into a mod that exists, or a patch nobody could be asked about) and raises the card naming the patches left out that way.
 ///
-/// [notify] is the center captured before the scan, since the page is gone when the window could not be asked.
+/// [notify] is the center captured before the scan, since the context is gone when the window could not be asked.
 /// [names] is the import review's name for a folder's mod, where it is not the folder's own.
 void leavePatchesOutOfDrop(
   AppLocalizations loc,

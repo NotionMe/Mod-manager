@@ -44,7 +44,7 @@ NotificationLines addonLeftOutLines(AppLocalizations loc, String name) => Notifi
 /// (`docs/importing-mods.md` §5). Answers the names of the mods that were updated, a card for each that was not, and the
 /// dropped folders of those, whose archives stay for another try.
 ///
-/// Reads providers through [container], since the write outlives the page. A failure does not stop the rest: each mod
+/// Reads providers through [container], since the write goes on with [context] gone. A failure does not stop the rest: each mod
 /// has its own snapshot and its own copy.
 ///
 /// Whether a mod is busy or an addon is read again right before its write, not only when the review opened: a row whose

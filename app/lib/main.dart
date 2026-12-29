@@ -11,6 +11,7 @@ import 'screens/addons/addons_screen.dart';
 import 'screens/mods_screen.dart';
 import 'screens/components/app_update_launch_check.dart';
 import 'screens/components/download_queue_host.dart';
+import 'screens/components/import_host.dart';
 import 'screens/components/launch_update_check_host.dart';
 import 'screens/components/library_actions_host.dart';
 import 'screens/components/palette/command_palette_host.dart';
@@ -301,6 +302,7 @@ class MainScreen extends ConsumerWidget {
     // download by installing it, which can raise a dialog, and `showDialog`
     // needs a `Navigator` ancestor. Here rather than inside a page because the
     // pages are disposed as the user moves between them — see the host itself.
+    // `ImportHost` wraps it for the same reasons: an import outlives the Library page it was dropped on, and asks its questions in dialogs.
     // `LaunchUpdateCheckHost` wraps the screen for the same reason, and needs
     // it more: nobody pressed anything to start its pass, so there is no screen
     // it belongs to. It raises no dialog, so its position relative to the
@@ -311,43 +313,45 @@ class MainScreen extends ConsumerWidget {
     // `CommandPaletteHost` is inside `LibraryActionsHost`, since a result it
     // runs, such as Check all for updates or Update N mods, reaches that host.
     return DownloadQueueHost(
-      child: LaunchUpdateCheckHost(
-        child: LibraryActionsHost(
-          child: CommandPaletteHost(
-            child: ShaderRestartNoticeHost(
-              child: Scaffold(
-                body: Column(
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          const AppSidebar(),
-                          Expanded(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 180),
-                              child: switch (destination) {
-                                // One key for the Library's views, so moving between them keeps the page and its mod page.
-                                AppDestination.characters ||
-                                AppDestination.allMods ||
-                                AppDestination.updates => const ModsScreen(key: ValueKey('mods')),
-                                AppDestination.loadouts => const LoadoutsScreen(key: ValueKey('loadouts')),
-                                AppDestination.addons => const AddonsScreen(key: ValueKey('addons')),
-                                AppDestination.browse => const MarketplaceScreen(key: ValueKey('marketplace')),
-                                AppDestination.settings => const SettingsScreen(key: ValueKey('settings')),
-                              },
+      child: ImportHost(
+        child: LaunchUpdateCheckHost(
+          child: LibraryActionsHost(
+            child: CommandPaletteHost(
+              child: ShaderRestartNoticeHost(
+                child: Scaffold(
+                  body: Column(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const AppSidebar(),
+                            Expanded(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 180),
+                                child: switch (destination) {
+                                  // One key for the Library's views, so moving between them keeps the page and its mod page.
+                                  AppDestination.characters ||
+                                  AppDestination.allMods ||
+                                  AppDestination.updates => const ModsScreen(key: ValueKey('mods')),
+                                  AppDestination.loadouts => const LoadoutsScreen(key: ValueKey('loadouts')),
+                                  AppDestination.addons => const AddonsScreen(key: ValueKey('addons')),
+                                  AppDestination.browse => const MarketplaceScreen(key: ValueKey('marketplace')),
+                                  AppDestination.settings => const SettingsScreen(key: ValueKey('settings')),
+                                },
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const AppStatusBar(),
-                    // Draws nothing: reads the library again on return to the window.
-                    const RescanOnWindowFocus(),
-                    // Draws nothing: looks once for a newer version of the app.
-                    const AppUpdateLaunchCheck(),
-                    // Draws nothing: looks for the game, for Launch game.
-                    const GameWatchHost(),
-                  ],
+                      const AppStatusBar(),
+                      // Draws nothing: reads the library again on return to the window.
+                      const RescanOnWindowFocus(),
+                      // Draws nothing: looks once for a newer version of the app.
+                      const AppUpdateLaunchCheck(),
+                      // Draws nothing: looks for the game, for Launch game.
+                      const GameWatchHost(),
+                    ],
+                  ),
                 ),
               ),
             ),

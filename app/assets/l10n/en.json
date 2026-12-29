@@ -1297,6 +1297,7 @@
       "update_skipped_body": "{mod} was being changed when its turn came, so the dropped files were not written into it. Drop them again once that is done."
     },
     "import_working": {
+      "queued": "Queued for import",
       "unpacking_single": "Unpacking {count} archive…",
       "unpacking_plural": "Unpacking {count} archives…",
       "applying_patch_title": "Applying the patch…",

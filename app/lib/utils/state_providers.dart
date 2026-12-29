@@ -272,6 +272,28 @@ class LibraryNotifier extends AsyncNotifier<List<ModInfo>> {
 /// Bumped when a [LibraryNotifier.rescan] ends, whether or not it changed the library.
 final libraryScansProvider = StateProvider<int>((ref) => 0);
 
+/// Where a drop, a paste or Add mod files its new mods, read when it was made: the character, or null to work it out from each name,
+/// and for an agent with members its page and the tile or tab (`docs/importing-mods.md` §2).
+typedef ImportPlace = ({String? character, String? page, MemberTab? tab});
+
+/// What one drop, paste or Add mod brought, folders and archives, and where it goes.
+typedef ImportRequest = ({List<String> paths, ImportPlace place});
+
+/// The imports not finished yet, the running one first. `ImportHost` runs them one at a time.
+final importQueueProvider = NotifierProvider<ImportQueue, List<ImportRequest>>(ImportQueue.new);
+
+class ImportQueue extends Notifier<List<ImportRequest>> {
+  @override
+  List<ImportRequest> build() => const [];
+
+  void add(ImportRequest request) => state = [...state, request];
+
+  /// Takes the running one off, once it has ended.
+  void finishRunning() {
+    if (ref.mounted) state = state.sublist(1);
+  }
+}
+
 /// What the local library already has, keyed by remote identity.
 ///
 /// Derived from [libraryProvider], so a mod installed from the marketplace is

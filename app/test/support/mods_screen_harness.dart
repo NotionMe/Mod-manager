@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/models/character_info.dart';
+import 'package:zenith/screens/components/import_host.dart';
 import 'package:zenith/screens/components/library_actions_host.dart';
 import 'package:zenith/screens/mods_screen.dart';
 import 'package:zenith/services/origin_write.dart';
@@ -13,7 +14,7 @@ import 'localized_harness.dart';
 import 'temp_library.dart';
 import 'test_container.dart';
 
-/// Mounts the Library page the way `main.dart` does, under a [LibraryActionsHost], and hands back its container.
+/// Mounts the Library page the way `main.dart` does, under an [ImportHost] and a [LibraryActionsHost], and hands back its container.
 ///
 /// [selected] is the character list's row, set as the app would before any click: [characterPickedByUserProvider]
 /// stays false.
@@ -36,6 +37,9 @@ Future<ProviderContainer> pumpModsScreen(
 
   /// Anything else the test puts in place, such as the download queue or the GameBanana client.
   List<Override> overrides = const [],
+
+  /// What stands under the hosts: the Library page, or a switcher that starts on it.
+  Widget page = const ModsScreen(),
 }) async {
   final container = testContainer(
     overrides: [
@@ -50,11 +54,13 @@ Future<ProviderContainer> pumpModsScreen(
 
   await pumpLocalized(
     tester,
-    LibraryActionsHost(
-      updateFetcher: (_) async => throw StateError('no fetch expected'),
-      updatesFetcher: (_) async => throw StateError('no fetch expected'),
-      originWriter: (_, _) async => OriginWriteResult.writeFailed,
-      child: const ModsScreen(),
+    ImportHost(
+      child: LibraryActionsHost(
+        updateFetcher: (_) async => throw StateError('no fetch expected'),
+        updatesFetcher: (_) async => throw StateError('no fetch expected'),
+        originWriter: (_, _) async => OriginWriteResult.writeFailed,
+        child: page,
+      ),
     ),
     container: container,
     surfaceSize: surfaceSize,

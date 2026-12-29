@@ -32,6 +32,13 @@ Not here: installing from Browse ([`marketplace.md`](marketplace.md) §5), updat
 
 **Nothing is written to the library before step 8.** Cancelling a question before that leaves it as it was.
 
+**The import doesn't belong to the page it was dropped on.** `ImportHost` runs it above the pages, so it goes on when the user opens another page, and its questions open over whatever page is on screen. [`downloads.md`](downloads.md) §8 says why a page can't own it.
+
+**One import runs at a time.** Another drop, paste or Add mod waits its turn, and a card says so. It starts when the one before it has ended and its last window is closed, also when that one failed or was cancelled.
+
+- **It keeps the character, tile or tab it was made on**, whatever is on screen when it starts.
+- **Files dropped while an import has a window open wait as well**, when a character or All mods is under that window. No other page takes files. Paste and Add mod can't be reached from there.
+
 **An archive is deleted only once its mod is in.** When its patch or its Update it failed or couldn't be recorded, it stays for another try.
 
 **Why this order:** the folders question decides how many rows the review has. The review decides each mod's final name, which the patch question then uses.
@@ -61,7 +68,7 @@ Any other folder is one mod. Each answer is about its own item, so one drop can 
 - **A mod that the patch needs is downloaded first**, in a window that waits for it. When the patch can't go into that file, the question comes back too.
 - **A download the user cancels says nothing.** One that fails says so on its own card.
 - **A new mod whose name is taken isn't downloaded**, and says so.
-- **When the question can't be asked, the patches are left out** and named. The user can have left the page by then.
+- **When the question can't be asked, the patches are left out** and named.
 
 **A row set to Update it isn't asked about.** The user has already said what that folder is for.
 
@@ -150,7 +157,7 @@ The mod keeps its name, favourite, note, character, cover, tags and description.
 **The mod moves to another character or member only when the user picks it**, in the row or in the folders window. A guess from the name never moves it, and neither does the page it was dropped on.
 
 - **To another character:** nothing is turned on or off, as when its card is dropped on the character list.
-- **To another member of its agent:** it is turned on there when it is on ([`agent-members.md`](agent-members.md) §6.2), with the question that can come with that ([`library-screen.md`](library-screen.md) §18). When the user cancels that question, or has left the page so that it can't be asked, the mod keeps its member. A move that needs no question goes on without the page. The update is done either way.
+- **To another member of its agent:** it is turned on there when it is on ([`agent-members.md`](agent-members.md) §6.2), with the question that can come with that ([`library-screen.md`](library-screen.md) §18). When the user cancels that question, the mod keeps its member. The update is done either way.
 
 ### 5.1 What the mod is recorded as afterwards
 
