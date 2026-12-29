@@ -58,7 +58,9 @@ Make a folder next to `v3/`, named so it sorts after the others (`v4`), with a `
 
 It needs Node 22 or newer and Chrome or Chromium. It looks for `chromium`, `google-chrome` or `chrome` on the path and for a Playwright download in `~/.cache/ms-playwright`; `--chrome <path>` or `CHROME=<path>` picks one. It waits for the web fonts before each screenshot and says so when a font fails to load or an image looks blank. `--no-states` renders only the default states.
 
-## The README's banner and badges
+## The README's pictures
+
+`readme/library.webp`, `readme/loadout.webp` and `readme/install.webp` are recordings of the app, 1200 pixels wide, on the banner's backdrop. Nothing in the repository makes them, so a change to those screens needs a new recording. Mods with a revealing cover stay out of them.
 
 The badges are the three `readme/badge-*.svg` files, edited by hand. `readme/banner.html` is the banner at the top of the root `README.md`, and `readme/banner.png` its render. After a change, open the HTML in Chrome at 1280×460 and save a screenshot at 1.5× over the PNG:
 

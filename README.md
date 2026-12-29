@@ -18,8 +18,7 @@ It starts with one outfit for Ellen. A few weeks later there are sixty folders i
 
 Zenith sorts that out. All your mods live in one library, filed under the agent they belong to. **Flip a switch and the outfit is in the game. Flip it back and it's gone.**
 
-<!-- Screenshot 1: the Library on a character's page, dark theme, 1400×900 or larger. -->
-> *A screenshot of the library goes here soon.*
+<img src="design/readme/library.webp" alt="Switching outfits in the library: one click puts a mod on Belle and takes the old one off, then the same for Burnice, and Ctrl K jumps to Miyabi." width="100%">
 
 ## Why you'll like it
 
@@ -29,13 +28,15 @@ Pick an agent, see everything you have for them, and choose what they wear today
 
 Feel like changing everyone? Save the whole squad's look as a **loadout**, and switch between beach day and black tie with one press.
 
+<img src="design/readme/loadout.webp" alt="Applying the Beach day loadout: one press changes the outfits of six characters." width="100%">
+
 ### GameBanana, built in
 
 Find a mod, look through the screenshots, press Install, and it's in your library under the right agent. No browser, no unpacking, no hunting for the right folder.
 
-Already have a pile of downloads? Drop them on the window, and Zenith works out who they're for.
+<img src="design/readme/install.webp" alt="Finding a mod for Billy Kid on GameBanana inside Zenith, looking through its pictures and installing it. It ends up on Billy's page, switched on." width="100%">
 
-<!-- Screenshot 2: Browse, next to Loadouts or Updates. -->
+Already have a pile of downloads? Drop them on the window, and Zenith works out who they're for.
 
 ### Updates that can't ruin your day
 
