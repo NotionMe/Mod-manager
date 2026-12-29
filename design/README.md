@@ -58,9 +58,42 @@ Make a folder next to `v3/`, named so it sorts after the others (`v4`), with a `
 
 It needs Node 22 or newer and Chrome or Chromium. It looks for `chromium`, `google-chrome` or `chrome` on the path and for a Playwright download in `~/.cache/ms-playwright`; `--chrome <path>` or `CHROME=<path>` picks one. It waits for the web fonts before each screenshot and says so when a font fails to load or an image looks blank. `--no-states` renders only the default states.
 
-## The README's pictures
+## The README's films
 
-`readme/library.webp`, `readme/loadout.webp` and `readme/install.webp` are recordings of the app, 1200 pixels wide, on the banner's backdrop. Nothing in the repository makes them, so a change to those screens needs a new recording. Mods with a revealing cover stay out of them.
+`readme/library.webp`, `readme/loadout.webp` and `readme/install.webp` are films of the real app. Make them again after a change to the screens they show:
+
+```sh
+python3 design/tools/films/make.py
+```
+
+That makes all three and writes them to `design/readme/`. Names after it (`make.py install`) limit it to those films. Look at the result before committing it: a mod with a revealing cover must not be in it.
+
+It runs on Linux, and it needs:
+
+- `flutter` and `ffmpeg` on the path, and Python with Pillow and NumPy.
+- The mods listed in `tools/films/stage.py`, installed in the development build. It names the ones that are missing. It only reads that library.
+- For `install`, a connection to GameBanana: that film downloads its mod for real.
+
+The first film of a run can take a minute longer, because Flutter builds a native library again for the films' home folder. The next normal `flutter` run builds it once more.
+
+### How it works
+
+`make.py` takes each film through three steps. Everything in between goes to `zenith-readme-films` in the system's temporary folder, which can be deleted at any time.
+
+1. **The stage** (`tools/films/stage.py`) is a home folder with a small library, a ZZMI folder, settings and three loadouts. The mods are copies from the development library, with tidier names and made-up install dates.
+2. **The recording** (`app/test/readme/`) runs the app inside `flutter test`, so no window opens and there is no DEV badge. `<name>_film.dart` is the story: where the mouse goes, what it presses, where the camera looks. `film.dart` is the mouse, the camera and the recorder. `stage.dart` opens the app. The names don't end in `_test.dart`, so the test suite skips them.
+3. **The picture** (`tools/films/compose.py`) puts the window on the banner's backdrop and adds the camera moves, the pointer, the click ripples and the fade back to the start.
+
+The app's clock stands still while files and the network are busy, so waiting takes no time in a film. Only the download and the unpacking are filmed, sped up. Browse has no featured strip in the films, because it shows whatever is popular that day.
+
+### Changing a film
+
+- **Another story:** edit `<name>_film.dart`. `look` moves the camera, `moveTo` and `click` the mouse, and `hold` films for a number of seconds.
+- **Other mods or loadouts:** edit the lists in `stage.py`. The stories find mods by the names given there.
+- **A new film:** add a `<name>_film.dart` and its name to `FILMS` in `make.py`, then put the picture in the root `README.md`.
+- **When it stops with "Waited too long":** `shots/stuck.png` in the temporary folder shows what was on screen. For `install`, check first that its mod is still on the first page of Billy's mods.
+
+## The README's banner and badges
 
 The badges are the three `readme/badge-*.svg` files, edited by hand. `readme/banner.html` is the banner at the top of the root `README.md`, and `readme/banner.png` its render. After a change, open the HTML in Chrome at 1280×460 and save a screenshot at 1.5× over the PNG:
 
