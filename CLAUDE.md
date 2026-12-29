@@ -29,7 +29,11 @@ The Windows installer and the portable zip are built in `windows_installer/`, th
 grouped under `### Added` / `### Changed` / `### Fixed` / `### Removed`, one line each, no rationale.
 An `[Unreleased]` entry is the net change against the last published release, not against this branch's own history — a bug introduced and fixed before it ships gets no entry,
 since a "Fixed" line for it would read as if the feature always existed and only just got repaired.
-Use the `release` skill (`.claude/skills/release/SKILL.md`) to cut a release or bump the version — bumping only `pubspec.yaml` is a recurring mistake.
+
+## Releasing
+
+The version is in three files, and all three change together: `app/pubspec.yaml`, `AppConstants.appVersion` in `app/lib/core/constants.dart`, and `MyAppVersion` in `windows_installer/setup.iss`. Changing only `pubspec.yaml` is a recurring mistake.
+At a release, `## [Unreleased]` becomes `## [x.y.z] - <date>` with a new empty one above it, the commit is tagged `vx.y.z`, and a `stable/vx.y.z` branch is made at that tag.
 
 ## Commits
 
