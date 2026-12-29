@@ -245,7 +245,11 @@ class _SectionList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 2,
         children: [
-          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 16), child: title),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+            // "Налаштування" is wider than the column at full size.
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: title),
+          ),
           ...items,
         ],
       ),

@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenith/core/constants.dart';
 import 'package:zenith/screens/components/settings/about_section.dart';
 import 'package:zenith/screens/components/settings/folders_section.dart';
 import 'package:zenith/screens/components/settings/launch_section.dart';
 import 'package:zenith/screens/components/settings/mods_section.dart';
 import 'package:zenith/screens/components/settings/storage_section.dart';
 import 'package:zenith/screens/settings_screen.dart';
+import 'package:zenith/screens/shell/app_sidebar.dart';
 import 'package:zenith/utils/state_providers.dart';
 
-import 'support/all_mods_harness.dart' show loadTableFonts;
+import 'support/all_mods_harness.dart' show loadDisplayFont, loadTableFonts;
 import 'support/localized_harness.dart';
 import 'support/test_container.dart';
+import 'support/text_lines.dart';
 
 /// The Settings page: the list of sections, and how it moves between them.
 void main() {
@@ -21,9 +24,11 @@ void main() {
     WidgetTester tester, {
     SettingsSection section = SettingsSection.folders,
     Size size = const Size(1200, 500),
+    Locale locale = const Locale('en'),
   }) async {
     // The test font draws every glyph a full em wide, which no row of the page is laid out for.
     await loadTableFonts(tester);
+    await loadDisplayFont(tester);
     container = testContainer(
       overrides: [
         xxmiLauncherProvider.overrideWith((ref) async => null),
@@ -35,7 +40,7 @@ void main() {
     );
     addTearDown(container.dispose);
     container.read(settingsSectionProvider.notifier).state = section;
-    await pumpLocalized(tester, const SettingsScreen(), container: container, surfaceSize: size);
+    await pumpLocalized(tester, const SettingsScreen(), container: container, surfaceSize: size, locale: locale);
     expectBuilt(SettingsScreen);
   }
 
@@ -53,6 +58,26 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byType(FoldersSection), findsOneWidget);
     expect(scrolled(tester), 0);
+  });
+
+  group('the title stays on one line', () {
+    for (final (name, width, height) in const [
+      ('the default window', AppConstants.defaultWindowWidth, AppConstants.defaultWindowHeight),
+      ('the smallest window', AppConstants.minWindowWidth, AppConstants.minWindowHeight),
+    ]) {
+      testWidgets('in Ukrainian, in $name', (tester) async {
+        await pumpPage(tester, size: Size(width - AppSidebar.width, height), locale: const Locale('uk'));
+        expect(linesOf(tester, 'Налаштування'), 1);
+      });
+    }
+
+    testWidgets('and at its full size in English', (tester) async {
+      await pumpPage(tester);
+      final title = find.text('Settings');
+      expect(linesOf(tester, 'Settings'), 1);
+      expect(tester.getTopLeft(title), const Offset(32, 28));
+      expect(tester.getRect(title).height, tester.getSize(title).height, reason: 'not scaled down');
+    });
   });
 
   testWidgets('pressing a section scrolls the page to it', (tester) async {

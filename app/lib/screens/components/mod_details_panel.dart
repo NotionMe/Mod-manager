@@ -96,37 +96,51 @@ class ModDetailsPanel extends ConsumerWidget {
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: palette.divider))),
             child: Row(
               children: [
+                Text(
+                  loc.t('library.details.heading').toUpperCase(),
+                  style: ZenithType.of(context).caps.copyWith(color: palette.text3),
+                ),
+                // The heading stays whole, and Edit info's label is what a narrow panel cuts short.
                 Expanded(
-                  child: Text(
-                    loc.t('library.details.heading').toUpperCase(),
-                    style: ZenithType.of(context).caps.copyWith(color: palette.text3),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        style: smallButtonStyle(context, iconOnly: true),
+                        tooltip: loc.t(
+                          mod.isFavorite ? 'mods.context_menu.favorite_remove' : 'mods.context_menu.favorite_add',
+                        ),
+                        isSelected: mod.isFavorite,
+                        onPressed: onFavoriteToggle,
+                        icon: const Icon(Icons.star_outline_rounded),
+                        selectedIcon: const Icon(Icons.star_rounded),
+                      ),
+                      Flexible(
+                        child: TextButton.icon(
+                          style: smallButtonStyle(context),
+                          onPressed: onEdit,
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text(
+                            loc.t('library.details.edit_info'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        style: smallButtonStyle(context, iconOnly: true),
+                        tooltip: loc.t('library.details.open_page'),
+                        onPressed: () => onOpenPage(ModPageTab.overview),
+                        icon: const Icon(Icons.open_in_full_rounded),
+                      ),
+                      IconButton(
+                        style: smallButtonStyle(context, iconOnly: true),
+                        tooltip: loc.t('library.details.close'),
+                        onPressed: onClose,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
                   ),
-                ),
-                IconButton(
-                  style: smallButtonStyle(context, iconOnly: true),
-                  tooltip: loc.t(mod.isFavorite ? 'mods.context_menu.favorite_remove' : 'mods.context_menu.favorite_add'),
-                  isSelected: mod.isFavorite,
-                  onPressed: onFavoriteToggle,
-                  icon: const Icon(Icons.star_outline_rounded),
-                  selectedIcon: const Icon(Icons.star_rounded),
-                ),
-                TextButton.icon(
-                  style: smallButtonStyle(context),
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(loc.t('library.details.edit_info')),
-                ),
-                IconButton(
-                  style: smallButtonStyle(context, iconOnly: true),
-                  tooltip: loc.t('library.details.open_page'),
-                  onPressed: () => onOpenPage(ModPageTab.overview),
-                  icon: const Icon(Icons.open_in_full_rounded),
-                ),
-                IconButton(
-                  style: smallButtonStyle(context, iconOnly: true),
-                  tooltip: loc.t('library.details.close'),
-                  onPressed: onClose,
-                  icon: const Icon(Icons.close_rounded),
                 ),
               ],
             ),
