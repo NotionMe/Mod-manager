@@ -48,6 +48,7 @@ Characters, All mods and Updates are one page with three views, so moving betwee
 - **Colours on top of a mod's picture are the same in both themes** (`artworkScrim`, `onArtwork` and the like), since the picture is.
 - **On the light ground the accent has two forms.** Text, icons and the focus ring use one dark enough to read (`primary` in the colour scheme). The main button has fills of its own, from the `ButtonStates` board.
 - **The Paper accent only fills the main button and a chosen chip**, and is violet everywhere else ([`configuration.md`](configuration.md) §5).
+- **The user's own accent can be any colour**, so `ZenithPalette.readable` finds the shade of it that reads at 4.5:1 on each ground. Every other shade the palette needs is mixed from that one.
 - **The switch is the app's own** (`ZenithSwitch`), since Material's can't change its size.
 
 ### Buttons

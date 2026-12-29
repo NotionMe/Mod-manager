@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The app is now called Zenith instead of ZZZ Mod Manager. Your settings move along the first time you start it.
 - Zenith is licensed under the GPL-3.0.
-- A new look, in dark or light, with four accent colours. It follows your system until you pick one.
+- A new look, in dark or light, with four accent colours or one of your own. It follows your system until you pick one.
 - The Library lists every agent with their portrait, how many mods they have and how many are on.
 - Clicking a mod opens its details beside the list. Its switch turns it on and off. You can drag it to another character without holding it first.
 - The Single/Multi switch is now **One at a time**, and each character has their own.

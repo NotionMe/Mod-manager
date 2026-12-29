@@ -133,10 +133,11 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
 
 /// The surface a menu or a picker's list sits on: the canvas's `.menu`.
 class ZenithMenuSurface extends StatelessWidget {
-  const ZenithMenuSurface({super.key, required this.child, this.width});
+  const ZenithMenuSurface({super.key, required this.child, this.width, this.padding = const EdgeInsets.all(6)});
 
   final Widget child;
   final double? width;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +146,7 @@ class ZenithMenuSurface extends StatelessWidget {
       type: MaterialType.transparency,
       child: Container(
         width: width,
-        padding: const EdgeInsets.all(6),
+        padding: padding,
         decoration: BoxDecoration(
           color: palette.menu,
           borderRadius: BorderRadius.circular(12),

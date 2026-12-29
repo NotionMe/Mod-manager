@@ -11,7 +11,7 @@ import 'type_scale.dart';
 ///
 /// Sizes in here are geometry from the design (control heights, radii, padding). Text sizes come from
 /// `type_scale.dart` only.
-ThemeData buildAppTheme({required Brightness brightness, required AccentChoice accent}) {
+ThemeData buildAppTheme({required Brightness brightness, required Accent accent}) {
   final p = ZenithPalette.forBrightness(brightness, accent);
   final text = appTextGeometry();
 

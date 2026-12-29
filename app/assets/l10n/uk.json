@@ -2227,7 +2227,15 @@
       "accent_violet": "Фіолетовий",
       "accent_paper": "Папір",
       "accent_lime": "Лаймовий",
-      "accent_teal": "Бірюзовий"
+      "accent_teal": "Бірюзовий",
+      "accent_own": "Власний колір",
+      "own_strength": "Насиченість і яскравість",
+      "own_hue": "Відтінок",
+      "own_code": "Код кольору",
+      "own_lighter": "Висвітлено",
+      "own_lighter_why": "Показано світлішим, щоб лишався розбірливим у темній темі.",
+      "own_darker": "Затемнено",
+      "own_darker_why": "Показано темнішим, щоб лишався розбірливим у світлій темі."
     },
     "launch": {
       "subtitle_linux": "У Linux гра працює через Proton, тож Zenith має знати, як запускати XXMI.",

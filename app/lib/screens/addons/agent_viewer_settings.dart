@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/addon.dart';
 import '../../services/addons/addon_settings.dart';
 import '../../utils/short_number.dart';
+import '../components/colour_field.dart';
 import '../components/swatch_button.dart';
 import '../components/zenith_controls.dart';
 import '../shell/keycap.dart' show keycapSentence;
@@ -85,7 +85,7 @@ class AgentViewerSettings extends StatelessWidget {
 }
 
 /// The colour of the green screen, as 0xRRGGBB: five to pick from, and a field for any other.
-class _GreenScreen extends StatelessWidget {
+class _GreenScreen extends ConsumerWidget {
   const _GreenScreen({required this.colour, required this.onChanged});
 
   final int colour;
@@ -102,7 +102,7 @@ class _GreenScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final loc = context.loc;
     final onChanged = this.onChanged;
     return SettingCard(
@@ -146,7 +146,21 @@ class _GreenScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              _ColourField(colour: colour, onChanged: onChanged),
+              ColourField(
+                label: loc.t('addons.set.green_screen_code'),
+                colour: colour,
+                onChanged: onChanged,
+                width: 112,
+                height: 30,
+                // As it is on disk now, which this widget may not have been given yet.
+                now: () =>
+                    ref
+                        .read(addonSettingsProvider(AddonId.agentViewer))
+                        .value
+                        ?.settings
+                        .greenScreen ??
+                    colour,
+              ),
             ],
           ),
         ],
@@ -156,124 +170,6 @@ class _GreenScreen extends StatelessWidget {
 }
 
 Color _opaque(int colour) => Color(colour).withValues(alpha: 1);
-
-/// The colour as a code that can be typed over: read on Enter, and when the field loses the focus.
-class _ColourField extends ConsumerStatefulWidget {
-  const _ColourField({required this.colour, required this.onChanged});
-
-  final int colour;
-  final Future<void> Function(int colour)? onChanged;
-
-  @override
-  ConsumerState<_ColourField> createState() => _ColourFieldState();
-}
-
-class _ColourFieldState extends ConsumerState<_ColourField> {
-  late final _text = TextEditingController(text: _codeOf(widget.colour));
-  late final _focus = FocusNode()..addListener(_onFocus);
-
-  static String _codeOf(int colour) =>
-      '#${colour.toRadixString(16).padLeft(6, '0').toUpperCase()}';
-
-  /// The colour that [code] is, as #RRGGBB or #RGB, with or without the #. Null when it is none.
-  static int? _colourOf(String code) {
-    final digits = RegExp(
-      r'^#?([0-9a-f]{3}|[0-9a-f]{6})$',
-      caseSensitive: false,
-    ).firstMatch(code)?[1];
-    if (digits == null) return null;
-    return int.parse(
-      digits.length == 6
-          ? digits
-          : [for (final digit in digits.split('')) digit * 2].join(),
-      radix: 16,
-    );
-  }
-
-  @override
-  void didUpdateWidget(_ColourField old) {
-    super.didUpdateWidget(old);
-    if (old.colour != widget.colour) _text.text = _codeOf(widget.colour);
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _onFocus() {
-    if (!_focus.hasFocus) unawaited(_read());
-  }
-
-  Future<void> _read() async {
-    final typed = _text.text;
-    final colour = _colourOf(typed);
-    if (colour != null && colour != widget.colour) {
-      await widget.onChanged?.call(colour);
-      if (!mounted || _text.text != typed) return;
-    }
-    // As it is on disk now, which this widget may not have been given yet.
-    final now = ref.read(addonSettingsProvider(AddonId.agentViewer)).value;
-    _text.text = _codeOf(now?.settings.greenScreen ?? widget.colour);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = ZenithPalette.of(context);
-    final enabled = widget.onChanged != null;
-    final theme = Theme.of(context).inputDecorationTheme;
-    InputBorder? rounded(InputBorder? border) => border is OutlineInputBorder
-        ? border.copyWith(borderRadius: BorderRadius.circular(7))
-        : border;
-    const height = 30.0;
-    final style = ZenithType.of(context).mono.copyWith(color: palette.text);
-    final around = (height - style.fontSize! * style.height!) / 2;
-    final field = SizedBox(
-      width: 112,
-      height: height,
-      child: Semantics(
-        label: context.loc.t('addons.set.green_screen_code'),
-        child: TextField(
-          controller: _text,
-          focusNode: _focus,
-          enabled: enabled,
-          // Keeps the focus, which Enter would take from the field.
-          onEditingComplete: () => unawaited(_read()),
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(RegExp(r'\s')),
-            LengthLimitingTextInputFormatter(7),
-          ],
-          style: style,
-          decoration: InputDecoration(
-            constraints: const BoxConstraints(),
-            // What is left of the height around one line, which the border goes around.
-            contentPadding: EdgeInsets.fromLTRB(0, around, 10, around),
-            prefixIconConstraints: const BoxConstraints(),
-            prefixIcon: Padding(
-              // The field itself adds the other 4 before its text.
-              padding: const EdgeInsets.only(left: 10, right: 4),
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: _opaque(widget.colour),
-                  borderRadius: BorderRadius.circular(4),
-                  border: swatchLine(palette),
-                ),
-              ),
-            ),
-            enabledBorder: rounded(theme.enabledBorder),
-            focusedBorder: rounded(theme.focusedBorder),
-            disabledBorder: rounded(theme.enabledBorder),
-          ),
-        ),
-      ),
-    );
-    return enabled ? field : Opacity(opacity: 0.4, child: field);
-  }
-}
 
 /// A speed, shown as how many times the author's own it is.
 class _Speed extends StatefulWidget {

@@ -119,9 +119,51 @@ void main() {
     });
 
     test('an unknown stored accent falls back to violet', () {
-      expect(AccentChoice.parse('teal'), AccentChoice.teal);
-      expect(AccentChoice.parse('dark-blue'), AccentChoice.violet);
-      expect(AccentChoice.parse(null), AccentChoice.violet);
+      expect(Accent.parse('teal', ''), AccentChoice.teal);
+      expect(Accent.parse('teal', '#FF8A5C'), AccentChoice.teal);
+      expect(Accent.parse('dark-blue', '#FF8A5C'), AccentChoice.violet);
+      expect(Accent.parse(null, null), AccentChoice.violet);
+      expect(Accent.parse('own', '#FF8A5C'), const OwnAccent(0xFF8A5C));
+      expect(Accent.parse('own', ''), AccentChoice.violet);
+      expect(Accent.parse('own', 'orange'), AccentChoice.violet);
+    });
+
+    test("the user's own accent is one colour everywhere, as picked where it reads", () {
+      const orange = Color(0xFFFF8A5C);
+      final dark = ZenithPalette.dark(const OwnAccent(0xFF8A5C));
+      expect([dark.accent, dark.primary, dark.link], everyElement(orange));
+      const blue = Color(0xFF1B3FA0);
+      final light = ZenithPalette.light(const OwnAccent(0x1B3FA0));
+      expect([light.accent, light.primary], everyElement(blue));
+    });
+
+    test("the user's own accent reads in both themes, whatever its colour", () {
+      double contrast(Color a, Color b) {
+        final (x, y) = (a.computeLuminance(), b.computeLuminance());
+        return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+      }
+
+      for (var hue = 0.0; hue < 360; hue += 15) {
+        for (final saturation in [0.0, 0.3, 0.7, 1.0]) {
+          for (final value in [0.0, 0.2, 0.5, 0.8, 1.0]) {
+            final picked = HSVColor.fromAHSV(1, hue, saturation, value).toColor();
+            final accent = OwnAccent(picked.toARGB32() & 0xFFFFFF);
+            for (final brightness in Brightness.values) {
+              final p = ZenithPalette.forBrightness(brightness, accent);
+              for (final (what, text, ground) in [
+                ('the accent on the page', p.accent, p.ground),
+                ('the accent on a settings card', p.accent, p.field),
+                ('a link', p.link, p.ground),
+                ('text on the accent', p.onAccent, p.accent),
+                ('text on the main button', p.onPrimary, p.primary),
+                ('a chosen chip', p.selected.foreground, p.selected.background),
+              ]) {
+                expect(contrast(text, ground), greaterThanOrEqualTo(4.49), reason: '$what, ${accent.code} $brightness');
+              }
+            }
+          }
+        }
+      }
     });
   });
 

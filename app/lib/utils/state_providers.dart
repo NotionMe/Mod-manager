@@ -920,7 +920,11 @@ final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);
 /// The accent colour: what marks a mod as on, the primary button, links.
 ///
 /// Hydrated from `config.json`'s `accent` key in `ApiService.initialize` and written through `ApiService.setAccent`.
-final accentProvider = StateProvider<AccentChoice>((ref) => AccentChoice.violet);
+final accentProvider = StateProvider<Accent>((ref) => AccentChoice.violet);
+
+/// The accent colour the user last picked, null when they never did. It stays while one of the app's own is on, so
+/// they can go back to it.
+final ownAccentProvider = StateProvider<OwnAccent?>((ref) => null);
 
 /// What the desktop itself is set to, kept current by `MyApp`'s observer.
 ///

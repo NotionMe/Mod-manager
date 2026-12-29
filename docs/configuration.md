@@ -34,6 +34,7 @@ The app data folder is `~/.local/share/zenith` on Linux and `%APPDATA%\zenith` o
   "one_at_a_time": { "cat_ui": true },
   "theme": "system",
   "accent": "violet",
+  "own_accent": "#FF8A5C",
   "launch_target": "",
   "launch_arguments": "--nogui --xxmi ZZMI",
   "wine_runner": "/home/user/.local/share/Steam/compatibilitytools.d/GE-Proton10-1/proton",
@@ -93,7 +94,8 @@ The key is the same in both places. A mod is named by its folder in the keys abo
 | Key | Default | Holds |
 |---|---|---|
 | `theme` | empty, read as `system` | `light`, `system` or `dark` |
-| `accent` | empty, read as `violet` | `violet`, `paper`, `lime` or `teal` |
+| `accent` | empty, read as `violet` | `violet`, `paper`, `lime`, `teal`, or `own` for the colour in `own_accent` |
+| `own_accent` | empty | The accent colour the user picked themselves, as `#RRGGBB`. It stays while another accent is on, so they can go back to it |
 | `language` | `en` | The language code, `en` or `uk` |
 | `sort_mode` | `added` | How **the library** is sorted (`ModSort`) |
 | `hide_empty_characters` | `false` | **Hide empty**, in the character list ([`library-screen.md` §2](library-screen.md#2-the-character-list)) |
@@ -250,7 +252,11 @@ A mod's shader files follow too ([`shader-fixes.md`](shader-fixes.md)). What hap
 
 Anything that asks whether the app is dark asks `isDarkModeProvider`. The theme is built from it too, so the two can't disagree.
 
-**The accent is a setting of its own**, and `buildAppTheme` takes both. *Paper* is the one that isn't a single colour: next to white text it would mark nothing. So it fills only the main button and a chosen chip, and everything else stays violet. A swatch shows the colour as it is on the current ground.
+**The accent is a setting of its own**, and `buildAppTheme` takes both. *Paper* is the one that isn't a single colour: next to white text it would mark nothing. So it fills only the main button and a chosen chip, and everything else stays violet. The swatch of each of the four shows the colour as it is on the current ground.
+
+**The user can also pick a colour of their own, and any colour is allowed.** Zenith keeps it as picked. A theme where it can't be read shows another shade of it, lighter on dark and darker on light, and the picker says so. That shade is worked out per theme and never stored, so switching themes doesn't change the user's choice.
+
+**Dragging in the picker changes the app at once, but saves only once the colour rests.** A drag changes it many times a second, and each save writes the whole file.
 
 ### Progress belongs on the control, not over the page
 

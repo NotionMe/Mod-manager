@@ -216,7 +216,7 @@ void main() {
     final service = await build();
     await service.setPaths('/mods', '/game');
     await service.setTheme('light');
-    await service.setAccent('teal');
+    await service.setAccent('own', own: '#FF8A5C');
     await service.setLaunchTarget('/games/XXMI Launcher.exe');
     await service.setLaunchArguments('--nogui --xxmi ZZMI -use-d3d11');
     await service.setWineRunner('/proton/GE/proton');
@@ -252,6 +252,7 @@ void main() {
       'save_mods_path': next.saveModsPath,
       'theme': next.theme,
       'accent': next.accent,
+      'own_accent': next.ownAccent,
       'launch_target': next.launchTarget,
       'launch_arguments': next.launchArguments,
       'wine_runner': next.wineRunner,
@@ -301,6 +302,14 @@ void main() {
     expect(next.marketplaceTurnOnAfterInstall, isTrue,
         reason: 'marketplace_turn_on_after_install did not survive the restart');
     expect(next.importTurnOnAfter, isTrue, reason: 'import_turn_on_after did not survive the restart');
+  });
+
+  test("picking one of the app's accents keeps the user's own colour", () async {
+    final service = await build();
+    await service.setAccent('own', own: '#FF8A5C');
+    await service.setAccent('teal');
+    final json = await readFile();
+    expect((json['accent'], json['own_accent']), ('teal', '#FF8A5C'));
   });
 
   test('the Mods settings start on their defaults, and a value of the wrong kind is ignored', () async {

@@ -92,7 +92,7 @@ class _GbTopSubsCarouselState extends ConsumerState<GbTopSubsCarousel> {
 
   /// The ink theme the overlays are drawn in, built once per accent rather than on every slide change.
   ThemeData? _dark;
-  AccentChoice? _darkAccent;
+  Accent? _darkAccent;
 
   @override
   void initState() {

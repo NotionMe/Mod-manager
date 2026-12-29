@@ -2076,7 +2076,15 @@
       "accent_violet": "Violet",
       "accent_paper": "Paper",
       "accent_lime": "Lime",
-      "accent_teal": "Teal"
+      "accent_teal": "Teal",
+      "accent_own": "Your own colour",
+      "own_strength": "Strength and brightness",
+      "own_hue": "Hue",
+      "own_code": "Colour code",
+      "own_lighter": "Shown lighter",
+      "own_lighter_why": "Shown lighter, so it stays readable in the dark theme.",
+      "own_darker": "Shown darker",
+      "own_darker_why": "Shown darker, so it stays readable in the light theme."
     },
     "launch": {
       "subtitle_linux": "On Linux the game runs through Proton, so Zenith needs to know how to start XXMI.",

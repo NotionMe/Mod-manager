@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenith/core/palette.dart';
 import 'package:zenith/services/api_service.dart';
 import 'package:zenith/utils/dev_sandbox.dart';
 import 'package:zenith/utils/path_helper.dart';
@@ -50,6 +51,30 @@ void main() {
     await ApiService.initialize(container: container);
 
     expect(container.read(localeProvider).languageCode, 'uk');
+  });
+
+  test("the user's own accent survives a restart, also while another one is on", () async {
+    Future<ProviderContainer> restart() async {
+      ApiService.resetForTests();
+      ApiService.allowInitializeForTests();
+      // Only config.json is left, as after a move to another machine.
+      SharedPreferences.setMockInitialValues({});
+      final next = testContainer();
+      addTearDown(next.dispose);
+      await ApiService.initialize(container: next);
+      return next;
+    }
+
+    const own = OwnAccent(0xFF8A5C);
+    await ApiService.initialize(container: container);
+    // Not waited for one by one, as while the colour is being picked.
+    await Future.wait([ApiService.setAccent(const OwnAccent(0x123456)), ApiService.setAccent(own)]);
+    var next = await restart();
+    expect((next.read(accentProvider), next.read(ownAccentProvider)), (own, own));
+
+    await ApiService.setAccent(AccentChoice.lime);
+    next = await restart();
+    expect((next.read(accentProvider), next.read(ownAccentProvider)), (AccentChoice.lime, own));
   });
 
   test('a development build leaves the platform settings store alone, since it is outside the sandbox', () async {

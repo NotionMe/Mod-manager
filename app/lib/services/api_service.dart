@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:material_ui/material_ui.dart' show ThemeMode;
-import 'package:zenith/core/palette.dart' show AccentChoice;
+import 'package:zenith/core/palette.dart' show Accent, OwnAccent;
 import 'package:zenith/utils/state_providers.dart';
 import 'package:zenith/utils/theme_setting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -136,7 +136,8 @@ class ApiService {
       _container!.read(themeModeProvider.notifier).state =
           parseThemeMode(_configService!.theme);
       _container!.read(accentProvider.notifier).state =
-          AccentChoice.parse(_configService!.accent);
+          Accent.parse(_configService!.accent, _configService!.ownAccent);
+      _container!.read(ownAccentProvider.notifier).state = OwnAccent.parse(_configService!.ownAccent);
       _container!.read(updateCheckOnLaunchProvider.notifier).state =
           _configService!.updateCheckOnLaunch;
       _container!.read(hideEmptyCharactersProvider.notifier).state = _configService!.hideEmptyCharacters;
@@ -504,11 +505,11 @@ class ApiService {
     _container?.read(wineUseUmuProvider.notifier).state = useUmu;
   }
 
-  /// Persists the accent and applies it immediately.
-  static Future<void> setAccent(AccentChoice accent) async {
+  /// Persists the accent, and with [OwnAccent] its colour too. The one who picked it has applied it already: a save that
+  /// ends while the next colour is being picked must not put an older one back.
+  static Future<void> setAccent(Accent accent) async {
     await initialize();
-    await _configService!.setAccent(accent.name);
-    _container?.read(accentProvider.notifier).state = accent;
+    await _configService!.setAccent(accent.stored, own: accent is OwnAccent ? accent.code : null);
   }
 
   /// Persists whether the update check runs on its own at startup.

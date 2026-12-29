@@ -1,7 +1,52 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
-/// The accent picked in Settings › Appearance, stored by [name] under `config.json`'s `accent` key.
-enum AccentChoice {
+import '../utils/colour_code.dart';
+
+/// The accent picked in Settings › Appearance: one of the app's own ([AccentChoice]) or the user's ([OwnAccent]).
+sealed class Accent {
+  /// What `config.json`'s `accent` key holds.
+  String get stored;
+
+  /// Reads the stored `accent` and `own_accent`, falling back to [AccentChoice.violet] for anything this build doesn't
+  /// know.
+  static Accent parse(Object? accent, Object? own) =>
+      accent == OwnAccent.storedName ? OwnAccent.parse(own) ?? AccentChoice.violet : AccentChoice.parse(accent);
+}
+
+/// A colour the user picked, as 0xRRGGBB. It is kept as picked, and each theme shows the shade of it that reads there
+/// ([ZenithPalette.readable]).
+@immutable
+class OwnAccent implements Accent {
+  const OwnAccent(this.rgb);
+
+  static const storedName = 'own';
+
+  final int rgb;
+
+  @override
+  String get stored => storedName;
+
+  Color get color => Color(0xFF000000 | rgb);
+
+  /// What `config.json`'s `own_accent` key holds.
+  String get code => colourCode(rgb);
+
+  static OwnAccent? parse(Object? code) {
+    final rgb = code is String ? parseColourCode(code) : null;
+    return rgb == null ? null : OwnAccent(rgb);
+  }
+
+  @override
+  bool operator ==(Object other) => other is OwnAccent && other.rgb == rgb;
+
+  @override
+  int get hashCode => rgb.hashCode;
+}
+
+/// The app's own accents, each stored by its name.
+enum AccentChoice implements Accent {
   violet,
 
   /// Paper-white fills the primary button and a selected chip, ink on the paper theme; everything else the accent
@@ -9,6 +54,9 @@ enum AccentChoice {
   paper,
   lime,
   teal;
+
+  @override
+  String get stored => name;
 
   /// Reads a stored value, falling back to [violet] for anything this build doesn't know.
   static AccentChoice parse(Object? value) =>
@@ -56,7 +104,7 @@ class TonePair {
 /// Every colour the app paints with. `core/app_theme.dart` builds the Material theme from it, and a widget that
 /// needs a colour Material has no slot for reads it here through [ZenithPalette.of], never from a literal.
 ///
-/// Two grounds, dark ink and light paper, each with four accents. [accent] marks what is on or selected, and links.
+/// Two grounds, dark ink and light paper, each with four accents and the user's own. [accent] marks what is on or selected, and links.
 /// [primary] fills the primary button: the accent, paper-white with the Paper accent on ink and ink with it on paper,
 /// and violet darkened to read on paper.
 @immutable
@@ -456,10 +504,40 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
     Color(0xFF008300),
   ];
 
-  factory ZenithPalette.forBrightness(Brightness brightness, AccentChoice accent) =>
+  factory ZenithPalette.forBrightness(Brightness brightness, Accent accent) =>
       brightness == Brightness.dark ? ZenithPalette.dark(accent) : ZenithPalette.light(accent);
 
-  factory ZenithPalette.dark(AccentChoice accent) {
+  /// The rainbow on the tile for the user's own accent, from the top clockwise.
+  static const List<Color> ownAccentTile = [
+    Color(0xFFFF6B6B),
+    Color(0xFFFFD24D),
+    Color(0xFF6BE585),
+    Color(0xFF4DC9FF),
+    Color(0xFF8F7BFF),
+    Color(0xFFFF6BD0),
+    Color(0xFFFF6B6B),
+  ];
+
+  /// The shade of [color] that reads as text in the theme of [brightness], at 4.5:1: lighter on ink or darker on
+  /// paper, with its hue and strength kept. A colour that reads already stays as it is.
+  static Color readable(Color color, Brightness brightness) {
+    final onInk = brightness == Brightness.dark;
+    final ground = (onInk ? const Color(0xFF101114) : const Color(0xFFEFEAE4)).computeLuminance();
+    bool reads(Color shade) {
+      final luminance = shade.computeLuminance();
+      return (math.max(luminance, ground) + 0.05) / (math.min(luminance, ground) + 0.05) >= 4.5;
+    }
+
+    final picked = HSLColor.fromColor(color);
+    var shade = color;
+    for (var step = 1; step <= 100 && !reads(shade); step++) {
+      final lightness = picked.lightness + (onInk ? step : -step) / 100;
+      shade = picked.withLightness(lightness.clamp(0.0, 1.0)).toColor();
+    }
+    return shade;
+  }
+
+  factory ZenithPalette.dark(Accent accent) {
     const violet = Color(0xFFA98BFF);
     const paper = Color(0xFFF3EFEB);
     const ink = Color(0xFF15161C);
@@ -468,6 +546,7 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
       AccentChoice.violet || AccentChoice.paper => violet,
       AccentChoice.lime => const Color(0xFFC8F031),
       AccentChoice.teal => const Color(0xFF5FE1D9),
+      OwnAccent(:final color) => readable(color, Brightness.dark),
     };
     const onAccent = Color(0xFF0B0C0E);
     final isPaper = accent == AccentChoice.paper;
@@ -600,15 +679,18 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
 
   /// The paper theme. The accents are darkened to read on paper, except in the primary button's fill (the canvas's
   /// `ButtonStates`): violet's darkened accent with white text, ink with paper text for the Paper accent, and lime's
-  /// and teal's own bright accent with ink text, which reads on it where white would not.
-  factory ZenithPalette.light(AccentChoice accent) {
+  /// and teal's own bright accent with ink text, which reads on it where white would not. The user's own accent is one
+  /// colour everywhere, with white text.
+  factory ZenithPalette.light(Accent accent) {
     const ink = Color(0xFF15161C);
     const paper = Color(0xFFF3EFEB);
+    const card = Color(0xFFF8F5F1);
     final (primary, onPrimary) = switch (accent) {
       AccentChoice.violet => (const Color(0xFF6B45D9), const Color(0xFFFFFFFF)),
       AccentChoice.paper => (ink, paper),
       AccentChoice.lime => (const Color(0xFFC8F031), const Color(0xFF0B0C0E)),
       AccentChoice.teal => (const Color(0xFF5FE1D9), const Color(0xFF0B0C0E)),
+      OwnAccent(:final color) => (readable(color, Brightness.light), const Color(0xFFFFFFFF)),
     };
     const violetSelected = TonePair(Color(0xFFE6DEFB), Color(0xFF3D2496), Color(0xFFB9A6F0));
     final (accentColor, link, selected) = switch (accent) {
@@ -626,6 +708,16 @@ class ZenithPalette extends ThemeExtension<ZenithPalette> {
         const Color(0xFF00736D),
         const Color(0xFF00625D),
         const TonePair(Color(0xFFD4E7E6), Color(0xFF00453F), Color(0xFF8CC0BD)),
+      ),
+      // The shares that lime's and teal's colours above come to.
+      OwnAccent() => (
+        primary,
+        Color.lerp(primary, Colors.black, 0.15)!,
+        TonePair(
+          Color.lerp(card, primary, 0.14)!,
+          Color.lerp(primary, Colors.black, 0.4)!,
+          Color.lerp(card, primary, 0.45),
+        ),
       ),
     };
     // Paper's selected is paper on an ink fill, while its accent is violet's, so it takes violet's.

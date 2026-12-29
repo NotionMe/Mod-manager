@@ -6,6 +6,8 @@ import '../../core/palette.dart';
 ///
 /// [outlined] is for a colour that can be close to the ground it stands on.
 /// It then has a thin line around it, and a gap inside the border it has while it is [selected].
+///
+/// [gradient] is painted in place of [color], and [child] on top of either.
 class SwatchButton extends StatelessWidget {
   const SwatchButton({
     super.key,
@@ -14,6 +16,8 @@ class SwatchButton extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.outlined = false,
+    this.gradient,
+    this.child,
   });
 
   final String label;
@@ -21,6 +25,8 @@ class SwatchButton extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final bool outlined;
+  final Gradient? gradient;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +37,7 @@ class SwatchButton extends StatelessWidget {
       padding: outlined && selected ? const EdgeInsets.all(2) : null,
       decoration: BoxDecoration(
         color: outlined ? null : color,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: selected ? palette.text : Colors.transparent,
@@ -45,7 +52,7 @@ class SwatchButton extends StatelessWidget {
                 border: selected ? null : swatchLine(palette),
               ),
             )
-          : null,
+          : child,
     );
     return Tooltip(
       message: label,

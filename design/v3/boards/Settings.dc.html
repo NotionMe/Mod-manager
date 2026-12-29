@@ -58,6 +58,22 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 .seg button.on{background:#24272C;color:#ECEDEE}
 .swatch{width:30px;height:30px;border-radius:8px;border:2px solid transparent;cursor:pointer;padding:0}
 .swatch.on{border-color:#ECEDEE}
+.swatch.any{position:relative;background:conic-gradient(#FF6B6B,#FFD24D,#6BE585,#4DC9FF,#8F7BFF,#FF6BD0,#FF6B6B) border-box}
+.swatch.any.own::after{content:"";position:absolute;inset:4px;border-radius:4px;border:2px solid #101114;background:var(--own)}
+.pick{position:absolute;right:-6px;bottom:calc(100% + 12px);z-index:8;display:flex;flex-direction:column;gap:12px;width:264px;padding:12px;border-radius:14px;background:#141619;border:1px solid #33363D;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.sv{position:relative;height:150px;border-radius:9px;cursor:crosshair;touch-action:none;outline:0;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#FFF,transparent),var(--hue)}
+.sv:focus-visible{box-shadow:0 0 0 2px #141619,0 0 0 4px var(--ac)}
+.sv i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #FFF;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
+.huebar{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;margin:0;border-radius:999px;outline:0;cursor:pointer;background:linear-gradient(to right,#F00,#FF0,#0F0,#0FF,#00F,#F0F,#F00)}
+.huebar::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:2px solid #FFF;background:var(--hue);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.huebar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:2px solid #FFF;background:var(--hue);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.huebar:focus-visible{box-shadow:0 0 0 2px #141619,0 0 0 4px var(--ac)}
+.hex{display:flex;align-items:center;gap:8px;width:112px;height:32px;padding:0 10px;border-radius:7px;border:1px solid #2F3239;background:#101114}
+.hex:focus-within{border-color:color-mix(in srgb,var(--ac) 60%,#2F3239)}
+.hex i{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.hex input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;font-size:12px}
+.fit{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:#A9ADB5}
+.fit i{width:14px;height:14px;border-radius:4px;flex:none;background:var(--ac)}
 .ok{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#C9CCD2}
 .inp{width:280px;max-width:100%;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2F3239;background:#101114;outline:0;color:#ECEDEE}
 .inp:focus{border-color:color-mix(in srgb,var(--ac) 60%,#2F3239)}
@@ -219,18 +235,31 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 
       <section id="look" style="display: flex; flex-direction: column; gap: 12px">
         <h2 style="font-size: 15px; font-weight: 600">Appearance</h2>
-        <div class="group">
+        <div class="group" style="overflow: visible">
           <div class="row">
             <div class="t"><b>Theme</b></div>
             <div class="seg" role="radiogroup" aria-label="Theme"><button class="on" role="radio" aria-checked="true">Dark</button><button role="radio" aria-checked="false">Light</button><button role="radio" aria-checked="false">System</button></div>
           </div>
           <div class="row">
             <div class="t"><b>Accent</b></div>
-            <div style="display: flex; gap: 8px" role="radiogroup" aria-label="Accent colour">
-              <button class="swatch on" role="radio" aria-checked="true" aria-label="Violet" style="background: #A98BFF"></button>
-              <button class="swatch" role="radio" aria-checked="false" aria-label="Paper" style="background: #F3EFEB"></button>
-              <button class="swatch" role="radio" aria-checked="false" aria-label="Lime" style="background: #C8F031"></button>
-              <button class="swatch" role="radio" aria-checked="false" aria-label="Teal" style="background: #5FE1D9"></button>
+            <div style="position: relative; display: flex; gap: 8px">
+              <div style="position: relative; z-index: 9; display: flex; gap: 8px" role="radiogroup" aria-label="Accent colour">
+                <sc-for list="{{accents}}" as="a" hint-placeholder-count="4">
+                  <button class="{{a.cls}}" role="radio" aria-checked="{{a.checked}}" aria-label="{{a.name}}" title="{{a.name}}" style="background-color: {{a.hex}}" onClick="{{a.pick}}"></button>
+                </sc-for>
+                <button class="{{anyCls}}" role="radio" aria-checked="{{anyChecked}}" aria-haspopup="dialog" aria-expanded="{{pickExp}}" aria-label="Your own colour" title="Your own colour" style="--own: {{own}}" onClick="{{openPick}}"></button>
+              </div>
+              <sc-if value="{{picking}}" hint-placeholder-val="{{false}}">
+                <div style="position: fixed; inset: 0; z-index: 7" onClick="{{closePick}}"></div>
+                <div class="pick" role="dialog" aria-label="Your own colour" style="--hue: {{hueHex}}" onKeyDown="{{pickKey}}">
+                  <div class="sv" tabindex="0" role="slider" aria-label="Strength and brightness" aria-valuetext="{{own}}" onPointerDown="{{svDown}}" onPointerMove="{{svMove}}" onKeyDown="{{svKey}}"><i style="left: {{svX}}; top: {{svY}}; background: {{own}}"></i></div>
+                  <input class="huebar" type="range" min="0" max="359" value="{{hue}}" aria-label="Hue" onInput="{{setHue}}">
+                  <div style="display: flex; align-items: center; gap: 10px">
+                    <span class="hex"><i style="background: {{own}}" aria-hidden="true"></i><input class="mono" value="{{hexText}}" maxlength="7" spellcheck="false" aria-label="Colour code" onInput="{{typeHex}}" onKeyDown="{{hexKey}}" onBlur="{{readHex}}"></span>
+                    <sc-if value="{{lifted}}" hint-placeholder-val="{{false}}"><span class="fit" title="Shown lighter, so it stays readable in the dark theme."><i aria-hidden="true"></i>Shown lighter</span></sc-if>
+                  </div>
+                </div>
+              </sc-if>
             </div>
           </div>
           <div class="row">
@@ -262,18 +291,97 @@ a{color:var(--ac,#A98BFF)}a:hover{color:#ECEDEE}
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#A98BFF&quot;,&quot;options&quot;:[&quot;#A98BFF&quot;,&quot;#F3EFEB&quot;,&quot;#C8F031&quot;,&quot;#5FE1D9&quot;]},&quot;platform&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Linux&quot;,&quot;Windows&quot;],&quot;default&quot;:&quot;Linux&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#A98BFF&quot;,&quot;options&quot;:[&quot;#A98BFF&quot;,&quot;#F3EFEB&quot;,&quot;#C8F031&quot;,&quot;#5FE1D9&quot;]},&quot;picker&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Closed&quot;,&quot;Picking a colour&quot;,&quot;A colour too dark to read&quot;,&quot;Own colour in use&quot;],&quot;default&quot;:&quot;Closed&quot;},&quot;platform&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Linux&quot;,&quot;Windows&quot;],&quot;default&quot;:&quot;Linux&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+const toHsv = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: max ? d / max : 0, v: max };
+};
+const toHex = ({ h, s, v }) => '#' + [5, 3, 1].map((n) => {
+  const k = (n + h / 60) % 6;
+  return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255).toString(16).padStart(2, '0');
+}).join('').toUpperCase();
+const light = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const onCard = (hex) => (light(hex) + 0.05) / (light('#101114') + 0.05);
+// The colour as the dark theme shows it: made lighter until it reads as text on a card (4.5:1), its hue and strength kept.
+const readable = (hex) => {
+  const { h, s: sv, v } = toHsv(hex);
+  let l = v * (1 - sv / 2);
+  const sat = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l);
+  let out = hex;
+  while (onCard(out) < 4.5 && l < 1) {
+    l = Math.min(1, l + 0.01);
+    const top = l + sat * Math.min(l, 1 - l);
+    out = toHex({ h, s: top ? 2 * (1 - l / top) : 0, v: top });
+  }
+  return out;
+};
+const clamp = (n) => Math.max(0, Math.min(1, n));
+const opened = (picker) => ({
+  'Picking a colour': { own: toHsv('#FF8A5C'), chosen: 'own', picking: true },
+  'A colour too dark to read': { own: toHsv('#7A1F3D'), chosen: 'own', picking: true },
+  'Own colour in use': { own: toHsv('#FF8A5C'), chosen: 'own', picking: false }
+}[picker] ?? { own: null, chosen: null, picking: false });
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { umu: true };
+    this.state = { umu: true, hex: null, ...opened(props.picker) };
+  }
+  componentDidUpdate(prev) {
+    if (prev && prev.picker !== this.props.picker) this.setState({ hex: null, ...opened(this.props.picker) });
   }
   renderVals() {
+    const preset = this.state.chosen && this.state.chosen !== 'own' ? this.state.chosen : this.props.accent ?? '#A98BFF';
+    const mine = this.state.chosen === 'own';
+    const own = this.state.own ?? toHsv(preset);
+    const ownHex = toHex(own);
+    const accent = mine ? readable(ownHex) : preset;
+    const setOwn = (patch) => this.setState({ own: { ...own, ...patch }, chosen: 'own', hex: null });
+    const svAt = (e) => {
+      const box = e.currentTarget.getBoundingClientRect();
+      setOwn({ s: clamp((e.clientX - box.left) / box.width), v: 1 - clamp((e.clientY - box.top) / box.height) });
+    };
+    const readHex = () => {
+      if (this.state.hex === null) return;
+      const code = this.state.hex.trim().replace(/^#/, '');
+      const full = code.length === 3 ? code.replace(/./g, '$&$&') : code;
+      if (/^[0-9a-f]{6}$/i.test(full)) setOwn(toHsv('#' + full)); else this.setState({ hex: null });
+    };
     const linux = (this.props.platform ?? 'Linux') === 'Linux';
     const umu = this.state.umu;
     const exe = linux ? '~/Games/XXMI Launcher/XXMI Launcher.exe' : 'C:\\Users\\you\\AppData\\Roaming\\XXMI Launcher\\Resources\\Bin\\XXMI Launcher.exe';
     return {
-      accent: this.props.accent ?? '#A98BFF',
+      accent,
+      accents: [['Violet', '#A98BFF'], ['Paper', '#F3EFEB'], ['Lime', '#C8F031'], ['Teal', '#5FE1D9']].map(([name, hex]) => {
+        const on = !mine && preset === hex;
+        return { name, hex, cls: on ? 'swatch on' : 'swatch', checked: on ? 'true' : 'false', pick: () => this.setState({ chosen: hex, picking: false, hex: null }) };
+      }),
+      anyCls: 'swatch any' + (this.state.own ? ' own' : '') + (mine ? ' on' : ''),
+      anyChecked: mine ? 'true' : 'false',
+      picking: this.state.picking, pickExp: this.state.picking ? 'true' : 'false',
+      openPick: () => this.setState({ own, chosen: 'own', picking: true, hex: null }),
+      closePick: () => { readHex(); this.setState({ picking: false }); },
+      pickKey: (e) => { if (e.key === 'Escape') this.setState({ picking: false, hex: null }); },
+      own: ownHex, hue: String(Math.round(own.h) % 360), hueHex: toHex({ h: own.h, s: 1, v: 1 }),
+      svX: own.s * 100 + '%', svY: (1 - own.v) * 100 + '%',
+      svDown: (e) => { e.currentTarget.setPointerCapture?.(e.pointerId); svAt(e); },
+      svMove: (e) => { if (e.buttons & 1) svAt(e); },
+      svKey: (e) => {
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        setOwn({ s: clamp(own.s + step[0] * 0.02), v: clamp(own.v + step[1] * 0.02) });
+      },
+      setHue: (e) => setOwn({ h: Number(e.target.value) }),
+      hexText: this.state.hex ?? ownHex,
+      typeHex: (e) => this.setState({ hex: e.target.value }), readHex,
+      hexKey: (e) => { if (e.key === 'Enter') readHex(); },
+      lifted: mine && accent !== ownHex,
       linux, windows: !linux,
       exePath: exe,
       umu,

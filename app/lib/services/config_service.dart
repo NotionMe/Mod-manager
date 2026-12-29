@@ -24,6 +24,7 @@ class ConfigService implements ModCharacterTagStore {
   static const String _keyActiveMods = 'active_mods';
   static const String _keyTheme = 'theme';
   static const String _keyAccent = 'accent';
+  static const String _keyOwnAccent = 'own_accent';
   static const String _keyLaunchTarget = 'launch_target';
   static const String _keyLaunchArguments = 'launch_arguments';
   static const String _keyWineRunner = 'wine_runner';
@@ -138,8 +139,11 @@ class ConfigService implements ModCharacterTagStore {
   /// palette name older builds wrote under it.
   String get theme => _prefs.getString(_keyTheme) ?? '';
 
-  /// The accent, as an `AccentChoice` **name**. Empty when never chosen; `AccentChoice.parse` applies the default.
+  /// The accent, as `Accent.stored`. Empty when never chosen; `Accent.parse` applies the default.
   String get accent => _prefs.getString(_keyAccent) ?? '';
+
+  /// The accent colour the user picked themselves, as `#RRGGBB`. Empty when they never did.
+  String get ownAccent => _prefs.getString(_keyOwnAccent) ?? '';
 
   /// The file the Launch game button starts. Empty means the XXMI Launcher beside the ZZMI folder.
   String get launchTarget => _prefs.getString(_keyLaunchTarget) ?? '';
@@ -510,9 +514,11 @@ class ConfigService implements ModCharacterTagStore {
     }
   }
 
-  Future<bool> setAccent(String accent) async {
+  /// [own] is the user's own colour, null to keep the one that is stored.
+  Future<bool> setAccent(String accent, {String? own}) async {
     try {
       await _prefs.setString(_keyAccent, accent);
+      if (own != null) await _prefs.setString(_keyOwnAccent, own);
       await _saveToFile();
       return true;
     } catch (e) {
@@ -781,6 +787,9 @@ class ConfigService implements ModCharacterTagStore {
       if (config.containsKey('accent')) {
         await _prefs.setString(_keyAccent, config['accent']);
       }
+      if (config['own_accent'] case final String own) {
+        await _prefs.setString(_keyOwnAccent, own);
+      }
       if (config.containsKey('launch_target')) {
         await _prefs.setString(_keyLaunchTarget, config['launch_target']);
       }
@@ -901,6 +910,7 @@ class ConfigService implements ModCharacterTagStore {
         'one_at_a_time': oneAtATime,
         'theme': theme,
         'accent': accent,
+        'own_accent': ownAccent,
         'launch_target': launchTarget,
         // Written only once set, so an unedited field follows a change to the default.
         if (_prefs.containsKey(_keyLaunchArguments)) 'launch_arguments': launchArguments,

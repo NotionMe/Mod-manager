@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith/core/palette.dart';
+import 'package:zenith/screens/components/colour_picker.dart';
 import 'package:zenith/screens/components/settings/appearance_section.dart';
 import 'package:zenith/screens/components/settings/auto_tag_section.dart';
 import 'package:zenith/screens/components/settings/gamebanana_section.dart';
 import 'package:zenith/screens/components/settings/mods_section.dart';
+import 'package:zenith/screens/components/swatch_button.dart';
 import 'package:zenith/screens/components/zenith_controls.dart';
 import 'package:zenith/screens/components/zenith_switch.dart';
 import 'package:zenith/services/gamebanana/content_filter.dart';
@@ -58,7 +60,7 @@ void main() {
     });
 
     testWidgets('picking an accent writes through', (tester) async {
-      AccentChoice? written;
+      Accent? written;
       await pumpLocalized(
         tester,
         AppearanceSection(writer: (_) async {}, accentWriter: (accent) async => written = accent),
@@ -71,6 +73,177 @@ void main() {
 
       expect(container.read(accentProvider), AccentChoice.teal);
       expect(written, AccentChoice.teal);
+    });
+
+    group('own accent', () {
+      final written = <Accent>[];
+      setUp(written.clear);
+
+      Future<void> show(WidgetTester tester, {Brightness brightness = Brightness.dark}) => pumpLocalized(
+        tester,
+        AppearanceSection(accentWriter: (accent) async => written.add(accent)),
+        container: container,
+        brightness: brightness,
+      );
+      Finder tile() => find.byWidgetPredicate((w) => w is SwatchButton && w.label == 'Your own colour');
+      Finder field() => find.byType(TextField);
+      Finder named(String label) =>
+          find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label && w.properties.slider == true);
+      String code(WidgetTester tester) => tester.widget<TextField>(field()).controller!.text;
+      Future<void> open(WidgetTester tester) async {
+        await tester.tap(tile());
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> type(WidgetTester tester, String typed) async {
+        await tester.enterText(field(), typed);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('opens on the accent that is on, and picks nothing until it changes', (tester) async {
+        container.read(accentProvider.notifier).state = AccentChoice.teal;
+        await show(tester);
+        await open(tester);
+        expectBuilt(ColourPicker);
+        expect(code(tester), '#5FE1D9');
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(ColourPicker), findsNothing);
+        expect(container.read(accentProvider), AccentChoice.teal);
+        expect(written, isEmpty);
+      });
+
+      testWidgets('a drag changes the app at once, and is saved once', (tester) async {
+        await show(tester);
+        await open(tester);
+        final box = tester.getRect(named('Strength and brightness'));
+        final drag = await tester.startGesture(box.center);
+        await tester.pump();
+        expect(container.read(accentProvider), isA<OwnAccent>());
+        for (var i = 1; i <= 10; i++) {
+          await drag.moveTo(Offset.lerp(box.center, box.topRight + const Offset(40, -40), i / 10)!);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(written, isEmpty);
+        await drag.up();
+        await tester.pumpAndSettle(const Duration(milliseconds: 400));
+
+        final own = container.read(ownAccentProvider)!;
+        expect(HSVColor.fromColor(own.color).saturation, 1, reason: 'past the corner stays on the corner');
+        expect(HSVColor.fromColor(own.color).value, 1);
+        expect(code(tester), own.code);
+        expect(container.read(accentProvider), own);
+        expect(written, [own]);
+      });
+
+      testWidgets('the hue bar and the arrow keys move it', (tester) async {
+        await show(tester);
+        await open(tester);
+        await type(tester, '#f00');
+        final bar = tester.getRect(named('Hue'));
+        await tester.tapAt(bar.center);
+        await tester.pumpAndSettle();
+        expect(HSVColor.fromColor(container.read(ownAccentProvider)!.color).hue, closeTo(180, 1));
+
+        await type(tester, '#f00');
+        await tester.tapAt(tester.getRect(named('Hue')).centerLeft);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pumpAndSettle();
+        expect(HSVColor.fromColor(container.read(ownAccentProvider)!.color).hue, closeTo(2, 0.3));
+      });
+
+      testWidgets('a press after typing a code wins over the code', (tester) async {
+        await show(tester);
+        await open(tester);
+        await tester.enterText(field(), '#FF0000');
+        await tester.pump();
+        await tester.tapAt(tester.getCenter(named('Hue')));
+        await tester.pumpAndSettle();
+        final own = container.read(ownAccentProvider)!;
+        expect(HSVColor.fromColor(own.color).hue, closeTo(180, 1));
+        expect(HSVColor.fromColor(own.color).saturation, 1, reason: 'the code was read before the press');
+        expect(code(tester), own.code);
+      });
+
+      testWidgets('grey and black keep the hue the bar is on', (tester) async {
+        await show(tester);
+        await open(tester);
+        await type(tester, '#0000FF');
+        final box = tester.getRect(named('Strength and brightness'));
+        await tester.tapAt(box.bottomLeft + const Offset(1, -1));
+        await tester.pumpAndSettle();
+        await tester.tapAt(box.topRight + const Offset(-1, 1));
+        await tester.pumpAndSettle();
+        expect(HSVColor.fromColor(container.read(ownAccentProvider)!.color).hue, closeTo(240, 1));
+      });
+
+      testWidgets('takes a typed code, and leaves the colour on one that is none', (tester) async {
+        await show(tester);
+        await open(tester);
+        await type(tester, '08f');
+        expect(container.read(accentProvider), const OwnAccent(0x0088FF));
+        expect(code(tester), '#0088FF');
+        await type(tester, 'nope');
+        expect(container.read(accentProvider), const OwnAccent(0x0088FF));
+        expect(code(tester), '#0088FF');
+      });
+
+      for (final (brightness, unreadable, readable, note, why) in [
+        (Brightness.dark, '#7A1F3D', '#FF8A5C', 'Shown lighter', 'so it stays readable in the dark theme.'),
+        (Brightness.light, '#FFE98A', '#1B3FA0', 'Shown darker', 'so it stays readable in the light theme.'),
+      ]) {
+        testWidgets('says when the ${brightness.name} theme shows another shade', (tester) async {
+          await show(tester, brightness: brightness);
+          await open(tester);
+          await type(tester, readable);
+          expect(find.text(note), findsNothing);
+          final place = tester.getRect(find.byType(ColourPicker));
+          await type(tester, unreadable);
+          expect(find.text(note), findsOneWidget);
+          expect(find.byTooltip('$note, $why'), findsOneWidget);
+          expect(tester.getRect(find.byType(ColourPicker)), place, reason: 'it would move under a drag');
+          expect(container.read(accentProvider), const TypeMatcher<OwnAccent>().having((a) => a.code, 'as picked', unreadable));
+        });
+      }
+
+      testWidgets("stays on its tile while one of the app's own is on, and comes back on a press", (tester) async {
+        await show(tester);
+        await open(tester);
+        await tester.enterText(field(), '#FF8A5C');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+        // Pumped without time passing: the next accent is picked before this one has rested.
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pump();
+        await tester.pump();
+        expect(written, isEmpty);
+        await tester.tap(find.bySemanticsLabel('Lime'));
+        await tester.pumpAndSettle();
+        const own = OwnAccent(0xFF8A5C);
+        expect(container.read(accentProvider), AccentChoice.lime);
+        expect(container.read(ownAccentProvider), own);
+        expect(written, [own, AccentChoice.lime]);
+
+        await open(tester);
+        expect(container.read(accentProvider), own);
+        expect(code(tester), '#FF8A5C');
+        expect(written.last, own);
+      });
+
+      testWidgets('is saved when the page goes away right after a pick', (tester) async {
+        await show(tester);
+        await open(tester);
+        await tester.enterText(field(), '#FF8A5C');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox());
+        expect(written, [const OwnAccent(0xFF8A5C)]);
+      });
     });
 
     testWidgets('changing the language moves the locale and writes it', (tester) async {
