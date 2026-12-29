@@ -106,6 +106,7 @@ class _NotificationOverlayState extends ConsumerState<NotificationOverlay> {
       required bool folded,
       bool behind = false,
       bool dealt = false,
+      Animation<double> spread = kAlwaysCompleteAnimation,
       int ghosts = 0,
       String? line,
       bool closesDeck = false,
@@ -119,6 +120,7 @@ class _NotificationOverlayState extends ConsumerState<NotificationOverlay> {
             folded: folded,
             behind: behind,
             dealt: dealt,
+            spread: spread,
             ghosts: ghosts,
             line: line,
             onClosed: closesDeck
@@ -241,6 +243,7 @@ typedef _CardBuilder = Widget Function(
   required bool folded,
   bool behind,
   bool dealt,
+  Animation<double> spread,
   int ghosts,
   String? line,
   bool closesDeck,
@@ -332,14 +335,9 @@ class _DeckState extends State<_Deck> with SingleTickerProviderStateMixin {
                   offstage: !open,
                   child: TickerMode(
                     enabled: open,
-                    child: SizeTransition(
-                      sizeFactor: _curve,
-                      // Out from behind the front card: its bottom edge shows first.
-                      alignment: Alignment.bottomCenter,
-                      child: FadeTransition(
-                        opacity: _curve,
-                        child: widget.card(n, folded: widget.folded || !open, behind: true, dealt: true),
-                      ),
+                    child: FadeTransition(
+                      opacity: _curve,
+                      child: widget.card(n, folded: widget.folded || !open, behind: true, dealt: true, spread: _curve),
                     ),
                   ),
                 ),
@@ -504,6 +502,7 @@ class _NotificationCard extends StatefulWidget {
     required this.onExpired,
     this.behind = false,
     this.dealt = false,
+    this.spread = kAlwaysCompleteAnimation,
     this.ghosts = 0,
     this.line,
   });
@@ -524,6 +523,9 @@ class _NotificationCard extends StatefulWidget {
 
   /// In a deck of more than one card.
   final bool dealt;
+
+  /// How far out it is from behind a deck's front card, which is the share of its height it takes.
+  final Animation<double> spread;
 
   /// How many edges of the cards behind it peek above it, at most two: it is a deck's front card at rest.
   final int ghosts;
@@ -659,41 +661,45 @@ class _NotificationCardState extends State<_NotificationCard> with SingleTickerP
       duration: still ? Duration.zero : const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
       child: KeyedSubtree(key: const ValueKey('notification-face'), child: _card(context)),
-      builder: (context, peek, face) => Padding(
-        // The gap belongs to the card below it, so the stack's one `MouseRegion` covers the gaps too. A deck's edges
-        // peek out into room of their own above it.
-        padding: EdgeInsets.only(top: 8 + _Ghost.step * peek),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // The farthest first, so each edge is drawn under the one in front of it.
-            for (var i = 2; i >= 1; i--)
-              if (peek > i - 1)
-                Positioned(
-                  key: ValueKey('notification-ghost-$i'),
-                  top: -_Ghost.step * math.min(peek, i.toDouble()),
-                  left: _Ghost.narrower * i / 2,
-                  right: _Ghost.narrower * i / 2,
-                  height: _Ghost.height,
-                  child: _Ghost(color: ghostColors[i - 1]),
-                ),
-            face!,
-          ],
-        ),
+      builder: (context, peek, face) => AnimatedBuilder(
+        animation: Listenable.merge([_curve, widget.spread]),
+        child: face,
+        builder: (context, face) {
+          // The same share of its height as the face has, so the gap goes with it.
+          final share = _curve.value * widget.spread.value;
+          return Padding(
+            // The gap belongs to the card below it, so the stack's one `MouseRegion` covers the gaps too. A deck's
+            // edges peek out into room of their own above it.
+            padding: EdgeInsets.only(top: (8 + _Ghost.step * peek) * share),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // The farthest first, so each edge is drawn under the one in front of it.
+                for (var i = 2; i >= 1; i--)
+                  if (peek > i - 1)
+                    Positioned(
+                      key: ValueKey('notification-ghost-$i'),
+                      top: -_Ghost.step * math.min(peek, i.toDouble()) * share,
+                      left: _Ghost.narrower * i / 2,
+                      right: _Ghost.narrower * i / 2,
+                      height: _Ghost.height,
+                      child: _Ghost(color: ghostColors[i - 1]),
+                    ),
+                face!,
+              ],
+            ),
+          );
+        },
       ),
     );
-    return SizeTransition(
-      // Collapsing rather than vanishing makes the cards above slide down into the gap.
-      sizeFactor: _curve,
-      child: FadeTransition(
-        opacity: _curve,
-        child: still
-            ? card
-            : SlideTransition(
-                position: Tween<Offset>(begin: const Offset(0.12, 0), end: Offset.zero).animate(_curve),
-                child: card,
-              ),
-      ),
+    return FadeTransition(
+      opacity: _curve,
+      child: still
+          ? card
+          : SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0.12, 0), end: Offset.zero).animate(_curve),
+              child: card,
+            ),
     );
   }
 
@@ -744,7 +750,7 @@ class _NotificationCardState extends State<_NotificationCard> with SingleTickerP
           ),
           // Clipped so the bar along the bottom follows the rounded corners.
           clipBehavior: Clip.antiAlias,
-          child: Stack(
+          child: _collapsing(Stack(
             children: [
               Padding(
                 // An action's hit area reaches 8px left of its label and 6px into the bottom padding, and a hit
@@ -821,11 +827,21 @@ class _NotificationCardState extends State<_NotificationCard> with SingleTickerP
                   child: _ProgressBar(progress: n.progress),
                 ),
             ],
-          ),
+          )),
         ),
       ),
     );
   }
+
+  /// [content] at the share of its height the card has as it comes and goes. Collapsing rather than vanishing makes the cards above slide down into the gap.
+  ///
+  /// It goes inside the card's box: a [SizeTransition] clips, and around the box it would cut the shadow off square.
+  Widget _collapsing(Widget content) => SizeTransition(
+        sizeFactor: widget.spread,
+        // Out from behind the front card: its bottom edge shows first.
+        alignment: Alignment.bottomCenter,
+        child: SizeTransition(sizeFactor: _curve, child: content),
+      );
 }
 
 /// The card's leading slot: the portrait with the kind as a badge on its corner when the card is about one

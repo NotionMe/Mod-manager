@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show OffsetLayer, debugDisableShadows;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -573,6 +574,71 @@ void main() {
       expect(find.text('Installing A'), findsOneWidget, reason: 'the next card comes up');
       expect(find.byKey(const ValueKey('notification-deck-line')), findsNothing);
       expect(find.text("Couldn't download the mod"), findsOneWidget);
+      center().clear();
+      await pumpIn(tester);
+    });
+  });
+
+  group("a card's shadow", () {
+    // Tests draw shadows without their blur by default. Reset in the body, since the framework checks the flag before any tear-down.
+    void testBlurred(String description, WidgetTesterCallback body) => testWidgets(description, (tester) async {
+      debugDisableShadows = false;
+      try {
+        await body(tester);
+      } finally {
+        debugDisableShadows = true;
+      }
+    });
+
+    /// How much darker the shadow makes the light theme's ground at each of [points].
+    Future<List<int>> shade(WidgetTester tester, List<Offset> points) async {
+      final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+      // The layer is in physical pixels, and the picture in logical ones.
+      final ratio = tester.view.devicePixelRatio;
+      final reds = await tester.runAsync(() async {
+        final image = await layer.toImage(Offset.zero & const Size(1200, 800) * ratio, pixelRatio: 1 / ratio);
+        final bytes = (await image.toByteData())!;
+        int red(Offset at) => bytes.getUint8((at.dy.floor() * image.width + at.dx.floor()) * 4);
+        return [for (final at in points) red(const Offset(20, 100)) - red(at)];
+      });
+      return reds!;
+    }
+
+    /// Points 6px outside a card's left, right and bottom edges.
+    List<Offset> around(Rect card) => [
+      card.centerLeft + const Offset(-6, 0),
+      card.centerRight + const Offset(6, 0),
+      card.bottomCenter + const Offset(0, 6),
+    ];
+
+    testBlurred('shows on every side at rest, and grows in with the card', (tester) async {
+      await pumpOverlay(tester, brightness: Brightness.light);
+      center().error('Alone', body: 'x');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 210));
+      final entering = await shade(tester, around(tester.getRect(card('Alone'))));
+      await tester.pumpAndSettle();
+      final rest = await shade(tester, around(tester.getRect(card('Alone'))));
+
+      expect(rest, everyElement(greaterThan(10)));
+      for (var i = 0; i < rest.length; i++) {
+        expect(entering[i], closeTo(rest[i], 3), reason: 'nothing pops in as the entrance ends');
+      }
+    });
+
+    testBlurred('shows on every card of a deck that is spread out', (tester) async {
+      await pumpOverlay(tester, brightness: Brightness.light);
+      final deck = NotificationDeck('downloads', more: (count) => '$count more');
+      for (final mod in ['A', 'B']) {
+        center().working('Installing $mod', body: 'x', progress: 0.5, deck: deck);
+      }
+      await pumpIn(tester);
+      final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await pointer.addPointer(location: tester.getCenter(find.text('Installing A')));
+      addTearDown(pointer.removePointer);
+      await pumpIn(tester);
+
+      expect(await shade(tester, around(tester.getRect(card('Installing B')))), everyElement(greaterThan(10)));
       center().clear();
       await pumpIn(tester);
     });
